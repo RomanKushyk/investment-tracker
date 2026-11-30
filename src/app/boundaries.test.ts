@@ -69,6 +69,9 @@ function expectNoDetail(html: string) {
   expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/\b[45]\d\d\b/);
 }
 
+/** The page has one title, the `<h1>`, so a route change has one heading to move focus to. */
+const h1s = (html: string) => html.match(/<h1\b/g) ?? [];
+
 describe('not found', () => {
   it.each(['/nope', '/sign-in/x'])(
     '%s renders inside the shell, with a way back to /',
@@ -78,8 +81,9 @@ describe('not found', () => {
       expect(html).not.toContain('data-stub="screen"');
       // Not found moves no focus, as no route change does.
       expect(html).toMatch(
-        new RegExp(`<h2(?![^>]*tabindex)[^>]*>${uk.boundary.notFound.title}</h2>`),
+        new RegExp(`<h1(?![^>]*tabindex)[^>]*>${uk.boundary.notFound.title}</h1>`),
       );
+      expect(h1s(html)).toHaveLength(1);
       expect(html).toContain(uk.boundary.notFound.lead);
       expect(html).toMatch(new RegExp(`<a[^>]*href="/"[^>]*>${uk.boundary.notFound.home}</a>`));
       expectNoDetail(html);
@@ -94,7 +98,8 @@ describe('a screen that throws', () => {
     expect(html).toContain('data-stub="shell"');
     expect(html).not.toContain('data-stub="screen"');
     // The title takes focus, so the failure is announced.
-    expect(html).toMatch(new RegExp(`<h2[^>]*tabindex="-1"[^>]*>${uk.boundary.failed.title}</h2>`));
+    expect(html).toMatch(new RegExp(`<h1[^>]*tabindex="-1"[^>]*>${uk.boundary.failed.title}</h1>`));
+    expect(h1s(html)).toHaveLength(1);
     expect(html).toContain(uk.boundary.failed.lead);
     expect(html).toMatch(new RegExp(`<button[^>]*>${uk.boundary.failed.reload}</button>`));
     expectNoDetail(html);
@@ -108,8 +113,9 @@ describe('the app failing', () => {
       expect(html, path).not.toContain('data-stub="root"');
       expect(html, path).not.toContain('data-stub="shell"');
       expect(html, path).toMatch(
-        new RegExp(`<h2[^>]*tabindex="-1"[^>]*>${uk.boundary.failed.title}</h2>`),
+        new RegExp(`<h1[^>]*tabindex="-1"[^>]*>${uk.boundary.failed.title}</h1>`),
       );
+      expect(h1s(html), path).toHaveLength(1);
       expect(html, path).toContain(uk.boundary.failed.lead);
       expectNoDetail(html);
     }
@@ -121,7 +127,8 @@ describe('the app failing', () => {
       createElement(StrictMode, null, createElement(MemoryRouter, null, createElement(AppFailure))),
     );
     expect(html).toMatch(new RegExp(`<a[^>]*href="/privacy"[^>]*>${uk.privacy.link}</a>`));
-    expect(html).toContain(uk.boundary.failed.title);
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${uk.boundary.failed.title}</h1>`));
+    expect(h1s(html)).toHaveLength(1);
     expect(html).toContain(uk.boundary.failed.lead);
     expect(html).toMatch(new RegExp(`<button[^>]*>${uk.boundary.failed.reload}</button>`));
     expect(html).toContain(`aria-label="${uk.settings.language.ariaLabel}"`);

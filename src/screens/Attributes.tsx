@@ -74,9 +74,9 @@ export function Attributes() {
               <div className="flex items-center gap-3">
                 <AssetAvatar code={a.code} colorKey={a.colorKey} size={44} />
                 <div className="min-w-0 flex-1">
-                  <h3 className="m-0 truncate text-h3" title={a.name}>
+                  <h2 className="m-0 truncate text-h3" title={a.name}>
                     {a.name}
-                  </h3>
+                  </h2>
                   {/* Wraps rather than truncates: «без погашення» is the part a cut would lose. */}
                   <div className="text-small text-muted">
                     {card.kind === 'bond'

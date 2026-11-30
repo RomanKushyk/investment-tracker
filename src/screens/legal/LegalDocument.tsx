@@ -125,12 +125,12 @@ export function LegalDocument({
 
         {entries.map(([id, section], i) => (
           <section key={id} id={id} aria-labelledby={`${id}-title`} className="mt-7 scroll-mt-4">
-            <h3
+            <h2
               id={`${id}-title`}
               className="font-display text-[15px] leading-[22.5px] font-semibold text-ink"
             >
               {i + 1}. {section.title}
-            </h3>
+            </h2>
             <Body blocks={section.body} />
             {after?.(id)}
           </section>

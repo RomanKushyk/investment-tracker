@@ -132,7 +132,7 @@ describe('below md, the /portfolio total', () => {
     const found = await records('/portfolio');
     const total = found.at(-1)!;
     expect(total).toBe(total.parentElement!.lastElementChild);
-    expect(total.querySelector('h3')!.textContent).toMatch(/Разом/);
+    expect(total.querySelector('h2')!.textContent).toMatch(/Разом/);
     // A drawn line, not `border-top`, which bends into the record's rounded corners.
     const rule = total.querySelector(':scope > [data-rule]')!;
     expect(rule).not.toBeNull();

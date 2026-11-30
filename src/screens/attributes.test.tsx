@@ -97,7 +97,7 @@ describe('the header', () => {
     expect(item(root, 'ovdp8976').el.textContent).toContain(
       a.kindBond(uk.asset.yieldLong.fixed_coupon),
     );
-    const name = reit.querySelector('h3')!;
+    const name = reit.querySelector('h2')!;
     expect(name.className).toContain('truncate');
     expect(name.getAttribute('title')).toBe('Inzhur REIT');
     expect(reit.querySelector('.size-\\[44px\\]'), 'the 44 px avatar').not.toBeNull();

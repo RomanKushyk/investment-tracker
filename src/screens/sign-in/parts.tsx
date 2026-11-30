@@ -14,9 +14,9 @@ export const LINK = `text-accent underline underline-offset-2 ${TAP_44}`;
 
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink">
+    <h1 className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink">
       {children}
-    </h2>
+    </h1>
   );
 }
 
@@ -25,13 +25,13 @@ export function FocusedTitle({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <h2
+    <h1
       ref={ref}
       tabIndex={-1}
       className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink focus-ring-none"
     >
       {children}
-    </h2>
+    </h1>
   );
 }
 

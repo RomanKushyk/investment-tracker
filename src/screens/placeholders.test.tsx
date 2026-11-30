@@ -102,9 +102,27 @@ describe.each(Object.keys(SCREENS) as (keyof typeof SCREENS)[])('the %s placehol
     const root = mount(name);
     expect(root.querySelector('[role="status"], [aria-live]')).toBeNull();
   });
+
+  it('keeps its screen’s title as the one h1', () => {
+    const root = mount(name);
+    expect([...root.querySelectorAll('h1')].map((h) => h.textContent)).toEqual([
+      uk.screen[name].title,
+    ]);
+  });
 });
 
 describe('what a placeholder keeps of its screen', () => {
+  // The screen title and section headings stay while it loads (loading-and-compositions.md).
+  it('Overview keeps its three section headings', () => {
+    const root = mount('overview');
+    const o = uk.analytics.overview;
+    expect([...root.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+      o.figures,
+      o.assets,
+      o.payouts,
+    ]);
+  });
+
   it('Overview keeps the label of every card and reads «—» for each figure', () => {
     const root = mount('overview');
     const text = root.textContent ?? '';

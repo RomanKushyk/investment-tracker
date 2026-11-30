@@ -47,7 +47,7 @@ export function PendingChange({
 
   return (
     <Card className="px-5 py-4">
-      <h3 className="text-[13px] font-semibold">{copy.label}</h3>
+      <h2 className="text-[13px] font-semibold">{copy.label}</h2>
       {changed === 0 ? (
         <p className="mt-1.5 text-[12.5px] text-muted">{copy.none}</p>
       ) : (

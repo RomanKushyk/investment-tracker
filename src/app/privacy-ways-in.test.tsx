@@ -89,7 +89,7 @@ async function open(path: string) {
 }
 
 const privacyLinks = (root: ParentNode) => [...root.querySelectorAll('a[href="/privacy"]')];
-const heading = (root: ParentNode) => root.querySelector('h2')?.textContent;
+const heading = (root: ParentNode) => root.querySelector('h1')?.textContent;
 
 /** Follows a link and reads where it landed. */
 async function follow(link: Element, router: Awaited<ReturnType<typeof open>>['router']) {
@@ -111,6 +111,10 @@ describe('the page', () => {
       const section = page.querySelector(`#${id}`);
       expect(section, `no section #${id}`).not.toBeNull();
       expect(section!.textContent).toContain(
+        t.privacy.sections[id as keyof typeof t.privacy.sections].title,
+      );
+      // One level under the page's title.
+      expect(section!.querySelector(':scope > h2')?.textContent).toContain(
         t.privacy.sections[id as keyof typeof t.privacy.sections].title,
       );
     }

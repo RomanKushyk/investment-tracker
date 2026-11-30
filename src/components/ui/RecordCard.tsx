@@ -94,11 +94,9 @@ export function RecordCard({
         {avatar}
         <div className="min-w-0 flex-1">
           {eyebrow !== undefined && <div className="text-label text-muted">{eyebrow}</div>}
-          {/* `max-md:truncate`, not `truncate`: the overflow it answers is at
-              360, and unconditional `nowrap` would also cut a long name on a
-              wide desktop card where it used to wrap, with nothing to recover
-              it. */}
-          <h3 className="m-0 text-h3 max-md:truncate">{title}</h3>
+          {/* `max-md:truncate`, not `truncate`: the overflow it answers is at 360, and an
+              unconditional `nowrap` would cut a long name on a wide card, with nothing to recover it. */}
+          <h2 className="m-0 text-h3 max-md:truncate">{title}</h2>
         </div>
         {tag !== undefined && <span className="flex-none">{tag}</span>}
       </div>

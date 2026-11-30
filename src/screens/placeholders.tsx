@@ -3,6 +3,7 @@
 // block at its height, a form keeps its title and holds its fields. What exists only with the data
 // holds no box (the reminder strip, the coupon-due card, a row past the third), and nothing here
 // can be acted on.
+import { ChartLine, CircleDollarSign, Table } from 'lucide-react';
 import {
   Block,
   Bar,
@@ -16,6 +17,7 @@ import { YieldGridBlocks } from '../components/charts/YieldGrid';
 import { Card } from '../components/ui/Card';
 import { KpiCard } from '../components/ui/KpiCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
+import { Section } from '../components/ui/Section';
 import { contentInset, LEDGER_RADIUS } from '../components/ui/scroller-geometry';
 import { useFormat } from '../hooks/useFormat';
 import { useIsDesktop } from '../hooks/useIsDesktop';
@@ -102,67 +104,12 @@ export function OverviewPlaceholder() {
         subtitle={t.screen.overview.subtitle(f.date(today))}
         actions={<PeriodSlot />}
       />
-      <div className="mb-[26px] grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
-        <KpiCard
-          label={o.totalCapital}
-          value={<Dash />}
-          // The figure in the other currency, and the rate line under it.
-          sub={
-            <>
-              <Dash className="h-4" />
-              <Dash className="h-4" />
-            </>
-          }
-        />
-        <KpiCard label={o.capitalGain} value={<Dash />} sub={<Dash className="h-4" />} />
-        {/* Both sub-lines carry static words that wrap at the width of four across, and not at one. */}
-        <KpiCard
-          label={o.totalReturnNet}
-          value={<Dash />}
-          sub={
-            <>
-              <Dash className="h-8 max-md:h-4" />
-              <Dash className="mt-1 h-8 max-md:h-4" />
-            </>
-          }
-        />
-        <KpiCard label={o.depositedReinvested} value={<Dash />} sub={<Dash className="h-4" />} />
-        <KpiCard label={o.freeCash} value={<Dash />} sub={<Dash className="h-4" />} />
-      </div>
-
-      <div className="grid grid-cols-[1.5fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
-        <Card radius={24} className="p-[22px]">
-          <div className="mb-3.5 text-[10px] tracking-[.12em] text-muted uppercase">{o.assets}</div>
-          <Rows className="flex flex-col gap-3 px-1" rowClassName="h-[20.25px] max-md:h-[44.5px]" />
-          <div className="my-4 h-px bg-hairline" />
-          <Bar w="100%" />
-        </Card>
-
-        <div className="flex flex-col gap-3.5">
-          <Card radius={24} className="px-[22px] py-5">
-            <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
-              {o.nextPayouts}
-            </div>
-            <Rows className="flex flex-col gap-2" rowClassName="h-[19.5px]" />
-          </Card>
-
-          <Card radius={24} className="p-5">
-            <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
-              {o.rebalanceHint}
-            </div>
-            <div className="flex h-[39px] items-center">
-              <Bar w="85%" />
-            </div>
-            {/* The link is a slot of its own height, the body a block. */}
-            <div className="flex h-10 items-center max-md:h-11">
-              <Bar w="45%" />
-            </div>
-          </Card>
-
+      <Section icon={ChartLine} title={o.figures} className="mb-7">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
           <KpiCard
-            label={o.incomeReceived}
-            valueSize="md"
+            label={o.totalCapital}
             value={<Dash />}
+            // The figure in the other currency, and the rate line under it.
             sub={
               <>
                 <Dash className="h-4" />
@@ -170,7 +117,70 @@ export function OverviewPlaceholder() {
               </>
             }
           />
+          <KpiCard label={o.capitalGain} value={<Dash />} sub={<Dash className="h-4" />} />
+          {/* Both sub-lines carry static words that wrap at the width of four across, and not at one. */}
+          <KpiCard
+            label={o.totalReturnNet}
+            value={<Dash />}
+            sub={
+              <>
+                <Dash className="h-8 max-md:h-4" />
+                <Dash className="mt-1 h-8 max-md:h-4" />
+              </>
+            }
+          />
+          <KpiCard label={o.depositedReinvested} value={<Dash />} sub={<Dash className="h-4" />} />
+          <KpiCard label={o.freeCash} value={<Dash />} sub={<Dash className="h-4" />} />
         </div>
+      </Section>
+
+      <div className="grid grid-cols-[1.5fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
+        <Section icon={Table} title={o.assets}>
+          <Card radius={24} className="p-[22px]">
+            <Rows
+              className="flex flex-col gap-3 px-1"
+              rowClassName="h-[20.25px] max-md:h-[44.5px]"
+            />
+            <div className="my-4 h-px bg-hairline" />
+            <Bar w="100%" />
+          </Card>
+        </Section>
+
+        <Section icon={CircleDollarSign} title={o.payouts}>
+          <div className="flex flex-col gap-3.5">
+            <Card radius={24} className="px-[22px] py-5">
+              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
+                {o.nextPayouts}
+              </div>
+              <Rows className="flex flex-col gap-2" rowClassName="h-[19.5px]" />
+            </Card>
+
+            <Card radius={24} className="p-5">
+              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
+                {o.rebalanceHint}
+              </div>
+              <div className="flex h-[39px] items-center">
+                <Bar w="85%" />
+              </div>
+              {/* The link is a slot of its own height, the body a block. */}
+              <div className="flex h-10 items-center max-md:h-11">
+                <Bar w="45%" />
+              </div>
+            </Card>
+
+            <KpiCard
+              label={o.incomeReceived}
+              valueSize="md"
+              value={<Dash />}
+              sub={
+                <>
+                  <Dash className="h-4" />
+                  <Dash className="h-4" />
+                </>
+              }
+            />
+          </div>
+        </Section>
       </div>
     </PlaceholderScreen>
   );
@@ -210,7 +220,7 @@ export function DailyQuotesPlaceholder() {
   return (
     <PlaceholderScreen>
       <div className="mb-1 flex flex-wrap items-center gap-3">
-        <h2 className="text-[26px]">{t.screen.dailyQuotes.title}</h2>
+        <h1 className="text-[26px]">{t.screen.dailyQuotes.title}</h1>
         <Slot>
           <Block className="h-6 w-[132px] rounded-[6px]" />
         </Slot>

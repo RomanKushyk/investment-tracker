@@ -17,6 +17,7 @@ const ROUTER = /^react-router(?:\/|$)/;
 const MOUNTS = [
   'src/app/Layout.test.tsx',
   'src/app/deletion-gate.test.tsx',
+  'src/app/one-h1.test.tsx',
   'src/app/privacy-first-load.test.tsx',
   'src/app/privacy-ways-in.test.tsx',
   'src/app/profile-ways-in.test.tsx',
@@ -38,6 +39,7 @@ const MOUNTS = [
   'src/screens/ledger-delete-coupon.test.tsx',
   'src/screens/overview-figures-mark.test.tsx',
   'src/screens/overview-rate.test.tsx',
+  'src/screens/overview-sections.test.tsx',
   'src/screens/price-mode-segment.test.tsx',
   'src/screens/profile.test.tsx',
   'src/screens/quotes-save-busy.test.tsx',

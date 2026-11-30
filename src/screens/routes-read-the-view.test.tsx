@@ -132,7 +132,7 @@ async function open(path: string) {
 async function settle(client: QueryClient, path?: string) {
   await waitFor(
     () => {
-      expect(document.querySelector('main h2')).not.toBeNull();
+      expect(document.querySelector('main h1')).not.toBeNull();
       expect(document.querySelector('main [aria-busy="true"]')).toBeNull();
       if (path === '/yield') screen.getByTestId('curve');
       expect(client.isFetching()).toBe(0);

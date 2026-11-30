@@ -23,7 +23,7 @@ export function YieldTeaser({ rows }: { rows: YieldTableRow[] }) {
   const t = useT();
   return (
     <Card className="px-5 py-4">
-      <h3 className="text-[13px] font-semibold">{t.dailyQuotes.yieldSinceStart}</h3>
+      <h2 className="text-[13px] font-semibold">{t.dailyQuotes.yieldSinceStart}</h2>
       {/* `minmax(0,max-content)` ON THE LABEL TRACK, because `truncate` cannot work
           without it: a `max-content` track always equals its own text, so the ellipsis
           never triggers and a long asset name pushes the tracks past the card. */}

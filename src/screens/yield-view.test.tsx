@@ -110,7 +110,7 @@ async function open(rows: Rows, period?: string) {
   );
   await waitFor(
     () => {
-      expect(document.querySelector('main h2')).not.toBeNull();
+      expect(document.querySelector('main h1')).not.toBeNull();
       expect(document.querySelector('main [aria-busy="true"]')).toBeNull();
       expect(client.isFetching()).toBe(0);
     },

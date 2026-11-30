@@ -97,12 +97,12 @@ const ALLOWED: Record<string, Record<string, number>> = {
   'src/screens/DailyQuotes.tsx': { 'text-[13px]': 2, 'text-[26px]': 1, 'text-xs': 3 },
   'src/screens/Overview.tsx': {
     'leading-[1.5]': 1,
-    'text-[10px]': 3,
+    'text-[10px]': 2,
     'text-[13.5px]': 2,
     'text-[13px]': 3,
     'text-xs': 3,
-    'tracking-[.12em]': 3,
-    'uppercase without the caps recipe': 3,
+    'tracking-[.12em]': 2,
+    'uppercase without the caps recipe': 2,
   },
   'src/screens/Payouts.tsx': {
     'text-[10px]': 1,
@@ -188,7 +188,7 @@ const ALLOWED: Record<string, Record<string, number>> = {
   },
   'src/screens/daily-quotes/YieldTeaser.tsx': { 'text-[12.5px]': 2, 'text-[13px]': 1 },
   'src/screens/placeholders.tsx': {
-    'text-[10px]': 8,
+    'text-[10px]': 7,
     'text-[11.5px]': 3,
     'text-[12.5px]': 4,
     'text-[13px]': 4,
@@ -196,8 +196,8 @@ const ALLOWED: Record<string, Record<string, number>> = {
     'text-lg': 1,
     'text-xs': 1,
     'tracking-[.08em]': 1,
-    'tracking-[.12em]': 7,
-    'uppercase without the caps recipe': 8,
+    'tracking-[.12em]': 6,
+    'uppercase without the caps recipe': 7,
   },
   'src/screens/portfolio/AssetDialogs.tsx': { 'leading-normal': 1, 'text-[13px]': 1, 'text-lg': 1 },
   'src/screens/profile/DeleteAccount.tsx': {

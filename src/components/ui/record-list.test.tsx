@@ -57,7 +57,7 @@ describe('RecordList', () => {
 
   it('holds the anatomy: a title line with the tag, then a 2-column dl', () => {
     for (const record of list().firstElementChild!.children) {
-      expect(record.querySelector('h3')).not.toBeNull();
+      expect(record.querySelector('h2')).not.toBeNull();
       expect(record.querySelector('[data-tag]')).not.toBeNull();
       const dl = record.querySelector('dl')!;
       expect(classes(dl)).toEqual(expect.arrayContaining(['grid', 'grid-cols-2']));

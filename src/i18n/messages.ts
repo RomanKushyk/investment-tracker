@@ -496,7 +496,9 @@ export const en = {
     receivedTotal: 'Received total',
     reinvested: 'Reinvested',
     overview: {
+      figures: 'Key figures',
       assets: 'Assets',
+      payouts: 'Payouts',
       nextPayouts: 'Next payouts',
       rebalanceHint: 'Rebalance hint',
       onTarget: 'Allocation is on target.',
@@ -2185,7 +2187,9 @@ export const uk: Dict = {
     receivedTotal: 'Отримано загалом',
     reinvested: 'Реінвестовано',
     overview: {
+      figures: 'Показники', // ✎
       assets: 'Активи',
+      payouts: 'Виплати', // ✎
       nextPayouts: 'Найближчі виплати',
       rebalanceHint: 'Підказка ребалансу',
       onTarget: 'Розподіл відповідає цілям.',

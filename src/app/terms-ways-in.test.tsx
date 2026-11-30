@@ -92,7 +92,7 @@ async function open(path: string) {
 }
 
 const termsLinks = (root: ParentNode) => [...root.querySelectorAll('a[href="/terms"]')];
-const heading = (root: ParentNode) => root.querySelector('h2')?.textContent;
+const heading = (root: ParentNode) => root.querySelector('h1')?.textContent;
 
 /** Follows a link and reads where it landed. */
 async function follow(link: Element, router: Awaited<ReturnType<typeof open>>['router']) {
@@ -111,7 +111,7 @@ describe('the page', () => {
     const contents = [...page.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href'));
     expect(contents).toEqual(SECTIONS.map((id) => `#${id}`));
     SECTIONS.forEach((id, i) => {
-      const title = page.querySelector(`#${id} h3`);
+      const title = page.querySelector(`#${id} > h2`);
       expect(title, `no section #${id}`).not.toBeNull();
       // Bare in the copy; the page numbers it.
       expect(title!.textContent).toBe(

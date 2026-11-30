@@ -239,21 +239,18 @@ export function DailyQuotes() {
 
   return (
     <>
-      {/* COMPOSED LIKE `/payouts` rather than on a centred measure, on the owner's
-          instruction: a screen that reads as a different product is a worse outcome
-          than a wide row. The side blocks are permanent, the title block is out of the
-          column, the yield teaser is a card — but the MEASURE is `/payouts`'. */}
+      {/* COMPOSED LIKE `/payouts` rather than on a centred measure: a screen that reads as a
+          different product is a worse outcome than a wide row. The side blocks are permanent, the
+          title block is out of the column, the yield teaser is a card, but the measure is `/payouts`'. */}
       <div>
         {/* Above the header row, full composition width; quote-missing is suppressed
             here because the progress pill already says it. */}
         <ReminderStrip place="daily-quotes" />
-        {/* IDENTITY AND PROGRESS ONLY. The date is the CONTEXT every figure below is
-            relative to — change it and every row's baseline and value change — and it
-            read as decoration beside a heading while being the most consequential
-            control on the screen. The progress pill stays because it is a fact about
-            the title's own subject. */}
+        {/* IDENTITY AND PROGRESS ONLY. The date is the context every figure below is relative
+            to, so it is a control of its own, not decoration beside the title; the pill is a
+            fact about the title's own subject. */}
         <div className="mb-1 flex flex-wrap items-center gap-3">
-          <h2 className="text-[26px]">{t.screen.dailyQuotes.title}</h2>
+          <h1 className="text-[26px]">{t.screen.dailyQuotes.title}</h1>
           {progress && (
             <span
               key={progress.filled}
