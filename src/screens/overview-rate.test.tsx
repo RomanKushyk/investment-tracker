@@ -44,8 +44,12 @@ vi.stubGlobal('localStorage', {
 vi.stubGlobal('__APP_VERSION__', '0.0.0');
 // jsdom lays nothing out and answers no media query. Reduced motion is answered yes, so a figure
 // renders at its value: jsdom's frame times trail `performance.now()`, stalling a tween's start.
+// The breakpoint is read on each ask, as `useIsDesktop` keeps one query object for the session.
+let wide = true;
 vi.stubGlobal('matchMedia', (query: string) => ({
-  matches: query.includes('min-width') || query.includes('prefers-reduced-motion: reduce'),
+  get matches() {
+    return query.includes('min-width') ? wide : query.includes('prefers-reduced-motion: reduce');
+  },
   media: query,
   addEventListener() {},
   removeEventListener() {},
@@ -81,6 +85,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  wide = true;
   // The currency is the store's, and outlives the test that set it.
   useSettings.setState(useSettings.getInitialState(), true);
 });
@@ -359,5 +364,25 @@ describe('the header bar of a collapsed rail, in the ₴ view', () => {
       ),
     );
     expect(headerRateLine()!.textContent!.startsWith(`${NONE} · `)).toBe(true);
+  });
+});
+
+// Below md the bar carries the capital alone, in whole ₴, its caption spoken and not shown
+// (mobile-bar-and-sheet.md § Implementation amendment: the dissolved bar).
+describe('the 360 bar, in the ₴ view', () => {
+  it('carries the whole-₴ capital alone: no change, no dollar total, no rate', async () => {
+    wide = false;
+    api.fx = { rate: 40, date: TODAY };
+    await open('UAH');
+
+    const header = document.querySelector('header')!;
+    await waitFor(() =>
+      expect(header.querySelector('.text-display-header')?.textContent).toBe(f.moneyWhole(o.total)),
+    );
+    expect(header.textContent).toBe(
+      `quirenote${uk.sidebar.totalCapital}: ${f.moneyWhole(o.total)}`,
+    );
+    expect(header.querySelector('.sr-only')?.textContent).toBe(`${uk.sidebar.totalCapital}: `);
+    expect(within(header).queryByRole('link')).toBeNull();
   });
 });

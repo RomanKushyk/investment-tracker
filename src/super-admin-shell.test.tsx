@@ -212,12 +212,11 @@ describe('the super-admin shell, once GET /me answers super_admin', () => {
   });
 
   // mobile-bar-and-sheet.md § Signed: the dock holds the role's two screens, so the sheet holds
-  // neither them nor a portfolio group; the header bar names the role.
+  // neither them nor a portfolio group; the header bar names the role after the lockup.
   it('names the role in the header bar below md, docks its two screens, and the sheet holds neither', async () => {
     wide = false;
     const page = mount('/admin/archive');
-    await waitFor(() => expect(page.header()).toContain(SUPER_ADMIN));
-    expect(page.header()).not.toContain(uk.sidebar.totalCapital);
+    await waitFor(() => expect(page.header()).toBe(`quirenote${SUPER_ADMIN}`));
     await waitFor(() => expect(page.dock()).toEqual([ARCHIVE, uk.nav.users, uk.nav.more]));
     fireEvent.click(document.getElementById('app-nav-trigger')!);
     await waitFor(() => expect(page.sheet()).toContain(uk.nav.settings));
@@ -365,7 +364,7 @@ describe('while GET /me is out, and after it fails', () => {
   });
 
   // open-values-shell-controls.md § Signed, E1: the user's dock from the first paint, «Ще» in its slot.
-  it("draws a user's dock of placeholders and «Ще» below md, and an empty header bar", async () => {
+  it("draws a user's dock of placeholders and «Ще» below md, and a header bar of the lockup alone", async () => {
     api.role = 'super_admin';
     wide = false;
     hold('/me');
@@ -375,8 +374,7 @@ describe('while GET /me is out, and after it fails', () => {
     expect(page.dock()).toEqual([uk.nav.more]);
     expect(document.querySelectorAll('[data-placeholder]')).toHaveLength(4);
     expect(document.getElementById('app-nav-trigger')).not.toBeNull();
-    expect(page.header()).not.toContain(SUPER_ADMIN);
-    expect(page.header()).not.toContain(uk.sidebar.totalCapital);
+    expect(page.header()).toBe('quirenote');
   });
 
   it('fails every route with the shell kept when GET /me fails', async () => {

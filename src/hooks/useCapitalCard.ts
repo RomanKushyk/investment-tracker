@@ -8,13 +8,13 @@ import { useTweenedNumber } from './useTweenedNumber';
 
 /**
  * The one capital figure, with TWO renderers — the sidebar's Total
- * capital card and the mobile header bar. It lives here rather
+ * capital card and the header bar. It lives here rather
  * than in either of them precisely so there is never a second derivation: both
  * read the view's capital, through this, and a change to the number is a change to one
  * function.
  *
  * Returns the PARTS, not a sentence. The sidebar joins
- * them with a middot on one line; the header stacks them, paints the percentage
+ * them with a middot on one line; the collapsed header at md stacks them, paints the percentage
  * by sign on a light surface, and drops the counter-currency to `muted`. A
  * pre-joined string would have forced one of the two to take the other's layout.
  *

@@ -67,6 +67,20 @@ vi.mock('../hooks/useReminders', () => ({ useReminderToast: () => {} }));
 vi.mock('../components/loading/LoadingStatus', () => ({ LoadingStatus: () => null }));
 vi.mock('./SidebarRail', () => ({ SidebarRail: () => null }));
 vi.mock('./AppHeader', () => ({ AppHeader: () => null }));
+// The header's figure, which the real `AppHeader` below reads: whole ₴ with the unit apart (K2).
+vi.mock('../hooks/useCapitalCard', () => ({
+  useCapitalCard: () => ({
+    value: '149 016 ₴',
+    parts: [
+      { type: 'figure', value: '149 016' },
+      { type: 'literal', value: ' ' },
+      { type: 'currency', value: '₴' },
+    ],
+    pct: '+3,08 %',
+    counter: '3 589,03 $',
+    net: 3.08,
+  }),
+}));
 // The real dock, whose «Ще» is the sheet's trigger, and the two shells' account controls, each a
 // «Вийти» of `useSignOut`'s.
 vi.mock('./Sidebar', async (original) => {
@@ -96,6 +110,8 @@ vi.mock('./Sidebar', async (original) => {
 
 const { Layout } = await import('./Layout');
 const { NAV_TRIGGER_ID } = await import('./nav-ids');
+// The real header, which `Layout` above mounts as a stub.
+const { AppHeader } = await vi.importActual<typeof import('./AppHeader')>('./AppHeader');
 const here = dirname(fileURLToPath(import.meta.url));
 
 const navigation = () => (globalThis as unknown as { navigation: EventTarget }).navigation;
@@ -625,6 +641,60 @@ describe('the dock', () => {
     expect(dock()).not.toBeNull();
     await cross(true);
     expect(dock()).toBeNull();
+  });
+});
+
+// The 360 bar (mobile-bar-and-sheet.md § Implementation amendment: the dissolved bar): wave 24's
+// lockup on the left, drawn by the shared `Mark` (mark.test.ts holds it the logo's one drawing),
+// and the role's side on the right. At md the collapsed header beside the rail carries no lockup.
+describe('the 360 bar', () => {
+  const bar = (desktop: boolean) => {
+    render(<AppHeader desktop={desktop} />);
+    return document.querySelector('header')!;
+  };
+  const plate = (header: Element) =>
+    [...header.querySelectorAll('span[aria-hidden="true"]')].find((s) => s.querySelector('svg'));
+  const wordmark = (header: Element) =>
+    [...header.querySelectorAll('span')].find((s) => s.textContent === 'quirenote');
+
+  it.each([['user'], ['super_admin'], [undefined]] as const)(
+    'draws the 28 plate and «quirenote» in 15 / 600 for %s',
+    (role) => {
+      who.role = role;
+      const header = bar(false);
+      const mark = plate(header);
+      expect(mark, 'no plate').toBeDefined();
+      expect(mark!.className.split(/\s+/)).toEqual(
+        expect.arrayContaining(['size-[28px]', 'rounded-[7px]', 'bg-logo-outline']),
+      );
+      expect(wordmark(header)?.className.split(/\s+/)).toEqual(
+        expect.arrayContaining(['font-display', 'text-sub', 'text-ink']),
+      );
+    },
+  );
+
+  it("carries a user's capital alone, named for a screen reader", () => {
+    who.role = 'user';
+    const header = bar(false);
+    expect(header.textContent).toBe('quirenoteЗагальний капітал: 149 016 ₴');
+    expect(header.querySelector('.sr-only')?.textContent).toBe('Загальний капітал: ');
+    expect(header.querySelector('.text-display-header')).not.toBeNull();
+  });
+
+  it("carries the super-admin's shield and role, and nothing while the role is unknown", () => {
+    who.role = 'super_admin';
+    expect(bar(false).textContent).toBe('quirenoteСуперадміністратор');
+    cleanup();
+    who.role = undefined;
+    expect(bar(false).textContent).toBe('quirenote');
+  });
+
+  it('draws no lockup in the collapsed header at md, where the rail holds the plate', () => {
+    who.role = 'super_admin';
+    const header = bar(true);
+    expect(plate(header)).toBeUndefined();
+    expect(wordmark(header)).toBeUndefined();
+    expect(header.textContent).toBe('Суперадміністратор');
   });
 });
 

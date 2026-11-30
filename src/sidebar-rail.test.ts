@@ -455,8 +455,9 @@ describe('the glass band is gone', () => {
 });
 
 // J2 (rail-and-account-foot.md § Wave 29): at md and up, while collapsed, the header is dissolved
-// into the page, a 56 row 8 from the top that scrolls with the content. Below md the 360 bar holds.
-describe('the collapsed header is dissolved into the page', () => {
+// into the page, a 56 row 8 from the top that scrolls with the content. The 360 bar takes the same
+// form (mobile-bar-and-sheet.md § Implementation amendment: the dissolved bar).
+describe('the header is dissolved into the page', () => {
   const header = () => {
     const at = HEADER.indexOf('<header');
     expect(at, 'the header is gone').toBeGreaterThan(-1);
@@ -466,14 +467,21 @@ describe('the collapsed header is dissolved into the page', () => {
     return classes!.split(' ');
   };
 
-  it('has no fill, no edge and no stickiness at md', () => {
-    for (const term of ['md:static', 'md:border-b-0', 'md:bg-transparent']) {
-      expect(header(), `the header is not ${term}`).toContain(term);
+  // At every width, so no `md:` override is needed and none is left behind.
+  it('has no fill, no edge and no stickiness at any width', () => {
+    // Every variant off (`md:`, `max-md:`, …), so a fill or a pin behind any of them still shows.
+    const bare = header().map((c) => c.replace(/^(?:[\w-]+:)+/, ''));
+    for (const [what, term] of [
+      ['sticky', /^(?:sticky|fixed|top-)/],
+      ['edged', /^border/],
+      ['filled', /^bg-/],
+      ['glass', /^glass/],
+    ] as const) {
+      expect(
+        bare.filter((c) => term.test(c)),
+        `the header is ${what}`,
+      ).toEqual([]);
     }
-    expect(
-      header().filter((c) => c.startsWith('md:glass')),
-      'the header wears a glass',
-    ).toEqual([]);
   });
 
   it("stands 8 from the top, the card's offset, in place of its own safe-area padding", () => {
@@ -493,17 +501,12 @@ describe('the collapsed header is dissolved into the page', () => {
     expect(row).toBe(36);
   });
 
-  it('keeps its arrival, and the 360 bar below md', () => {
+  it('keeps its arrival at md, and below md stands under the top safe area', () => {
     for (const term of [
       'md:duration-220',
       'md:ease-soft',
       'md:fade-in',
       'md:slide-in-from-top-1',
-      'sticky',
-      'top-0',
-      'border-b',
-      'border-hairline',
-      'bg-page',
       'pt-[env(safe-area-inset-top)]',
     ]) {
       expect(header(), `the header lost ${term}`).toContain(term);

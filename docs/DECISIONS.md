@@ -796,7 +796,9 @@ morphs between the two: its inset, width, height and radius ride the shell's one
 the contents cross-fade inside it. It is one surface: no band in it, a hairline says where the
 account begins. Collapsed, the header beside the rail is dissolved into the page, no fill, no edge,
 not sticky, a row 8 from the top whose centre line is the plate's. It carries the figure and the
-dated NBU rate, which a 64px shell cannot hold, and for the super-admin the role. 44 × 44
+dated NBU rate, which a 64px shell cannot hold, and for the super-admin the role. Below md the
+bar takes the same form, scrolling away with the page: the lockup, then the capital alone or the
+role. 44 × 44
 is HIT AREA, never geometry: a transparent centred overlay grows the pressable region and leaves
 every radius where the shape system put it. The sidebar's rows and the rail's items, its menu
 included, are drawn 44 because the signed design draws them so, at their own r12: a geometry, not a

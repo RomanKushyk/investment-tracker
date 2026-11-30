@@ -302,8 +302,10 @@ describe('the count is solid accent', () => {
 });
 
 // J2 (rail-and-account-foot.md § Wave 29, and § Wave 30): the collapsed header has no surface and
-// scrolls with the page, so its planes are the bare page and each glow peak, never a card.
-describe('the collapsed header reads on the bare page', () => {
+// scrolls with the page, so its planes are the bare page and each glow peak, never a card. The 360
+// bar is the same form (mobile-bar-and-sheet.md § Implementation amendment: the dissolved bar). Its
+// plate is a logotype, which 1.4.11 exempts; the «q» reads on the plate, not on the page.
+describe('the collapsed header and the 360 bar read on the bare page', () => {
   const least = (theme: (typeof THEMES)[number], ink: string) =>
     Math.min(...barePlanes(CSS, theme).map((plane) => ratio(ink, plane)));
 
@@ -311,8 +313,8 @@ describe('the collapsed header reads on the bare page', () => {
     THEMES.flatMap((theme) =>
       (
         [
-          ['ink', 'the figure and the role'],
-          ['muted', 'the label and the rate line'],
+          ['ink', 'the wordmark, the figure and the role'],
+          ['muted', "the label, the rate line and the figure's ₴"],
           ['pos', 'a gain'],
           ['neg', 'a loss'],
         ] as const

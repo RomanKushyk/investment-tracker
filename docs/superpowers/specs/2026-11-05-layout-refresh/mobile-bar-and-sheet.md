@@ -66,6 +66,7 @@ The top bar: scrolling down sends it away; scrolling up brings the glass bar bac
 - **Motion.** The sheet comes in by `translateY(calc(100% + 12px))` → 0 over 260 ms and leaves over 220 ms, both on `ease-soft`. The scrim fades over 220 ms. These are the drawer's own tokens (`--animate-drawer-in/out`). Under `prefers-reduced-motion` the app's global kill-switch applies (DECISIONS, *Interaction rules*), so the sheet and scrim appear and leave in one frame. That corrects the brief, which said "opacity only".
 - **Top bar (B2 + B3).** Sticky, 56 px plus the top safe area, square, with a hairline bottom, in the wave-4 glass. It holds the mark and «quirenote»; its right side follows the role.
   - *Overturned by wave 24: the mark is a 28 plate at r7 with the «q» at 15 ([brand.md](brand.md#signed)).*
+  - *Overturned by the owner on #721: the bar is dissolved into the page as wave 29's J2, with no glass, no edge, no stickiness and no scroll-hide ([Implementation amendment](#implementation-amendment-the-dissolved-bar-722)).*
   - Past its own height, scrolling down slides it to `translateY(-100%)` (220 ms); any scroll up brings it back (260 ms), on `ease-soft`.
   - It always shows within the first 56 px of scroll and while focus is inside it (WCAG 2.4.11). It appears instantly under reduced motion.
   - Right side: the capital for a user; shield + «Суперадміністратор» for the super-admin; nothing while the role is unknown or signed out.
@@ -120,3 +121,13 @@ Two values the owner ruled on once the build measured them, and two the build fo
 - **The radius.** The rows the sheet reuses are the sidebar's, drawn at r12 (shell.md § Signed, G1), so the sheet is r20: the rows plus its 8 padding.
 - **The pitch, as the user's frame draws it.** Below md the groups stand on a 44 pitch, with no rule between them and no gap between rows, and the foot starts 8 under the last row: the segments' `TAP_44` reach. At 360 × 740 the body then fits whole.
 - **The cap, with insets.** The sheet's top never rises above 68: `max-height: calc(100dvh − 68px − its bottom offset)`, which is the signed `100dvh − 80px` where the bottom safe area is 0, and keeps the head clear of a notch where it is not, as the M2 sheet holds it ([forms-and-dialogs.md](forms-and-dialogs.md#settled-in-implementation-715)).
+
+## Implementation amendment: the dissolved bar (#722)
+
+The owner's ruling on #721, "use same disolved header", and two answers given in #722's question round.
+
+- **The form.** The bar takes the collapsed header's form, wave 29's J2 ([rail-and-account-foot.md](rail-and-account-foot.md#wave-29-the-floating-rail)): no fill, no edge and no stickiness, a 56 px row under the top safe area on the page's 12 gutter, scrolling away with the content. A bar that scrolls away has nothing to hide, so B3's scroll-hide goes with B2's glass. The dock's own hide is #804's.
+- **What holds.** Wave 24's lockup on the left (the 28 plate at r7, «quirenote» 15 / 600, 10 apart), and the right side by role: the capital for a user, the shield and «Суперадміністратор» for the super-admin, nothing while the role is unknown or signed out.
+- **The capital.** The figure alone, its caption, change and dollar total gone as `renders/w5f-bar-up-dark.jpeg` draws its right side, in whole ₴ at the collapsed header's display size, 18 / 600 with K2's ₴ ([open-values-charts-type.md](open-values-charts-type.md#signed)). Material 3's small app bar sets its title in Title Large (22 / 28) and iOS's Headline is 17 / 22 Semibold: a bar's lead text stands above body size.
+- **Its name.** A screen reader hears «Загальний капітал: » before the figure, unseen, as the sidebar's capital line does (W3C technique C7; WebAIM, *Invisible content*).
+- **Contrast.** With no fill, the bar's text stands on the bare page and the glow, as the collapsed header's does: `ink`, `muted` and wave 30's `pos` and `neg` clear 4.5 : 1 there, and the shield 3 : 1. `sidebar-plane.test.ts` pins the reading.
