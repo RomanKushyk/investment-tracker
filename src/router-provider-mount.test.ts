@@ -21,6 +21,7 @@ const MOUNTS = [
   'src/app/privacy-ways-in.test.tsx',
   'src/app/profile-ways-in.test.tsx',
   'src/app/session-gate.test.tsx',
+  'src/app/sheet-drag.test.tsx',
   'src/app/terms-step.test.tsx',
   'src/app/terms-ways-in.test.tsx',
   'src/hooks/useSignOut.test.tsx',

@@ -12,6 +12,7 @@ import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { Dock } from './Dock';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
+import { useSheetDrag } from './sheet-drag';
 import { MoreSheet, Sidebar } from './Sidebar';
 import { SidebarRail } from './SidebarRail';
 import { useSettings } from '../state/settings';
@@ -162,6 +163,9 @@ export function Layout() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // The sheet's drag down closes it through the same close as the X, marker and all.
+  const drag = useSheetDrag(() => toggleSheet(false));
+
   const showHeader = !desktop || collapsed;
 
   return (
@@ -197,7 +201,7 @@ export function Layout() {
         </div>
       </div>
       {!desktop && <Dock />}
-      {!desktop && <MoreSheet />}
+      {!desktop && <MoreSheet drag={drag} />}
     </RadixDialog.Root>
   );
 }

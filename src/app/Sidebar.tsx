@@ -42,6 +42,7 @@ import { Scroller } from '../components/ui/Scroller';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { TAP_44 } from '../components/ui/tap-target';
 import { keepOpenForToasts } from '../components/ui/toaster-press';
+import type { SheetDrag } from './sheet-drag';
 
 // Route -> dictionary KEY: the key is language-independent, so the list stays a
 // constant and the compiler checks it against the dictionary.
@@ -779,22 +780,27 @@ export const MORE_SHEET =
 /**
  * The MOBILE shell's sheet, opened by the dock's «Ще». The box is a Radix `Dialog` by deliberate
  * reuse: it supplies the focus trap, Escape, focus return to «Ще», the `aria-hidden` background
- * and the scroll lock, and writing those by hand is a second untested copy. The grabber draws the
- * sheet's kind and does nothing; the close control is the X.
+ * and the scroll lock, and writing those by hand is a second untested copy. A drag down closes it,
+ * from the head or from the body at its top; the X is its single-pointer twin (WCAG 2.5.7).
  */
-export function MoreSheet() {
+export function MoreSheet({ drag: { sheet, scrim } }: { drag: SheetDrag }) {
   const t = useT();
   return (
     <RadixDialog.Portal>
-      <RadixDialog.Overlay className="fixed inset-0 z-40 bg-scrim data-[state=closed]:animate-out data-[state=closed]:duration-220 data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:duration-220 data-[state=open]:fade-in" />
+      <RadixDialog.Overlay
+        ref={scrim}
+        className="fixed inset-0 z-40 bg-scrim data-[state=closed]:animate-out data-[state=closed]:duration-220 data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:duration-220 data-[state=open]:fade-in"
+      />
       {/* One step under the app's dialogs: the sheet is chrome, a dialog a question. */}
       <RadixDialog.Content
+        {...sheet}
         ref={publishBand}
         aria-describedby={undefined}
         onInteractOutside={keepOpenForToasts}
         className={MORE_SHEET}
       >
-        <div className="relative flex h-11 items-center pl-3">
+        {/* The head is all handle: no pan or text selection takes a drag from it. */}
+        <div className="relative flex h-11 touch-none items-center pl-3 select-none">
           <span
             aria-hidden
             className="absolute top-0.5 left-1/2 h-1 w-8 -translate-x-1/2 rounded-[1px] bg-field-border"

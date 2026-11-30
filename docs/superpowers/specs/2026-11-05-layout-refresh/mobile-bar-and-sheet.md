@@ -50,6 +50,7 @@ The top bar: scrolling down sends it away; scrolling up brings the glass bar bac
   - *Overturned by the owner on #721: the sheet takes the dialogs' fill, `card` 90 % light and 92 % dark ([Implementation amendment](#implementation-amendment-the-sheet-over-the-scrim-721)).*
 - **Head (44 px).**
   - A grabber, 32 × 4 r1 in `field-border`, decorative. A drag down may close the sheet; the close X is its single-pointer twin (WCAG 2.5.7).
+    - *Amended on #805: a drag down closes the sheet by vaul's release rule ([Implementation amendment](#implementation-amendment-the-drag-805)).*
   - The title «Ще» in Manrope 16/600.
     - *Overturned by wave 18: 16 px maps to the sub role, 15 / 20 ([type.md](type.md#signed)).*
   - The close X, 18 px in a 40 box with a `TAP_44` hit area.
@@ -141,3 +142,13 @@ The owner's ruling on #721, "hide the dock on scroll down and show on scroll up"
 - **What holds it.** It always shows within the first 60 of scroll and at the end of the page, and a route change brings it back, since a new screen may open without scrolling; Android apps call Material's `slideUp()` on a destination change for the same reason. Keyboard focus inside it holds it and brings a hidden dock back with no slide, so the ring paints on a placed dock (WCAG 2.4.11, "when an item gets keyboard focus, it is at least partially visible"). That includes a key pressed on a tapped tab, which makes its focus visible with no focus event. The focus a tap leaves on a tab does not hold it: Selectors 4 indicates no focus after a touchscreen interaction, and Material's hiding bar clears its focus as it goes.
 - **Still reachable.** Away, the dock stays in the tab order and the accessibility tree, so a keyboard reaches it with Tab and a screen reader by its landmark. Material turns the hide off under TalkBack; the web cannot detect a screen reader, and a reader's swipe may move no focus, so its cursor can rest on the dock while it is away.
 - **The property.** The hide moves the dock's `translate`, not its `transform`, which the rise's keyframes hold. Under reduced motion it leaves and returns in one frame.
+
+## Implementation amendment: the drag (#805)
+
+The owner's "hide md menu on swipe" on #805, and the release rule this wave left open (*Not drawn*: a drag gesture's thresholds).
+
+- **The rule.** Released past a quarter of the sheet's height, or faster than 0.4 px/ms over the whole drag, the sheet closes; otherwise it springs back. These are vaul's `CLOSE_THRESHOLD` and `VELOCITY_THRESHOLD` (`vaul@1.1.2/dist/index.mjs`), the drawer shadcn/ui builds on Radix Dialog. Material's modal bottom sheet, this sheet's model, is dismissed by a drag down and names no number.
+- **Where a drag starts.** On the head, or on the body while its `Scroller` is at its top. A press inside a scrolled body, on a `select` or over selected text scrolls or selects instead, as vaul's does, and a press on a `Scroller`'s bar or thumb scrolls the body. Where the press lands decides, not where the pointer has wandered by the slop. A press becomes a drag past 10 px for a finger and 2 for anything else, and only downward. Only the pointer that pressed drags: a second finger moves nothing and decides nothing. The sheet follows the pointer and never rises above rest, since it has no detents (*Settled by research*).
+- **What it moves.** The drag moves the sheet's `translate`, not its `transform`, which the rise and the leave hold, and the scrim's opacity falls with the distance. A close is the X's close, history marker and focus return included, and its leave runs on from where the finger let go. The spring back takes the rise's 260 ms on `ease-soft`. Under reduced motion the sheet still follows the finger, and the close and the spring back land in one frame through the global kill-switch.
+- **Taps.** A drag that moved the sheet fires no click on the control it started on: a mouse sends one where it is released, and Chrome sends one after a touch drag inside its tap slop, which is wider than the drag's. Only the click that comes with the release is swallowed. A press that never moved the sheet keeps its click, and a keyboard click is never swallowed. A link's native drag is not started, so a mouse can drag from a row.
+- **The twin.** The X stays the single-pointer way to close (WCAG 2.2, 2.5.7).

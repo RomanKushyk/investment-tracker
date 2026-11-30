@@ -98,9 +98,11 @@ vi.mock('./Sidebar', async (original) => {
   return {
     ...(await original<typeof import('./Sidebar')>()),
     Sidebar: () => <Account shell="panel" />,
-    MoreSheet: () => (
+    // The drag Layout hands the sheet, on its box and its scrim as the real one wears it.
+    MoreSheet: ({ drag }: Partial<Parameters<typeof import('./Sidebar').MoreSheet>[0]>) => (
       <Dialog.Portal>
-        <Dialog.Content aria-describedby={undefined}>
+        <Dialog.Overlay ref={drag?.scrim} />
+        <Dialog.Content aria-describedby={undefined} {...drag?.sheet}>
           <Dialog.Title>nav</Dialog.Title>
           <Account shell="sheet" />
         </Dialog.Content>
@@ -200,6 +202,33 @@ describe("the sheet's history", () => {
     await settle();
     expect(back).toHaveBeenCalledTimes(1);
     expect(marked(), 'the close left the marker current').toBe(false);
+  });
+
+  // A drag down is the X's close: one Back spent on the marker, the route and the closed sheet kept.
+  it('spends the marker on a drag-close as on the X', async () => {
+    mount();
+    await openSheet();
+    const sheet = screen.getByRole('dialog');
+    vi.spyOn(sheet, 'getBoundingClientRect').mockReturnValue({ height: 400 } as DOMRect);
+    (sheet as Partial<HTMLElement>).setPointerCapture = () => {};
+    const at = (clientY: number) => ({
+      clientY,
+      pointerId: 1,
+      pointerType: 'touch',
+      isPrimary: true,
+      buttons: 1,
+    });
+    await act(() => {
+      fireEvent.pointerDown(sheet, at(100));
+      fireEvent.pointerMove(sheet, at(160));
+      fireEvent.pointerMove(sheet, at(260));
+      fireEvent.pointerUp(sheet, at(260));
+    });
+    await settle();
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(marked(), 'the drag-close left the marker current').toBe(false);
+    expect(location.pathname, 'the drag-close left the route').toBe('/allocation');
+    expect(screen.queryByRole('dialog'), 'the Back reopened the sheet').toBeNull();
   });
 
   it('spends the marker when crossing 768 with the sheet open', async () => {
