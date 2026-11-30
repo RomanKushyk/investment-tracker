@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { __unstable__loadDesignSystem } from '@tailwindcss/node';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -641,6 +642,139 @@ describe('the dock', () => {
     expect(dock()).not.toBeNull();
     await cross(true);
     expect(dock()).toBeNull();
+  });
+});
+
+// mobile-bar-and-sheet.md § Implementation amendment: the dock on scroll (#804), wave 5's B3 turned
+// to the bottom edge.
+describe('the dock on scroll', () => {
+  const innerHeight = window.innerHeight;
+  const away = () => dock()!.parentElement!.hasAttribute('data-away');
+  const scrollTo = (y: number) =>
+    act(() => {
+      Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+      dispatchEvent(new Event('scroll'));
+    });
+  const tab = () => screen.getByRole('link', { name: 'Розподіл' });
+
+  beforeEach(() => {
+    Object.defineProperty(window, 'innerHeight', { value: 740, configurable: true });
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      value: 3000,
+      configurable: true,
+    });
+  });
+  afterEach(() => {
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: innerHeight, configurable: true });
+    delete (document.documentElement as { scrollHeight?: number }).scrollHeight;
+  });
+
+  it('leaves on a scroll down past 60 and returns on any scroll up', async () => {
+    mount();
+    await scrollTo(40);
+    await scrollTo(400);
+    expect(away(), 'still shown after scrolling down past 60').toBe(true);
+    await scrollTo(399);
+    expect(away(), 'still away after a scroll up').toBe(false);
+  });
+
+  it('stays within the first 60 px and at the end of the page', async () => {
+    mount();
+    await scrollTo(30);
+    await scrollTo(60);
+    expect(away(), 'away within the first 60').toBe(false);
+    await scrollTo(1000);
+    expect(away()).toBe(true);
+    await scrollTo(3000 - 740);
+    expect(away(), 'away at the end of the page').toBe(false);
+    await scrollTo(1000);
+    // A fractional scroll position at a DPR above 1 stops short of the whole-pixel height.
+    await scrollTo(3000 - 740 - 0.5);
+    expect(away(), 'away half a pixel short of the end').toBe(false);
+  });
+
+  it('returns on a route change, which may fire no scroll', async () => {
+    const router = mount();
+    await scrollTo(1000);
+    expect(away()).toBe(true);
+    await act(() => router.navigate('/yield'));
+    expect(away(), 'a new screen opened with the dock away').toBe(false);
+  });
+
+  it('returns when keyboard focus lands in it, and holds while it stays', async () => {
+    mount();
+    await scrollTo(1000);
+    expect(away()).toBe(true);
+    await act(() => {
+      fireEvent.keyDown(document.body, { key: 'Tab' });
+      tab().focus();
+    });
+    expect(tab().matches(':focus-visible'), 'the probe is not keyboard focus').toBe(true);
+    expect(away(), 'a Tab into the hidden dock left it away').toBe(false);
+    await scrollTo(1400);
+    expect(away(), 'left with keyboard focus inside').toBe(false);
+  });
+
+  // A tap focuses the tab in Chrome and the focus outlives the route change; it must not pin the dock.
+  it('leaves with a tapped tab focused', async () => {
+    mount();
+    await act(() => {
+      fireEvent.mouseDown(tab());
+      tab().focus();
+    });
+    expect(tab().matches(':focus-visible'), 'the probe is keyboard focus').toBe(false);
+    await scrollTo(1000);
+    expect(away(), 'a tapped tab pinned the dock').toBe(true);
+  });
+
+  // In Chrome a key on a tapped tab makes its focus visible with no focus event, which jsdom does not
+  // model; so the compiled stylesheet keeps a dock holding keyboard focus on screen, at once.
+  it('moves away only while no keyboard focus is inside', async () => {
+    mount();
+    const css = stripCss(readFileSync(join(here, '../index.css'), 'utf8'), 'index.css');
+    const ds = await __unstable__loadDesignSystem(css, { base: join(here, '..') });
+    const rules = ds
+      .candidatesToCss(dock()!.parentElement!.className.split(/\s+/))
+      .filter((rule): rule is string => rule !== null);
+    const moves = rules.filter((rule) => /(^|[\s;{])translate\s*:/.test(rule));
+    expect(moves).toHaveLength(1);
+    expect(moves[0]).toContain('[data-away]:not(:has(:is(:focus-visible)))');
+    const still = rules.filter((rule) => /transition-property\s*:\s*none/.test(rule));
+    expect(still).toHaveLength(1);
+    expect(still[0]).toContain(':has(:is(:focus-visible))');
+  });
+
+  it('comes back when a key turns a tapped tab into keyboard focus', async () => {
+    mount();
+    await act(() => {
+      fireEvent.mouseDown(tab());
+      tab().focus();
+    });
+    await scrollTo(1000);
+    expect(away()).toBe(true);
+    // Chrome's flip of the tapped tab to `:focus-visible`, which jsdom does not make.
+    const nav = dock()!;
+    const query = nav.querySelector.bind(nav);
+    vi.spyOn(nav, 'querySelector').mockImplementation((selector: string) =>
+      selector === ':focus-visible' ? tab() : query(selector),
+    );
+    await act(() => void fireEvent.keyUp(tab(), { key: 'ArrowDown' }));
+    expect(away(), 'still away once the key made the focus visible').toBe(false);
+  });
+
+  it('stays in the tab order and the accessibility tree while away', async () => {
+    mount();
+    await scrollTo(1000);
+    expect(away()).toBe(true);
+    const nav = dock()!;
+    for (const el of [nav, nav.parentElement!]) {
+      expect(el.hasAttribute('aria-hidden')).toBe(false);
+      expect(el.hasAttribute('inert')).toBe(false);
+    }
+    for (const control of nav.querySelectorAll('a, button')) {
+      expect(control.getAttribute('tabindex')).not.toBe('-1');
+    }
   });
 });
 

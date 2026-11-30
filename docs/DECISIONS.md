@@ -790,7 +790,11 @@ and the bottom at r18, holds the role's screens and «Ще», and «Ще» opens
 of the sidebar's composition: a Radix `Dialog`, so the focus trap, Escape, scroll lock and focus
 return to «Ще» are the library's. A route the sheet holds marks «Ще» by its look and its name, the
 page's own link in the sheet carrying `aria-current`. A focused control scrolls clear of the dock,
-whose height, inset and the ring's reach pad the root's scroll. At and above it the sidebar is one floating glass card, a panel or a 64px icon rail, and the choice persists. The panel
+whose height, inset and the ring's reach pad the root's scroll. The dock leaves on a scroll down
+and returns on any scroll up or a route change, as Material's bottom bar does; it holds at the top,
+at the page's end and while keyboard focus is inside it, and stays in the tab order and the
+accessibility tree while away, so a Tab or a screen reader reaches it without scrolling.
+At and above it the sidebar is one floating glass card, a panel or a 64px icon rail, and the choice persists. The panel
 stands 16 from the top, the left and the bottom at r26, the rail 8 from them at r22, and the card
 morphs between the two: its inset, width, height and radius ride the shell's one width tween, and
 the contents cross-fade inside it. It is one surface: no band in it, a hairline says where the
@@ -2952,7 +2956,9 @@ was not slowed passes.
 
 ## Interaction rules
 **Decision.** Every interaction animates, soft and fluid; every pressable takes a small active
-scale, and `prefers-reduced-motion: reduce` is a global kill-switch. A click target never moves
+scale, and `prefers-reduced-motion: reduce` is a global kill-switch. One exception: keyboard focus
+landing in the hidden dock places it at once, so the ring never paints on a moving bar
+(WCAG 2.4.11). A click target never moves
 under a hovering pointer. Reminders derive their ids and write nothing, so a dismissal expires when
 its occurrence stops being produced. A banner's close hides that banner; a coupon is settled by a
 Skip on its card or a recorded payout, and with coupon suggestions on, a closed banner's card still

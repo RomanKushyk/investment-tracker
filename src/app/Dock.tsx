@@ -1,5 +1,6 @@
 import { Archive, Ellipsis, type LucideIcon, Users } from 'lucide-react';
 import { Dialog as RadixDialog } from 'radix-ui';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import { matchPath, NavLink, useLocation } from 'react-router';
 
 import { useSessionStatus, useSessionUnanswered } from '../auth/app';
@@ -84,6 +85,48 @@ function TabFace({
   );
 }
 
+// The dock's own height: the scroll it must pass before leaving, and the top it always shows in.
+const HOLD = 60;
+
+/**
+ * Away on a scroll down past `HOLD`; back on any scroll up, within `HOLD`, at the page's end, and when
+ * keyboard focus lands in it, which also holds it (WCAG 2.4.11). A tapped tab's focus holds nothing.
+ */
+function useScrolledAway(nav: RefObject<HTMLElement | null>, pathname: string) {
+  const [away, setAway] = useState(false);
+  // A new screen opens with its navigation, whether or not the route change scrolls.
+  const [route, setRoute] = useState(pathname);
+  if (route !== pathname) {
+    setRoute(pathname);
+    setAway(false);
+  }
+  useEffect(() => {
+    const el = nav.current;
+    let last = window.scrollY;
+    const visible = () => el?.querySelector(':focus-visible') != null;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const end = y + window.innerHeight >= document.documentElement.scrollHeight - 1;
+      if (y <= HOLD || end || y < last) setAway(false);
+      else if (y > last && !visible()) setAway(true);
+      last = y;
+    };
+    const onFocus = () => {
+      if (visible()) setAway(false);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    el?.addEventListener('focusin', onFocus);
+    // A key on a tapped tab makes its focus visible with no focus event.
+    el?.addEventListener('keyup', onFocus);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      el?.removeEventListener('focusin', onFocus);
+      el?.removeEventListener('keyup', onFocus);
+    };
+  }, [nav, pathname]);
+  return away;
+}
+
 /** A tab's place while the role is unknown: a 20 block and a 36 × 8 bar in `ink` 7 %. */
 function Placeholder() {
   return (
@@ -112,10 +155,18 @@ export function Dock() {
   const holds = sheetRoutes(role === 'pending' ? 'none' : role).some(
     (to) => matchPath({ path: to, end: to === '/' }, pathname) !== null,
   );
+  const nav = useRef<HTMLElement>(null);
+  const away = useScrolledAway(nav, pathname);
 
+  // `translate`, not `transform`: the rise's keyframes hold `transform` with `both`. Keyboard focus
+  // inside places it with no slide, even a key on a tapped tab that fires no focus event.
   return (
-    <div className="pointer-events-none fixed right-[max(12px,env(safe-area-inset-right))] bottom-(--sheet-bottom) left-[max(12px,env(safe-area-inset-left))] z-30 flex animate-sheet-in justify-center [--sheet-bottom:calc(12px+env(safe-area-inset-bottom))]">
+    <div
+      data-away={away || undefined}
+      className="pointer-events-none fixed right-[max(12px,env(safe-area-inset-right))] bottom-(--sheet-bottom) left-[max(12px,env(safe-area-inset-left))] z-30 flex animate-sheet-in justify-center transition-[translate] duration-[260ms] ease-soft [--sheet-bottom:calc(12px+env(safe-area-inset-bottom))] has-[:focus-visible]:transition-none data-away:duration-[220ms] data-away:not-has-[:focus-visible]:translate-y-[calc(100%+var(--sheet-bottom))]"
+    >
       <nav
+        ref={nav}
         data-dock
         aria-label={t.nav.navigation}
         className={`pointer-events-auto grid auto-cols-fr grid-flow-col gap-0.5 rounded-[18px] glass p-1.5 text-ink transition-[width] duration-[260ms] ease-soft [interpolate-size:allow-keywords] ${wide ? 'w-full' : 'w-fit'}`}

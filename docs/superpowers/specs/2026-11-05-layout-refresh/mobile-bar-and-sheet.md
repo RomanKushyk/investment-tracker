@@ -71,6 +71,7 @@ The top bar: scrolling down sends it away; scrolling up brings the glass bar bac
   - It always shows within the first 56 px of scroll and while focus is inside it (WCAG 2.4.11). It appears instantly under reduced motion.
   - Right side: the capital for a user; shield + «Суперадміністратор» for the super-admin; nothing while the role is unknown or signed out.
 - **Dock per role.** It follows the bar's role rule (`AppHeader.tsx`: "the capital is a user's; the super-admin's bar names the role in its place"). The tabs are the role's own screens, then «Ще», which belongs to every role.
+  - *Amended by the owner on #721: the dock leaves on scroll down and returns on scroll up ([Implementation amendment](#implementation-amendment-the-dock-on-scroll-804)).*
   - A user keeps the full-width dock signed in wave 1: four tabs + «Ще».
   - The super-admin's tabs are «Архів цін», «Користувачі» (with the pending count from `GET /admin/users`, status Заявки) and «Ще».
   - Signed out or a role not yet known, the dock is «Ще» alone.
@@ -131,3 +132,12 @@ The owner's ruling on #721, "use same disolved header", and two answers given in
 - **The capital.** The figure alone, its caption, change and dollar total gone as `renders/w5f-bar-up-dark.jpeg` draws its right side, in whole ₴ at the collapsed header's display size, 18 / 600 with K2's ₴ ([open-values-charts-type.md](open-values-charts-type.md#signed)). Material 3's small app bar sets its title in Title Large (22 / 28) and iOS's Headline is 17 / 22 Semibold: a bar's lead text stands above body size.
 - **Its name.** A screen reader hears «Загальний капітал: » before the figure, unseen, as the sidebar's capital line does (W3C technique C7; WebAIM, *Invisible content*).
 - **Contrast.** With no fill, the bar's text stands on the bare page and the glow, as the collapsed header's does: `ink`, `muted` and wave 30's `pos` and `neg` clear 4.5 : 1 there, and the shield 3 : 1. `sidebar-plane.test.ts` pins the reading.
+
+## Implementation amendment: the dock on scroll (#804)
+
+The owner's ruling on #721, "hide the dock on scroll down and show on scroll up", and one answer given in #804's question round.
+
+- **The rule.** B3 turned to the bottom edge. Past the dock's own 60 of scroll, scrolling down slides it off by its height plus its bottom offset over 220 ms; any scroll up brings it back over 260 ms, both on `ease-soft`. Material's bottom app bar hides on scroll down and iOS 26's tab bar minimises on it (`tabBarMinimizeBehavior(.onScrollDown)`).
+- **What holds it.** It always shows within the first 60 of scroll and at the end of the page, and a route change brings it back, since a new screen may open without scrolling; Android apps call Material's `slideUp()` on a destination change for the same reason. Keyboard focus inside it holds it and brings a hidden dock back with no slide, so the ring paints on a placed dock (WCAG 2.4.11, "when an item gets keyboard focus, it is at least partially visible"). That includes a key pressed on a tapped tab, which makes its focus visible with no focus event. The focus a tap leaves on a tab does not hold it: Selectors 4 indicates no focus after a touchscreen interaction, and Material's hiding bar clears its focus as it goes.
+- **Still reachable.** Away, the dock stays in the tab order and the accessibility tree, so a keyboard reaches it with Tab and a screen reader by its landmark. Material turns the hide off under TalkBack; the web cannot detect a screen reader, and a reader's swipe may move no focus, so its cursor can rest on the dock while it is away.
+- **The property.** The hide moves the dock's `translate`, not its `transform`, which the rise's keyframes hold. Under reduced motion it leaves and returns in one frame.
