@@ -106,7 +106,7 @@ export function AppFailure() {
   useDocumentLang();
   return (
     <SignedOutShell>
-      <div className="flex animate-in flex-col duration-300 ease-soft fade-in slide-in-from-top-1">
+      <div className="flex flex-col">
         <Failed />
       </div>
     </SignedOutShell>

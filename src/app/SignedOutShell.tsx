@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 
 import { LanguageControl } from '../components/LanguageControl';
 import { Card } from '../components/ui/Card';
@@ -7,22 +7,27 @@ import { TAP_44 } from '../components/ui/tap-target';
 import { useT } from '../i18n/useT';
 import { Backdrop } from './Backdrop';
 import { LEGAL_LINKS } from './legal-links';
+import { ScreenEntry } from './ScreenEntry';
 import { Mark } from './Sidebar';
 
 /** A page with no portfolio behind it (*Two shells, one breakpoint*): the mark and the language
  *  control over one card, top-anchored so a change in its height moves no button, and the privacy
  *  notice's and the terms' links under it (*Legal documents*). `wide` is the documents' own
- *  measure; `notice="tab"` opens the links beside a page that must stay. */
+ *  measure; `notice="tab"` opens the links beside a page that must stay. `screen` names what the
+ *  card shows when it is no route's, as the held answer, which stays one screen across routes. */
 export function SignedOutShell({
   wide = false,
   notice = 'here',
+  screen,
   children,
 }: {
   wide?: boolean;
   notice?: 'here' | 'tab';
+  screen?: string;
   children: ReactNode;
 }) {
   const t = useT();
+  const { pathname } = useLocation();
   return (
     // `isolate`, so the glow's -1 layer paints over this `bg-page` and under the content.
     <div className="isolate min-h-dvh bg-page text-ink">
@@ -39,7 +44,10 @@ export function SignedOutShell({
           radius={24}
           className={`flex w-full flex-col p-7 max-md:p-[22px] ${wide ? 'max-w-[680px]' : 'max-w-[440px]'}`}
         >
-          {children}
+          {/* Keyed by route, as the shell's box is: each page leaves through the exit and enters. */}
+          <ScreenEntry key={screen ?? pathname} className="flex flex-col">
+            {children}
+          </ScreenEntry>
         </Card>
         <div className="mt-4 text-center">
           {LEGAL_LINKS.map(([to, document], i) => (

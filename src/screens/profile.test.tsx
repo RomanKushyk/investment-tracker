@@ -10,6 +10,7 @@ import { buildSeedBackup } from '@quirenote/core/seed';
 import type { Asset, Transaction } from '@quirenote/core/types';
 import { RouterProvider } from '../__fixtures__/router';
 import { fakeApi, ME_EMAIL, ME_USER_ID, type FakeApi } from '../__fixtures__/fake-api';
+import { recordExits } from '../__fixtures__/exits';
 import { carryReauthentication, reauthenticationFor } from '../auth/google';
 import type { SignInDeps } from '../auth/sign-in';
 import { uk } from '../i18n/messages';
@@ -208,6 +209,8 @@ describe('the page', () => {
   it('shows the Google row only while Google sign-in is on', async () => {
     expect(text((await open()).main())).not.toContain(p.google);
     cleanup();
+    // The unmount's exit runs a microtask later (`route-exit.ts`), before the next page mounts.
+    await act(async () => {});
     google.on = true;
     api.googleLinked = true;
     const page = text((await open()).main());
@@ -554,6 +557,20 @@ describe('signing out everywhere', () => {
     await press(buttonIn(dialog(), E.cancel));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(api.everywhereSent).toEqual([]);
+  });
+
+  // `motion.md` § Signed, E2, reaching re-authentication's steps (`open-values-shell-controls.md`).
+  it('fades the confirmation out through the exit as the first state takes its place', async () => {
+    const { exits, restore } = recordExits();
+    try {
+      await toTheStep();
+      expect(exits).toHaveLength(1);
+      expect(exits[0]).toContain(E.confirmTitle);
+      expect(text(dialog()!)).toContain(E.title);
+      expect(dialog()!.querySelector('.animate-in')).toBeNull();
+    } finally {
+      restore();
+    }
   });
 
   it('swaps to the first state: the address shown, the check, its heading focused', async () => {

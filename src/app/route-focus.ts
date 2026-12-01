@@ -3,9 +3,12 @@ import { createContext, useContext, useEffect, useRef, type RefObject } from 're
 /** Whether the document is past its load: `RouteChanges` keeps it, the shell reads it. */
 export const LoadOver = createContext<RefObject<boolean>>({ current: false });
 
-/** Focuses the screen's title, `main`'s one `<h1>`, without scrolling to it. */
+/** The screen's title, `main`'s one `<h1>`; never a leaving screen's copy (`route-exit.ts`). */
+const TITLE = 'h1:not([data-exit-copy] h1)';
+
+/** Focuses the screen's title without scrolling to it. */
 const focusTitle = (main: HTMLElement | null) =>
-  main?.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
+  main?.querySelector<HTMLElement>(TITLE)?.focus({ preventScroll: true });
 
 /**
  * A route change past the load moves focus to the new title, and a late one takes it on arrival
@@ -64,7 +67,7 @@ export function useRouteFocus(
     const root = main.current;
     if (armed.current && root) watch.current?.observe(root, { childList: true, subtree: true });
     const onFocusIn = (event: FocusEvent) => {
-      if (armed.current && event.target !== root?.querySelector('h1')) disarm();
+      if (armed.current && event.target !== root?.querySelector(TITLE)) disarm();
     };
     document.addEventListener('focusin', onFocusIn);
     document.addEventListener('pointerdown', disarm);

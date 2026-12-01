@@ -2932,7 +2932,8 @@ the paint of the capital figure on `/overview` (`KpiCard`'s `timing`), read as `
 as `prefers-reduced-motion` skips it (`ScreenEntry`), and the skip read on the card, no animation
 running on it: left running, the entry lands at the first frame in some loads and a rise's length
 (300 ms) later in
-others, so it reads the animation and not the figures. It is taken at p75 over at least 20 runs
+others, so it reads the animation and not the figures. The exit's copy of a leaving screen carries
+no `elementtiming`, so it adds no entry. It is taken at p75 over at least 20 runs
 with p95 as the tail, a cold function and a warm one kept apart, the cache disabled, at 360 with
 `emulate`'s Slow 4G and a CPU slowdown of ×4 as delivered, and on the desktop unthrottled. A CPU
 rate is relative to the host and not a speed (Lighthouse's throttling doc, *Calibrating the CPU
@@ -3006,6 +3007,15 @@ fade in, in reading order, as wave 19 signs E2 (`motion.md`); content held on a 
 same way, each box as a block, when it is drawn, never ahead of the blocks above it. A refetch and a block mounted later move nothing, a press goes through at
 once, reduced motion skips it, and no card fades or staggers in on its own. `screen-entry.ts` holds
 it, `screen-entry.test.tsx` and `entry-census.test.ts` pin it.
+A SCREEN LEAVES IN PLACE: on every route change, push, replace, Back and Forward, the signed-out
+pages' included, and on every step swap of sign-in, the application and its answer, and
+re-authentication, an inert copy of the leaving screen or step stays where it stood and fades out
+over 90 ms on `cubic-bezier(.4,0,1,1)` while the new one enters under it (`motion.md`, E2). It never
+paints outside the box it stands in, a screen whose card left with it standing in the new screen's;
+the shell's overlays stack above it, a press goes through it, and nothing inside it plays again. A
+history move that keeps the route, a held navigation, a Back the browser animated itself, a step
+whose screen leaves with it, a hidden page and reduced motion play none. `route-exit.ts` and `ScreenEntry.tsx`
+hold it, `route-exit.test.tsx` and `signed-out-exit.test.tsx` pin it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight
@@ -3040,6 +3050,14 @@ The entry is played from script once per screen, as Motion staggers children whe
 enters a variant ([stagger](https://motion.dev/docs/stagger)), not on each mount, which is where a
 CSS animation starts (CSS Animations 1); its fill is backwards because a transform left on a block
 would hold the containing block of anything fixed inside it (CSS Transforms 1).
+The exit is played from script for the same reason the entry is, and because the platform's way
+holds the page: a View Transition captures the old screen and then waits for React to render the
+new route, and "During this time, the page is frozen" (Chrome's same-document guide) while "all
+pointer hit testing must target its document element" (CSS View Transitions 1), so a press in that
+wait is lost. React's own `<ViewTransition>` renders first, after React 19.3, and still skips
+popstate. Motion's `AnimatePresence` keeps a leaving component "before the component is removed
+from the DOM"; a copy does that without a second live screen, whose title and effects would answer
+too.
 **Rejected.** A motion library: the theme tokens and the utilities already in the tree carry it.
 Focus on a first load, which the browser's own load already places. A tap on the route on screen
 that keeps the place everywhere, as Next.js's link does while the page is in view: the standard
@@ -3052,6 +3070,10 @@ button draw it: it spends the one cursor that says "link" on controls that are n
 The `page` highlight with the veil laid over it on hover: in dark the veil lifts `page` back to
 `card`, so the row under the pointer is the hardest to see.
 The 1.5px `ink` outline for the secondary: the darkest line on a glass card (controls.md B1).
+A View Transition for the exit, as wave 19 drew it: a press while the new route renders is lost,
+the page frozen. Capturing the shell too, under a name of its own: a captured element does not
+"respond to hit-testing", so a press on the sidebar during the fade is lost as well. The old and new
+screen captured as one pair: a screen read further down jumps to its own top as it fades.
 
 ## Focus ring
 **Decision.** The ring is two-tone: on `:focus-visible` a 2px `focus` outline (the accent) at offset

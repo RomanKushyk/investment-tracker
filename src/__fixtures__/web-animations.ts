@@ -7,6 +7,16 @@ if (typeof Element !== 'undefined' && typeof (Element.prototype as Partial<Eleme
     writable: true,
   });
 }
+if (
+  typeof Element !== 'undefined' &&
+  typeof (Element.prototype as Partial<Element>).getAnimations !== 'function'
+) {
+  Object.defineProperty(Element.prototype, 'getAnimations', {
+    value: () => [],
+    configurable: true,
+    writable: true,
+  });
+}
 if (typeof window !== 'undefined' && typeof (window as Partial<Window>).matchMedia !== 'function') {
   Object.defineProperty(window, 'matchMedia', {
     value: (media: string) => {

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { StepBox, StepEntry } from '../../app/ScreenEntry';
 import {
   cancelPasskey,
   leaveFor,
@@ -440,149 +441,149 @@ export function Reauthentication({
       onOpenChange={(next) => !next && close()}
       onOpenAutoFocus={onOpenAutoFocus}
     >
-      <div
-        key={step.name}
-        className="flex animate-in flex-col duration-300 ease-soft fade-in slide-in-from-top-1"
-      >
-        {step.name === 'confirm' && confirm(() => setStep({ name: 'first' }), cancel)}
+      {/* Each step leaves through the route change's exit, and the next one's blocks enter. */}
+      <StepEntry>
+        <StepBox key={step.name} className="flex flex-col">
+          {step.name === 'confirm' && confirm(() => setStep({ name: 'first' }), cancel)}
 
-        {step.name === 'first' && (
-          <>
-            <Header
-              title={<Title focus={expired === 0}>{t.reauth.title}</Title>}
-              lead={lines.lead}
-            />
-            <div className="flex flex-col" style={DIALOG_GUTTER}>
-              <Address email={email} spaced={!googleFirst} />
-              {!googleFirst && firstCheck.props && (
-                <BotCheck {...firstCheck.props} action="sign-in" />
-              )}
-            </div>
-            <Footer>
-              <DialogActions cancel={cancel}>
-                {googleFirst ? (
-                  google
-                ) : (
-                  <Primary busy={proving || acting} onPress={confirmFirst}>
-                    {pressedLabel ?? t.reauth.continue}
-                  </Primary>
+          {step.name === 'first' && (
+            <>
+              <Header
+                title={<Title focus={expired === 0}>{t.reauth.title}</Title>}
+                lead={lines.lead}
+              />
+              <div className="flex flex-col" style={DIALOG_GUTTER}>
+                <Address email={email} spaced={!googleFirst} />
+                {!googleFirst && firstCheck.props && (
+                  <BotCheck {...firstCheck.props} action="sign-in" />
                 )}
-              </DialogActions>
-              {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
-            </Footer>
-          </>
-        )}
+              </div>
+              <Footer>
+                <DialogActions cancel={cancel}>
+                  {googleFirst ? (
+                    google
+                  ) : (
+                    <Primary busy={proving || acting} onPress={confirmFirst}>
+                      {pressedLabel ?? t.reauth.continue}
+                    </Primary>
+                  )}
+                </DialogActions>
+                {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
+              </Footer>
+            </>
+          )}
 
-        {step.name === 'passkey' && (
-          <>
-            <Header
-              title={<Title focus>{t.auth.passkey.title}</Title>}
-              lead={t.auth.passkey.lead}
-              status={acting ? lines.busy : checking ? t.auth.signIn.checking : ''}
-            />
-            <div className="flex flex-col" style={DIALOG_GUTTER}>
-              <Address email={email} />
-            </div>
-            <Footer>
-              {/* The account's second way: its password, else Google, else none. */}
-              <DialogActions cancel={cancel}>
-                {ways.password ? (
-                  <Button
-                    variant="outline"
-                    className={`${WIDE} ${BUSY}`}
-                    aria-disabled={checking || acting || undefined}
-                    onClick={() => !checking && !acting && go({ name: 'password' })}
-                  >
-                    {t.reauth.passkey.usePassword}
-                  </Button>
-                ) : (
-                  ways.google && google
-                )}
-              </DialogActions>
-              {/* The retry's widget enters with the sentence, as on sign-in
+          {step.name === 'passkey' && (
+            <>
+              <Header
+                title={<Title focus>{t.auth.passkey.title}</Title>}
+                lead={t.auth.passkey.lead}
+                status={acting ? lines.busy : checking ? t.auth.signIn.checking : ''}
+              />
+              <div className="flex flex-col" style={DIALOG_GUTTER}>
+                <Address email={email} />
+              </div>
+              <Footer>
+                {/* The account's second way: its password, else Google, else none. */}
+                <DialogActions cancel={cancel}>
+                  {ways.password ? (
+                    <Button
+                      variant="outline"
+                      className={`${WIDE} ${BUSY}`}
+                      aria-disabled={checking || acting || undefined}
+                      onClick={() => !checking && !acting && go({ name: 'password' })}
+                    >
+                      {t.reauth.passkey.usePassword}
+                    </Button>
+                  ) : (
+                    ways.google && google
+                  )}
+                </DialogActions>
+                {/* The retry's widget enters with the sentence, as on sign-in
                   (`docs/superpowers/specs/2026-11-05-layout-refresh/signed-out.md`
                   § Перенесено). */}
-              {(stepError || retrySaid) && (
-                <>
-                  {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
-                  {retryCheck.props && (
-                    <div className="mt-3">
-                      <BotCheck {...retryCheck.props} action="sign-in" />
-                    </div>
-                  )}
-                  <p className="mt-4 text-[13px] leading-[19.5px]">
-                    <button type="button" className={LINK} onClick={retryPasskey}>
-                      {t.auth.retry}
-                    </button>
-                  </p>
-                  {retrySaid && <StepAlert n={retrySaid.n}>{words(retrySaid.reason)}</StepAlert>}
-                </>
-              )}
-            </Footer>
-          </>
-        )}
-
-        {step.name === 'password' && (
-          <form noValidate onSubmit={confirmPassword}>
-            <Header title={<Title>{t.auth.password.title}</Title>} />
-            <div className="flex flex-col" style={DIALOG_GUTTER}>
-              <Address email={email} spaced />
-              {/* The address rides along for the password manager, as on sign-in. */}
-              <input
-                type="email"
-                name="username"
-                autoComplete="username"
-                value={email}
-                readOnly
-                className="hidden"
-              />
-              <Field label={t.auth.password.label} error={fieldError && words(fieldError.reason)}>
-                {(id, describedBy) => (
-                  <PasswordInput
-                    id={id}
-                    inputRef={passwordRef}
-                    autoComplete="current-password"
-                    value={password}
-                    busy={proving || acting}
-                    invalid={Boolean(fieldError)}
-                    describedBy={describedBy}
-                    onChange={setPassword}
-                  />
+                {(stepError || retrySaid) && (
+                  <>
+                    {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
+                    {retryCheck.props && (
+                      <div className="mt-3">
+                        <BotCheck {...retryCheck.props} action="sign-in" />
+                      </div>
+                    )}
+                    <p className="mt-4 text-[13px] leading-[19.5px]">
+                      <button type="button" className={LINK} onClick={retryPasskey}>
+                        {t.auth.retry}
+                      </button>
+                    </p>
+                    {retrySaid && <StepAlert n={retrySaid.n}>{words(retrySaid.reason)}</StepAlert>}
+                  </>
                 )}
-              </Field>
-              {passwordCheck.props && <BotCheck {...passwordCheck.props} action="sign-in" />}
-            </div>
-            <Footer>
-              <DialogActions cancel={cancel}>
-                <Primary busy={proving || acting}>{pressedLabel ?? t.reauth.continue}</Primary>
-              </DialogActions>
-              {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
-            </Footer>
-          </form>
-        )}
+              </Footer>
+            </>
+          )}
 
-        {step.name === 'confirmed' && (
-          <>
-            <Header
-              title={<Title focus>{t.reauth.confirmed.title}</Title>}
-              lead={lines.confirmedLead}
-            />
-            {authTime !== undefined && (
+          {step.name === 'password' && (
+            <form noValidate onSubmit={confirmPassword}>
+              <Header title={<Title>{t.auth.password.title}</Title>} />
               <div className="flex flex-col" style={DIALOG_GUTTER}>
-                <TimeLeft until={(authTime + WINDOW_S) * 1000} held={acting} onOut={expire} />
+                <Address email={email} spaced />
+                {/* The address rides along for the password manager, as on sign-in. */}
+                <input
+                  type="email"
+                  name="username"
+                  autoComplete="username"
+                  value={email}
+                  readOnly
+                  className="hidden"
+                />
+                <Field label={t.auth.password.label} error={fieldError && words(fieldError.reason)}>
+                  {(id, describedBy) => (
+                    <PasswordInput
+                      id={id}
+                      inputRef={passwordRef}
+                      autoComplete="current-password"
+                      value={password}
+                      busy={proving || acting}
+                      invalid={Boolean(fieldError)}
+                      describedBy={describedBy}
+                      onChange={setPassword}
+                    />
+                  )}
+                </Field>
+                {passwordCheck.props && <BotCheck {...passwordCheck.props} action="sign-in" />}
               </div>
-            )}
-            <Footer>
-              <DialogActions cancel={cancel}>
-                <Primary busy={acting} onPress={() => void act()}>
-                  {pressedLabel ?? lines.action}
-                </Primary>
-              </DialogActions>
-              {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
-            </Footer>
-          </>
-        )}
-      </div>
+              <Footer>
+                <DialogActions cancel={cancel}>
+                  <Primary busy={proving || acting}>{pressedLabel ?? t.reauth.continue}</Primary>
+                </DialogActions>
+                {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
+              </Footer>
+            </form>
+          )}
+
+          {step.name === 'confirmed' && (
+            <>
+              <Header
+                title={<Title focus>{t.reauth.confirmed.title}</Title>}
+                lead={lines.confirmedLead}
+              />
+              {authTime !== undefined && (
+                <div className="flex flex-col" style={DIALOG_GUTTER}>
+                  <TimeLeft until={(authTime + WINDOW_S) * 1000} held={acting} onOut={expire} />
+                </div>
+              )}
+              <Footer>
+                <DialogActions cancel={cancel}>
+                  <Primary busy={acting} onPress={() => void act()}>
+                    {pressedLabel ?? lines.action}
+                  </Primary>
+                </DialogActions>
+                {stepError && <StepAlert n={stepError.n}>{words(stepError.reason)}</StepAlert>}
+              </Footer>
+            </>
+          )}
+        </StepBox>
+      </StepEntry>
       {/* In place before its words and across the steps, so the expired sentence is announced;
           the footer's foot is under it. */}
       <div className="pb-6" style={DIALOG_GUTTER}>

@@ -36,7 +36,8 @@ export function useScreenEntry(box: RefObject<HTMLElement | null>) {
     const el = box.current;
     if (!el) return;
     const play = () => {
-      const root = el.firstElementChild;
+      // A copy still fading from a press inside its fade is no root (`route-exit.ts`).
+      const root = [...el.children].find((child) => !child.hasAttribute('data-exit-copy'));
       if (!root || root === entered.current || root.getAttribute('aria-busy') === 'true') return;
       entered.current = root;
       enteredAt = performance.now();

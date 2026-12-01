@@ -118,7 +118,32 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/settings/ImportDialog.tsx', fragment: '@min-[420px]:contents', why: 'step' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: '"animate-in duration-200', why: 'step' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: 'rounded-2xl bg-panel', why: 'step' },
-  { file: 'screens/profile/Reauthentication.tsx', fragment: 'slide-in-from-top-1', why: '#727' },
+  // the signed-out steps: what lands after a step entered, never its entry
+  {
+    file: 'screens/sign-in/GoogleButton.tsx',
+    fragment: 'flex animate-in flex-col duration-300',
+    why: 'Google arriving late',
+  },
+  {
+    file: 'screens/sign-in/SignIn.tsx',
+    fragment: '<div className="animate-in duration-300',
+    why: 'Google arriving late',
+  },
+  {
+    file: 'screens/sign-in/SignIn.tsx',
+    fragment: '<span className="animate-in',
+    why: 'status line',
+  },
+  {
+    file: 'screens/sign-in/SignIn.tsx',
+    fragment: 'mt-3 animate-in duration-200',
+    why: 'retry check',
+  },
+  { file: 'screens/sign-in/SignIn.tsx', fragment: 'mt-4 animate-in', why: 'retry link' },
+  { file: 'screens/sign-in/parts.tsx', fragment: 'key={error}', why: 'error' },
+  { file: 'screens/sign-in/parts.tsx', fragment: 'flex animate-in gap-1 text-neg', why: 'error' },
+  { file: 'screens/sign-in/parts.tsx', fragment: 'mt-3 animate-in text-[11px]', why: 'error' },
+  { file: 'screens/sign-in/parts.tsx', fragment: 'flex animate-in items-start gap-2', why: 'note' },
   // the super-admin's
   { file: 'screens/AdminUsers.tsx', fragment: 'key={row.id}', why: 'row' },
   {
@@ -165,7 +190,6 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'app/AppHeader.tsx', fragment: 'md:slide-in-from-top-1', why: 'the bar' },
   { file: 'app/AppHeader.tsx', fragment: 'flex min-w-0 animate-in', why: 'the bar swaps' },
   { file: 'app/Boundaries.tsx', fragment: 'max-w-[440px] animate-in', why: '#688' },
-  { file: 'app/Boundaries.tsx', fragment: 'ease-soft fade-in slide-in-from-top-1', why: '#688' },
   { file: 'app/Dock.tsx', fragment: '${TAB} animate-in', why: 'dock tab' },
   { file: 'app/Sidebar.tsx', fragment: 'h-[18px] min-w-5', why: 'badge' },
   { file: 'app/Sidebar.tsx', fragment: 'flex-col gap-0.5', why: 'nav list' },
@@ -179,13 +203,10 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'components/ui/RecordCard.tsx', fragment: '(index % 4) * 60', why: 'row (#642)' },
 ];
 
-/** The signed-out pages and their step swaps wait on #727 (`motion.md` § Signed, E2). */
-const SIGNED_OUT = 'screens/sign-in/';
-
 const MOTION = /\b(?:animate-in|STAGGER|animationDelay)\b/;
 
 const kept = (file: string, text: string) =>
-  file.startsWith(SIGNED_OUT) || KEPT.some((k) => k.file === file && text.includes(k.fragment));
+  KEPT.some((k) => k.file === file && text.includes(k.fragment));
 
 describe("a screen's entry", () => {
   it('reads every screen and component', () => {

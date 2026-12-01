@@ -952,6 +952,13 @@
     background: var(--color-selection);
   }
 
+  /* The exit's copy of a leaving screen carries its classes, so nothing inside it runs again; only
+     the copy's own fade plays (`route-exit.ts`). */
+  [data-exit-copy] * {
+    animation: none !important;
+    transition: none !important;
+  }
+
   /* Reduced motion collapses all animation (*Interaction rules*). */
   @media (prefers-reduced-motion: reduce) {
     *,

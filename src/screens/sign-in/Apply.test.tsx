@@ -8,6 +8,7 @@ import { createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RouterProvider } from '../../__fixtures__/router';
+import { recordExits } from '../../__fixtures__/exits';
 import type { ApplyOutcome } from '../../auth/apply';
 import { en, uk } from '../../i18n/messages';
 import { useSettings } from '../../state/settings';
@@ -429,5 +430,25 @@ describe('the acceptance line of the terms', () => {
     await press();
     expect(screen.getByRole('alert').textContent).toBe(uk.auth.apply.termsOutdated);
     expect(screen.getByRole('textbox').getAttribute('aria-invalid')).not.toBe('true');
+  });
+});
+
+// `motion.md` § Signed, E2, reaching a route's steps (`open-values-shell-controls.md` § Signed).
+describe('the recorded step', () => {
+  it('takes the form’s place through the exit, with no fade of its own', async () => {
+    const { exits, restore } = recordExits();
+    try {
+      hold.apply.mockResolvedValue(recorded);
+      mount();
+      type(ADDRESS);
+      await press();
+      await emit((w) => w.onToken('token-1'));
+      expect(exits).toHaveLength(1);
+      expect(exits[0]).toContain(uk.auth.apply.title);
+      expect(screen.getByRole('heading', { name: uk.auth.apply.recordedTitle })).toBeTruthy();
+      expect(document.querySelector('.animate-in')).toBeNull();
+    } finally {
+      restore();
+    }
   });
 });

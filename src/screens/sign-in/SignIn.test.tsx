@@ -7,6 +7,7 @@ import { createMemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RouterProvider } from '../../__fixtures__/router';
+import { recordExits } from '../../__fixtures__/exits';
 import { carrySignedOut, signedOutBy } from '../../auth/signed-out';
 
 import type { SignInDeps, SignInOutcome } from '../../auth/sign-in';
@@ -435,5 +436,21 @@ describe('«Встановіть пароль» answers the held challenge, and 
     expect(screen.getByLabelText<HTMLInputElement>(uk.auth.setPassword.label).value).toBe(
       'My-Own-Pass-8!',
     );
+  });
+});
+
+// `motion.md` § Signed, E2, reaching a route's steps (`open-values-shell-controls.md` § Signed).
+describe('a step swap', () => {
+  it('fades the leaving step out through the exit, and the next step has no fade of its own', async () => {
+    const { exits, restore } = recordExits();
+    try {
+      await toThePassword();
+      expect(exits).toHaveLength(1);
+      expect(exits[0]).toContain(uk.auth.signIn.title);
+      expect(screen.getByRole('heading', { name: uk.auth.password.title })).toBeTruthy();
+      expect(document.querySelector('.animate-in')).toBeNull();
+    } finally {
+      restore();
+    }
   });
 });

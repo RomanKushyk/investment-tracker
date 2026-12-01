@@ -50,6 +50,7 @@ The wave was signed on players that run at real speed, so the motion itself is t
   - the shell gets its own `view-transition-name` with no animation.
 
   It is reached through react-router's `viewTransition` (it works in 7.18, and is deprecated on its main branch), or React's `<ViewTransition>` after a move to React 19.3. React skips view transitions on `popstate`, so for Back / Forward to match, the implementation starts one itself. Where the API is missing, the exit is skipped and E2's entry still plays. Support: Chrome 111, Safari 18, Firefox 144.
+  - *Overturned by [The exit as built](#the-exit-as-built): a copy played from script, not a View Transition.*
 - **The brief's "never a slide" is lifted for this rise.** The brief ruled route motion opacity-led (M3's fade through between peer destinations). E2's 8 px rise goes against that; it was drawn because the owner asked for the livelier motion of today's route change, and picking it lifts the constraint for this rise.
 - **Records superseded.**
   - `first-paint`: the 300 ms, and the re-keyed fade.
@@ -90,6 +91,15 @@ The wave was signed on players that run at real speed, so the motion itself is t
 ## Not drawn
 
 - /overview: its placeholder followed the old layout while its content is wave 1's canvas, so a transition there would have shown a jump that is not part of the design. Wave 23 redraws the placeholders on the new layouts ([loading-and-compositions.md](loading-and-compositions.md#signed)).
+
+## The exit as built
+
+E2's exit as signed above, the 90 ms fade on `cubic-bezier(.4,0,1,1)` at once, with the shell held, is played from script, as the entry is. The mechanism above is overturned:
+
+- **What leaves.** The leaving screen's box, or a step's, is copied as it unmounts. The copy is inert, stands where the box stood and fades out, while the new screen enters under it.
+- **The shell is never part of it.** The dock, the «Ще» sheet, the dialogs and the toasts stack above the copy. The copy never paints outside the box it stands in: a header that scrolls back into view stays clear, and a card that shrinks around a shorter step cuts it.
+- **Why not a View Transition.** It captures the old screen, then waits for React to render the new route, and "During this time, the page is frozen" ([Chrome](https://developer.chrome.com/docs/web-platform/view-transitions/same-document)). [CSS View Transitions 1](https://www.w3.org/TR/css-view-transitions-1/) sends "all pointer hit testing" to the document meanwhile, so a press is lost, against "Input is never blocked". Naming the shell has the same effect during the fade: captured elements "do not respond to hit-testing".
+- **What plays none.** A history move that keeps the route, a held navigation, a Back the browser animated itself (`hasUAVisualTransition`), a step whose screen leaves with it, a hidden page, and reduced motion.
 
 ## Перенесено
 

@@ -2,6 +2,7 @@ import { CircleCheck } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 
+import { StepBox } from '../../app/ScreenEntry';
 import { SignedOutShell } from '../../app/SignedOutShell';
 import {
   cancelPasskey,
@@ -431,10 +432,7 @@ export function SignIn() {
 
   return (
     <SignedOutShell>
-      <div
-        key={step.name}
-        className="flex animate-in flex-col duration-300 ease-soft fade-in slide-in-from-top-1"
-      >
+      <StepBox key={step.name} className="flex flex-col">
         {step.name === 'address' && (
           <>
             {note && <SignedOutNote held={note === 'held'}>{noteText}</SignedOutNote>}
@@ -670,7 +668,7 @@ export function SignIn() {
             </Button>
           </>
         )}
-      </div>
+      </StepBox>
     </SignedOutShell>
   );
 }

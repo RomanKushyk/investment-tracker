@@ -111,8 +111,10 @@ beforeEach(async () => {
   api.claims = { sub: ME_USER_ID, email: ME_EMAIL };
   await session.respond({});
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // The unmount's exit plays a microtask later (`route-exit.ts`); counted here, not in the next test.
+  await Promise.resolve();
   showAnswer(undefined);
   media.reduced = false;
   media.desktop = true;
@@ -156,14 +158,17 @@ const main = () => document.querySelector('main')!;
 const root = () => main().firstElementChild!.firstElementChild!;
 const blocks = () => [...root().children];
 const title = () => document.querySelector('h1')?.textContent;
-/** Each call as the block it moved, its keyframes, its timing and when it was made. */
+/** Each entry call as the block it moved, its keyframes, its timing and when it was made; the
+ *  leaving screen's fade (`route-exit.ts`) is not the entry's. */
 const calls = () =>
-  animate.mock.calls.map((args, i) => ({
-    block: animate.mock.contexts[i] as Element,
-    frames: args[0] as unknown,
-    timing: args[1] as KeyframeAnimationOptions,
-    at: (animate.mock.results[i].value as unknown as { at: number }).at,
-  }));
+  animate.mock.calls
+    .map((args, i) => ({
+      block: animate.mock.contexts[i] as Element,
+      frames: args[0] as unknown,
+      timing: args[1] as KeyframeAnimationOptions,
+      at: (animate.mock.results[i].value as unknown as { at: number }).at,
+    }))
+    .filter(({ block }) => !block.hasAttribute('data-exit-copy'));
 
 /** The entry, once on each block of the screen, in reading order at the signed steps. */
 function expectEntry() {

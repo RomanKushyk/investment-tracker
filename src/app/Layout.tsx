@@ -1,5 +1,5 @@
 import { Dialog as RadixDialog } from 'radix-ui';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   NavigationType,
   Outlet,
@@ -19,7 +19,7 @@ import { Backdrop } from './Backdrop';
 import { Dock } from './Dock';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
 import { useRouteFocus } from './route-focus';
-import { useScreenEntry } from './screen-entry';
+import { ScreenEntry } from './ScreenEntry';
 import { SCROLL_STORE } from './scroll-store';
 import { useSheetDrag } from './sheet-drag';
 import { MoreSheet, Sidebar } from './Sidebar';
@@ -34,13 +34,6 @@ interface SheetHistoryState {
 const isMarked = () => (window.history.state as SheetHistoryState | null)?.quirenoteDrawer === true;
 const pushMarker = () =>
   window.history.pushState({ ...window.history.state, quirenoteDrawer: true }, '');
-
-/** The route's box: its screen's blocks enter once per root it holds (*Interaction rules*). */
-function ScreenEntry({ children }: { children: ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
-  useScreenEntry(box);
-  return <div ref={box}>{children}</div>;
-}
 
 export function Layout() {
   const { pathname, key } = useLocation();

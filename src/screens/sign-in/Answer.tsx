@@ -11,6 +11,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 're
 import { useLocation, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { StepBox } from '../../app/ScreenEntry';
 import { SignedOutShell } from '../../app/SignedOutShell';
 import type { Answer } from '../../auth/access';
 import { leaveThroughLogout, session, showAnswer, type HeldAnswer } from '../../auth/app';
@@ -168,11 +169,8 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
 
   // The sign-out above may still be running, and leaving would lose its outcome (*Legal documents*).
   return (
-    <SignedOutShell notice="tab">
-      <div
-        key={held.answer}
-        className="flex animate-in flex-col duration-300 ease-soft fade-in slide-in-from-top-1"
-      >
+    <SignedOutShell notice="tab" screen="answer">
+      <StepBox key={held.answer} className="flex flex-col">
         <Glyph aria-hidden className="mb-4 size-6 flex-none text-muted" strokeWidth={2} />
         <FocusedTitle>{copy.title}</FocusedTitle>
         <p className={`${email ? 'mb-4' : 'mb-[22px]'} text-[13px] leading-[19.5px] text-muted`}>
@@ -238,7 +236,7 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
             {rich(t.terms.step.firstLayer, newTab)}
           </p>
         )}
-      </div>
+      </StepBox>
     </SignedOutShell>
   );
 }

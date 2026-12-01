@@ -23,10 +23,13 @@ import { RouterProvider } from 'react-router/dom';
 
 import { AppToaster } from './app/AppToaster';
 import { publishKeyboardInset } from './app/keyboard-inset';
+import { listenForSwipes } from './app/route-exit';
 import { forgetScrollPlaces } from './app/scroll-store';
 import { queryClient } from './lib/api';
 import { routes } from './routes';
 
+// Before the router, so a swipe's popstate is read ahead of its commit (`route-exit.ts`).
+listenForSwipes();
 const router = createBrowserRouter(routes);
 
 // Before the first render, and outside it: `--keyboard-inset` is read by CSS on

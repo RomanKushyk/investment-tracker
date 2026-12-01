@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 
+import { StepBox } from '../../app/ScreenEntry';
 import { SignedOutShell } from '../../app/SignedOutShell';
 import { apply } from '../../auth/app';
 import { type ApplyRefusal, addressRefusal } from '../../auth/apply';
@@ -37,7 +38,7 @@ function sentence(t: Dict, reason: Reason): string {
   }[reason];
 }
 
-const STEP = 'flex animate-in flex-col duration-300 ease-soft fade-in slide-in-from-top-1';
+const STEP = 'flex flex-col';
 
 /** The one-field application. The endpoint answers every address alike, so the recorded view
  *  promises no status and no email but the invitation. Turnstile stands between the field and the
@@ -101,7 +102,7 @@ export function Apply() {
   return (
     <SignedOutShell>
       {recorded === undefined ? (
-        <div key="form" className={STEP}>
+        <StepBox key="form" className={STEP}>
           <Title>{t.auth.apply.title}</Title>
           <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">{t.auth.apply.lead}</p>
           <form noValidate onSubmit={submit} className="flex flex-col">
@@ -140,9 +141,9 @@ export function Apply() {
           <Foot prompt={t.auth.apply.signInPrompt} to="/sign-in">
             {t.auth.apply.signInLink}
           </Foot>
-        </div>
+        </StepBox>
       ) : (
-        <div key="recorded" className={STEP}>
+        <StepBox key="recorded" className={STEP}>
           <FocusedTitle>{t.auth.apply.recordedTitle}</FocusedTitle>
           <p className="mb-[22px] text-[13px] leading-[19.5px] break-words text-muted">
             {t.auth.apply.recordedLead(recorded)}
@@ -150,7 +151,7 @@ export function Apply() {
           <Button variant="outline" className="w-full" onClick={() => void navigate('/sign-in')}>
             {t.auth.apply.back}
           </Button>
-        </div>
+        </StepBox>
       )}
     </SignedOutShell>
   );
