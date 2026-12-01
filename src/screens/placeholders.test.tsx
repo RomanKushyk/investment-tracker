@@ -90,10 +90,11 @@ describe.each(Object.keys(SCREENS) as (keyof typeof SCREENS)[])('the %s placehol
     }
   });
 
+  // The title's `tabindex="-1"` takes focus from a route change alone, never from a Tab.
   it('holds nothing a person could act on: no period control, Edit, Add, ✕, link or field', () => {
     const root = mount(name);
     const actionable = root.querySelectorAll(
-      'a, button, input, select, textarea, [tabindex], [role="button"], [role="tab"], [role="switch"], [role="combobox"], [role="radio"]',
+      'a, button, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="combobox"], [role="radio"]',
     );
     expect([...actionable].map((e) => e.outerHTML)).toEqual([]);
   });

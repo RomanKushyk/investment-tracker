@@ -24,10 +24,14 @@ export function ScreenHeader({
   return (
     <>
       {actions === undefined ? (
-        <h1 className="mb-1 text-title">{title}</h1>
+        <h1 tabIndex={-1} className="mb-1 text-title focus-ring-none">
+          {title}
+        </h1>
       ) : (
         <div className="mb-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-title">{title}</h1>
+          <h1 tabIndex={-1} className="text-title focus-ring-none">
+            {title}
+          </h1>
           <div className="ml-auto flex items-center gap-2">{actions}</div>
         </div>
       )}

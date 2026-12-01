@@ -14,7 +14,10 @@ export const LINK = `text-accent underline underline-offset-2 ${TAP_44}`;
 
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <h1 className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink">
+    <h1
+      tabIndex={-1}
+      className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink focus-ring-none"
+    >
       {children}
     </h1>
   );

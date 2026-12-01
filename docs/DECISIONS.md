@@ -2988,6 +2988,17 @@ link included. A button, a label and a checkbox take it from the browser; a Sele
 and sonner's toast buttons, whose own CSS draws the hand, set `cursor-default`; a disabled close
 keeps sonner's `not-allowed`. `cursor-pointer.test.ts` holds the rule and pins those sites; its
 header states what it reads.
+A ROUTE CHANGE INTO OR INSIDE THE SHELL MOVES FOCUS TO THE NEW SCREEN'S TITLE, its one `<h1>`,
+without scrolling to it. The load moves nothing: the document's first entry, and a redirect that
+replaces it before the person has acted, as `/` sends a super-admin on. A focus the arriving screen placed itself, a
+dialog it opened included, stands. A title that arrives after the route, behind a read still out
+or in place of the placeholder's, takes focus when it lands, until the person moves focus or
+presses; one closed with the «Ще» sheet takes it once the sheet lets go. INSIDE THE SHELL the
+window's scroll goes to the top on a push, the route on screen re-tapped included, and is restored
+on Back and Forward (`ScrollRestoration` in `Layout`); in the sheet a tap on the route on screen
+keeps the place. Its saved places live for one document, so a reload or a fresh load opens at the
+top, and Back from a signed-out page into the shell does too: both are open, on an issue of their
+own. `RouteChanges.tsx`, `route-focus.ts` and `panel-link.tsx` hold it, `Layout.test.tsx` pins it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight
@@ -3004,7 +3015,27 @@ Radix Themes gives interactive elements that "don’t link to another page" the 
 ([Cursors](https://www.radix-ui.com/themes/docs/theme/cursors)). A `div`'s `auto` "behaves as text
 over selectable text" (CSS UI 4), so a row left on it shows the I-beam, not the arrow; Radix Themes
 and shadcn/ui set their select rows to `default`.
+A page load already starts a screen reader at the document's top and its title; a client route
+change does not, and a heading is what user testing found clearest to land on (Gatsby with Fable).
+BBC GEL: focusing the heading "is not recommended when the application is first loaded"
+([Routing](https://bbc.github.io/gel/foundations/routing)). A removed focused node drops focus to
+the viewport with no event (HTML, focus fixup), which the APG calls "a loss of focus"
+([Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)), so a late
+title is watched for; no router waits for one, so the watch ends with the person's first move.
+For a push or a replace the Navigation API "resets the scroll position to the top", and for a
+traverse "restores the scroll position" ([HTML](https://html.spec.whatwg.org/multipage/nav-history-apis.html));
+Material's bottom navigation sends a tap on the active item "to the top of the view". The sheet's
+tap on its own route writes an entry that a Back then spends, and that Back restores the place, so
+a reset there would only jump to the top and back. The load ends at the person's first press or key
+in this document, so sign-in's replace into the shell is a route change; not the HTML standard's
+sticky activation, which Chrome reports set on a fresh load.
 **Rejected.** A motion library: the theme tokens and the utilities already in the tree carry it.
+Focus on a first load, which the browser's own load already places. A tap on the route on screen
+that keeps the place everywhere, as Next.js's link does while the page is in view: the standard
+and Material reset it.
+One `ScrollRestoration` in `Root`, as React Router asks ("Apps should only render one of these"): the
+legal pages' own anchors and arrival then fought the router, a plain `#id` entry read as a Back to
+the key every such entry shares, and a reload restored before the data, clamped.
 A hand on every pressable, as Bootstrap 5.3's reboot, MUI's and Primer's `ButtonBase` and the GOV.UK
 button draw it: it spends the one cursor that says "link" on controls that are not links.
 The `page` highlight with the veil laid over it on hover: in dark the veil lifts `page` back to

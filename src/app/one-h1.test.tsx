@@ -150,7 +150,7 @@ describe.each([
   ['below md', false],
 ])('signed in, %s', (_, desktop) => {
   it.each(ALL.filter((p) => p.gated || p.path === '/privacy' || p.path === '/terms'))(
-    '$path has one h1, its title, and no heading under it skips a level',
+    '$path has one h1, its title, a route change can land on, and no heading under it skips a level',
     async ({ path }) => {
       breakpoint.desktop = desktop;
       if (path.startsWith('/admin/')) {
@@ -168,6 +168,10 @@ describe.each([
       await open(path);
       await waitFor(() => expect(titles()).toEqual([TITLES[path]]));
       expect(skips()).toEqual([]);
+      // `focus()` on an h1 without it does nothing, so a route change would leave focus on body.
+      expect(document.querySelector('h1')!.getAttribute('tabindex'), 'no route change lands').toBe(
+        '-1',
+      );
     },
   );
 });

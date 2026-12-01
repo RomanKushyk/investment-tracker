@@ -18,6 +18,7 @@ const MOUNTS = [
   'src/app/Layout.test.tsx',
   'src/app/deletion-gate.test.tsx',
   'src/app/one-h1.test.tsx',
+  'src/app/panel-link.test.tsx',
   'src/app/privacy-first-load.test.tsx',
   'src/app/privacy-ways-in.test.tsx',
   'src/app/profile-ways-in.test.tsx',

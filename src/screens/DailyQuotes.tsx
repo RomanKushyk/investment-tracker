@@ -250,7 +250,9 @@ export function DailyQuotes() {
             to, so it is a control of its own, not decoration beside the title; the pill is a
             fact about the title's own subject. */}
         <div className="mb-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-[26px]">{t.screen.dailyQuotes.title}</h1>
+          <h1 tabIndex={-1} className="text-[26px] focus-ring-none">
+            {t.screen.dailyQuotes.title}
+          </h1>
           {progress && (
             <span
               key={progress.filled}

@@ -79,9 +79,10 @@ describe('not found', () => {
       const html = await render(path);
       expect(html).toContain('data-stub="shell"');
       expect(html).not.toContain('data-stub="screen"');
-      // Not found moves no focus, as no route change does.
+      // Focusable, so a route change lands on it (`route-focus.ts`); unlike the failed state's, it
+      // takes no focus by itself.
       expect(html).toMatch(
-        new RegExp(`<h1(?![^>]*tabindex)[^>]*>${uk.boundary.notFound.title}</h1>`),
+        new RegExp(`<h1[^>]*tabindex="-1"[^>]*>${uk.boundary.notFound.title}</h1>`),
       );
       expect(h1s(html)).toHaveLength(1);
       expect(html).toContain(uk.boundary.notFound.lead);

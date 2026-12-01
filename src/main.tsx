@@ -23,6 +23,7 @@ import { RouterProvider } from 'react-router/dom';
 
 import { AppToaster } from './app/AppToaster';
 import { publishKeyboardInset } from './app/keyboard-inset';
+import { forgetScrollPlaces } from './app/scroll-store';
 import { queryClient } from './lib/api';
 import { routes } from './routes';
 
@@ -31,6 +32,8 @@ const router = createBrowserRouter(routes);
 // Before the first render, and outside it: `--keyboard-inset` is read by CSS on
 // three surfaces and written by nothing else (app/keyboard-inset.ts).
 publishKeyboardInset();
+// Before the first render, as the shell's `ScrollRestoration` reads its places as it mounts.
+forgetScrollPlaces();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

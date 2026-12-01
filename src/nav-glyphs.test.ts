@@ -141,13 +141,14 @@ function pairs(): string[][] {
   for (const m of table.matchAll(/\{\s*to:\s*'([^']+)'[^}]*?\bIcon:\s*(\w+)\s*\}/g)) {
     out.push([m[1]!, m[2]!]);
   }
-  // Each block is cut at its own closing tag, so the next `NavLink`'s glyph is out of reach.
+  // Each block is cut at its own closing tag, so the next link's glyph is out of reach. A row is a
+  // `NavLink` or the panel's `PanelLink` (`panel-link.tsx`).
   // `to` is matched as a LITERAL, so the `ANALYTICS`-driven row — which carries `to={to}` —
   // contributes no pair here and is read from the table instead. That is why three inline
   // plus eight mapped is twelve rather than a double count.
-  for (const block of SIDEBAR.split('<NavLink').slice(1)) {
-    const close = block.indexOf('</NavLink>');
-    expect(close, 'a `NavLink` no longer closes — its block has no bound').toBeGreaterThan(-1);
+  for (const block of SIDEBAR.split(/<(?:Nav|Panel)Link\b/).slice(1)) {
+    const close = block.search(/<\/(?:Nav|Panel)Link>/);
+    expect(close, 'a link no longer closes — its block has no bound').toBeGreaterThan(-1);
     const body = block.slice(0, close);
     const to = body.match(/^\s*to="([^"]+)"/);
     // `\bIcon=` so a second glyph prop (`ActiveIcon=`, `TrailingIcon=`) cannot
@@ -165,7 +166,7 @@ function mapped(): string {
   expect(at, '`ANALYTICS.map` is gone — the eight no longer render from the table').toBeGreaterThan(
     -1,
   );
-  return until(at, '</NavLink>', '`ANALYTICS.map`');
+  return until(at, '</PanelLink>', '`ANALYTICS.map`');
 }
 
 describe('every route wears the glyph it was given', () => {

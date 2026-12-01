@@ -34,6 +34,8 @@ import { useSignOut } from '../hooks/useSignOut';
 import { useT } from '../i18n/useT';
 import type { accountRows } from './account-rows';
 import { LEGAL_LINKS } from './legal-links';
+import { InSheet } from './in-sheet';
+import { PanelLink } from './panel-link';
 import { usePendingBadge, usersName } from './pending-count';
 import { SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
 import { THEME_ORDER, useSettings, type Theme } from '../state/settings';
@@ -249,16 +251,16 @@ function PortfolioNav({ sheet = false }: { sheet?: boolean }) {
       {/* THE RETIRED `"settings"` KEY can still sit in a returning user's
           `collapsedNavGroups`, inert, so do not reuse the name. */}
       <NavGroup groupKey="entry" label={t.nav.groupEntry}>
-        <NavLink to="/" className={ROW}>
+        <PanelLink to="/" className={ROW}>
           {({ isActive }) => (
             <NavItem Icon={CalendarDays} label={t.nav.dailyQuotes} isActive={isActive} />
           )}
-        </NavLink>
-        <NavLink to="/transactions" className={ROW}>
+        </PanelLink>
+        <PanelLink to="/transactions" className={ROW}>
           {({ isActive }) => (
             <NavItem Icon={ArrowDownUp} label={t.nav.transactions} isActive={isActive} />
           )}
-        </NavLink>
+        </PanelLink>
       </NavGroup>
 
       {/* A caption says a group begins; this says the one above it ENDED, which a
@@ -270,9 +272,9 @@ function PortfolioNav({ sheet = false }: { sheet?: boolean }) {
       <NavGroup groupKey="analytics" label={t.nav.groupAnalytics}>
         {ANALYTICS.map(({ to, key, Icon }) =>
           sheet && docked(to) ? null : (
-            <NavLink key={to} to={to} className={ROW}>
+            <PanelLink key={to} to={to} className={ROW}>
               {({ isActive }) => <NavItem Icon={Icon} label={t.nav[key]} isActive={isActive} />}
-            </NavLink>
+            </PanelLink>
           ),
         )}
       </NavGroup>
@@ -451,9 +453,9 @@ function PanelFoot({ className, held }: { className: string; held: boolean }) {
       </div>
 
       {/* Settings keeps the nav's row recipe: the eleventh route reads like ten. */}
-      <NavLink to="/settings" className={ROW}>
+      <PanelLink to="/settings" className={ROW}>
         {({ isActive }) => <NavItem Icon={Settings} label={t.nav.settings} isActive={isActive} />}
-      </NavLink>
+      </PanelLink>
 
       <AccountRows />
 
@@ -555,7 +557,7 @@ function AccountRows() {
       ) : (
         <>
           {/* Named for where it goes, the whole address in its `title`, as the cut row showed it. */}
-          <NavLink
+          <PanelLink
             to="/profile"
             aria-label={address === undefined ? t.profile.title : t.auth.profileLink(address)}
             title={address}
@@ -564,7 +566,7 @@ function AccountRows() {
             {({ isActive }) => (
               <NavItem Icon={CircleUser} label={address ?? t.auth.signedIn} isActive={isActive} />
             )}
-          </NavLink>
+          </PanelLink>
           {/* `aria-disabled` and never `disabled` while it runs: disabling drops the focus, and a
               sign-out that fails leaves this button as the retry. */}
           <button
@@ -783,7 +785,14 @@ export const MORE_SHEET =
  * and the scroll lock, and writing those by hand is a second untested copy. A drag down closes it,
  * from the head or from the body at its top; the X is its single-pointer twin (WCAG 2.5.7).
  */
-export function MoreSheet({ drag: { sheet, scrim } }: { drag: SheetDrag }) {
+export function MoreSheet({
+  drag: { sheet, scrim },
+  onCloseAutoFocus,
+}: {
+  drag: SheetDrag;
+  /** Where focus goes once the sheet has closed; Radix's default is «Ще». */
+  onCloseAutoFocus?: (event: Event) => void;
+}) {
   const t = useT();
   return (
     <RadixDialog.Portal>
@@ -797,6 +806,7 @@ export function MoreSheet({ drag: { sheet, scrim } }: { drag: SheetDrag }) {
         ref={publishBand}
         aria-describedby={undefined}
         onInteractOutside={keepOpenForToasts}
+        onCloseAutoFocus={onCloseAutoFocus}
         className={MORE_SHEET}
       >
         {/* The head is all handle: no pan or text selection takes a drag from it. */}
@@ -815,7 +825,9 @@ export function MoreSheet({ drag: { sheet, scrim } }: { drag: SheetDrag }) {
             <X size={18} strokeWidth={2} aria-hidden />
           </RadixDialog.Close>
         </div>
-        <SidebarPanel variant="sheet" />
+        <InSheet value>
+          <SidebarPanel variant="sheet" />
+        </InSheet>
       </RadixDialog.Content>
     </RadixDialog.Portal>
   );

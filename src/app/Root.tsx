@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 import { useAnswer } from '../auth/app';
 import { useDocumentLang } from '../i18n/useDocumentLang';
 import { AnswerScreen } from '../screens/sign-in/Answer';
+import { RouteChanges } from './RouteChanges';
 import { useTheme } from './theme';
 
 /** Above both shells, so each root attribute has one owner whichever shell is mounted. A refused
@@ -11,5 +12,5 @@ export function Root() {
   useTheme();
   useDocumentLang();
   const held = useAnswer();
-  return held ? <AnswerScreen held={held} /> : <Outlet />;
+  return <RouteChanges>{held ? <AnswerScreen held={held} /> : <Outlet />}</RouteChanges>;
 }

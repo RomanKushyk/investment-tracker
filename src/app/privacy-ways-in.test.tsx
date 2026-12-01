@@ -168,12 +168,15 @@ describe('arriving', () => {
       expect(found).toBeDefined();
       return found!;
     });
+    // The shell's own scroll, on its load and on Back, is `Layout.test.tsx`'s; this page's is here.
+    scrolled.mockClear();
     await follow(link, router);
     expect(scrolled.mock.calls).toEqual([[{ top: 0, behavior: 'instant' }]]);
     await act(async () => void (await router.navigate(-1)));
+    scrolled.mockClear();
     await act(async () => void (await router.navigate(1)));
     expect(heading(page)).toBe(uk.privacy.title);
-    expect(scrolled).toHaveBeenCalledTimes(1);
+    expect(scrolled).not.toHaveBeenCalled();
   });
 
   it('opens at the section its address names', async () => {

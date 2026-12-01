@@ -4,7 +4,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createBrowserRouter, useLocation } from 'react-router';
+import { StrictMode, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { createBrowserRouter, Navigate, Outlet, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stripCss } from '../__fixtures__/palette';
@@ -98,11 +100,19 @@ vi.mock('./Sidebar', async (original) => {
   return {
     ...(await original<typeof import('./Sidebar')>()),
     Sidebar: () => <Account shell="panel" />,
-    // The drag Layout hands the sheet, on its box and its scrim as the real one wears it.
-    MoreSheet: ({ drag }: Partial<Parameters<typeof import('./Sidebar').MoreSheet>[0]>) => (
+    // The drag Layout hands the sheet, on its box and its scrim as the real one wears it, and the
+    // focus it hands on as it closes.
+    MoreSheet: ({
+      drag,
+      onCloseAutoFocus,
+    }: Partial<Parameters<typeof import('./Sidebar').MoreSheet>[0]>) => (
       <Dialog.Portal>
         <Dialog.Overlay ref={drag?.scrim} />
-        <Dialog.Content aria-describedby={undefined} {...drag?.sheet}>
+        <Dialog.Content
+          aria-describedby={undefined}
+          onCloseAutoFocus={onCloseAutoFocus}
+          {...drag?.sheet}
+        >
           <Dialog.Title>nav</Dialog.Title>
           <Account shell="sheet" />
         </Dialog.Content>
@@ -112,6 +122,7 @@ vi.mock('./Sidebar', async (original) => {
 });
 
 const { Layout } = await import('./Layout');
+const { RouteChanges } = await import('./RouteChanges');
 const { NAV_TRIGGER_ID } = await import('./nav-ids');
 // The real header, which `Layout` above mounts as a stub.
 const { AppHeader } = await vi.importActual<typeof import('./AppHeader')>('./AppHeader');
@@ -124,11 +135,24 @@ let push: ReturnType<typeof vi.spyOn>;
 let back: ReturnType<typeof vi.spyOn>;
 
 // Over jsdom's own history, as `main.tsx` mounts it: the router's entries and the marker share one stack.
-function mount(page = <p>screen</p>) {
+// Under `Root`'s owner of route changes, with `/outside` a signed-out page beside the shell.
+function mount(page = <p>screen</p>, { strict = false } = {}) {
   const router = createBrowserRouter([
-    { element: <Layout />, children: [{ path: '*', element: page }] },
+    {
+      element: (
+        <RouteChanges>
+          <Outlet />
+        </RouteChanges>
+      ),
+      children: [
+        { path: 'outside', element: <h1>outside</h1> },
+        { element: <Layout />, children: [{ path: '*', element: page }] },
+      ],
+    },
   ]);
-  render(<RouterProvider router={router} />);
+  // `main.tsx` mounts under StrictMode, whose simulated unmount runs every effect's cleanup once.
+  const tree = <RouterProvider router={router} />;
+  render(strict ? <StrictMode>{tree}</StrictMode> : tree);
   return router;
 }
 
@@ -182,10 +206,16 @@ beforeEach(() => {
     navigation().dispatchEvent(sameDocument());
     realBack.call(this);
   });
+  // jsdom lays nothing out, so a scroll is its position alone, which `ScrollRestoration` reads.
+  vi.spyOn(window, 'scrollTo').mockImplementation(((x: number | ScrollToOptions, y?: number) => {
+    const top = typeof x === 'object' ? x.top : y;
+    Object.defineProperty(window, 'scrollY', { value: top ?? window.scrollY, configurable: true });
+  }) as typeof window.scrollTo);
 });
 afterEach(async () => {
   cleanup();
   await settle();
+  Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
   // Back to a page restored from the back/forward cache ends a latch a test left set.
   dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
   vi.restoreAllMocks();
@@ -421,6 +451,7 @@ function Editing() {
   const { editing, start, asking, keepEditing, discard } = useEditMode(true);
   return (
     <>
+      <h1 tabIndex={-1}>{pathname}</h1>
       <p data-testid="edit">{`${pathname}:${editing ? 'editing' : 'idle'}:${asking ? 'asking' : 'quiet'}`}</p>
       <button type="button" onClick={start}>
         edit
@@ -584,6 +615,333 @@ describe('the sheet over unsaved work', () => {
     await settle();
     expect(edit()).toBe('/portfolio:idle:quiet');
     expect(location.pathname).toBe('/portfolio');
+  });
+});
+
+// motion.md § Signed: on a route change focus moves to the new title (`preventScroll`), never left on
+// `body`, and the scroll goes to the top on a push and is restored on Back. A first load moves
+// neither: the browser's own load already lands the reader at the top of the document.
+describe('a route change', () => {
+  const title = () => screen.getByRole('heading', { level: 1 });
+  const scrolled = (y: number) =>
+    act(() => void Object.defineProperty(window, 'scrollY', { value: y, configurable: true }));
+  // The sheet's exit, which Radix's `Presence` waits out as it does the real `animate-sheet-out`:
+  // jsdom computes no animation, so the sheet's is read live off its state, as a browser's is.
+  const exiting = () => {
+    const computed = window.getComputedStyle.bind(window);
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) => {
+      const style = computed(el, pseudo);
+      if (el.getAttribute('role') !== 'dialog') return style;
+      return new Proxy(style, {
+        get: (target, key) => {
+          if (key === 'animationName')
+            return el.getAttribute('data-state') === 'closed' ? 'out' : 'in';
+          const value: unknown = Reflect.get(target, key, target);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      });
+    });
+  };
+  const exited = (sheet: HTMLElement) =>
+    act(
+      () =>
+        void sheet.dispatchEvent(
+          Object.assign(new Event('animationend'), { animationName: 'out' }),
+        ),
+    );
+
+  // Each route's title, as `ScreenHeader` draws it.
+  function Titled() {
+    const { pathname } = useLocation();
+    return <h1 tabIndex={-1}>{pathname}</h1>;
+  }
+  // The read a screen waits on, answered when the test says.
+  const read = new EventTarget();
+  const answer = () => act(() => void read.dispatchEvent(new Event('answer')));
+  function useAnswered() {
+    const [answered, setAnswered] = useState(false);
+    useEffect(() => {
+      const on = () => setAnswered(true);
+      read.addEventListener('answer', on);
+      return () => read.removeEventListener('answer', on);
+    }, []);
+    return answered;
+  }
+  // A title that arrives after the route, as a screen whose read is still out.
+  function Late() {
+    const { pathname } = useLocation();
+    return useAnswered() ? <h1 tabIndex={-1}>{pathname}</h1> : null;
+  }
+  // The placeholder's title, then the screen's, another node in the same place.
+  function Swapped() {
+    const { pathname } = useLocation();
+    return useAnswered() ? (
+      <h1 key="screen" tabIndex={-1}>
+        {pathname}
+      </h1>
+    ) : (
+      <h1 key="placeholder" tabIndex={-1} data-placeholder>
+        {pathname}
+      </h1>
+    );
+  }
+
+  it('focuses the new title without scrolling to it, on a push and on Back', async () => {
+    const router = mount(<Titled />);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    await act(() => router.navigate('/balances'));
+    expect(document.activeElement, 'focus left off the title').toBe(title());
+    expect(title().textContent).toBe('/balances');
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    await act(() => history.back());
+    await settle();
+    expect(title().textContent).toBe('/allocation');
+    expect(document.activeElement, 'Back left focus off the title').toBe(title());
+  });
+
+  it('moves no focus on the first load', () => {
+    mount(<Titled />);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  // From the control that was pressed, which holds focus until the title arrives.
+  it('focuses a title that arrives after the route', async () => {
+    const router = mount(<Late />);
+    await act(() => more().focus());
+    await act(() => router.navigate('/balances'));
+    expect(document.activeElement).toBe(more());
+    await answer();
+    expect(document.activeElement, 'the late title took no focus').toBe(title());
+  });
+
+  it("hands focus from the placeholder's title to the screen's, never leaving it on body", async () => {
+    const router = mount(<Swapped />);
+    await act(() => router.navigate('/balances'));
+    expect(document.activeElement?.hasAttribute('data-placeholder')).toBe(true);
+    await answer();
+    expect(title().hasAttribute('data-placeholder')).toBe(false);
+    expect(document.activeElement, 'the swap left focus on body').toBe(title());
+  });
+
+  // Tabbing away and back to the pressed control is a move of the person's, as any other.
+  it('leaves a focus the person moved before the title arrived', async () => {
+    const router = mount(<Late />);
+    await act(() => more().focus());
+    await act(() => router.navigate('/balances'));
+    await act(() => screen.getByRole('link', { name: 'Розподіл' }).focus());
+    await act(() => more().focus());
+    await answer();
+    expect(document.activeElement, 'the late title took focus back').toBe(more());
+  });
+
+  // A press on the page, which moves focus to `body` with no `focusin`, is the person's too.
+  it('leaves the page alone after a press before the title arrived', async () => {
+    const router = mount(<Late />);
+    await act(() => router.navigate('/balances'));
+    await act(() => void fireEvent.pointerDown(document.querySelector('main')!));
+    await answer();
+    expect(document.activeElement, 'the late title took focus after a press').toBe(document.body);
+  });
+
+  it('scrolls to the top on a push and restores the place on Back', async () => {
+    const router = mount(<Titled />);
+    await scrolled(500);
+    await act(() => router.navigate('/balances'));
+    expect(window.scrollY, 'a push kept the scroll').toBe(0);
+    await scrolled(200);
+    await act(() => history.back());
+    await settle();
+    expect(window.scrollY, 'Back did not restore the place').toBe(500);
+    await act(() => history.forward());
+    await settle();
+    expect(window.scrollY, 'Forward did not restore the place').toBe(200);
+  });
+
+  // AC3: the sheet's marker is a same-URL entry, never a route change.
+  it.each([
+    ['Escape', escape],
+    ['Back', () => act(() => history.back())],
+  ])('moves neither focus nor scroll when the sheet opens and closes by %s', async (_, close) => {
+    mount(<Titled />);
+    await scrolled(300);
+    await openSheet();
+    await close();
+    await settle();
+    expect(window.scrollY).toBe(300);
+    expect(document.activeElement, 'focus did not return to «Ще»').toBe(more());
+  });
+
+  // A sheet link to the route on screen replaces the marker and keeps the place (`preventScrollReset`,
+  // which the sheet's links set there); the Back that spends that entry restores it too.
+  it('keeps the place when a sheet link to the route on screen closes it', async () => {
+    const router = mount(<Titled />);
+    await scrolled(300);
+    await openSheet();
+    const seen: number[] = [];
+    const scroll = window.scrollTo;
+    vi.mocked(scroll).mockImplementation(((x: number | ScrollToOptions, y?: number) => {
+      const top = (typeof x === 'object' ? x.top : y) ?? window.scrollY;
+      seen.push(top);
+      Object.defineProperty(window, 'scrollY', { value: top, configurable: true });
+    }) as typeof window.scrollTo);
+    await act(() => router.navigate('/allocation', { replace: true, preventScrollReset: true }));
+    await settle();
+    expect(back, 'the entry the tap wrote stayed on the stack').toHaveBeenCalledTimes(1);
+    // Not a jump to the top and back: the Back alone would land on 300 either way.
+    expect(seen, 'the tap reset the scroll on its way').not.toContain(0);
+    expect(window.scrollY).toBe(300);
+  });
+
+  // Radix hands focus back to «Ще» a task after the sheet unmounts; a route change keeps it on the title.
+  it('focuses the new title, not «Ще», when a sheet link leaves the route', async () => {
+    exiting();
+    const router = mount(<Titled />);
+    await act(() => more().focus());
+    await openSheet();
+    const sheet = screen.getByRole('dialog');
+    await act(() => router.navigate('/balances'));
+    // Not before the sheet lets go: through its exit the page under it is `aria-hidden`, where a
+    // focused title is not announced.
+    expect(sheet.isConnected, 'the sheet left without its exit').toBe(true);
+    expect(document.querySelector('main h1')).not.toBe(document.activeElement);
+    await exited(sheet);
+    await settle();
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    expect(document.activeElement, 'focus went back to «Ще»').toBe(title());
+  });
+
+  it('moves neither focus nor scroll on a navigation the edit guard holds', async () => {
+    history.replaceState(null, '', '/portfolio');
+    const router = mount(<Editing />);
+    await act(() => router.navigate('/allocation'));
+    await act(() => void fireEvent.click(screen.getByText('edit')));
+    const button = screen.getByText('keep');
+    await act(() => button.focus());
+    await scrolled(400);
+    await act(() => router.navigate('/portfolio'));
+    expect(screen.getByTestId('edit').textContent).toBe('/allocation:editing:asking');
+    expect(document.activeElement, 'a held link moved focus').toBe(button);
+    expect(window.scrollY, 'a held link moved the scroll').toBe(400);
+    await act(() => void fireEvent.click(button));
+    await act(() => button.focus());
+    await act(() => history.back());
+    await settle();
+    expect(screen.getByTestId('edit').textContent).toBe('/allocation:editing:asking');
+    expect(document.activeElement, 'a held Back moved focus').toBe(button);
+    expect(window.scrollY, 'a held Back moved the scroll').toBe(400);
+  });
+
+  // RoleGate sends a super-admin from `/` on with a replace: still the load, which moves nothing.
+  it('moves no focus on a redirect that replaces the first route', async () => {
+    history.replaceState(null, '', '/');
+    function Redirected() {
+      const { pathname } = useLocation();
+      return pathname === '/' ? <Navigate to="/admin/users" replace /> : <Titled />;
+    }
+    const router = mount(<Redirected />);
+    await settle();
+    expect(location.pathname).toBe('/admin/users');
+    expect(document.activeElement, 'the redirect moved focus').toBe(document.body);
+    await act(() => router.navigate('/admin/archive'));
+    expect(document.activeElement, 'the push after it moved none').toBe(title());
+  });
+
+  it('focuses the title when a push from outside mounts the shell', async () => {
+    history.replaceState(null, '', '/outside');
+    const router = mount(<Titled />);
+    await act(() => router.navigate('/balances'));
+    expect(document.activeElement, 'the shell arrived with focus on body').toBe(title());
+  });
+
+  // The place is not kept across the shell's edge: Back lands at the top (a known gap, its own issue).
+  it('focuses the title on Back from a page outside the shell', async () => {
+    const router = mount(<Titled />);
+    await act(() => router.navigate('/outside'));
+    await act(() => history.back());
+    await settle();
+    expect(location.pathname).toBe('/allocation');
+    expect(document.activeElement, 'Back into the shell left focus on body').toBe(title());
+  });
+
+  // Sign-in reaches the shell with a replace; the person has acted, so it is no longer the load.
+  // StrictMode's simulated unmount must not end the watch a mount from outside armed.
+  it('focuses a late title when a push from outside mounts the shell under StrictMode', async () => {
+    history.replaceState(null, '', '/outside');
+    const router = mount(<Late />, { strict: true });
+    await act(() => router.navigate('/balances'));
+    await answer();
+    expect(document.activeElement, 'the late title took no focus').toBe(title());
+  });
+
+  it('focuses the title when a replace after the person acted mounts the shell', async () => {
+    history.replaceState(null, '', '/outside');
+    const router = mount(<Titled />);
+    // The address typed and the button pressed.
+    await act(() => void fireEvent.keyDown(document.body, { key: 'a' }));
+    await act(() => router.navigate('/balances', { replace: true }));
+    expect(document.activeElement, 'sign-in left focus on body').toBe(title());
+  });
+
+  // A screen that puts focus somewhere on arrival, a dialog it opens included, keeps it.
+  it('leaves a focus the arriving screen placed itself', async () => {
+    function Placing() {
+      const { pathname } = useLocation();
+      return (
+        <>
+          <h1 tabIndex={-1}>{pathname}</h1>
+          {pathname === '/balances' && (
+            <button type="button" ref={(button) => button?.focus()}>
+              placed
+            </button>
+          )}
+        </>
+      );
+    }
+    const router = mount(<Placing />);
+    await act(() => router.navigate('/balances'));
+    await settle();
+    expect(document.activeElement?.textContent, 'the title took the placed focus').toBe('placed');
+  });
+
+  it('leaves a focus a dialog the arriving screen opened placed', async () => {
+    function Asking() {
+      const { pathname } = useLocation();
+      return (
+        <>
+          <h1 tabIndex={-1}>{pathname}</h1>
+          {pathname === '/balances' &&
+            createPortal(
+              <div role="alertdialog" aria-label="ask">
+                <button type="button" ref={(button) => button?.focus()}>
+                  asked
+                </button>
+              </div>,
+              document.body,
+            )}
+        </>
+      );
+    }
+    const router = mount(<Asking />);
+    await act(() => router.navigate('/balances'));
+    await settle();
+    expect(document.activeElement?.textContent, "the title took the dialog's focus").toBe('asked');
+  });
+
+  // A second route change while the sheet still leaves keeps the hand-off: Radix's late return to
+  // «Ще» must not take the newest title's focus.
+  it('focuses the newest title when the route changes again as the sheet leaves', async () => {
+    exiting();
+    const router = mount(<Titled />);
+    await act(() => more().focus());
+    await openSheet();
+    const sheet = screen.getByRole('dialog');
+    await act(() => router.navigate('/balances'));
+    await act(() => router.navigate('/yield'));
+    expect(sheet.isConnected, 'the sheet left without its exit').toBe(true);
+    await exited(sheet);
+    await settle();
+    expect(title().textContent).toBe('/yield');
+    expect(document.activeElement, 'focus went back to «Ще»').toBe(title());
   });
 });
 

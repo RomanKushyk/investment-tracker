@@ -309,7 +309,8 @@ describe('/admin/archive', () => {
     await act(async () => void (await page.router.navigate('/admin/archive')));
     await waitFor(() => expect(page.main()).toContain(r.failed));
     await act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))));
-    expect(document.activeElement).toBe(document.body);
+    // The route change's own move to the title stands; the card's retry takes nothing.
+    expect(document.activeElement).toBe(document.querySelector('main h1'));
   });
 
   // The archive's days are Kyiv's, so the axis ends at the Kyiv day the answer was read on, whatever

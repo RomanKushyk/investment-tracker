@@ -70,7 +70,8 @@ function Failed() {
   );
 }
 
-/** The `*` route: moves no focus, as no route change does. Its way out is the role's home. */
+/** The `*` route: its title takes no focus by itself, and a route change lands on it. Its way out is
+ *  the role's home. */
 export function NotFound() {
   const t = useT();
   const admin = useRole() === 'super_admin';

@@ -1,6 +1,12 @@
 import { Dialog as RadixDialog } from 'radix-ui';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { NavigationType, Outlet, useLocation, useNavigationType } from 'react-router';
+import {
+  NavigationType,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useNavigationType,
+} from 'react-router';
 
 import { ViewClock } from '../components/loading/Loadable';
 import { LoadingStatus } from '../components/loading/LoadingStatus';
@@ -12,6 +18,8 @@ import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { Dock } from './Dock';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
+import { useRouteFocus } from './route-focus';
+import { SCROLL_STORE } from './scroll-store';
 import { useSheetDrag } from './sheet-drag';
 import { MoreSheet, Sidebar } from './Sidebar';
 import { SidebarRail } from './SidebarRail';
@@ -65,10 +73,16 @@ export function Layout() {
       setReplacedMarker(key);
     }
   }
+  // A route change that closes the sheet moves focus to the title once the sheet lets go, below.
+  const [titleAfterSheet, setTitleAfterSheet] = useState(false);
   if (lastPath !== pathname) {
     setLastPath(pathname);
+    // Kept through a second change while the sheet still leaves: its title is the one to focus.
+    setTitleAfterSheet((after) => after || sheetOpen);
     setSheetOpen(false);
   }
+  const main = useRef<HTMLElement>(null);
+  const armTitle = useRouteFocus(main, pathname, titleAfterSheet);
 
   // CROSSING THE BREAKPOINT IS THE OTHER CASE, and it cannot fold into the line above:
   // NOTHING IS PUSHED ON TOP OF THE MARKER HERE, so it stays the CURRENT entry and the
@@ -152,6 +166,8 @@ export function Layout() {
       // entry sits on top, and popping would walk back to the route just left.
       window.history.back();
     }
+    // A hand-off the last close never made, say the shell crossed 768 mid-exit, is not this one's.
+    if (next) setTitleAfterSheet(false);
     setSheetOpen(next);
   }
 
@@ -166,12 +182,23 @@ export function Layout() {
   // The sheet's drag down closes it through the same close as the X, marker and all.
   const drag = useSheetDrag(() => toggleSheet(false));
 
+  // Radix returns focus to «Ще» once the sheet unmounts, past its exit and with the page no longer
+  // `aria-hidden`; after a route change the title takes it there instead.
+  function closeAutoFocus(event: Event) {
+    if (!titleAfterSheet) return;
+    event.preventDefault();
+    setTitleAfterSheet(false);
+    armTitle();
+  }
+
   const showHeader = !desktop || collapsed;
 
   return (
     <RadixDialog.Root open={sheetOpen} onOpenChange={toggleSheet}>
       {/* Outside every screen, so it is not under a busy root; mounted empty, so its text is a change. */}
       <LoadingStatus />
+      {/* The window's scroll inside the shell: top on a push, restored on Back and Forward. */}
+      <ScrollRestoration storageKey={SCROLL_STORE} />
       <Backdrop />
       {/* `dvh`, not `vh`: `100vh` is the height with the toolbars RETRACTED, so a
           `min-h-screen` shell sits under the chrome. */}
@@ -187,7 +214,10 @@ export function Layout() {
         <div className="flex min-w-0 flex-1 flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
           {showHeader && <AppHeader desktop={desktop} />}
           {/* Below md the content clears the dock by 96 above the bottom safe area (shell.md § Mobile). */}
-          <main className="min-w-0 flex-1 px-9 pt-8 pb-12 max-md:px-3 max-md:pt-4 max-md:pb-[calc(96px+env(safe-area-inset-bottom))]">
+          <main
+            ref={main}
+            className="min-w-0 flex-1 px-9 pt-8 pb-12 max-md:px-3 max-md:pt-4 max-md:pb-[calc(96px+env(safe-area-inset-bottom))]"
+          >
             <ViewClock>
               {/* keyed by route, so every screen change animates in */}
               <div
@@ -201,7 +231,7 @@ export function Layout() {
         </div>
       </div>
       {!desktop && <Dock />}
-      {!desktop && <MoreSheet drag={drag} />}
+      {!desktop && <MoreSheet drag={drag} onCloseAutoFocus={closeAutoFocus} />}
     </RadixDialog.Root>
   );
 }

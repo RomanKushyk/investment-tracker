@@ -220,7 +220,9 @@ export function DailyQuotesPlaceholder() {
   return (
     <PlaceholderScreen>
       <div className="mb-1 flex flex-wrap items-center gap-3">
-        <h1 className="text-[26px]">{t.screen.dailyQuotes.title}</h1>
+        <h1 tabIndex={-1} className="text-[26px] focus-ring-none">
+          {t.screen.dailyQuotes.title}
+        </h1>
         <Slot>
           <Block className="h-6 w-[132px] rounded-[6px]" />
         </Slot>
