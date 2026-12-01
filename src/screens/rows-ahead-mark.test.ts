@@ -71,23 +71,22 @@ describe('the rows-ahead mark on the ledger', () => {
     expect(PANEL).toMatch(/const ahead = rowAhead\(tx\.date, rows\.mark, rows\.today\);/);
   });
 
-  it('paints the quote row’s micro-chip in info, with no motion of its own on mount', () => {
+  it('draws the quote row’s micro-chip as an info glyph and ink words, with no motion of its own on mount', () => {
     const chip = chipComponent();
     const paint = chip.match(/className=\{`([^`]*)`\}/);
     expect(paint, 'the chip lost its class string').not.toBeNull();
     const cls = classes(paint![1]);
     for (const c of [
-      'rounded-[5px]',
-      'px-2',
-      'py-[2px]',
-      'text-[10px]',
+      // Wave 11's C2: a glyph and a word, with no fill, padding or edge.
+      'items-center',
+      'gap-[5px]',
+      'text-label',
       'font-bold',
       'tracking-[.08em]',
       'uppercase',
       // A larger text size would otherwise wrap the words onto a second, clipped line.
       'whitespace-nowrap',
-      'bg-info-tint',
-      'text-info-tint-text',
+      'text-ink',
       'transition-[opacity,visibility]',
       // The fade ends when the unmount timer fires, neither earlier nor later.
       `duration-${CHIP_EXIT_MS}`,
@@ -99,6 +98,13 @@ describe('the rows-ahead mark on the ledger', () => {
     expect(chip).not.toMatch(/animate-in|zoom-in|fade-in/);
     // Fading out, it leaves the accessibility tree with its opacity, as SignedOutNote's words do.
     expect(chip).toMatch(/state === 'out' \? 'invisible opacity-0' : ''/);
+    expect(chip).not.toMatch(/-tint\b|rounded-|\bp[xy]-/);
+    // The caller owns the display: a display of the chip's own would beat the wide chip's `hidden`.
+    expect(cls).not.toContain('inline-flex');
+    expect(chip).toContain("className = 'inline-flex'");
+    expect(chip).toContain(
+      '<CalendarClock size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-info" />',
+    );
     expect(chip).toContain('{t.transaction.ahead}');
     expect(chip).toContain('title={t.transaction.aheadTitle(f.date(date))}');
   });
@@ -111,7 +117,8 @@ describe('the rows-ahead mark on the ledger', () => {
     expect(wide, 'no chip follows the label').toBeDefined();
     const wideClass = wide!.match(/className="([^"]*)"/);
     expect(wideClass).not.toBeNull();
-    for (const c of ['hidden', 'flex-none', 'xl:block'])
+    // `inline-flex`, never `block`: a block display stacks the glyph over the words.
+    for (const c of ['hidden', 'flex-none', 'xl:inline-flex'])
       expect(classes(wideClass![1])).toContain(c);
     expect(PANEL).toMatch(/\{ahead\.wide && \(?\s*<AheadChip/);
 

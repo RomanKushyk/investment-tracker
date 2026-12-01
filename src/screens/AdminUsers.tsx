@@ -369,8 +369,8 @@ function FailureSentence({ failure }: { failure: ReadFailure<UsersReadKey> }) {
 function ReadLine({ failure, at }: { failure: ReadFailure<UsersReadKey>; at: number }) {
   const t = useT();
   return (
-    <span className="inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-warn-tint-text">
-      <TriangleAlert size={12} aria-hidden className="shrink-0" />
+    <span className="inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink">
+      <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
       <span>
         {t.users.stale(kyivTimeHm(new Date(at)))}{' '}
         {failure.kind === 'key' ? (

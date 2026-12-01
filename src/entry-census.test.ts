@@ -62,11 +62,11 @@ const LINES = FILES.flatMap((file) =>
 /** A kept fade, stagger or delay: its file, a fragment of the line that carries it, and why. */
 const KEPT: { file: string; fragment: string; why: string }[] = [
   // daily quotes
-  { file: 'screens/DailyQuotes.tsx', fragment: 'rounded-[6px] bg-info-tint', why: 'chip' },
+  { file: 'screens/DailyQuotes.tsx', fragment: 'gap-[5px] text-label font-semibold', why: 'chip' },
   { file: 'screens/DailyQuotes.tsx', fragment: 'fixed inset-x-0', why: 'the keyboard bar rises' },
   {
     file: 'screens/daily-quotes/QuoteRow.tsx',
-    fragment: 'tracking-[.08em] uppercase',
+    fragment: 'tracking-[.08em] text-ink uppercase',
     why: 'chip',
   },
   { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'justify-end gap-2 pr-0', why: 'actions' },
@@ -105,7 +105,7 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/TransactionPanel.tsx', fragment: 'group animate-in', why: 'ledger row' },
   // analytics
   { file: 'screens/Allocation.tsx', fragment: 'text-right text-[11px] text-neg', why: 'error' },
-  { file: 'screens/Allocation.tsx', fragment: 'inline-block animate-in', why: 'chip' },
+  { file: 'screens/Allocation.tsx', fragment: 'inline-flex animate-in items-center', why: 'chip' },
   { file: 'screens/Portfolio.tsx', fragment: 'justify-end gap-2.5', why: 'row actions' },
   { file: 'screens/Portfolio.tsx', fragment: 'mb-3.5 animate-in', why: 'the edit toggle shows it' },
   // settings and profile
@@ -153,7 +153,7 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   },
   {
     file: 'screens/archive/Repairs.tsx',
-    fragment: 'gap-2.5 rounded-2xl bg-info-tint',
+    fragment: 'mt-3 flex animate-in gap-2.5',
     why: 'notice',
   },
   { file: 'screens/archive/Repairs.tsx', fragment: 'mt-3 animate-in text-xs', why: 'error' },
@@ -170,7 +170,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'components/ui/Select.tsx', fragment: 'rounded-[14px] glass', why: 'popover' },
   { file: 'components/ui/Tooltip.tsx', fragment: 'rounded-[8px]', why: 'tooltip' },
   { file: 'components/ui/Reveal.tsx', fragment: 'slide-in-from-top', why: 'reveal (#643)' },
-  { file: 'components/ui/CashShortChip.tsx', fragment: 'bg-warn-tint', why: 'chip' },
+  {
+    file: 'components/ui/CashShortChip.tsx',
+    fragment: 'inline-flex max-w-full animate-in',
+    why: 'chip',
+  },
   { file: 'components/ui/ParseSkips.tsx', fragment: '${className}', why: 'notice line' },
   { file: 'components/ui/ParseSkips.tsx', fragment: 'mt-1.5 flex', why: 'its list unfolds' },
   { file: 'components/ui/RecordCard.tsx', fragment: 'const enter', why: 'row (#642)' },

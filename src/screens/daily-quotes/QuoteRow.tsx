@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { Clock, Pencil, RefreshCw, X } from 'lucide-react';
 
 import { AssetAvatar } from '../../components/ui/AssetAvatar';
 import { fieldVariants } from '../../components/ui/field-variants';
@@ -16,35 +16,34 @@ import { useFormat } from '../../hooks/useFormat';
 import { useSettings } from '../../state/settings';
 import { useT } from '../../i18n/useT';
 
-// Provenance of the row's CURRENT draft value: `auto` (a fetch filled it),
-// `manual` (the user's own — a fetch never overwrites it) or the amber stale
-// chip when the value came from the last-good cache. One geometry for all three;
-// only the paint differs. `auto` is the INFO family and not the gain one — a
-// fetched value is a provenance, not a gain.
+// Provenance of the row's CURRENT draft value: `auto` (a fetch filled it), `manual` (the user's
+// own, which a fetch never overwrites) or `stale` (the last-good cache). Wave 11's C2: the glyph's
+// shape and tone carry it and the word stays `ink`; `auto` is `info`, since a fetch is no gain.
 
 function ProvenanceChipPill({ chip }: { chip: ProvenanceChip }) {
   const f = useFormat();
   const t = useT();
-  const paint =
+  const [Glyph, tone] =
     chip.chip === 'auto'
-      ? 'bg-info-tint text-info-tint-text'
+      ? ([RefreshCw, 'text-info'] as const)
       : chip.chip === 'stale'
-        ? 'bg-warn-tint text-warn-tint-text'
-        : 'bg-panel text-muted';
+        ? ([Clock, 'text-warn'] as const)
+        : ([Pencil, 'text-muted'] as const);
   const accrual = chip.chip === 'auto' && chip.note === 'accrual';
   return (
     <>
       <span
         key={chip.chip}
         title={accrual ? t.dailyQuotes.provenance.accrual : t.dailyQuotes.provenance[chip.chip]}
-        className={`animate-in rounded-[5px] px-2 py-[2px] text-[10px] font-bold tracking-[.08em] uppercase duration-150 zoom-in-95 fade-in ${paint}`}
+        className="inline-flex animate-in items-center gap-[5px] text-label font-bold tracking-[.08em] text-ink uppercase duration-150 zoom-in-95 fade-in"
       >
+        <Glyph size={12} strokeWidth={2.25} aria-hidden className={`shrink-0 ${tone}`} />
         {chip.chip === 'stale'
           ? t.dailyQuotes.chip.asOf(f.dateShort(kyivDateIso(new Date(chip.at))))
           : t.dailyQuotes.chip[chip.chip]}
       </span>
       {chip.chip === 'auto' && (
-        <span className="text-[10px] text-muted">
+        <span className="text-label text-muted">
           {accrual
             ? t.dailyQuotes.chip.accrual
             : t.dailyQuotes.chip.fetched(kyivTimeHm(new Date(chip.at)))}

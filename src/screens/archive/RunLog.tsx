@@ -99,7 +99,16 @@ export function RunLog({
             {r.more}
           </Button>
           {log.moreFailed && log.failure !== undefined && (
-            <span role="alert" className="text-[11px] leading-[16.5px] text-warn-tint-text">
+            <span
+              role="alert"
+              className="inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink"
+            >
+              <TriangleAlert
+                size={12}
+                strokeWidth={2.25}
+                aria-hidden
+                className="shrink-0 text-warn"
+              />
               {log.failure.kind === 'status'
                 ? t.archive.read.status(log.failure.status)
                 : t.archive.read.offline}
@@ -333,8 +342,8 @@ function Result({ row }: { row: Row }) {
         <div key={line}>{line}</div>
       ))}
       {result.complete === false && typeof result.nextFrom === 'string' && (
-        <div className="inline-flex items-center gap-[5px] font-semibold text-warn-tint-text">
-          <TriangleAlert size={12} aria-hidden className="shrink-0" />
+        <div className="inline-flex items-center gap-[5px] font-semibold text-ink">
+          <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
           {r.incomplete(f.date(result.nextFrom))}
         </div>
       )}
@@ -347,8 +356,8 @@ function Stale({ failure, at }: { failure: ReadFailure; at: number }) {
   const t = useT();
   const hm = kyivTimeHm(new Date(at));
   return (
-    <div className="-mt-1 mb-2.5 inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-warn-tint-text">
-      <TriangleAlert size={12} aria-hidden className="shrink-0" />
+    <div className="-mt-1 mb-2.5 inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink">
+      <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
       {failure.kind === 'status'
         ? t.archive.runs.staleStatus(hm, failure.status)
         : t.archive.runs.staleOffline(hm)}

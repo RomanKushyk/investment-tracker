@@ -1,4 +1,4 @@
-import { ChartPie } from 'lucide-react';
+import { ChartPie, Check, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -244,12 +244,23 @@ export function Allocation() {
               <div className="mt-3.5">
                 <span
                   key={sum}
-                  className={`inline-block animate-in rounded-[6px] px-3 py-1 text-xs font-semibold duration-150 zoom-in-95 fade-in ${
-                    status === 'ok'
-                      ? 'bg-pos-tint text-pos-tint-text'
-                      : 'bg-warn-tint text-warn-tint-text'
-                  }`}
+                  className="inline-flex animate-in items-center gap-[5px] text-label font-semibold text-ink duration-150 zoom-in-95 fade-in"
                 >
+                  {status === 'ok' ? (
+                    <Check
+                      size={14}
+                      strokeWidth={2.25}
+                      aria-hidden
+                      className="shrink-0 text-muted"
+                    />
+                  ) : (
+                    <TriangleAlert
+                      size={14}
+                      strokeWidth={2.25}
+                      aria-hidden
+                      className="shrink-0 text-warn"
+                    />
+                  )}
                   {status === 'ok'
                     ? t.targets.sumOk(f.pctPlain(sum, Number.isInteger(sum) ? 0 : 1))
                     : t.targets.sumOff(f.pctPlain(sum, Number.isInteger(sum) ? 0 : 1))}

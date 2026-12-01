@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, TriangleAlert, X } from 'lucide-react';
+import { CalendarClock, Plus, TriangleAlert, X } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -964,7 +964,7 @@ export function TransactionPanel() {
                             <AheadChip
                               state={ahead.wide}
                               date={tx.date}
-                              className="hidden flex-none xl:block"
+                              className="hidden flex-none xl:inline-flex"
                             />
                           )}
                         </span>
@@ -1064,12 +1064,13 @@ export function TransactionPanel() {
   );
 }
 
-/** The quote row's micro-chip in `info`, with no entrance of its own, so «Ні» brings it back as it
+/** The quote row's micro-chip, an `info` glyph and `ink` words, with no entrance of its own, so «Ні» brings it back as it
  *  was; fading out, it leaves the accessibility tree with its opacity. */
 function AheadChip({
   state,
   date,
-  className = '',
+  // The caller owns the display: one of the chip's own would beat the wide chip's `hidden`.
+  className = 'inline-flex',
 }: {
   state: 'in' | 'out';
   date: string;
@@ -1080,8 +1081,9 @@ function AheadChip({
   return (
     <span
       title={t.transaction.aheadTitle(f.date(date))}
-      className={`rounded-[5px] bg-info-tint px-2 py-[2px] text-[10px] font-bold tracking-[.08em] whitespace-nowrap text-info-tint-text uppercase transition-[opacity,visibility] duration-220 ease-soft ${state === 'out' ? 'invisible opacity-0' : ''} ${className}`}
+      className={`items-center gap-[5px] text-label font-bold tracking-[.08em] whitespace-nowrap text-ink uppercase transition-[opacity,visibility] duration-220 ease-soft ${state === 'out' ? 'invisible opacity-0' : ''} ${className}`}
     >
+      <CalendarClock size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-info" />
       {t.transaction.ahead}
     </span>
   );

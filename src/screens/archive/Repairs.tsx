@@ -270,9 +270,9 @@ function FormRefusal({ refused, lines }: { refused: Refused; lines: string[] }) 
     return (
       <div
         role="status"
-        className="mt-3 flex animate-in gap-2.5 rounded-2xl bg-info-tint px-4 py-3 text-xs leading-[18px] text-info-tint-text duration-200 fade-in"
+        className="mt-3 flex animate-in gap-2.5 text-xs leading-[18px] text-ink duration-200 fade-in"
       >
-        <Info size={16} aria-hidden className="mt-px shrink-0" />
+        <Info size={16} strokeWidth={2.25} aria-hidden className="mt-px shrink-0 text-info" />
         <span>{t.archive.repairs.refused.prodOnly}</span>
       </div>
     );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ListChecks } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 
@@ -258,8 +259,9 @@ export function DailyQuotes() {
           {progress && (
             <span
               key={progress.filled}
-              className="animate-in rounded-[6px] bg-info-tint px-3 py-1 text-xs font-semibold text-info-tint-text duration-150 zoom-in-95"
+              className="inline-flex animate-in items-center gap-[5px] text-label font-semibold text-ink duration-150 zoom-in-95"
             >
+              <ListChecks size={14} strokeWidth={2.25} aria-hidden className="shrink-0 text-info" />
               {t.dailyQuotes.filled(progress.filled, progress.total)}
             </span>
           )}

@@ -147,8 +147,8 @@ function Slot({
           {data === undefined ? r.reading : r.refreshingAt(stamp)}
         </span>
       ) : failure !== undefined ? (
-        <span className="inline-flex items-center gap-[5px] text-[11px] text-warn-tint-text">
-          <TriangleAlert size={12} aria-hidden className="shrink-0" />
+        <span className="inline-flex items-center gap-[5px] text-[11px] text-ink">
+          <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
           {r.refreshFailed(stamp)}
           <FailureCode failure={failure} />
         </span>

@@ -374,7 +374,7 @@ cash AT A DATE is the ledger's signed sum up to it, a payout contributing
 the payout it was taken from, never a row of its own. Nothing bounds free cash, so a share is taken
 only of a USABLE total, positive and finite, only while free cash is at or above zero, and only of a
 value at or above zero; otherwise it is ABSENT and renders «—» with the accessible name "cannot be computed", and the rebalance plan
-proposes nothing. Free cash below zero or unreadable carries a warn-tint warning on every screen
+proposes nothing. Free cash below zero or unreadable carries a `warn` warning on every screen
 that shows a share. Every display formatter renders a non-finite figure as «—», whatever produced
 it; a field's own value stays the field boundary's. A bond's price ON the payment date of a coupon
 before maturity is EX that coupon: the DCF re-derivation (`futureFlows`) discounts only flows
@@ -2982,7 +2982,8 @@ brighten from their signed .85 rest, the reverse of a fade; a ledger row reveals
 the CSS Tailwind writes, and names each site with its owner. A list row's highlight is
 its hover, since the Select moves keyboard focus to the row under the pointer, so the highlighted
 row takes the veil whether the pointer or the arrow keys put it there. Gain and loss belong to
-DELTAS: an informational chip reads `info`, a text selection reads `selection`, and neither borrows
+DELTAS: an informational chip's glyph reads `info` or `muted` and its words `ink`, a text selection
+reads `selection`, and neither borrows
 `pos`, so a fetch that worked flashes in `ink` with a check.
 ONLY A LINK SHOWS THE HAND: every other pressable keeps the browser's arrow, a button styled as a
 link included. A button, a label and a checkbox take it from the browser; a Select row, a `div`,

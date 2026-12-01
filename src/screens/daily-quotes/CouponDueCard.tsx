@@ -7,6 +7,7 @@
 // `nextCoupon` rolls EXACTLY ONCE — the write runs in the click handler, never
 // in an effect, so StrictMode's double-invoke cannot duplicate it, behind a ref
 // latch that also absorbs a double click.
+import { TriangleAlert } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -137,7 +138,13 @@ export function CouponDueCard({
           {t.dailyQuotes.coupon.badge}
         </span>
         {due.overdueDays > 0 && (
-          <span className="rounded-[5px] bg-warn-tint px-2 py-[2px] text-[10px] font-bold tracking-[.08em] text-warn-tint-text uppercase">
+          <span className="inline-flex items-center gap-[5px] text-label font-bold tracking-[.08em] text-ink uppercase">
+            <TriangleAlert
+              size={12}
+              strokeWidth={2.25}
+              aria-hidden
+              className="shrink-0 text-warn"
+            />
             {f.dateShort(due.date)}
           </span>
         )}
