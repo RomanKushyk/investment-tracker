@@ -106,7 +106,7 @@ export function Profile() {
   }
 }
 
-const CARD = 'animate-in p-[22px] duration-300 fade-in slide-in-from-bottom-1';
+const CARD = 'p-[22px]';
 
 function Account({
   back,
@@ -154,13 +154,13 @@ function Account({
     <div>
       <ScreenHeader title={t.profile.title} subtitle={t.profile.subtitle} />
       <div className="flex flex-col gap-3.5">
-        <Card radius={24} className={`${CARD} delay-75`}>
+        <Card radius={24} className={CARD}>
           <AccountCard me={me} />
         </Card>
-        <Card radius={24} className={`${CARD} delay-150`}>
+        <Card radius={24} className={CARD}>
           <DataCard me={me} />
         </Card>
-        <Card radius={24} className={`${CARD} delay-200`}>
+        <Card radius={24} className={CARD}>
           <SectionLabel>{t.profile.sections.sessions}</SectionLabel>
           <SettingRow
             title={t.profile.signOutEverywhere.title}
@@ -179,7 +179,7 @@ function Account({
           </SettingRow>
         </Card>
         {/* Last, since its list is a read of its own: a list that lands moves nothing below it. */}
-        <Card radius={24} className={`${CARD} delay-300`}>
+        <Card radius={24} className={CARD}>
           <SectionLabel>{t.profile.sections.signIn}</SectionLabel>
           {google === true && (
             <>
@@ -197,7 +197,7 @@ function Account({
         {/* Fifth and last. The list above it may still move it, which is accepted
             (`docs/superpowers/specs/2026-11-05-layout-refresh/rail-and-account-foot.md`
             § Перенесено). */}
-        <Card radius={24} className={`${CARD} delay-300`}>
+        <Card radius={24} className={CARD}>
           <SectionLabel>{t.profile.sections.delete}</SectionLabel>
           {/* The only super-admin is refused before any press, in the helper's place. */}
           <SettingRow

@@ -290,7 +290,6 @@ export function Portfolio() {
       <div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
         {best ? (
           <KpiCard
-            className="animate-in duration-300 fade-in"
             valueSize="sm"
             label={t.analytics.portfolio.bestPerformer}
             value={highlightLabel(best.asset)}
@@ -303,7 +302,7 @@ export function Portfolio() {
             }
           />
         ) : (
-          <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+          <Card radius={24} className="px-[22px] py-5">
             <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
               {t.analytics.portfolio.bestPerformer}
             </div>
@@ -312,7 +311,6 @@ export function Portfolio() {
         )}
         {worst ? (
           <KpiCard
-            className="animate-in delay-75 duration-300 fade-in"
             valueSize="sm"
             label={t.analytics.portfolio.laggard}
             value={highlightLabel(worst.asset)}
@@ -322,7 +320,7 @@ export function Portfolio() {
             )}
           />
         ) : (
-          <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+          <Card radius={24} className="px-[22px] py-5">
             <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
               {t.analytics.portfolio.laggard}
             </div>
@@ -330,7 +328,6 @@ export function Portfolio() {
           </Card>
         )}
         <KpiCard
-          className="animate-in delay-150 duration-300 fade-in"
           valueSize="sm"
           label={t.analytics.portfolio.incomeEngine}
           value={engine ? highlightLabel(engine.asset) : '—'}

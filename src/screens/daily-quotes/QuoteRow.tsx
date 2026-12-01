@@ -236,7 +236,7 @@ export function QuoteRow({
   const errorId = `quote-${asset.id}-error`;
 
   return (
-    <Card className="flex animate-in flex-col gap-2 px-5 py-3.5 duration-300 fade-in slide-in-from-bottom-1">
+    <Card className="flex flex-col gap-2 px-5 py-3.5">
       {/* TWO LINES BELOW THE BREAKPOINT: the single wrapping row is a desktop shape —
           at 360 it left the input too little for a 16px value, so the number the
           screen exists to type was being clipped by its own field.

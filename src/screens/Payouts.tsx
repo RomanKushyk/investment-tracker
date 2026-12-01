@@ -48,7 +48,7 @@ export function Payouts() {
       <ScreenHeader title={t.screen.payouts.title} subtitle={t.screen.payouts.subtitle} />
 
       <div className="mb-3.5 grid grid-cols-[1.6fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
-        <Card radius={24} className="animate-in p-[22px] duration-300 fade-in">
+        <Card radius={24} className="p-[22px]">
           <div className="mb-2 flex gap-4 text-[11.5px] text-muted">
             <span className="flex items-center gap-1.5">
               <span className="inline-block size-2.5 rounded-[3px] bg-payout-dividend" />
@@ -73,7 +73,6 @@ export function Payouts() {
 
         <div className="flex flex-col gap-3.5">
           <KpiCard
-            className="animate-in duration-300 fade-in"
             label={t.analytics.receivedTotal}
             value={<Amount parts={f.moneyParts(income.total)} />}
             subClassName="text-pos"
@@ -83,7 +82,7 @@ export function Payouts() {
             )}
           />
 
-          <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+          <Card radius={24} className="px-[22px] py-5">
             <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
               {t.analytics.upcoming}
             </div>
@@ -108,7 +107,6 @@ export function Payouts() {
           </Card>
 
           <KpiCard
-            className="animate-in duration-300 fade-in"
             valueSize="md"
             label={t.analytics.reinvested}
             value={<Amount parts={f.moneyParts(reinvested)} />}
@@ -120,7 +118,7 @@ export function Payouts() {
       {/* ONE MECHANISM FOR ONE DECISION: `useIsDesktop` mounts one branch and only one, so a
           phone never builds the min-width table or derives the rows twice. */}
       {desktop ? (
-        <Card radius={24} className="animate-in px-[22px] py-2.5 duration-300 fade-in">
+        <Card radius={24} className="px-[22px] py-2.5">
           {/* The table scrolls in a box of its own, so its header can stick. Card sets no
               overflow, so the box, not the card, clips (*Scrolling*). */}
           <TableBox>
@@ -189,7 +187,7 @@ export function Payouts() {
           )}
         </Card>
       ) : logRows.length === 0 ? (
-        <Card radius={24} className="animate-in p-[22px] duration-300 fade-in">
+        <Card radius={24} className="p-[22px]">
           <EmptyState
             message={t.analytics.empty.payoutsTable}
             icon={CircleDollarSign}

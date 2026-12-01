@@ -112,7 +112,7 @@ export function Allocation() {
       />
 
       <div className="grid grid-cols-[340px_1fr] items-start gap-3.5 max-lg:grid-cols-1">
-        <Card radius={24} className="flex animate-in flex-col p-[22px] duration-300 fade-in">
+        <Card radius={24} className="flex flex-col p-[22px]">
           {/* No bar while no share can be taken, and "no snapshots yet" only when there is no
               total at all: assets offset by negative cash can sum to 0 without being empty. */}
           {usable ? (
@@ -150,7 +150,7 @@ export function Allocation() {
         </Card>
 
         <div className="flex flex-col gap-3.5">
-          <Card radius={24} className="animate-in p-[22px] duration-300 fade-in">
+          <Card radius={24} className="p-[22px]">
             <div className="mb-3.5 flex items-center gap-2.5 text-[10px] tracking-[.12em] text-muted uppercase">
               {t.analytics.allocation.currentVsTarget}
               {editing && <span className="ml-auto">{t.targets.title}</span>}
@@ -258,7 +258,7 @@ export function Allocation() {
             )}
           </Card>
 
-          <Card radius={24} className="animate-in px-[23px] py-[21px] duration-300 fade-in">
+          <Card radius={24} className="px-[23px] py-[21px]">
             <div className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
               {t.analytics.allocation.rebalancePlan}
             </div>

@@ -2928,10 +2928,10 @@ than flip `data-theme`. Read the rendered box, never the class list. The dev ser
 with `strictPort`, but that only says where THIS checkout binds, so confirm the `Quirenote` title
 before trusting whatever answers there. THE FIGURES' PAINT is the Element Timing entry `figures`:
 the paint of the capital figure on `/overview` (`KpiCard`'s `timing`), read as `renderTime` from a
-`PerformanceObserver` of type `element`, with the fades the figure enters under collapsed as
-`prefers-reduced-motion` collapses them (`index.css`), the screen's as it replaces its placeholder
-(`Loadable`) and the capital card's, and the collapse read on each of them, not on the card alone:
-left running, the entry lands at the first frame in some loads and a fade's length (300 ms) later in
+`PerformanceObserver` of type `element`, with the screen's entry the figure's card rises in skipped
+as `prefers-reduced-motion` skips it (`ScreenEntry`), and the skip read on the card, no animation
+running on it: left running, the entry lands at the first frame in some loads and a rise's length
+(300 ms) later in
 others, so it reads the animation and not the figures. It is taken at p75 over at least 20 runs
 with p95 as the tail, a cold function and a warm one kept apart, the cache disabled, at 360 with
 `emulate`'s Slow 4G and a CPU slowdown of ×4 as delivered, and on the desktop unthrottled. A CPU
@@ -2999,6 +2999,13 @@ on Back and Forward (`ScrollRestoration` in `Layout`); in the sheet a tap on the
 keeps the place. Its saved places live for one document, so a reload or a fresh load opens at the
 top, and Back from a signed-out page into the shell does too: both are open, on an issue of their
 own. `RouteChanges.tsx`, `route-focus.ts` and `panel-link.tsx` hold it, `Layout.test.tsx` pins it.
+A SCREEN'S BLOCKS ENTER ONCE, the one motion that owns entry: on a route change, and when its
+content replaces the blank or the placeholder after a load, the screen's top-level blocks rise and
+fade in, in reading order, as wave 19 signs E2 (`motion.md`); content held on a read of its own,
+/balances' table, the quote rows of another day, /yield's curve and the archive's answer, enters the
+same way, each box as a block, when it is drawn, never ahead of the blocks above it. A refetch and a block mounted later move nothing, a press goes through at
+once, reduced motion skips it, and no card fades or staggers in on its own. `screen-entry.ts` holds
+it, `screen-entry.test.tsx` and `entry-census.test.ts` pin it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight
@@ -3029,6 +3036,10 @@ tap on its own route writes an entry that a Back then spends, and that Back rest
 a reset there would only jump to the top and back. The load ends at the person's first press or key
 in this document, so sign-in's replace into the shell is a route change; not the HTML standard's
 sticky activation, which Chrome reports set on a fresh load.
+The entry is played from script once per screen, as Motion staggers children when their parent
+enters a variant ([stagger](https://motion.dev/docs/stagger)), not on each mount, which is where a
+CSS animation starts (CSS Animations 1); its fill is backwards because a transform left on a block
+would hold the containing block of anything fixed inside it (CSS Transforms 1).
 **Rejected.** A motion library: the theme tokens and the utilities already in the tree carry it.
 Focus on a first load, which the browser's own load already places. A tap on the route on screen
 that keeps the place everywhere, as Next.js's link does while the page is in view: the standard

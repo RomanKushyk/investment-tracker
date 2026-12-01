@@ -39,6 +39,7 @@ import { inputValue } from '@quirenote/core/money';
 import { useFormat } from '../hooks/useFormat';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useKeyboardOpen } from '../app/keyboard-inset';
+import { useEnterOnArrival } from '../app/screen-entry';
 import { useT } from '../i18n/useT';
 
 /**
@@ -90,6 +91,7 @@ export function DailyQuotes() {
   // read, and is an empty day until it lands, with its rows held once that has taken a while.
   const { day, pending: dayPending } = useDayQuotes(selectedDate, opening);
   const dayHeld = useHold(dayPending);
+  const dayRows = useEnterOnArrival(dayPending || dayHeld);
   // The units the ledger says are held ON THE DRAFTED DATE, not today's: a quote
   // drafted for a past day must value the position that existed then, or a
   // purchase landing restates history. `matchAssets` falls back to the asset's
@@ -305,7 +307,7 @@ export function DailyQuotes() {
                 <QuoteRowsPlaceholder />
               </div>
             ) : (
-              <div className="flex flex-col gap-2.5">
+              <div ref={dayRows} className="flex flex-col gap-2.5">
                 {assets.map((a) => (
                   <QuoteRow
                     key={a.id}
@@ -412,10 +414,8 @@ export function DailyQuotes() {
               flat number was right at a zero inset and short on a home-indicator device,
               exactly where the obstruction would come back. */}
           <div aria-hidden className="h-[calc(61px+max(8px,env(safe-area-inset-bottom)))]" />
-          {/* PORTALLED TO THE BODY on purpose. `position: fixed` resolves against the
-              nearest ancestor with a transform, and Layout's route wrapper carries an
-              entry animation — so a bar rendered in place would be pinned to that wrapper
-              for the length of it and jump afterwards. */}
+          {/* PORTALLED TO THE BODY: `position: fixed` resolves against the nearest ancestor
+              with a transform, which a block holds while it enters (`screen-entry.ts`). */}
           {createPortal(
             <div
               ref={actionBarRef}

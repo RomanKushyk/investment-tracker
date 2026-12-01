@@ -61,7 +61,7 @@ export function Seasonality() {
         actions={control}
       />
 
-      <Card radius={24} className="mb-3.5 animate-in p-[22px] duration-300 fade-in">
+      <Card radius={24} className="mb-3.5 p-[22px]">
         {/* A CONTROL THAT CHANGES ONE CHART SITS ON THAT CHART, where the period control
             that changes a whole screen sits in its header. */}
         <div className="mb-3 flex justify-end">
@@ -80,7 +80,7 @@ export function Seasonality() {
       </Card>
 
       <div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
-        <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+        <Card radius={24} className="px-[22px] py-5">
           <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
             {t.analytics.seasonality.incomeAnchor}
           </div>
@@ -101,7 +101,7 @@ export function Seasonality() {
           </div>
         </Card>
 
-        <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+        <Card radius={24} className="px-[22px] py-5">
           <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
             {t.analytics.seasonality.couponSeason}
           </div>
@@ -134,7 +134,7 @@ export function Seasonality() {
           </div>
         </Card>
 
-        <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+        <Card radius={24} className="px-[22px] py-5">
           <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
             {t.analytics.seasonality.quietStretch}
           </div>

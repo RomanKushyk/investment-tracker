@@ -8,6 +8,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { pageHasNotHeldQuote } from '@quirenote/core/view/balances';
+import { useEnterOnArrival } from '../app/screen-entry';
 import { useHold } from '../hooks/loading';
 import { useBalancesPage, useView } from '../hooks/queries';
 import { selectBalances } from '../hooks/slices';
@@ -34,6 +35,7 @@ export function Balances() {
   // until then the same box is laid out unseen, so nothing moves when they are drawn.
   const held = useHold(body === undefined);
   const waiting = held || body === undefined;
+  const table = useEnterOnArrival(waiting);
   const rows = body?.rows ?? [];
   const next = body?.next ?? null;
   // A page not read yet states no emptiness and no count: those are for a page that was read.
@@ -95,7 +97,7 @@ export function Balances() {
     <div>
       <ScreenHeader title={t.screen.balances.title} subtitle={t.screen.balances.subtitle} />
 
-      <Card radius={24} className="mb-3.5 animate-in p-[22px] duration-300 fade-in">
+      <Card radius={24} className="mb-3.5 p-[22px]">
         {chartData.length === 0 ? (
           <EmptyState message={t.analytics.empty.chart} icon={Wallet} height={260} />
         ) : (
@@ -119,7 +121,7 @@ export function Balances() {
           />
         </div>
       ) : desktop ? (
-        <Card radius={24} className="animate-in px-[22px] py-2.5 duration-300 fade-in">
+        <Card ref={table} radius={24} className="px-[22px] py-2.5">
           {/* The table scrolls in a box of its own, so its header can stick (*Scrolling*). Card
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}
@@ -197,9 +199,9 @@ export function Balances() {
          columns, so its width GROWS with the portfolio and a fixed horizontal scroll is
          a different number next year. One `dt` per asset makes the record grow in
          HEIGHT instead, which the page already scrolls. */
-        <div className="flex flex-col gap-2.5">
+        <div ref={table} className="flex flex-col gap-2.5">
           {empty && (
-            <Card radius={24} className="animate-in p-[22px] duration-300 fade-in">
+            <Card radius={24} className="p-[22px]">
               <EmptyState message={t.analytics.empty.table} icon={Wallet} height={104} />
             </Card>
           )}

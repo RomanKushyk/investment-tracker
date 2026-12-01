@@ -320,8 +320,8 @@ describe('a screen behind the view', () => {
     expect(screen.getByTestId('placeholder')).toBeTruthy();
     await tick(1);
     expect(screen.queryByTestId('placeholder')).toBeNull();
-    // The content replaced a placeholder, so it arrives with the animation.
-    expect(screen.getByTestId('content').parentElement?.className).toContain('fade-in');
+    // It enters by the shell's entry (`ScreenEntry`), so `Loadable` wraps it in nothing of its own.
+    expect(screen.getByTestId('content').parentElement?.className).toBe('');
   });
 
   it('keeps its status line empty once the placeholders go, however many are mounted', async () => {

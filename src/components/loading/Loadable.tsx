@@ -43,8 +43,8 @@ export function ViewClock({ children }: { children: ReactNode }) {
 
 /** A screen behind the view. Until the read answers the shell shows alone, then, if the answer is
  *  slow, the screen's placeholder (*Not found and failures*); a caller nobody has signed in sees
- *  neither the portfolio nor a placeholder for it. The real screen arrives with the animation a
- *  route change gives it when it replaced a placeholder, since a swap in place remounts nothing. */
+ *  neither the portfolio nor a placeholder for it. The real screen enters as it does on a route
+ *  change: the shell's `ScreenEntry` plays it on the new root. */
 export function Loadable({
   placeholder,
   children,
@@ -60,14 +60,9 @@ export function Loadable({
     if (shown) draw();
   }, [shown, draw]);
   useAnnounce(shown && gate === 'pending');
-  const [waited] = useState(gate === 'pending' || shown);
 
   if (gate === 'signedOut') return null;
   if (shown) return placeholder;
   if (gate === 'pending') return null;
-  return waited ? (
-    <div className="animate-in duration-300 fade-in slide-in-from-bottom-2">{children}</div>
-  ) : (
-    children
-  );
+  return children;
 }

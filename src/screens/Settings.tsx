@@ -269,10 +269,7 @@ export function Settings() {
         {/* THE PORTFOLIO CARD IS GONE: its two halves went to the screens that draw what
             they edit. Settings keeps data, automation and appearance. */}
         {admin ? (
-          <Card
-            radius={24}
-            className="animate-in p-[22px] delay-75 duration-300 fade-in slide-in-from-bottom-1"
-          >
+          <Card radius={24} className="p-[22px]">
             <SectionLabel>{t.settings.sections.appearance}</SectionLabel>
             <AppearanceRows />
           </Card>
@@ -306,10 +303,7 @@ function PortfolioCards() {
   const t = useT();
   return (
     <>
-      <Card
-        radius={24}
-        className="animate-in p-[22px] delay-75 duration-300 fade-in slide-in-from-bottom-1"
-      >
+      <Card radius={24} className="p-[22px]">
         <SectionLabel>{t.settings.sections.data}</SectionLabel>
         <SettingRow title={t.settings.backup.title} helper={t.settings.backup.helper}>
           <BackupButton />
@@ -325,18 +319,12 @@ function PortfolioCards() {
         </SettingRow>
       </Card>
 
-      <Card
-        radius={24}
-        className="animate-in p-[22px] delay-150 duration-300 fade-in slide-in-from-bottom-1"
-      >
+      <Card radius={24} className="p-[22px]">
         <SectionLabel>{t.settings.sections.automation}</SectionLabel>
         <AutomationRows />
       </Card>
 
-      <Card
-        radius={24}
-        className="animate-in p-[22px] delay-200 duration-300 fade-in slide-in-from-bottom-1"
-      >
+      <Card radius={24} className="p-[22px]">
         <SectionLabel>{t.settings.sections.appearance}</SectionLabel>
         <AppearanceRows />
         <Divider />

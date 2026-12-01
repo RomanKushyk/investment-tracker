@@ -61,16 +61,10 @@ export function Attributes() {
     <div>
       <ScreenHeader title={t.screen.attributes.title} subtitle={t.screen.attributes.subtitle} />
       <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
-        {cards.map((card, i) => {
+        {cards.map((card) => {
           const a = card.asset;
           return (
-            <Card
-              key={a.id}
-              radius={24}
-              data-asset={a.id}
-              className="animate-in p-[22px] duration-300 fade-in"
-              style={{ animationDelay: `${(i % 4) * 60}ms` }}
-            >
+            <Card key={a.id} radius={24} data-asset={a.id} className="p-[22px]">
               <div className="flex items-center gap-3">
                 <AssetAvatar code={a.code} colorKey={a.colorKey} size={44} />
                 <div className="min-w-0 flex-1">

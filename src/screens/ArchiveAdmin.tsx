@@ -4,6 +4,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { SOURCES } from '@quirenote/core/archive';
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
 import { NotFound } from '../app/Boundaries';
+import { useEnterOnArrival } from '../app/screen-entry';
 import { useSessionStatus } from '../auth/app';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -30,8 +31,6 @@ function Gate() {
   if (me === undefined) return null;
   return me.role === 'super_admin' ? <Panel me={me.userId} /> : <NotFound />;
 }
-
-const CARD = 'animate-in duration-300 fade-in slide-in-from-bottom-1';
 
 function Panel({ me }: { me: string }) {
   const t = useT();
@@ -61,6 +60,9 @@ function Panel({ me }: { me: string }) {
     readHere.current = true;
     diagnosis.read();
   };
+
+  // The figures and the groups below the log are the answer's, and enter once it lands.
+  const arrive = useEnterOnArrival(data === undefined);
 
   if (failure?.kind === 'refused' || log.failure?.kind === 'refused') return <NotFound />;
   const day = data === undefined ? undefined : kyivDateIso(new Date(diagnosis.at));
@@ -103,23 +105,19 @@ function Panel({ me }: { me: string }) {
             button={retry}
           />
         ) : (
-          <Figures answer={data} className={CARD} />
+          <div ref={arrive}>
+            <Figures answer={data} className="" />
+          </div>
         )}
-        <Repairs start={log.start} className={`${CARD} delay-75`} />
-        <RunLog log={log} me={me} className={`${CARD} delay-150`} />
+        <Repairs start={log.start} className="" />
+        <RunLog log={log} me={me} className="" />
         {!unread && !firstFailed && (
-          <>
-            {SOURCES.map((source, i) => (
-              <CoverageCard
-                key={source}
-                source={source}
-                answer={data}
-                day={day}
-                className={`${CARD} ${i === 0 ? 'delay-75' : 'delay-150'}`}
-              />
+          <div ref={arrive} className="flex flex-col gap-3.5">
+            {SOURCES.map((source) => (
+              <CoverageCard key={source} source={source} answer={data} day={day} className="" />
             ))}
-            <SpotCheck answer={data} className={`${CARD} delay-200`} />
-          </>
+            <SpotCheck answer={data} className="" />
+          </div>
         )}
       </div>
     </div>
@@ -216,7 +214,7 @@ export function ReadCard({
   button?: RefObject<HTMLButtonElement | null>;
 }) {
   return (
-    <Card radius={24} className={`p-[22px] ${CARD} delay-75`}>
+    <Card radius={24} className="p-[22px]">
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 flex text-muted">{glyph}</span>
         <div className="min-w-0 flex-1">

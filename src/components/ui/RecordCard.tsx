@@ -9,7 +9,7 @@ const InList = createContext(false);
 export function RecordList({ children }: { children: ReactNode }) {
   if (Children.toArray(children).length === 0) return null;
   return (
-    <Card radius={24} className="flex animate-in flex-col p-1.5 duration-300 fade-in">
+    <Card radius={24} className="flex flex-col p-1.5">
       <InList value>{children}</InList>
     </Card>
   );

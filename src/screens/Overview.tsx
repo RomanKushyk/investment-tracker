@@ -26,8 +26,6 @@ import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
 import { Scroller } from '../components/ui/Scroller';
 
-const STAGGER = ['', 'delay-75', 'delay-150', 'delay-200', 'delay-300'];
-
 /** The paint of a figure. A «—» is muted: it has no sign or direction for a colour to name. */
 const paint = (n: number, tone = '') => (Number.isFinite(n) ? tone : 'text-muted');
 
@@ -106,12 +104,10 @@ export function Overview() {
           minmax(200px,1fr) forces an overflow once the container drops below it. */}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
           <KpiCard
-            className="animate-in duration-300 fade-in slide-in-from-bottom-1"
             label={t.analytics.overview.totalCapital}
             value={<Amount parts={capital.value} />}
             // Mounted only once the view has answered, so an entry for this is never the loading
-            // state's. The screen's fade (`Loadable`) and the card's are part of what it reads
-            // unless collapsed (*Measurement*).
+            // state's. The screen's entry is part of what it reads unless collapsed (*Measurement*).
             timing="figures"
             valueClassName={paint(tweenedCapital)}
             sub={
@@ -123,7 +119,6 @@ export function Overview() {
             subClassName={paint(capitalOther, 'text-pos')}
           />
           <KpiCard
-            className="animate-in delay-75 duration-300 fade-in slide-in-from-bottom-1"
             label={t.analytics.overview.capitalGain}
             value={<Amount parts={netValue} />}
             valueClassName={`whitespace-nowrap ${paint(tweenedNet, net.uah < 0 ? 'text-neg' : 'text-pos')}`}
@@ -136,7 +131,6 @@ export function Overview() {
             subClassName={`font-semibold ${net.pct < 0 ? 'text-neg' : 'text-pos'}`}
           />
           <KpiCard
-            className="animate-in delay-150 duration-300 fade-in slide-in-from-bottom-1"
             label={t.analytics.overview.totalReturnNet}
             value={<Amount parts={totalReturnValue} />}
             valueClassName={`whitespace-nowrap ${paint(tweenedTotalReturn, totalReturn.uah < 0 ? 'text-neg' : 'text-pos')}`}
@@ -170,14 +164,12 @@ export function Overview() {
             }
           />
           <KpiCard
-            className="animate-in delay-200 duration-300 fade-in slide-in-from-bottom-1"
             label={t.analytics.overview.depositedReinvested}
             value={<Amount parts={deposit.value} />}
             valueClassName={paint(tweenedDeposited)}
             sub={deposit.sub}
           />
           <KpiCard
-            className="animate-in delay-300 duration-300 fade-in slide-in-from-bottom-1"
             label={t.analytics.overview.freeCash}
             value={<Amount parts={cashValue} />}
             valueClassName={paint(tweenedCash)}
@@ -202,7 +194,7 @@ export function Overview() {
       {/* Stacked below lg, the two sections part by the section gap, not the cards'. */}
       <div className="grid grid-cols-[1.5fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
         <Section icon={Table} title={t.analytics.overview.assets}>
-          <Card radius={24} className="animate-in p-[22px] duration-300 fade-in">
+          <Card radius={24} className="p-[22px]">
             {view.rows.length === 0 ? (
               <EmptyState message={t.assets.empty} icon={Table} height={130} />
             ) : (
@@ -212,7 +204,7 @@ export function Overview() {
                   and the ShareBar must stay put. */}
                 <Scroller orientation="horizontal">
                   <div className="flex flex-col gap-3">
-                    {view.rows.map(({ asset: a, value, share, yield: yield_ }, i) => {
+                    {view.rows.map(({ asset: a, value, share, yield: yield_ }) => {
                       return (
                         // THE FIXED VALUE COLUMNS DROP BELOW THE BREAKPOINT, and the row folds to two
                         // lines instead of losing a field. Those widths exist to align five rows'
@@ -221,7 +213,7 @@ export function Overview() {
                         // that would otherwise fit. Nothing is hidden — full parity, not a phone subset.
                         <div
                           key={a.id}
-                          className={`flex min-w-fit animate-in items-center gap-3.5 duration-300 fade-in slide-in-from-bottom-1 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1 ${STAGGER[i % STAGGER.length]}`}
+                          className="flex min-w-fit items-center gap-3.5 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1"
                         >
                           <ColorDot colorKey={a.colorKey} />
                           {/* `basis-[calc(100%-18px)]` is the dot plus the row's gap: it fills line 1
@@ -254,7 +246,7 @@ export function Overview() {
 
         <Section icon={CircleDollarSign} title={t.analytics.overview.payouts}>
           <div className="flex flex-col gap-3.5">
-            <Card radius={24} className="animate-in px-[22px] py-5 duration-300 fade-in">
+            <Card radius={24} className="px-[22px] py-5">
               <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
                 {t.analytics.overview.nextPayouts}
               </div>
@@ -282,7 +274,7 @@ export function Overview() {
               </div>
             </Card>
 
-            <Card radius={24} className="animate-in p-5 duration-300 fade-in">
+            <Card radius={24} className="p-5">
               <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
                 {t.analytics.overview.rebalanceHint}
               </div>
@@ -317,7 +309,6 @@ export function Overview() {
             </Card>
 
             <KpiCard
-              className="animate-in duration-300 fade-in"
               label={t.analytics.overview.incomeReceived}
               value={<Amount parts={f.moneyParts(income.total)} />}
               valueSize="md"

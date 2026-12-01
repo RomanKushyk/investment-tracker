@@ -14,6 +14,7 @@ export default defineConfig({
   define: { __DERIVATION_ID__: JSON.stringify(derivationId()) },
   test: {
     environment: 'node',
+    setupFiles: ['src/__fixtures__/web-animations.ts'],
     maxWorkers: maxWorkersFor(availableParallelism()),
     // Nested worktrees and vendored skills hold tests that are not this suite, and the scratch
     // directories keep parity with git and eslint; `src/nested-checkouts.test.ts` checks all three.

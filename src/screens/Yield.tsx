@@ -11,6 +11,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { useEnterOnArrival } from '../app/screen-entry';
 import { useHold } from '../hooks/loading';
 import { useSeries, useView } from '../hooks/queries';
 import { yieldOf } from '../hooks/slices';
@@ -48,6 +49,7 @@ export function Yield() {
   // The curve is a read of its own: its box is held, once the read has been out for a while, even
   // when the table beside it came with the view.
   const curveHeld = useHold(series === undefined);
+  const curve = useEnterOnArrival(curveHeld || series === undefined);
   // Read once: the «Разом» legend and the no-line message both turn on it.
   const hasLine = series !== undefined && withLine(series, assets).length > 0;
   const xirrHeader = view.xirrExtrapolated ? t.analytics.yield.xirrAnn : t.analytics.yield.xirr;
@@ -75,7 +77,7 @@ export function Yield() {
 
       <Card
         radius={24}
-        className="mb-3.5 animate-in p-[22px] duration-300 fade-in"
+        className="mb-3.5 p-[22px]"
         aria-busy={curveHeld || undefined}
         data-yield-card
       >
@@ -88,9 +90,11 @@ export function Yield() {
         ) : series === undefined ? (
           <div style={{ height: 280 }} />
         ) : series.length === 0 ? (
-          <EmptyState message={t.analytics.empty.chart} icon={ChartLine} height={280} />
+          <div ref={curve}>
+            <EmptyState message={t.analytics.empty.chart} icon={ChartLine} height={280} />
+          </div>
         ) : (
-          <>
+          <div ref={curve}>
             {/* A control that changes one chart sits on that chart, as on /seasonality. «Разом»'s
                 legend sits left of it, and under it below md (wave 14). */}
             <div className="mb-3 flex flex-col items-end gap-2 md:flex-row-reverse md:items-start md:justify-between">
@@ -126,7 +130,7 @@ export function Yield() {
                 <YieldLines data={series} assets={assets} />
               </div>
             )}
-          </>
+          </div>
         )}
       </Card>
 
@@ -134,7 +138,7 @@ export function Yield() {
           min-width table on a phone, mounted a `ScrollArea` for it and ran the row
           derivation twice. `useIsDesktop` mounts one branch and only one. */}
       {desktop ? (
-        <Card radius={24} className="animate-in px-[22px] py-2.5 duration-300 fade-in">
+        <Card radius={24} className="px-[22px] py-2.5">
           {/* The table scrolls in a box of its own, so its header can stick (*Scrolling*). Card
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}

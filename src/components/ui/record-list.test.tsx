@@ -40,8 +40,8 @@ describe('RecordList', () => {
     expect(root.querySelectorAll('.glass')).toHaveLength(1);
     const card = root.firstElementChild!;
     expect(classes(card)).toEqual(expect.arrayContaining(['glass', 'rounded-3xl', 'p-1.5']));
-    // It enters as the records do (*Interaction rules*), rather than popping in under them.
-    expect(classes(card)).toEqual(expect.arrayContaining(['animate-in', 'fade-in']));
+    // It enters with its screen's blocks (`ScreenEntry`), with no fade of its own.
+    expect(classes(card)).not.toContain('animate-in');
   });
 
   it('nests each record at r18 with 16 px padding, every second one at ink 3 %', () => {
