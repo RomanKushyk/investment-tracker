@@ -2690,7 +2690,7 @@ by default for public repositories", dismisses development-only npm alerts
 ([auto-triage rules](https://docs.github.com/en/code-security/dependabot/dependabot-auto-triage-rules/about-dependabot-auto-triage-rules)),
 and a dismissed alert leaves its version in the lockfile. So the alert list understates the lockfile
 and nothing reaches the task list on its own; `pnpm audit` reads the lockfile itself, and an issue
-lands in `Triage`, which every session reads first. By default pnpm takes no
+lands in `Triage` on the board. By default pnpm takes no
 version younger than a day while an older one fits the range
 ([supply-chain security](https://pnpm.io/supply-chain-security)), and the locked version always
 does, so the in-range update takes no release that new.
