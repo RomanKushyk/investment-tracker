@@ -24,8 +24,10 @@ import { movedPrices, pricesOfQuotes, type PriceRow } from '@quirenote/core/valu
 import {
   balancesBody,
   dayBody,
+  quotesBody,
   seriesBody,
   viewBody,
+  type ArchiveQuotes,
   type Fx,
   type ServedRows,
 } from '@quirenote/core/view/serve';
@@ -85,6 +87,8 @@ export interface FakeApi {
   rows: Rows;
   /** The official rate `/view` answers with, under its day. None answers `fx: null`. */
   fx: Fx | undefined;
+  /** The archive's quotes `/view/quotes` answers from; none answers no entry. */
+  quotes: ArchiveQuotes;
   /** Writes so far: the strong tag is `"<version>"`. */
   version: number;
   /** Every request to a data route, in order. */
@@ -178,6 +182,7 @@ export function fakeApi(
     fetch: undefined as unknown as typeof fetch,
     rows: structuredClone({ assets: [], transactions: [], prices: [], ...initial }),
     fx: undefined,
+    quotes: { today: [], terms: [], earlier: [] },
     version: 0,
     seen: [],
     notModified: 0,
@@ -220,9 +225,9 @@ export function fakeApi(
     today,
   });
   /** The weak validator of a read: the dataset's version, the day, the rate and its day, and the
-   *  route with its query. */
+   *  route with its query, the quotes' digest on their route. */
   const validator = (route: string) =>
-    `W/"${api.version}:${today}:${api.fx?.rate ?? ''}@${api.fx?.date ?? ''}:${route}"`;
+    `W/"${api.version}:${today}:${api.fx?.rate ?? ''}@${api.fx?.date ?? ''}:${route}${route.split('?')[0] === '/view/quotes' ? `:${sha(JSON.stringify(api.quotes))}` : ''}"`;
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
     new Response(JSON.stringify(body), {
       status,
@@ -472,6 +477,7 @@ export function fakeApi(
     if (path === '/view/balances') {
       return json(balancesBody(rows, Number(query.get('page') ?? 0)), 200, headers);
     }
+    if (path === '/view/quotes') return json(quotesBody({ ...rows, quotes: api.quotes }), 200, headers);
     return json(dayBody(rows, query.get('date') ?? ''), 200, headers);
   }
 
@@ -770,7 +776,7 @@ export function fakeApi(
     ) {
       return ruling(request.method, path);
     }
-    if (request.method === 'GET' && /^\/view(\/series|\/balances|\/day)?$/.test(path)) {
+    if (request.method === 'GET' && /^\/view(\/series|\/balances|\/day|\/quotes)?$/.test(path)) {
       return read(request, path, url.searchParams);
     }
     if (request.method === 'POST' && path === '/mutations') return mutate(request);

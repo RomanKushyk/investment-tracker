@@ -139,7 +139,7 @@ export const TAGS: Record<string, string> = {
   admin:
     'The super-admin’s: the applications and their rulings, and the price archive’s diagnosis and repairs.',
   auth: 'The relay: sign-in by password, passkey or Google, the session’s refresh and sign-out, sign-out everywhere, and the account’s passkeys.',
-  view: 'The derived reads: the portfolio for six periods, the yield curve, the Balances table and a day’s quotes.',
+  view: 'The derived reads: the portfolio for six periods, the yield curve, the Balances table, a day’s quotes and the archive’s quotes of today.',
   mutations: 'The portfolio’s write, as ordered ops under one precondition.',
   state: 'The raw export of the stored portfolio.',
   imports:

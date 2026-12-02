@@ -39,6 +39,7 @@ import {
   BALANCES_ROUTE,
   DAY_ROUTE,
   EXPOSED,
+  QUOTES_ROUTE,
   RESPONSES,
   ROUTE,
   SERIES_ROUTE,
@@ -133,13 +134,14 @@ const event = (headers: Record<string, string> = {}, sub = SUB, email = EMAIL): 
   requestContext: { authorizer: { jwt: { claims: { token_use: 'id', sub, email } } } },
 });
 
-/** A request to one of the four routes, each with a query it accepts unless given one; `null` is
+/** A request to one of the five routes, each with a query it accepts unless given one; `null` is
  *  no query string at all, which payload 2.0 sends as no field. */
 const ACCEPTED: Record<string, Record<string, string> | null> = {
   [ROUTE]: null,
   [SERIES_ROUTE]: { period: 'all' },
   [BALANCES_ROUTE]: {},
   [DAY_ROUTE]: { date: TODAY },
+  [QUOTES_ROUTE]: null,
 };
 const on = (
   routeKey: string,
@@ -152,7 +154,7 @@ const on = (
   routeKey,
   ...(query === null ? {} : { queryStringParameters: query }),
 });
-const ROUTES = [ROUTE, SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE];
+const ROUTES = [ROUTE, SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE, QUOTES_ROUTE];
 
 /** The rows the route reads, as core's bodies take them: the fixture and the archive's rows. */
 const rowsOf = (
@@ -473,10 +475,10 @@ describe('the read’s validator', () => {
 describe('the account’s settings are no part of the read', () => {
   const store = (text: string | null) =>
     db.query('UPDATE app_user SET settings = $2 WHERE user_id = $1', [SUB, text]);
-  const routes = [undefined, SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE];
+  const routes = [undefined, SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE, QUOTES_ROUTE];
   const eventOf = (route?: string) => (route === undefined ? event() : on(route));
 
-  it('carries no settings in any of the four bodies, stored ones included', async () => {
+  it('carries no settings in any of the five bodies, stored ones included', async () => {
     await store('{"period":"3m","language":"en"}');
     for (const route of routes) {
       const body = JSON.parse(((await view(deps(), eventOf(route))) as ApiResult).body);
@@ -878,7 +880,7 @@ describe('a failure answers rather than throws', () => {
     expect(res).toEqual(expect.objectContaining({ statusCode: 500, body: '{"error":"internal"}' }));
   });
 
-  it.each([SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE])(
+  it.each([SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE, QUOTES_ROUTE])(
     'answers a refused archive on %s with a 500',
     async (route) => {
       const res = (await view(
@@ -1095,7 +1097,7 @@ describe('each parameterized read tags its own representation', () => {
     expect(res.statusCode).toBe(200);
     return res.headers.etag;
   };
-  const SIBLINGS = [SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE];
+  const SIBLINGS = [SERIES_ROUTE, BALANCES_ROUTE, DAY_ROUTE, QUOTES_ROUTE];
 
   it('gives every route, period, page and day a tag of its own', async () => {
     const tags: string[] = [];
@@ -1107,6 +1109,7 @@ describe('each parameterized read tags its own representation', () => {
       on(BALANCES_ROUTE, { page: '1' }),
       on(DAY_ROUTE, { date: '2026-07-26' }),
       on(DAY_ROUTE, { date: '2026-07-27' }),
+      on(QUOTES_ROUTE),
     ]) {
       tags.push(await tagOn(e));
     }
@@ -1388,6 +1391,112 @@ describe('a day that values nothing ends no window', () => {
     const after = await read();
     expect(after.etag).not.toBe(before.etag);
     expect(after.ends).toEqual(before.ends);
+  });
+});
+
+// The press on the quotes screen reads the archive here, never the provider (#844).
+describe('GET /view/quotes answers today’s archived quotes for the linked refs', () => {
+  const AT = `${TODAY}T05:00:00.000Z`;
+  /** A row as the capture writes one: the rates and status repeated on every basis. */
+  const quote = (
+    asOf: string,
+    ref: string,
+    basis: string,
+    price: number,
+    { rate = 14.5 as number | null, status = 'active' as string | null, at = AT } = {},
+  ) =>
+    db.query(
+      `INSERT INTO price_observation (as_of, instrument_ref, basis, source, price, observed_at,
+                                      parser_version, return_rate_buy, return_rate_sell, status)
+       VALUES ($1, $2, $3, 'inzhur', $4, $5, '2', $6, $6, $7)`,
+      [asOf, ref, basis, price, at, rate, status],
+    );
+  type Quotes = {
+    date: string;
+    entries: Record<string, unknown>[];
+    earlier: Record<string, unknown>[];
+  };
+
+  it('answers each linked ref’s quote of the day in the feed’s shape, a bond with its terms', async () => {
+    await linkBond();
+    await quote(TODAY, BOND_REF, 'sell', 1032.46);
+    await quote(TODAY, BOND_REF, 'buy', 1032.46);
+    await quote(TODAY, ENERGY_REF, 'sell', 10.4, { rate: null, status: null });
+    await terms(TODAY, BOND_REF, PAYMENT_DATES);
+    const body = await bodyOf<Quotes>(on(QUOTES_ROUTE));
+    expect(body).toEqual({
+      date: TODAY,
+      entries: [
+        {
+          kind: 'bond',
+          ref: BOND_REF,
+          sellUAH: 1032.46,
+          buyUAH: 1032.46,
+          paymentSchedule: PAYMENT_DATES.map((date) => ({ date, amount: 39.46 })),
+          returnRates: { buy: 14.5, sell: 14.5 },
+          status: 'active',
+          observedAt: AT,
+        },
+        { kind: 'fund', ref: ENERGY_REF, sellUAH: 10.4, paymentSchedule: [], observedAt: AT },
+      ],
+      earlier: [],
+    });
+  });
+
+  // `ARCHIVE`'s two days stand before today.
+  it('answers a ref with no quote today by its latest earlier one and that day', async () => {
+    const body = await bodyOf<Quotes>(on(QUOTES_ROUTE));
+    expect(body).toEqual({
+      date: TODAY,
+      entries: [],
+      earlier: [{ kind: 'fund', ref: ENERGY_REF, sellUAH: 10.35, asOf: '2026-07-27' }],
+    });
+  });
+
+  it('reads a linked asset whatever its transactions', async () => {
+    const early = '2026-01-01';
+    await quote(early, ENERGY_REF, 'sell', 9.9);
+    const body = await bodyOf<Quotes>(
+      on(QUOTES_ROUTE),
+      deps({ now: () => Date.parse(`${early}T09:00:00Z`) }),
+    );
+    expect(body.entries.map((e) => [e.ref, e.sellUAH])).toEqual([[ENERGY_REF, 9.9]]);
+    expect([opened, ended]).toEqual([1, 1]);
+  });
+
+  it('answers a ledger that links nothing with nothing, and opens no archive', async () => {
+    await db.query('UPDATE asset SET provider_kind = NULL, provider_ref = NULL');
+    expect(await bodyOf<Quotes>(on(QUOTES_ROUTE))).toEqual({
+      date: TODAY,
+      entries: [],
+      earlier: [],
+    });
+    expect(opened).toBe(0);
+  });
+
+  // A check rewrites a revised row in place; a tag built from the price alone would answer 304.
+  // The observation time is left as it was, so the rate and the status move the tag alone; today's
+  // price is in `/view`'s own digest too.
+  it.each([
+    ['its rate alone', `return_rate_sell = 14.4`],
+    ['its status alone', `status = 'closed'`],
+    ['its price', `price = 10.5`],
+  ])('moves its tag when a check rewrites %s', async (_, set) => {
+    await quote(TODAY, ENERGY_REF, 'sell', 10.4);
+    const before = await tagOf(deps(), on(QUOTES_ROUTE));
+    await db.query(`UPDATE price_observation SET ${set} WHERE as_of = $1 AND instrument_ref = $2`, [
+      TODAY,
+      ENERGY_REF,
+    ]);
+    const res = await view(deps(), on(QUOTES_ROUTE, null, { 'if-none-match': before }));
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('leaves GET /view’s tag as it was', async () => {
+    await quote(TODAY, ENERGY_REF, 'sell', 10.4);
+    const before = await tagOf();
+    await db.query(`UPDATE price_observation SET status = 'closed' WHERE as_of = $1`, [TODAY]);
+    expect(await tagOf()).toBe(before);
   });
 });
 

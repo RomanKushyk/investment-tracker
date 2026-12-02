@@ -18,7 +18,10 @@ import {
   seriesBody,
   servedInput,
   viewBody,
+  quotesBody,
+  type ArchiveQuotes,
   type ArchiveRow,
+  type ServedRows,
 } from './serve';
 import { asPriceRows, LONG_ROWS, PUBLISHED_DATES, PUBLISHED_INPUT } from './test-ledgers';
 import { windowView } from './window';
@@ -820,6 +823,164 @@ describe('deleteCounts — what deleting each asset removes', () => {
       f: { transactions: 2, quoteDays: 3 },
       g: { transactions: 1, quoteDays: 1 },
       h: { transactions: 0, quoteDays: 0 },
+    });
+  });
+});
+
+describe('quotesBody — what GET /view/quotes answers', () => {
+  const DAY = '2026-12-02';
+  const BOND = 'UA4000238976';
+  const bond = (id: string, ref: string): Asset => ({
+    ...fund(id, ref),
+    inzhur: { kind: 'bond', ref },
+  });
+  const SCHEDULE = [
+    { date: '2027-03-24', amount: 78.4 },
+    { date: '2027-09-22', amount: 1078.4 },
+  ];
+  const row = (
+    ref: string,
+    basis: string,
+    price: number,
+    over: Partial<ArchiveQuotes['today'][number]> = {},
+  ): ArchiveQuotes['today'][number] => ({
+    ref,
+    basis,
+    price,
+    returnRateBuy: 14.5,
+    returnRateSell: 14.5,
+    status: 'active',
+    observedAt: '2026-12-02T08:00:00.000Z',
+    ...over,
+  });
+  const NONE: ArchiveQuotes = { today: [], terms: [], earlier: [] };
+  const served = (assets: Asset[], quotes: ArchiveQuotes = NONE): ServedRows => ({
+    assets,
+    transactions: [],
+    userPrices: [],
+    archiveRows: [],
+    paymentDates: [],
+    today: DAY,
+    quotes,
+  });
+
+  it('answers a linked bond in the feed’s shape, with its terms and when it was observed', () => {
+    const body = quotesBody(
+      served([bond('b', BOND)], {
+        today: [row(BOND, 'sell', 1032.46), row(BOND, 'buy', 1032.46)],
+        terms: [{ ref: BOND, maturity: '2027-09-22', paymentSchedule: SCHEDULE }],
+        earlier: [],
+      }),
+    );
+    expect(body).toEqual({
+      date: DAY,
+      entries: [
+        {
+          kind: 'bond',
+          ref: BOND,
+          sellUAH: 1032.46,
+          buyUAH: 1032.46,
+          maturity: '2027-09-22',
+          paymentSchedule: SCHEDULE,
+          returnRates: { buy: 14.5, sell: 14.5 },
+          status: 'active',
+          observedAt: '2026-12-02T08:00:00.000Z',
+        },
+      ],
+      earlier: [],
+    });
+  });
+
+  it('answers a linked fund with every basis it was served, no terms, and no absent field', () => {
+    const body = quotesBody(
+      served([fund('f', 'inzhur-reit')], {
+        today: [
+          row('inzhur-reit', 'nav', 11.2, {
+            returnRateBuy: null,
+            returnRateSell: null,
+            status: null,
+          }),
+          row('inzhur-reit', 'sell', 11.03, {
+            returnRateBuy: null,
+            returnRateSell: null,
+            status: null,
+          }),
+        ],
+        terms: [],
+        earlier: [],
+      }),
+    );
+    expect(body.entries).toEqual([
+      {
+        kind: 'fund',
+        ref: 'inzhur-reit',
+        sellUAH: 11.03,
+        navUAH: 11.2,
+        paymentSchedule: [],
+        observedAt: '2026-12-02T08:00:00.000Z',
+      },
+    ]);
+  });
+
+  it('answers a ref with no sell today by its latest earlier sell and that day, and no entry', () => {
+    const body = quotesBody(
+      served([fund('f', 'inzhur-reit')], {
+        today: [],
+        terms: [],
+        earlier: [{ ref: 'inzhur-reit', asOf: '2026-12-01', price: 11.01 }],
+      }),
+    );
+    expect(body).toEqual({
+      date: DAY,
+      entries: [],
+      earlier: [{ kind: 'fund', ref: 'inzhur-reit', sellUAH: 11.01, asOf: '2026-12-01' }],
+    });
+  });
+
+  it('answers a linked asset whatever its transactions, and nothing for an unlinked one', () => {
+    const unlinked: Asset = { ...fund('u', 'x'), inzhur: undefined };
+    const body = quotesBody(
+      served([fund('f', 'inzhur-reit'), unlinked], {
+        today: [row('inzhur-reit', 'sell', 11.03)],
+        terms: [],
+        earlier: [],
+      }),
+    );
+    expect(body.entries.map((e) => e.ref)).toEqual(['inzhur-reit']);
+  });
+
+  it('matches a ref in either case, and answers one entry per kind and ref', () => {
+    const body = quotesBody(
+      served([bond('b', BOND.toLowerCase()), bond('c', BOND), fund('f', 'Inzhur-REIT')], {
+        today: [row(BOND, 'sell', 1032.46), row('inzhur-reit', 'sell', 11.03)],
+        terms: [],
+        earlier: [],
+      }),
+    );
+    expect(body.entries.map((e) => `${e.kind}:${e.ref}`)).toEqual([
+      `bond:${BOND}`,
+      'fund:inzhur-reit',
+    ]);
+  });
+
+  it('answers the same body whatever order the rows arrive in', () => {
+    const today = [
+      row(BOND, 'buy', 1032.4),
+      row(BOND, 'sell', 1032.46),
+      row('inzhur-reit', 'sell', 11),
+    ];
+    const assets = [fund('f', 'inzhur-reit'), bond('b', BOND)];
+    const quotes = { today, terms: [], earlier: [] };
+    expect(
+      quotesBody(served([...assets].reverse(), { ...quotes, today: [...today].reverse() })),
+    ).toEqual(quotesBody(served(assets, quotes)));
+  });
+
+  it('answers nothing for a ledger with no read', () => {
+    expect(quotesBody({ ...served([fund('f', 'inzhur-reit')]), quotes: undefined })).toEqual({
+      date: DAY,
+      entries: [],
+      earlier: [],
     });
   });
 });

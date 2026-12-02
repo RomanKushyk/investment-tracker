@@ -1,6 +1,7 @@
 // What the reads answer, from the rows the server reads: here rather than in the handler, so the
 // derivation identifier, a hash of this package, moves with every rule that shapes a body.
 import { addDays } from '../dates';
+import type { InzhurPayment, InzhurQuote } from '../inzhur/parse';
 import { normalizeRef } from '../inzhur/ref';
 import type { PeriodOption } from '../period';
 import type { Asset, Transaction } from '../types';
@@ -104,6 +105,39 @@ export interface ServedRows {
   archiveRows: readonly ArchiveRow[];
   paymentDates: readonly PaymentDatesRow[];
   today: string;
+  /** `GET /view/quotes`' own read, which no other body takes. */
+  quotes?: ArchiveQuotes;
+}
+
+/** One archived observation of the day, as the quotes read returns it. */
+export interface QuoteRow {
+  ref: string;
+  basis: string;
+  price: number;
+  returnRateBuy: number | null;
+  returnRateSell: number | null;
+  status: string | null;
+  observedAt: string;
+}
+
+/** The archive's quotes for the linked refs: the day's rows, each bond's latest terms on or before
+ *  it, and the latest earlier `sell` of a ref with none that day. Refs as the archive stores them. */
+export interface ArchiveQuotes {
+  today: readonly QuoteRow[];
+  terms: readonly { ref: string; maturity: string | null; paymentSchedule: InzhurPayment[] }[];
+  earlier: readonly ArchiveRow[];
+}
+
+/** A quote of the day in the provider feed's shape, so the press reads it as it read the feed. */
+export interface ArchivedQuote extends InzhurQuote {
+  observedAt: string;
+}
+
+/** `GET /view/quotes`: the day's quote of each linked ref, else its latest earlier `sell`. */
+export interface QuotesBody {
+  date: string;
+  entries: ArchivedQuote[];
+  earlier: { kind: InzhurQuote['kind']; ref: string; sellUAH: number; asOf: string }[];
 }
 
 /** Nothing when no asset is linked or no row is dated on or before today: a span then reads
@@ -113,12 +147,17 @@ export function archiveSpan(
   transactions: Transaction[],
   today: string,
 ): ArchiveSpan | undefined {
-  const refs = [...new Set(assets.flatMap((a) => (a.inzhur ? [normalizeRef(a.inzhur.ref)] : [])))];
+  const refs = linkedRefs(assets);
   let first: string | undefined;
   for (const t of transactions)
     if (t.date <= today && (first === undefined || t.date < first)) first = t.date;
   if (refs.length === 0 || first === undefined) return undefined;
   return { refs: refs.sort(), from: addDays(first, -ARCHIVE_LOOKBACK_DAYS), to: today };
+}
+
+/** Each linked ref once, folded and sorted. */
+export function linkedRefs(assets: Asset[]): string[] {
+  return [...new Set(assets.flatMap((a) => (a.inzhur ? [normalizeRef(a.inzhur.ref)] : [])))].sort();
 }
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
@@ -249,4 +288,70 @@ export function balancesBody(rows: ServedRows, page: number): BalancesBody {
  *  a form reads every row. */
 export function dayBody(rows: ServedRows, date: string): DayQuotes {
   return dayQuotes(rows.transactions, servedPrices(rows), date);
+}
+
+/** First by `order`, one per folded ref: a ref stored in two spellings must not let arrival order
+ *  pick the row under one digest. */
+function firstPerRef<T extends { ref: string }>(rows: readonly T[], order: (a: T, b: T) => number) {
+  const kept = new Map<string, T>();
+  for (const row of [...rows].sort(order)) {
+    const ref = normalizeRef(row.ref);
+    if (!kept.has(ref)) kept.set(ref, row);
+  }
+  return kept;
+}
+
+/** `GET /view/quotes`: each linked ref's quote of the caller's day in the feed's shape, under the
+ *  link's kind, else its latest earlier `sell`. A fund has no terms, whatever row names its ref. */
+export function quotesBody(rows: ServedRows): QuotesBody {
+  const quotes = rows.quotes ?? { today: [], terms: [], earlier: [] };
+  const links = new Map<string, { kind: InzhurQuote['kind']; ref: string }>();
+  for (const a of rows.assets) {
+    if (a.inzhur === undefined) continue;
+    const ref = normalizeRef(a.inzhur.ref);
+    links.set(`${a.inzhur.kind}:${ref}`, { kind: a.inzhur.kind, ref });
+  }
+  const bySpelling = (a: { ref: string }, b: { ref: string }) => compare(a.ref, b.ref);
+  const basis = (name: string) =>
+    firstPerRef(
+      quotes.today.filter((r) => r.basis === name),
+      (a, b) => bySpelling(a, b) || a.price - b.price,
+    );
+  const [sells, buys, navs] = [basis('sell'), basis('buy'), basis('nav')];
+  const terms = firstPerRef(quotes.terms, bySpelling);
+  const earlier = firstPerRef(
+    quotes.earlier,
+    (a, b) => compare(b.asOf, a.asOf) || bySpelling(a, b) || a.price - b.price,
+  );
+
+  const body: QuotesBody = { date: rows.today, entries: [], earlier: [] };
+  for (const key of [...links.keys()].sort()) {
+    const { kind, ref } = links.get(key)!;
+    const sell = sells.get(ref);
+    if (sell === undefined) {
+      const last = earlier.get(ref);
+      if (last !== undefined)
+        body.earlier.push({ kind, ref: last.ref, sellUAH: last.price, asOf: last.asOf });
+      continue;
+    }
+    const [buy, nav] = [buys.get(ref), navs.get(ref)];
+    const bond = kind === 'bond' ? terms.get(ref) : undefined;
+    const rates = {
+      ...(sell.returnRateBuy === null ? {} : { buy: sell.returnRateBuy }),
+      ...(sell.returnRateSell === null ? {} : { sell: sell.returnRateSell }),
+    };
+    body.entries.push({
+      kind,
+      ref: sell.ref,
+      sellUAH: sell.price,
+      ...(buy === undefined ? {} : { buyUAH: buy.price }),
+      ...(nav === undefined ? {} : { navUAH: nav.price }),
+      ...(bond?.maturity == null ? {} : { maturity: bond.maturity }),
+      paymentSchedule: bond?.paymentSchedule ?? [],
+      ...(Object.keys(rates).length === 0 ? {} : { returnRates: rates }),
+      ...(sell.status === null ? {} : { status: sell.status }),
+      observedAt: sell.observedAt,
+    });
+  }
+  return body;
 }

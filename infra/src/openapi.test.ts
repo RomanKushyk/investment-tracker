@@ -89,6 +89,7 @@ import {
   BALANCES_ROUTE,
   DAY_ROUTE,
   PARAMETERS as VIEW_PARAMETERS,
+  QUOTES_ROUTE,
   RESPONSES as VIEW_RESPONSES,
   ROUTE as VIEW_ROUTE,
   SERIES_ROUTE,
@@ -513,7 +514,7 @@ describe('the routes, the authorizer, and the routes outside it', () => {
     PASSKEY_COMPLETE_ROUTE,
   ];
 
-  it('declares the thirty-six routes and no others', () => {
+  it('declares the thirty-seven routes and no others', () => {
     expect(specRoutes(spec).sort()).toEqual(
       [
         APPLY_ROUTE,
@@ -531,6 +532,7 @@ describe('the routes, the authorizer, and the routes outside it', () => {
         SERIES_ROUTE,
         BALANCES_ROUTE,
         DAY_ROUTE,
+        QUOTES_ROUTE,
         MUTATIONS_ROUTE,
         STATE_ROUTE,
         BEGIN_ROUTE,
@@ -578,6 +580,7 @@ describe('the routes, the authorizer, and the routes outside it', () => {
       SERIES_ROUTE,
       BALANCES_ROUTE,
       DAY_ROUTE,
+      QUOTES_ROUTE,
       MUTATIONS_ROUTE,
       STATE_ROUTE,
       BEGIN_ROUTE,
@@ -795,6 +798,8 @@ describe('the routes, the authorizer, and the routes outside it', () => {
       },
       ...preconditions,
     ]);
+    // Today's quotes take no query: the day is the caller's, as `/view`'s is.
+    expect(paramsOf(QUOTES_ROUTE)).toEqual(preconditions);
   });
 
   it('gives the admin routes their path parameter', () => {

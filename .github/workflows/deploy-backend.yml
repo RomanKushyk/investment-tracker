@@ -519,10 +519,15 @@ jobs:
               if (!day.headers.etag.startsWith('W/') || day.headers.etag === tag) throw new Error('the day tag is not a weak tag of its own: ' + day.headers.etag);
               const refused = await v.view(deps('active'), event({}, 'GET /view/day', { date: '2026-02-30' }));
               if (refused.statusCode !== 400 || JSON.parse(refused.body).issues[0].field !== 'date') throw new Error('a date that is no day was not refused by name: ' + refused.body);
+              const quotes = await v.view(deps('active'), event({}, 'GET /view/quotes'));
+              if (quotes.statusCode !== 200) throw new Error('the quotes were not served: ' + quotes.statusCode);
+              const quotesKeys = Object.keys(JSON.parse(quotes.body)).join();
+              if (quotesKeys !== 'date,entries,earlier') throw new Error('quotes body keys: ' + quotesKeys);
+              if (!quotes.headers.etag.startsWith('W/') || quotes.headers.etag === tag) throw new Error('the quotes tag is not a weak tag of its own: ' + quotes.headers.etag);
               const pending = await v.view(deps('pending'), event({}));
               if (pending.statusCode !== 403 || JSON.parse(pending.body).error !== 'pending') throw new Error('a pending caller was admitted');
               if (opened !== 0) throw new Error('the archive was opened for a ledger that links nothing');
-              console.log('view bundle loads, serves six periods and the editors rows under a weak tag, answers it 304 compared weakly, serves a day under a tag of its own and refuses a date that is no day, refuses a pending caller and opens no archive');
+              console.log('view bundle loads, serves six periods and the editors rows under a weak tag, answers it 304 compared weakly, serves a day under a tag of its own and refuses a date that is no day, serves the quotes of the day under a tag of their own, refuses a pending caller and opens no archive');
             })().catch((e) => { console.error(e); process.exit(1); });
           "
           # The export under a strong tag that names its account and no cache keeps, a bare 304 to

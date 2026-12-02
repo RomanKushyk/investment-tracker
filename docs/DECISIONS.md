@@ -1301,7 +1301,7 @@ CORS exposes beside `etag`. `/view`'S BODY IS CODED IN THE HANDLER by the reques
 `Accept-Encoding` — brotli at a middle quality, else gzip, else plain — under `Vary:
 Accept-Encoding`, the weak tag the same whatever the coding (RFC 9110 §8.8.1), and its 304 carries
 the tag, the policy and that `Vary` and nothing else (§15.4.5); the mobile figures' paint measured
-past the budget the rule set (#368 holds them). The other three reads go plain and name no `Vary`.
+past the budget the rule set (#368 holds them). The other four reads go plain and name no `Vary`.
 THE TWO WIDE FIGURES ARE READS OF THEIR OWN: one value per asset per date is too wide to send for six
 periods or for every row, so `GET /view/series?period` answers the yield curve of one period and
 `GET /view/balances?page` one page of the Balances table, each through `/view`'s gate and read, its
@@ -1324,6 +1324,15 @@ through `/view`'s gate and read with `/view`'s cache policy, 304 and `derivation
 read's seven inputs and its route and date, so it reads the rate its body does not use. Once the gate admits the
 caller and before the ledger is read, a `date` that is no calendar date in yyyy-MM-dd, by the door a
 snapshot's day is written through, or none, is refused by name with a 400 `invalid_query`.
+TODAY'S QUOTES ARE THE ARCHIVE'S, A READ OF THEIR OWN: `GET /view/quotes` answers each linked ref's
+quote of the caller's day in the provider feed's shape — `kind` from the link, every basis served,
+the rates, the status, a bond's latest terms with amounts — with the time it was observed, and a ref
+with no `sell` that day its latest earlier one and that day, so the quotes screen's press reads the
+archive and never the provider (Ghostfolio's client likewise asks its own API, which answers from
+stored market data). It reads a linked asset whatever its transactions. It goes through `/view`'s
+gate and read with its cache policy, 304 and `derivation-id`, its tag the read's seven inputs, its
+route and a digest of every field it serves: a check rewrites a rate or a status in place with the
+price unchanged (*The price archive*), so a digest of prices alone would answer 304 to a stale body.
 THE WRITE IS `POST /mutations` AND THE EXPORT `GET /state`, one function behind the same gate. A
 write is a list of ops — `asset.add`, `.patch`, `.delete`, `.prune`, `transaction.add`, `.patch`,
 `.delete`, `snapshot.patch`, `.delete`, `.move` and `dataset.clear`, and no `account.*` — applied in

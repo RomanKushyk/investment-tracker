@@ -505,6 +505,9 @@ Resources:
         'GET /view/day':
           ThrottlingRateLimit: 2
           ThrottlingBurstLimit: 5
+        'GET /view/quotes':
+          ThrottlingRateLimit: 2
+          ThrottlingBurstLimit: 5
         'POST /mutations':
           ThrottlingRateLimit: 2
           ThrottlingBurstLimit: 5
@@ -1252,6 +1255,14 @@ Resources:
             ApiId: !Ref PublicApi
             Method: GET
             Path: /view/day
+            Auth:
+              Authorizer: CognitoJwt
+        Quotes:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref PublicApi
+            Method: GET
+            Path: /view/quotes
             Auth:
               Authorizer: CognitoJwt
 

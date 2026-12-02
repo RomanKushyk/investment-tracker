@@ -17,7 +17,7 @@ import { handler } from './capture';
 import { connect } from './dsql';
 import type { SqlClient } from './migrate';
 import { OBSERVE_CAP_DAYS } from './observe-window';
-import { readPaymentDates, readSellObservations } from './sell-observations';
+import { readPaymentDates, readQuotes, readSellObservations } from './sell-observations';
 
 vi.mock('./dsql', () => ({ connect: vi.fn() }));
 
@@ -500,5 +500,168 @@ describe('the validator input moves with the observations it covers, and only wi
     expect(await digest()).toBe(before);
     await observe('2026-09-30', 'UA4000238976');
     expect(await digest()).not.toBe(before);
+  });
+});
+
+describe('readQuotes — the archive’s quotes of one day for the linked refs', () => {
+  const DAY = '2026-12-02';
+  const BOND = 'UA4000238976';
+  const AT = '2026-12-02T08:00:00.000Z';
+  const read = (refs: readonly string[]) => readQuotes(client(), refs, DAY);
+
+  /** A row as the capture writes one: the rates and status repeated on every basis. */
+  const quote = (
+    asOf: string,
+    ref: string,
+    basis: string,
+    price: number,
+    {
+      buy = 14.5 as number | null,
+      sell = 14.5 as number | null,
+      status = 'active' as string | null,
+      at = AT,
+    } = {},
+  ) =>
+    db.query(
+      `INSERT INTO price_observation (as_of, instrument_ref, basis, source, price, observed_at,
+                                      parser_version, return_rate_buy, return_rate_sell, status)
+       VALUES ($1, $2, $3, 'inzhur', $4, $5, '2', $6, $7, $8)`,
+      [asOf, ref, basis, price, at, buy, sell, status],
+    );
+  const schedule = (asOf: string, ref: string, maturity: string, amounts: readonly number[]) =>
+    db.query(
+      `INSERT INTO bond_terms (as_of, ref, terms_sha256, maturity, payment_schedule, observed_at,
+                               parser_version)
+       VALUES ($1, $2, '', $3, $4, now(), '2')`,
+      [
+        asOf,
+        ref,
+        maturity,
+        JSON.stringify(amounts.map((amount, i) => ({ date: `2027-0${i + 3}-24`, amount }))),
+      ],
+    );
+
+  it('reads every basis of the day, with its rates, status and observation time', async () => {
+    await schema();
+    await quote(DAY, BOND, 'sell', 1032.46);
+    await quote(DAY, BOND, 'buy', 1032.46);
+    await quote('2026-12-01', BOND, 'sell', 1031.25);
+    const { quotes } = await read([BOND.toLowerCase()]);
+    expect([...quotes.today].sort((a, b) => (a.basis < b.basis ? -1 : 1))).toEqual(
+      ['buy', 'sell'].map((basis) => ({
+        ref: BOND,
+        basis,
+        price: 1032.46,
+        returnRateBuy: 14.5,
+        returnRateSell: 14.5,
+        status: 'active',
+        observedAt: AT,
+      })),
+    );
+    // A ref with a sell today needs no earlier one.
+    expect(quotes.earlier).toEqual([]);
+  });
+
+  // The lateral walk answers each spelling in no promised order; the digest must not flip with it.
+  it('keeps the lesser schedule text of two spellings on one day, whichever comes back first', async () => {
+    await schema();
+    await schedule(DAY, BOND.toLowerCase(), '2027-09-22', [78.5]);
+    await schedule(DAY, BOND, '2027-09-22', [78.4]);
+    const first = await read([BOND]);
+    expect(first.quotes.terms.map((t) => t.paymentSchedule[0].amount)).toEqual([78.4]);
+    // The spellings swapped, so the lesser text now comes back first.
+    await db.query(`DELETE FROM bond_terms`);
+    await schedule(DAY, BOND.toLowerCase(), '2027-09-22', [78.4]);
+    await schedule(DAY, BOND, '2027-09-22', [78.5]);
+    const swapped = await read([BOND]);
+    expect(swapped.quotes.terms.map((t) => t.paymentSchedule[0].amount)).toEqual([78.4]);
+  });
+
+  it('reads a bond’s latest terms on or before the day, amounts included, and none after it', async () => {
+    await schema();
+    await schedule('2026-11-30', BOND, '2027-09-22', [78.4, 1078.4]);
+    await schedule(DAY, BOND, '2027-09-22', [78.5, 1078.5]);
+    await schedule('2026-12-03', BOND, '2027-09-22', [1, 2]);
+    const { quotes } = await read([BOND]);
+    expect(quotes.terms).toEqual([
+      {
+        ref: BOND,
+        maturity: '2027-09-22',
+        paymentSchedule: [
+          { date: '2027-03-24', amount: 78.5 },
+          { date: '2027-04-24', amount: 1078.5 },
+        ],
+      },
+    ]);
+  });
+
+  it('reads a ref with no sell that day by its latest earlier sell in the read window', async () => {
+    await schema();
+    await quote('2026-10-01', 'inzhur-reit', 'sell', 10.5);
+    await quote('2026-11-28', 'inzhur-reit', 'sell', 11.01);
+    await quote('2026-11-28', 'inzhur-reit', 'nav', 11.2);
+    await quote('2026-12-03', 'inzhur-reit', 'sell', 12);
+    const { quotes } = await read(['inzhur-reit']);
+    expect(quotes.today).toEqual([]);
+    expect(quotes.earlier).toEqual([{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11.01 }]);
+  });
+
+  it('reads nothing for no ref, and no other source’s row', async () => {
+    await schema();
+    await db.query(
+      `INSERT INTO price_observation (as_of, instrument_ref, basis, source, price, observed_at,
+                                      parser_version)
+       VALUES ($1, $2, 'fair', 'nbu_fv', 1000, now(), '1')`,
+      [DAY, BOND],
+    );
+    expect((await read([BOND])).quotes).toEqual({ today: [], terms: [], earlier: [] });
+    expect((await read([])).quotes).toEqual({ today: [], terms: [], earlier: [] });
+  });
+
+  describe('its digest', () => {
+    const digest = async () => (await read([BOND])).digest;
+    const rewrite = (set: string) =>
+      db.query(
+        `UPDATE price_observation SET ${set}
+          WHERE as_of = $1 AND instrument_ref = $2 AND basis = 'sell'`,
+        [DAY, BOND],
+      );
+
+    it.each([
+      ['a price', `price = 1032.47`],
+      ['a buy rate', `return_rate_buy = 14.4`],
+      ['a sell rate', `return_rate_sell = 14.4`],
+      ['a status', `status = 'closed'`],
+      ['an observation time', `observed_at = '2026-12-02T10:00:00Z'`],
+    ])('moves when a check rewrites %s', async (_, set) => {
+      await schema();
+      await quote(DAY, BOND, 'sell', 1032.46);
+      const before = await digest();
+      await rewrite(set);
+      expect(await digest()).not.toBe(before);
+    });
+
+    it('moves with the terms and with an earlier sell', async () => {
+      await schema();
+      await quote('2026-12-01', BOND, 'sell', 1031.25);
+      const before = await digest();
+      await schedule('2026-12-01', BOND, '2027-09-22', [78.4]);
+      const withTerms = await digest();
+      expect(withTerms).not.toBe(before);
+      await quote('2026-12-01', BOND, 'buy', 1031.3);
+      expect(await digest()).toBe(withTerms);
+      await db.query(`UPDATE price_observation SET price = 1031.3 WHERE basis = 'sell'`);
+      expect(await digest()).not.toBe(withTerms);
+    });
+
+    it('stands still whatever order the rows arrive in', async () => {
+      await schema();
+      await quote(DAY, BOND, 'sell', 1032.46);
+      await quote(DAY, BOND, 'buy', 1032.4);
+      await quote(DAY, 'inzhur-reit', 'sell', 11);
+      expect((await readQuotes(client(), ['inzhur-reit', BOND], DAY)).digest).toBe(
+        (await readQuotes(client(), [BOND, 'inzhur-reit'], DAY)).digest,
+      );
+    });
   });
 });

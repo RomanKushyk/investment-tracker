@@ -38,6 +38,7 @@ const REFUSED = [
   'GET /view/series',
   'GET /view/balances',
   'GET /view/day',
+  'GET /view/quotes',
   'POST /mutations',
   'GET /state',
   'POST /imports',
