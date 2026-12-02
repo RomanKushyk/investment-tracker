@@ -44,6 +44,7 @@ vi.mock('recharts', async (importOriginal) => ({
 }));
 
 const { BalancesArea } = await import('./BalancesArea');
+const { AssetLine } = await import('./AssetLine');
 const { CapitalArea } = await import('./CapitalArea');
 const { PayoutsBars } = await import('./PayoutsBars');
 const { SeasonalityBars } = await import('./SeasonalityBars');
@@ -74,6 +75,16 @@ const CHARTS: [string, (k: number) => ReactElement][] = [
   [
     'Capital (the hero)',
     (k) => <CapitalArea data={DATES.map((date, i) => ({ date, total: 100_000 + i * k * 1000 }))} />,
+  ],
+  [
+    'An asset row’s line',
+    (k) => (
+      <AssetLine
+        data={DATES.map((date, i) => ({ date, a1: 100_000 + i * k * 1000 }))}
+        dataKey="a1"
+        colorKey="reit"
+      />
+    ),
   ],
   [
     'Payouts',

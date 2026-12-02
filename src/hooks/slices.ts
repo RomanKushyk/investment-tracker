@@ -35,14 +35,27 @@ export const selectReminders = (body: ViewBody) => ({
 
 // --- the screens with a period
 
-/** Overview, and its hero's area: the served capital series cut to the period's window, cropped
- *  to its own range. */
+/** The served per-asset series, each asset's cut from its first point: a row's line runs from first
+ *  purchase, whatever the period (shell.md § Page, H3). */
+const linesOf = ({ assets, view }: ViewBody) => {
+  const byAsset = view.balances.byAsset;
+  return Object.fromEntries(
+    assets.map((a) => {
+      const first = byAsset.findIndex((p) => Object.hasOwn(p, a.id));
+      return [a.id, first < 0 ? [] : byAsset.slice(first)];
+    }),
+  );
+};
+
+/** Overview, its hero's area — the served capital series cut to the period's window, cropped to
+ *  its own range — and each asset row's line. */
 export const overviewOf = perPeriod((body, period) => {
   const w = body.view.periods[period].window;
   return {
     overview: body.view.periods[period].overview,
     today: body.today.date,
     area: w ? body.view.balances.chart.filter((p) => p.date >= w.from && p.date <= w.to) : [],
+    lines: linesOf(body),
   };
 });
 

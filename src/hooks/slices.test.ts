@@ -195,6 +195,19 @@ describe.each(LEDGERS.map((l) => [l.name, l.input] as const))('%s', (_, input) =
     same(slices.overviewOf[period](body).area, legacy);
   });
 
+  // #733: each asset row's line is the asset's served series from its first point, whatever the
+  // period: the rows' lines run from first purchase (shell.md § Page, H3).
+  it.each(PERIOD_OPTIONS)("the asset rows' lines at %s", (period) => {
+    const byAsset = balancesView(cut).byAsset;
+    const legacy = Object.fromEntries(
+      tables.assets.map((a) => {
+        const first = byAsset.findIndex((p) => Object.hasOwn(p, a.id));
+        return [a.id, first < 0 ? [] : byAsset.slice(first)];
+      }),
+    );
+    same(slices.overviewOf[period](body).lines, legacy);
+  });
+
   it.each(PERIOD_OPTIONS)('the Yield curve at %s', (period) => {
     const w = windowView({ ...cut, period });
     const legacy = cumulativeYieldSeriesIn(cut.snapshots, cut.transactions, cut.assets, w);

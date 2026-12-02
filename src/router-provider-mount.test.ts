@@ -43,6 +43,7 @@ const MOUNTS = [
   'src/screens/ledger-delete-coupon.test.tsx',
   'src/screens/overview-figures-mark.test.tsx',
   'src/screens/overview-hero.test.tsx',
+  'src/screens/overview-lines.test.tsx',
   'src/screens/overview-rate.test.tsx',
   'src/screens/overview-sections.test.tsx',
   'src/screens/price-mode-segment.test.tsx',

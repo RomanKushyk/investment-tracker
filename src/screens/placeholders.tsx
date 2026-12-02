@@ -158,11 +158,28 @@ export function OverviewPlaceholder() {
 
       <div className="grid grid-cols-[1.6fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
         <Section icon={Table} title={o.assets}>
-          <Card radius={24} className="p-[22px]">
-            <Rows
-              className="flex flex-col gap-3 px-1"
-              rowClassName="h-[20.25px] max-md:h-[44.5px]"
-            />
+          <Card radius={24} className="@container p-[22px]">
+            {/* Each row holds its value line's block (H3) between the label and the figure, shown
+              where the real row shows its line; below md the figure wraps under them, as the
+              real row folds. */}
+            <div className="flex flex-col gap-3 px-1">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  data-placeholder-row
+                  className="flex h-[22px] items-center gap-4 max-md:h-[44.5px] max-md:flex-wrap max-md:content-between max-md:gap-x-2 max-md:gap-y-1"
+                >
+                  <div className="flex-1 max-md:basis-[calc(100%-64px)]">
+                    <Bar w="60%" />
+                  </div>
+                  <Block
+                    kind="line"
+                    className="hidden h-[22px] w-24 flex-none rounded-[6px] max-md:block max-md:h-5 max-md:w-14 @min-[600px]:block"
+                  />
+                  <Bar w="22%" className="max-md:ml-auto" />
+                </div>
+              ))}
+            </div>
             <div className="my-4 h-px bg-hairline" />
             <Bar w="100%" />
           </Card>

@@ -163,6 +163,36 @@ describe('what a placeholder keeps of its screen', () => {
     expect(subtitle).not.toMatch(/курс|₴\/\$/);
   });
 
+  // L2: each held «Активи» row carries its value line's block, at the line's size and r6 (H3).
+  it('Overview holds a line block in each «Активи» row, at the signed sizes', () => {
+    const root = mount('overview');
+    const heading = [...root.querySelectorAll('h2')].find(
+      (h) => h.textContent === uk.analytics.overview.assets,
+    )!;
+    const held = heading.nextElementSibling!.querySelectorAll('[data-placeholder-row]');
+    expect(held).toHaveLength(3);
+    for (const row of held) {
+      const blocks = row.querySelectorAll('[data-placeholder="line"]');
+      expect(blocks).toHaveLength(1);
+      const classes = blocks[0].className.split(/\s+/);
+      for (const c of [
+        'h-[22px]',
+        'w-24',
+        'max-md:h-5',
+        'max-md:w-14',
+        'rounded-[6px]',
+        'hidden',
+        'max-md:block',
+        '@min-[600px]:block',
+      ]) {
+        expect(classes).toContain(c);
+      }
+      expect(blocks[0].closest('.\\@container')).not.toBeNull();
+      // Below md the figure's bar wraps under the label and the line, as the real row folds.
+      expect(row.className).toContain('max-md:flex-wrap');
+    }
+  });
+
   it('Overview holds four tiles under «Показники», and the capital is not one of them', () => {
     const root = mount('overview');
     const o = uk.analytics.overview;

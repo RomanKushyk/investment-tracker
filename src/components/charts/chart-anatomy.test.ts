@@ -81,9 +81,9 @@ const CHARTS = readdirSync(here)
   .map((f) => ({ file: f, source: stripTs(readFileSync(join(here, f), 'utf8'), f) }))
   .filter(({ source }) => /<(?:Area|Line|Bar|Pie)Chart\b/.test(source));
 // THE AXIS-LESS CHARTS, BY NAME: word-sized pictures whose figures are printed beside them (the
-// /overview hero's area, shell.md § Page). They draw no grid, no axis and no tooltip; every other
-// cartesian chart keeps the whole anatomy.
-const AXIS_LESS = ['CapitalArea.tsx'];
+// /overview hero's area and the asset rows' lines, shell.md § Page). They draw no grid, no axis
+// and no tooltip; every other cartesian chart keeps the whole anatomy.
+const AXIS_LESS = ['AssetLine.tsx', 'CapitalArea.tsx'];
 const CARTESIAN = CHARTS.filter(
   ({ file, source }) => /<(?:Area|Line|Bar)Chart\b/.test(source) && !AXIS_LESS.includes(file),
 );
