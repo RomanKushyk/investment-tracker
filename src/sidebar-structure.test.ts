@@ -280,14 +280,10 @@ describe('the head is the lockup with the capital line, and the blob is gone', (
     );
   });
 
-  // The «Ще» sheet is measured for the toast's offset to the screen's edge, or the toast stands
-  // short of it and covers «Вийти»: its layout height and its resolved bottom offset, never its
-  // box, which the rise's transform moves.
-  it("measures the sheet to the screen's edge", () => {
-    expect(SIDEBAR).toMatch(/ref=\{publishBand\}/);
-    expect(SIDEBAR).toMatch(
-      /el\.offsetHeight \+ \(parseFloat\(getComputedStyle\(el\)\.bottom\) \|\| 0\)/,
-    );
+  // The «Ще» sheet tells the toaster it is up, so a toast stands at the top instead of covering
+  // «Вийти» (notices-and-toasts.md § Placement).
+  it('tells the toaster while the sheet is up', () => {
+    expect(SIDEBAR).toMatch(/ref=\{holdSheet\}/);
   });
 
   it('draws the 40 plate beside the wordmark', () => {

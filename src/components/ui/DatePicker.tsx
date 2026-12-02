@@ -12,6 +12,7 @@ import { YEARS_PER_PAGE, yearBounds, yearPage } from './date-picker-years';
 import { SHEET } from './Dialog';
 import { fieldVariants, type FieldFill } from './field-variants';
 import { Scroller } from './Scroller';
+import { holdSheet } from './sheet-open';
 import { TAP_44 } from './tap-target';
 import { keepOpenForToasts } from './toaster-press';
 import { useSettings } from '../../state/settings';
@@ -329,6 +330,7 @@ export function DatePicker({
               it takes no row of that one-row template. `Scroller` WITHOUT a `radius`:
               the gutter is then reserved only while a rail is up. *Scrolling* */}
           <RadixDialog.Content
+            ref={holdSheet}
             aria-describedby={undefined}
             onInteractOutside={keepOpenForToasts}
             // 9, not 8: the glass draws its 1 px edge inside the box, as on the popover.

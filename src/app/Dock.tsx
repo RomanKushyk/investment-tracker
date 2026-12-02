@@ -127,6 +127,27 @@ function useScrolledAway(nav: RefObject<HTMLElement | null>, pathname: string) {
   return away;
 }
 
+/**
+ * Publishes the dock's band, to the screen's edge, as `--dock-h`, so a toast stands 12 above it
+ * (`AppToaster`). The layout height and the resolved `bottom`, never the box: the rise's and the
+ * scroll-away's translate would move it, and the toast holds its place while the dock is away.
+ */
+function publishBand(el: HTMLDivElement | null) {
+  if (!el) return;
+  const root = document.documentElement;
+  const write = () => {
+    const height = el.offsetHeight + (parseFloat(getComputedStyle(el).bottom) || 0);
+    root.style.setProperty('--dock-h', `${height}px`);
+  };
+  write();
+  const observer = new ResizeObserver(write);
+  observer.observe(el);
+  return () => {
+    observer.disconnect();
+    root.style.removeProperty('--dock-h');
+  };
+}
+
 /** A tab's place while the role is unknown: a 20 block and a 36 × 8 bar in `ink` 7 %. */
 function Placeholder() {
   return (
@@ -162,6 +183,7 @@ export function Dock() {
   // inside places it with no slide, even a key on a tapped tab that fires no focus event.
   return (
     <div
+      ref={publishBand}
       data-away={away || undefined}
       className="pointer-events-none fixed right-[max(12px,env(safe-area-inset-right))] bottom-(--sheet-bottom) left-[max(12px,env(safe-area-inset-left))] z-30 flex animate-sheet-in justify-center transition-[translate] duration-[260ms] ease-soft [--sheet-bottom:calc(12px+env(safe-area-inset-bottom))] has-[:focus-visible]:transition-none data-away:duration-[220ms] data-away:not-has-[:focus-visible]:translate-y-[calc(100%+var(--sheet-bottom))]"
     >

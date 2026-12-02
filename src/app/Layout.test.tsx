@@ -187,6 +187,15 @@ beforeEach(() => {
   who.pending = undefined;
   history.replaceState(null, '', '/allocation');
   vi.stubGlobal('navigation', new EventTarget());
+  // The dock measures its band for the toaster; jsdom has no observer to do it with.
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   const realPush = History.prototype.pushState;
   const realBack = History.prototype.back;
   push = vi.spyOn(history, 'pushState').mockImplementation(function (this: History, ...args) {

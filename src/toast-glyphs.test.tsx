@@ -6,7 +6,7 @@ import { __unstable__loadDesignSystem } from '@tailwindcss/node';
 import { act, cleanup, render } from '@testing-library/react';
 import { toast } from 'sonner';
 import ts from 'typescript';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stripCss } from './__fixtures__/palette';
 import { AppToaster } from './app/AppToaster';
@@ -15,6 +15,17 @@ import { TAP_44 } from './components/ui/tap-target';
 
 // THE TOAST'S GLYPH AND ITS ONE ACTION (notices-and-toasts.md § Signed, controls-and-overlays.md
 // A3): each kind carries its own glyph shape at 18 / 2, and the action is the B4 knob at 28 / r7.
+// The toaster reads the breakpoint; desktop is the width these cases hold at.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
 const here = dirname(fileURLToPath(import.meta.url));
 /** Copied SIGNATURE AND ALL rather than imported:
  *  `ts-reader-census.test.ts` holds every copy to one text. */

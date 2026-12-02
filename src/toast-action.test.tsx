@@ -8,6 +8,17 @@ import { AppToaster } from './app/AppToaster';
 // AN ACTIONABLE TOAST IS NOT TIME-BASED (controls-and-overlays.md A3): it stays until its one action
 // is used or it is closed, and using the action dismisses it. The failed-fetch toast's own options
 // are pinned in `useQuoteFetch.test.ts`; this holds what sonner does with them.
+// The toaster reads the breakpoint; desktop is the width these cases hold at.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => {
   act(() => toast.dismiss());

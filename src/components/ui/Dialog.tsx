@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { Scroller } from './Scroller';
 import { DIALOG_GUTTER, DIALOG_RADIUS } from './scroller-geometry';
+import { holdSheet } from './sheet-open';
 import { keepOpenForToasts } from './toaster-press';
 
 // The app's dialog idiom; Radix provides the focus trap, Escape and the scroll lock,
@@ -129,6 +130,7 @@ export function Dialog({
       <RadixDialog.Portal>
         <RadixDialog.Overlay className={OVERLAY_CLASS} />
         <RadixDialog.Content
+          ref={holdSheet}
           aria-describedby={undefined}
           onInteractOutside={keepOpenForToasts}
           className={`${PANEL_CLASS} ${widthClass}`}
@@ -175,6 +177,8 @@ export function AlertDialog({
       <RadixAlertDialog.Portal>
         <RadixAlertDialog.Overlay className={OVERLAY_CLASS} />
         <RadixAlertDialog.Content
+          // The top-anchored panel is no sheet: the foot of the screen is free.
+          ref={anchor === 'centre' ? holdSheet : undefined}
           onOpenAutoFocus={onOpenAutoFocus}
           onEscapeKeyDown={onEscapeKeyDown}
           className={`${anchor === 'top' ? TOP_PANEL_CLASS : PANEL_CLASS} ${widthClass}`}

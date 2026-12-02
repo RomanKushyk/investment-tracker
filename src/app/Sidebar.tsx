@@ -42,6 +42,7 @@ import { THEME_ORDER, useSettings, type Theme } from '../state/settings';
 import { useCapitalCard } from '../hooks/useCapitalCard';
 import { Scroller } from '../components/ui/Scroller';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { holdSheet } from '../components/ui/sheet-open';
 import { TAP_44 } from '../components/ui/tap-target';
 import { keepOpenForToasts } from '../components/ui/toaster-press';
 import type { SheetDrag } from './sheet-drag';
@@ -584,29 +585,6 @@ function AccountRows() {
 }
 
 /**
- * Publishes the open sheet's RENDERED height, to the screen's edge, as `--drawer-band-h`, so a
- * toast stands on the sheet instead of covering «Вийти» — `AppToaster` adds it to the toaster's
- * offset, as `DailyQuotes` does for its keyboard bar. A ref callback, so it runs while Radix keeps
- * the sheet mounted. The layout height and the resolved `bottom`, never the box: the rise's
- * transform would read a sheet still below the screen.
- */
-function publishBand(el: HTMLDivElement | null) {
-  if (!el) return;
-  const root = document.documentElement;
-  const write = () => {
-    const height = el.offsetHeight + (parseFloat(getComputedStyle(el).bottom) || 0);
-    root.style.setProperty('--drawer-band-h', `${height}px`);
-  };
-  write();
-  const observer = new ResizeObserver(write);
-  observer.observe(el);
-  return () => {
-    observer.disconnect();
-    root.style.removeProperty('--drawer-band-h');
-  };
-}
-
-/**
  * The lockup, with the capital under the wordmark where the panel shows it (shell.md § Signed, G1).
  * While the role is unknown the line's slot is HELD at its height, so the wordmark does not move
  * when a user's figure lands.
@@ -803,7 +781,7 @@ export function MoreSheet({
       {/* One step under the app's dialogs: the sheet is chrome, a dialog a question. */}
       <RadixDialog.Content
         {...sheet}
-        ref={publishBand}
+        ref={holdSheet}
         aria-describedby={undefined}
         onInteractOutside={keepOpenForToasts}
         onCloseAutoFocus={onCloseAutoFocus}
