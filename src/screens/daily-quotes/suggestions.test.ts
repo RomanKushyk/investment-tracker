@@ -8,7 +8,8 @@ import type { Asset, Snapshot, Transaction } from '@quirenote/core/types';
 import fixture from '@quirenote/core/inzhur/__fixtures__/assets-sample.json';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '@quirenote/core/seed';
 import { dayOf, NO_TABLES } from '../../__fixtures__/stored-view';
-import { accrualSuggestion, couponPrefill } from './suggestions';
+import { quotesBody } from '@quirenote/core/view/serve';
+import { accrualSuggestion, bondQuoteCheck, couponPrefill } from './suggestions';
 
 const snapshots = buildSeedSnapshots();
 const invested = investedByAsset(SEED_TRANSACTIONS);
@@ -389,5 +390,52 @@ describe('couponPrefill', () => {
     expect(
       couponPrefill(seedAsset('ovdp8976'), { ...due, amount: undefined }, feed, undefined),
     ).toBeUndefined();
+  });
+});
+
+describe('bondQuoteCheck', () => {
+  // The model note reads the archive's answer (#844): the day's sell, its published rate and the
+  // bond's schedule, served by `GET /view/quotes` from the archive's rows.
+  it("reads the archived rate and schedule as it read the provider's feed", () => {
+    const quote = feed.entries.find((e) => e.kind === 'bond' && e.returnRates?.sell !== undefined)!;
+    const asset: Asset = {
+      ...seedAsset('ovdp8976'),
+      inzhur: { kind: 'bond', ref: quote.ref, units: 10 },
+    };
+    const day = '2026-07-28';
+    const answer = quotesBody({
+      assets: [asset],
+      transactions: [],
+      userPrices: [],
+      archiveRows: [],
+      paymentDates: [],
+      today: day,
+      quotes: {
+        today: [
+          {
+            ref: quote.ref,
+            basis: 'sell',
+            price: quote.sellUAH,
+            returnRateBuy: quote.returnRates?.buy ?? null,
+            returnRateSell: quote.returnRates!.sell!,
+            status: null,
+            observedAt: `${day}T01:00:00.000Z`,
+          },
+        ],
+        terms: [
+          {
+            ref: quote.ref,
+            maturity: quote.maturity ?? null,
+            paymentSchedule: quote.paymentSchedule,
+          },
+        ],
+        earlier: [],
+      },
+    });
+
+    const archived = bondQuoteCheck(asset, { entries: answer.entries, skipped: [] }, day);
+
+    expect(archived).toBeDefined();
+    expect(archived).toEqual(bondQuoteCheck(asset, feed, day));
   });
 });

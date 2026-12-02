@@ -1371,7 +1371,7 @@ export const en = {
           'Cloudflare, Inc. (USA): the network the site opens through, and the check on the application and sign-in forms (Turnstile). Cloudflare also uses the check’s data itself, as a separate controller, to detect bots better: [Cloudflare’s Turnstile notice](https://www.cloudflare.com/turnstile-privacy-policy/).',
           'Google LLC (USA), only if you sign in with Google.',
           'Mail to support@quirenote.com is forwarded by Cloudflare to the owner’s Gmail inbox (Google LLC).',
-          'Your browser requests Inzhur’s public price list itself (the “Fetch quotes” button, or picking an Inzhur asset in the form), so Inzhur sees your IP address. We pass nothing about you to Inzhur.',
+          'Your browser requests Inzhur’s public price list itself when you pick an Inzhur asset in the form, so Inzhur sees your IP address. The “Fetch quotes” button asks our server, which reads the prices it keeps. We pass nothing about you to Inzhur.',
         ],
         'We pass your data to no one else, and we do not sell it.',
       ),
@@ -1463,7 +1463,7 @@ export const en = {
         [
           'The hryvnia’s rate to the dollar is the National Bank of Ukraine’s official rate, from its open data, with a link to the source.',
           'For assets linked to Inzhur, the service also uses prices and payment schedules from the archive it keeps.',
-          'Your browser requests Inzhur’s price list itself, when you press “Fetch quotes” or open the choice of an Inzhur asset in the form.',
+          'Your browser requests Inzhur’s price list itself when you open the choice of an Inzhur asset in the form; “Fetch quotes” reads the archive.',
           'A price you entered yourself for a day takes precedence.',
         ],
         'We show this data as we received or computed it: it may be late, incomplete or inaccurate. We do not check what you enter yourself.',
@@ -1688,7 +1688,7 @@ export const en = {
         "This price matches no yield the schedule can produce — the feed's payment schedule or its price may be wrong.",
       tooCloseToMaturity: 'Too close to maturity to check the yield from the price.',
     },
-    fetchFailed: "Couldn't reach Inzhur — check your connection.",
+    fetchFailed: "Couldn't reach the server — check your connection.",
     // A linked row valued from the asset's old hand-typed total, because one of
     // its transactions carries no unit count. The row LOOKS filled, which is why
     // it needs saying — names the fix, not the fault.
@@ -1718,7 +1718,7 @@ export const en = {
     provenance: {
       auto: 'Filled from Inzhur (units × sell price).',
       manual: 'Typed by hand — fetch never overwrites it.',
-      stale: 'From the last successful fetch — Inzhur was unreachable.',
+      stale: 'An earlier price — today’s is not in the archive yet, or the server was unreachable.',
       accrual: 'Filled from coupon accrual — a suggestion you accepted.',
       ghost: 'Suggested from coupon accrual — accept or type your own.',
     },
@@ -2999,7 +2999,7 @@ export const uk: Dict = {
           'Cloudflare, Inc. (США): мережа, через яку відкривається сайт, і перевірка форм заявки й входу (Turnstile). Дані перевірки Cloudflare також використовує сам, як окремий володілець, щоб краще розпізнавати ботів: [повідомлення Cloudflare про Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).',
           'Google LLC (США), лише якщо ви входите через Google.',
           'Листи на support@quirenote.com Cloudflare пересилає на поштову скриньку власника в Gmail (Google LLC).',
-          'Відкритий прайс Inzhur (кнопка «Отримати котирування» чи вибір активу Inzhur у формі) запитує ваш браузер, тож Inzhur бачить вашу IP-адресу. Про вас ми Inzhur нічого не передаємо.',
+          'Відкритий прайс Inzhur ваш браузер запитує сам, коли ви вибираєте актив Inzhur у формі, тож Inzhur бачить вашу IP-адресу. Кнопка «Отримати котирування» звертається до нашого сервера, який читає збережені ним ціни. Про вас ми Inzhur нічого не передаємо.',
         ],
         'Нікому іншому ми ваших даних не передаємо й не продаємо.',
       ),
@@ -3087,7 +3087,7 @@ export const uk: Dict = {
         [
           'Курс гривні до долара — офіційний курс Національного банку України з його відкритих даних, з посиланням на джерело.',
           'Для активів, пов’язаних з Inzhur, сервіс використовує також ціни й графіки виплат з архіву, який веде сам.',
-          'Прайс Inzhur ваш браузер запитує в Inzhur сам, коли ви натискаєте «Отримати котирування» чи відкриваєте вибір активу Inzhur у формі.',
+          'Прайс Inzhur ваш браузер запитує в Inzhur сам, коли ви відкриваєте вибір активу Inzhur у формі; «Отримати котирування» читає архів.',
           'Ціна, яку ви внесли самі на певний день, має перевагу.',
         ],
         'Ці дані ми показуємо такими, як їх отримали чи розрахували: вони можуть запізнюватися, бути неповними чи неточними. Те, що ви вносите самі, ми не перевіряємо.',
@@ -3280,7 +3280,7 @@ export const uk: Dict = {
         'Ця ціна не відповідає жодній дохідності, яку може дати графік — помилятися може графік виплат стрічки або сама ціна.',
       tooCloseToMaturity: 'Занадто близько до погашення, щоб перевіряти дохідність за ціною.',
     },
-    fetchFailed: 'Не вдалося зв’язатися з Inzhur — перевірте з’єднання.',
+    fetchFailed: 'Не вдалося зв’язатися із сервером — перевірте з’єднання.',
     staleLedgerRows: (names: string) =>
       `Оцінено за старою збереженою кількістю: ${names} — не в усіх їхніх транзакціях вказано одиниці.`,
     negativeUnits: (names: string) =>
@@ -3306,7 +3306,7 @@ export const uk: Dict = {
     provenance: {
       auto: 'Заповнено з Inzhur (одиниці × ціна продажу).',
       manual: 'Введено вручну — отримання цього не перезаписує.',
-      stale: 'З останнього вдалого отримання — Inzhur був недоступний.',
+      stale: 'Давніша ціна — сьогоднішньої ще немає в архіві, або сервер був недоступний.',
       accrual: 'Заповнено з нарахування купона — прийнята пропозиція.',
       ghost: 'Запропоновано з нарахування купона — прийміть або введіть власне.',
     },

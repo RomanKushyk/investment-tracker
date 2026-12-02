@@ -15,9 +15,6 @@ import type { Asset, PayoutSchedule } from '../types';
 
 /** The feed publishes bond payment amounts in integer kopecks per bond. */
 export const KOPECKS_PER_UAH = 100;
-/** The Kyiv hour the offer page changes day: midnight, as its archived copies show. A day's yields
- *  are still revised by hand in working hours, so no hour makes a payload final. */
-export const INZHUR_REFRESH_HOUR = 0;
 /** Kyiv calendar dates; ₴ per unit, converted from the feed’s kopecks. */
 export interface InzhurPayment {
   date: string;

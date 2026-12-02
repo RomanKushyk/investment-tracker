@@ -1,21 +1,21 @@
-// The Daily-quotes fetch ritual; pure decisions live in ./fetch-quotes.ts. NOTHING
-// HERE TOUCHES THE REPOSITORY — a fetch writes draft text and provenance, and the
-// save press is still the only way in.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+// The Daily-quotes fetch ritual; pure decisions live in ./fetch-quotes.ts. A press reads the
+// archive's quotes over the user API, never the provider (*External sources*), and writes draft
+// text and provenance only: the save press is still the only way in.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { kyivDateIso } from '@quirenote/core/dates';
-import { INZHUR_REFRESH_HOUR, matchAssets, type ParsedFeed } from '@quirenote/core/inzhur/parse';
+import { matchAssets, type InzhurQuote, type ParsedFeed } from '@quirenote/core/inzhur/parse';
 import type { Asset, QuoteSource } from '@quirenote/core/types';
-import { useInzhurAssets, type InzhurFeed } from '../../hooks/useInzhurAssets';
+import type { QuotesBody } from '@quirenote/core/view/serve';
+import { useArchiveQuotes } from '../../hooks/queries';
 import { useDraft } from '../../state/draft';
 import {
-  feedFreshness,
+  answerFreshness,
   fetchButtonState,
   latestFetchedAt,
   linkedCount,
   offerVisible,
-  payloadStillFresh,
   provenanceChip,
   reconcileFetched,
   type FeedFreshness,
@@ -35,25 +35,29 @@ const offToday = (date: string, today: string) => date !== '' && date !== today;
 
 const FETCH_FAILED_TOAST = 'fetch-failed';
 
+/** The archive's quotes of today, read as the provider's feed was. */
+const feedOf = (answer: QuotesBody): ParsedFeed => ({ entries: answer.entries, skipped: [] });
+
 export interface QuoteOffer {
   value: number;
-  /** The offered number came from the last-good cache, not a live fetch. */
+  /** The offered number is not today's latest: an earlier day's, or the answer held when a press
+   *  failed. */
   stale: boolean;
-  /** Fetch instant behind the offer — the "as of 25.07" in the stale label. */
+  /** When the offered price was observed — the "as of 25.07" in the stale label. */
   at: string;
 }
 
 export interface QuoteFetch {
   state: FetchButtonState;
-  /** Header microcopy source; undefined until a fetch has ever succeeded. */
+  /** Header microcopy source; undefined until the archive has answered with a quote. */
   freshness: FeedFreshness | undefined;
-  /** Instant to render in the transient "Updated 13:05" label. */
+  /** Instant to render in the transient "Updated 13:05" label: the press's. */
   flashAt: string | undefined;
-  /** Whatever feed is in hand, live or the last-good cache. */
+  /** The archive's quotes of today in the feed's shape, as the screen last read them. */
   feed: ParsedFeed | undefined;
-  /** The instant `feed` was actually fetched — NOT "now" on a cache hit, and never the
-   *  date in the picker. Anything reasoning about how old the provider's prices are
-   *  dates them from here, or it blames the provider for the cache's own age. */
+  /** When the archive observed `feed`'s latest quote — never the press's instant, and never the
+   *  date in the picker. Anything reasoning about how old the provider's prices are dates them
+   *  from here. */
   feedFetchedAt: string | undefined;
   fetchQuotes: () => void;
   chipFor: (asset: Asset) => ProvenanceChip | undefined;
@@ -77,7 +81,9 @@ export function useQuoteFetch(
   const t = useT();
   const f = useFormat();
   const language = useSettings((s) => s.language);
-  const { data, lastGood, isFetching, fetchAssets } = useInzhurAssets();
+  const { data, read } = useArchiveQuotes(linkedCount(assets) > 0);
+  // The press's own: the screen's opening read and a refetch on focus spin no button.
+  const [pressing, setPressing] = useState(false);
   const date = useDraft((s) => s.date);
   const quotes = useDraft((s) => s.quotes);
   const origins = useDraft((s) => s.origins);
@@ -107,34 +113,62 @@ export function useQuoteFetch(
   // Reads the draft through getState(), so a second press reconciles against the screen, and a
   // date moved off today since the press or the failure toast is refused.
   const apply = useCallback(
-    (feed: InzhurFeed, source: QuoteSource) => {
-      // A fetch that lands answers the failure, whose cache would overwrite its offers.
+    (answer: QuotesBody, source: QuoteSource) => {
+      // A read that lands answers the failure, whose held answer would overwrite its offers.
       if (source === 'fetch') toast.dismiss(FETCH_FAILED_TOAST);
       const draft = useDraft.getState();
-      if (offToday(draft.date, today)) return;
-      const { linked } = matchAssets(assets, feed.feed, unitsHeld);
+      // An answer for another day than the screen's (the two reads straddling midnight) would
+      // store that day's price as this one's.
+      if (offToday(draft.date, today) || answer.date !== today) return;
+      const { linked } = matchAssets(assets, feedOf(answer), unitsHeld);
+      // Each row is stamped with when the archive observed it, not with the press.
+      const observed = new Map<InzhurQuote, string>(answer.entries.map((e) => [e, e.observedAt]));
+      const atOf = new Map(linked.map((m) => [m.asset.id, observed.get(m.quote)!]));
       const {
         fills,
         offers: pending,
-        negative,
-        noCount,
+        negative: negativeToday,
+        noCount: noCountToday,
       } = reconcileFetched(linked, draft.quotes, draft.origins, language);
       for (const fill of fills) {
-        draft.fillQuote(fill.assetId, inputValue(fill.value, 2), { source, at: feed.fetchedAt });
+        draft.fillQuote(fill.assetId, inputValue(fill.value, 2), {
+          source,
+          at: atOf.get(fill.assetId)!,
+        });
       }
+      // A ref with no row today fills nothing: its latest earlier sell is offered, dated. As a
+      // feed entry with no schedule, it values the position and says nothing about the bond.
+      const older = new Map<InzhurQuote, string>(
+        answer.earlier.map(({ kind, ref, sellUAH, asOf }) => [
+          { kind, ref, sellUAH, paymentSchedule: [] },
+          asOf,
+        ]),
+      );
+      const earlier = matchAssets(assets, { entries: [...older.keys()], skipped: [] }, unitsHeld);
       // Wholesale: every resolve re-decides all rows, which un-hides a dismissed offer.
       setOffers({
         day: today,
-        byId: Object.fromEntries(
-          pending.map((offer) => [
+        byId: Object.fromEntries([
+          ...pending.map((offer) => [
             offer.assetId,
-            { value: offer.value, stale: source === 'cache', at: feed.fetchedAt },
+            { value: offer.value, stale: source === 'cache', at: atOf.get(offer.assetId)! },
           ]),
-        ),
+          ...earlier.linked.flatMap((m) =>
+            m.value === undefined
+              ? []
+              : [[m.asset.id, { value: m.value, stale: true, at: older.get(m.quote)! }]],
+          ),
+        ]),
       });
-      // THE SUCCESS FLASH BELONGS TO A FETCH THAT SUCCEEDED; applying the CACHE after
+      // THE SUCCESS FLASH BELONGS TO A PRESS THAT SUCCEEDED; applying the held answer after
       // a failure must not claim it.
-      if (source === 'fetch') setFlashAt(feed.fetchedAt);
+      if (source === 'fetch') setFlashAt(new Date().toISOString());
+      // A row offered an earlier day's quote is valued by the same count, so it is told alike.
+      const noValue = (kind: 'negative' | 'no-count') =>
+        earlier.linked.filter((m) => m.noValue === kind).map((m) => m.asset.id);
+      const negative = [...negativeToday, ...noValue('negative')];
+      const noCount = [...noCountToday, ...noValue('no-count')];
+      const valued = [...linked, ...earlier.linked];
       // NAMED, NOT COUNTED: a count leaves the owner to find which, when this knows.
       const nameOf = (id: string) => assets.find((a) => a.id === id)?.name ?? id;
       // SAID OUT LOUD, because the row is FILLED from the link's old total and nothing
@@ -144,7 +178,7 @@ export function useQuoteFetch(
       // about the LEDGER and are ungated. Minus the rows not valued at all, for which
       // it is simply false; a first-time link can be in both sets.
       const stale = incompleteLedgers.filter(
-        (id) => linked.some((m) => m.asset.id === id) && !noCount.includes(id),
+        (id) => valued.some((m) => m.asset.id === id) && !noCount.includes(id),
       );
       if (source === 'fetch' && stale.length > 0) {
         toast.info(t.dailyQuotes.staleLedgerRows(stale.map(nameOf).join(', ')), {
@@ -184,47 +218,51 @@ export function useQuoteFetch(
     };
   }, [apply]);
 
+  // EVERY PRESS SENDS A REQUEST, with the validator held: a check rewrites a row in place during
+  // the day, and an unchanged answer is a 304 that costs no body.
   const fetchQuotes = useCallback(() => {
     void (async () => {
       // No roundtrip for a day that cannot use it; `apply` refuses on its own as well.
       if (offToday(useDraft.getState().date, today)) return;
-      // Still fresh on the same feed day: re-serve it, no second roundtrip.
-      if (
-        data !== undefined &&
-        payloadStillFresh(data.fetchedAt, new Date(), INZHUR_REFRESH_HOUR)
-      ) {
-        apply(data, 'fetch');
-        return;
-      }
-      const feed = await fetchAssets();
-      // The screen went while the feed was out, which cancels it: nothing is left to fill or tell.
+      // What the screen holds before the press: a failure's offer, never applied by itself.
+      const held = data;
+      setPressing(true);
+      const answer = await read();
+      // The screen went while the read was out: nothing is left to fill or tell.
       const current = live.current;
       if (current === null) return;
-      if (feed !== undefined) {
-        current(feed, 'fetch');
+      setPressing(false);
+      if (answer !== undefined) {
+        current(answer, 'fetch');
         return;
       }
-      // A failure on a day the date has since left offers a cache that day would refuse.
+      // A failure on a day the date has since left offers an answer that day would refuse.
       if (offToday(useDraft.getState().date, today)) return;
-      // Never silent, never a thrown boundary: the cache is offered, never applied.
+      // Labelled by when its values were observed, which for an earlier day's is not its date.
+      const heldAt =
+        held === undefined
+          ? undefined
+          : (latestFetchedAt(...held.entries.map((e) => e.observedAt)) ??
+            latestFetchedAt(...held.earlier.map((e) => e.asOf)) ??
+            held.date);
+      // Never silent, never a thrown boundary: the held answer is offered, never applied, and
+      // lands under the stale chip (RFC 5861 §4).
       toast.error(t.dailyQuotes.fetchFailed, {
         id: FETCH_FAILED_TOAST,
-        ...(lastGood === undefined
+        ...(held === undefined || heldAt === undefined
           ? {}
           : {
               // The offer must not vanish unread: it stays until used or closed (A3).
               duration: Infinity,
               closeButton: true,
               action: {
-                label: t.dailyQuotes.useValuesFrom(
-                  f.dateShort(kyivDateIso(new Date(lastGood.fetchedAt))),
-                ),
-                onClick: () => live.current?.(lastGood, 'cache'),
+                label: t.dailyQuotes.useValuesFrom(f.dateShort(kyivDateIso(new Date(heldAt)))),
+                onClick: () => live.current?.(held, 'cache'),
               },
             }),
       });
     })();
-  }, [apply, data, fetchAssets, lastGood, f, t, today]);
+  }, [data, read, f, t, today]);
 
   const chipFor = useCallback(
     (asset: Asset) =>
@@ -240,7 +278,7 @@ export function useQuoteFetch(
       const offer = offersHere ? offers.byId[asset.id] : undefined;
       if (offer === undefined) return undefined;
       const row = { raw: quotes[asset.id], origin: origins[asset.id] };
-      return offerVisible(row, offer.value, language) ? offer : undefined;
+      return offerVisible(row, offer.value, language, offer.stale) ? offer : undefined;
     },
     [language, offers, offersHere, origins, quotes],
   );
@@ -266,17 +304,20 @@ export function useQuoteFetch(
     [dismissOffer, offers, offersHere],
   );
 
+  const feed = useMemo(() => (data === undefined ? undefined : feedOf(data)), [data]);
+  const observed = data?.entries.map((e) => e.observedAt) ?? [];
+
   return {
     state: fetchButtonState({
       linked: linkedCount(assets),
       otherDay: offToday(date, today),
-      loading: isFetching,
+      loading: pressing,
       flash: flashAt !== undefined,
     }),
-    freshness: feedFreshness(latestFetchedAt(data?.fetchedAt, lastGood?.fetchedAt), new Date()),
+    freshness: answerFreshness(observed, data?.earlier.map((e) => e.asOf) ?? [], new Date()),
     flashAt,
-    feed: data?.feed ?? lastGood?.feed,
-    feedFetchedAt: data?.fetchedAt ?? lastGood?.fetchedAt,
+    feed,
+    feedFetchedAt: latestFetchedAt(...observed),
     fetchQuotes,
     chipFor,
     offerFor,

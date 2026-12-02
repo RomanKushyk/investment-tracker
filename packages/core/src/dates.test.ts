@@ -7,7 +7,6 @@ import {
   kyivDateIso,
   kyivTimeHm,
   latestSnapshotDate,
-  msUntilNextKyivHour,
   todayIso,
 } from './dates';
 import type { Snapshot } from './types';
@@ -69,8 +68,6 @@ describe('addMonths', () => {
   });
 });
 
-const HOUR = 3_600_000;
-
 describe('kyivDateIso', () => {
   it("reads the Inzhur schedule's midnight-Kyiv instants on the payment day", () => {
     // Winter (UTC+2) and summer (UTC+3) instants of the same fixture bonds —
@@ -94,40 +91,6 @@ describe('kyivTimeHm (the "fetched 13:05" microcopy)', () => {
   it('pads and renders midnight as 00:00', () => {
     expect(kyivTimeHm(new Date('2026-01-15T22:00:00.000Z'))).toBe('00:00');
     expect(kyivTimeHm(new Date('2026-01-15T07:09:00.000Z'))).toBe('09:09');
-  });
-});
-
-describe('msUntilNextKyivHour (the Inzhur ~13:00 staleTime)', () => {
-  it('counts to today’s 13:00 in winter, UTC+2', () => {
-    // 09:00Z = 11:00 Kyiv (EET) -> 2 h left.
-    expect(msUntilNextKyivHour(new Date('2026-01-15T09:00:00Z'), 13)).toBe(2 * HOUR);
-  });
-
-  it('counts to today’s 13:00 in summer, UTC+3', () => {
-    // 09:00Z = 12:00 Kyiv (EEST) -> 1 h left.
-    expect(msUntilNextKyivHour(new Date('2026-07-15T09:00:00Z'), 13)).toBe(HOUR);
-  });
-
-  it('rolls to tomorrow once the refresh has passed', () => {
-    // 11:00Z = 14:00 Kyiv -> next refresh 16.07 13:00 Kyiv = 10:00Z.
-    expect(msUntilNextKyivHour(new Date('2026-07-15T11:00:00Z'), 13)).toBe(23 * HOUR);
-  });
-
-  it('is exact across the spring-forward switch (clocks +1 h overnight)', () => {
-    // 28.03 16:00 Kyiv (EET) -> 29.03 13:00 Kyiv is already EEST = 10:00Z,
-    // i.e. 20 h, not the 21 h a hardcoded +2 would give.
-    expect(msUntilNextKyivHour(new Date('2026-03-28T14:00:00Z'), 13)).toBe(20 * HOUR);
-  });
-
-  it('is exact across the fall-back switch (clocks −1 h overnight)', () => {
-    // 24.10 17:00 Kyiv (EEST) -> 25.10 13:00 Kyiv is EET = 11:00Z, i.e. 21 h,
-    // not the 20 h a hardcoded +3 would give.
-    expect(msUntilNextKyivHour(new Date('2026-10-24T14:00:00Z'), 13)).toBe(21 * HOUR);
-  });
-
-  it('never returns 0 or a negative span (the boundary instant rolls forward)', () => {
-    const atRefresh = new Date('2026-07-15T10:00:00Z'); // exactly 13:00 Kyiv
-    expect(msUntilNextKyivHour(atRefresh, 13)).toBe(24 * HOUR);
   });
 });
 

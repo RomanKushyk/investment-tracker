@@ -8,7 +8,7 @@ import {
   type InfiniteData,
   type QueryClient,
 } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import type { StagedImport } from '@quirenote/core/backup/parts';
@@ -40,6 +40,7 @@ import {
   type DeletionOutcome,
   type DeletionTiming,
   type MeData,
+  type QuotesData,
   type Ruling,
   type RulingReply,
   type SeriesData,
@@ -125,6 +126,13 @@ export const dayQuery = (date: string) =>
     queryFn: ({ client, queryKey }) => repo.readDay(date, client.getQueryData<DayData>(queryKey)),
     ...FRESH,
   });
+
+/** Under the view's key, so a write (which may link an asset), a new day and a sign-out reach it. */
+export const quotesQuery = queryOptions({
+  queryKey: [...viewKey, 'quotes'] as const,
+  queryFn: ({ client, queryKey }) => repo.readQuotes(client.getQueryData<QuotesData>(queryKey)),
+  ...FRESH,
+});
 
 // What a consumer in the shell holds before the first read answers: the body of a portfolio with
 // no rows, by the function the server composes it with.
@@ -576,6 +584,23 @@ export function useDayQuotes(date: string, today: DayQuotes): { day: DayQuotes; 
   if (!carried) throwFailedFirstRead(data, error);
   const empty = useMemo(() => emptyDay(date), [date]);
   return { day: carried ? today : (data ?? empty), pending: !carried && data === undefined };
+}
+
+/** Today's archived quotes of the linked refs: read when the quotes screen opens with a linked
+ *  asset, and again on every `read`, which sends the validator held and answers undefined when it
+ *  fails — the held answer stays in `data`. A failed read throws nothing: the press reports it. */
+export function useArchiveQuotes(linked: boolean): {
+  data: QuotesData | undefined;
+  isFetching: boolean;
+  read: () => Promise<QuotesData | undefined>;
+} {
+  const allowed = useViewAllowed();
+  const { data, isFetching, refetch } = useQuery({ ...quotesQuery, enabled: allowed && linked });
+  const read = useCallback(async () => {
+    const result = await refetch();
+    return result.isError ? undefined : result.data;
+  }, [refetch]);
+  return { data, isFetching, read };
 }
 
 /** The device's copy of the account's settings sends its changes while the portfolio shell is

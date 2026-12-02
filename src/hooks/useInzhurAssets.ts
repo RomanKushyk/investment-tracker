@@ -4,13 +4,7 @@
 import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { msUntilNextKyivHour } from '@quirenote/core/dates';
-import {
-  INZHUR_REFRESH_HOUR,
-  parseAssetsFeed,
-  type ParsedFeed,
-  type SkippedEntry,
-} from '@quirenote/core/inzhur/parse';
+import { parseAssetsFeed, type ParsedFeed, type SkippedEntry } from '@quirenote/core/inzhur/parse';
 import { readMeta, writeMeta } from '../lib/device-meta';
 
 /**
@@ -139,12 +133,7 @@ export function useInzhurAssets(): UseInzhurAssets {
     // when the connection returns, which nothing here may do. The attempt has to
     // happen and to FAIL, so the error path can offer the last-good cache.
     networkMode: 'always',
-    // From the FETCH instant, and a function so it is evaluated lazily.
-    staleTime: (q) =>
-      q.state.dataUpdatedAt === 0
-        ? 0
-        : msUntilNextKyivHour(new Date(q.state.dataUpdatedAt), INZHUR_REFRESH_HOUR),
-    gcTime: Infinity, // one fetch a day: never drop it while the app is open
+    gcTime: Infinity, // never drop it while the app is open
   });
 
   const { data: cached } = useQuery({

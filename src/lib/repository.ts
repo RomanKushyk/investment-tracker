@@ -11,7 +11,13 @@ import type { StagedImport } from '@quirenote/core/backup/parts';
 import type { PeriodOption } from '@quirenote/core/period';
 import type { AccountSettings } from '@quirenote/core/settings';
 import type { Asset, Transaction } from '@quirenote/core/types';
-import type { BalancesBody, DayQuotes, SeriesBody, ViewBody } from '@quirenote/core/view/serve';
+import type {
+  BalancesBody,
+  DayQuotes,
+  QuotesBody,
+  SeriesBody,
+  ViewBody,
+} from '@quirenote/core/view/serve';
 
 import { isDay as isCalendarDay } from '../auth/relay';
 import { abortImport, exportState, replaceDataset, type ExportedState } from './backup';
@@ -84,6 +90,7 @@ export type ViewData = Revalidated<ViewBody> & { tag: string };
 export type SeriesData = Revalidated<SeriesBody>;
 export type BalancesData = Revalidated<BalancesBody>;
 export type DayData = Revalidated<DayQuotes>;
+export type QuotesData = Revalidated<QuotesBody>;
 
 /** `GET /me`: the caller and the account's settings, read on every load beside the view. */
 export interface MeBody {
@@ -242,6 +249,8 @@ const isBalances = (b: unknown): b is BalancesBody =>
   isObject(b) && Array.isArray(b.assets) && Array.isArray(b.rows) && typeof b.page === 'number';
 const isDay = (b: unknown): b is DayQuotes =>
   isObject(b) && typeof b.date === 'string' && isObject(b.quotes) && isObject(b.previous);
+const isQuotes = (b: unknown): b is QuotesBody =>
+  isObject(b) && typeof b.date === 'string' && Array.isArray(b.entries) && Array.isArray(b.earlier);
 // A `/me` with no settings would read as the defaults and overwrite the copy.
 const isMe = (b: unknown): b is MeBody =>
   isObject(b) && typeof b.userId === 'string' && typeof b.role === 'string' && isObject(b.settings);
@@ -438,6 +447,8 @@ export function createRepository(call: Transport, copy: AccountCopy = noCopy) {
       revalidate(`/view/balances?page=${page}`, previous, isBalances),
     readDay: (date: string, previous?: DayData) =>
       revalidate(`/view/day?date=${date}`, previous, isDay),
+    /** Today's archived quotes of the linked refs, which the quotes screen's press fills from. */
+    readQuotes: (previous?: QuotesData) => revalidate('/view/quotes', previous, isQuotes),
     /** The caller and its settings, read on every load. Through the copy, whether the API sent them
      *  or said they are unchanged: the settings held are the account's either way. */
     readMe: (previous?: MeData) => copy.read(() => revalidate('/me', previous, isMe)),

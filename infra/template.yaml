@@ -194,7 +194,7 @@ Resources:
       # 10:00, 13:00 and 16:00, past `INZHUR_CHECK_FROM`, CHECK a captured day's Inzhur page instead:
       # its dealers revise yields by hand in working hours, none after 16:00.
       #
-      # THE CEILING IS KYIV MIDNIGHT, where the page changes day (`INZHUR_REFRESH_HOUR`).
+      # THE CEILING IS KYIV MIDNIGHT, where the page changes day.
       # `inzhurAsOf` stamps the run's OWN Kyiv date, so a run past it would stamp the next day's
       # price with a date that is not its own: wrong data wearing a correct label. NBU is immune,
       # its `as_of` being the REQUEST parameter rather than a stamp — `infra/src/dates.ts` says

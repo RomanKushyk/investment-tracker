@@ -5,13 +5,13 @@ import { matchAssets, parseAssetsFeed, type InzhurMatch } from '@quirenote/core/
 import type { Asset, QuoteOrigin } from '@quirenote/core/types';
 import fixture from '@quirenote/core/inzhur/__fixtures__/assets-sample.json';
 import {
+  answerFreshness,
   feedFreshness,
   fetchButtonState,
   isTyped,
   latestFetchedAt,
   linkedCount,
   offerVisible,
-  payloadStillFresh,
   provenanceChip,
   reconcileFetched,
   sameQuote,
@@ -84,6 +84,13 @@ describe('isTyped / offerVisible', () => {
     expect(offerVisible({ raw: '', origin: undefined }, 60082.96, 'uk')).toBe(false);
     // A machine-filled row is refilled, never offered.
     expect(offerVisible({ raw: '60 000,00', origin: FETCH }, 60082.96, 'uk')).toBe(false);
+  });
+
+  it('shows a stale offer on an empty or machine-filled row too, unless it holds that number', () => {
+    expect(offerVisible({ raw: undefined, origin: undefined }, 60082.96, 'uk', true)).toBe(true);
+    expect(offerVisible({ raw: '60 000,00', origin: FETCH }, 60082.96, 'uk', true)).toBe(true);
+    expect(offerVisible({ raw: '60 100,00', origin: undefined }, 60082.96, 'uk', true)).toBe(true);
+    expect(offerVisible({ raw: '60 082,96', origin: CACHE }, 60082.96, 'uk', true)).toBe(false);
   });
 });
 
@@ -218,22 +225,24 @@ describe('feedFreshness (the button microcopy)', () => {
   });
 });
 
-describe('payloadStillFresh ("re-serve, do not refetch")', () => {
-  const at = '2026-08-04T10:05:00.000Z';
+describe("answerFreshness (the archive's answer)", () => {
+  const now = new Date('2026-08-04T10:30:00.000Z');
 
-  it('is fresh minutes after the fetch', () => {
-    expect(payloadStillFresh(at, new Date('2026-08-04T10:30:00.000Z'), 13)).toBe(true);
+  it("takes the latest observation of today's rows", () => {
+    expect(
+      answerFreshness(['2026-08-03T22:00:00.000Z', '2026-08-04T07:00:00.000Z'], [], now),
+    ).toEqual({ state: 'fresh', at: '2026-08-04T07:00:00.000Z' });
   });
 
-  it('is fresh right up to the next refresh hour and stale from it on', () => {
-    expect(payloadStillFresh(at, new Date('2026-08-05T09:59:59.000Z'), 13)).toBe(true);
-    expect(payloadStillFresh(at, new Date('2026-08-05T10:00:00.000Z'), 13)).toBe(false);
+  it('is stale at the latest earlier day when no row is of today', () => {
+    expect(answerFreshness([], ['2026-08-01', '2026-08-02'], now)).toEqual({
+      state: 'stale',
+      at: '2026-08-02',
+    });
   });
 
-  it('goes stale at the SAME day’s refresh when fetched before it', () => {
-    const morning = '2026-08-04T09:59:00.000Z'; // 12:59 Kyiv
-    expect(payloadStillFresh(morning, new Date('2026-08-04T09:59:30.000Z'), 13)).toBe(true);
-    expect(payloadStillFresh(morning, new Date('2026-08-04T10:00:01.000Z'), 13)).toBe(false);
+  it('is absent when the archive holds nothing', () => {
+    expect(answerFreshness([], [], now)).toBeUndefined();
   });
 });
 

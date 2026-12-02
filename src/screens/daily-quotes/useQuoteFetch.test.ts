@@ -1,23 +1,27 @@
 // @vitest-environment jsdom
-// One local store (#404): the Fetch quotes button waits on the feed and on a linked asset, and on
-// no profile's dataset, so a linked asset on a fresh profile reads `idle` and a press reaches it.
+// The Fetch quotes press reads the archive through the user API, never the provider (#844): the
+// app's own client, session and repository over the fake of the API, its `/view/quotes` answered
+// from the archive's rows each test sets.
 import fixture from '@quirenote/core/inzhur/__fixtures__/assets-sample.json';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { toast } from 'sonner';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { todayIso } from '@quirenote/core/dates';
+import { kyivDateIso, todayIso } from '@quirenote/core/dates';
+import { parseAssetsFeed } from '@quirenote/core/inzhur/parse';
 import { inputValue } from '@quirenote/core/money';
 import type { Asset } from '@quirenote/core/types';
-import { inzhurKeys, useInzhurAssets } from '../../hooks/useInzhurAssets';
-import { useDraft } from '../../state/draft';
-import { useQuoteFetch } from './useQuoteFetch';
+import type { ArchiveQuotes, QuoteRow } from '@quirenote/core/view/serve';
+import { fakeApi } from '../../__fixtures__/fake-api';
 
-// The draft store persists on every fill, and the node run has no localStorage (`draft.test.ts`).
-vi.hoisted(() => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
+// Set before the stores and the session load: they read `localStorage` as they do.
+const kept = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+  getItem: (k: string) => kept.get(k) ?? null,
+  setItem: (k: string, v: string) => void kept.set(k, v),
+  removeItem: (k: string) => void kept.delete(k),
 });
 
 const linked: Asset = {
@@ -34,120 +38,296 @@ const linked: Asset = {
   inzhur: { kind: 'fund', ref: 'inzhur-reit', units: 6164 },
 };
 
-/** The fixture's REIT `sell` × the 6164 units, the figure `fetch-quotes.test.ts` pins. */
-const REIT_FILL = inputValue(68660.18, 2);
-
-/** A day before today for good: the feed is struck for today, so it has no use for this one. */
+/** A day before today for good: the archive's quote is today's, so it has no use for this one. */
 const ANOTHER_DAY = '2026-02-03';
+const UNITS = 6164;
+const MORNING = '2026-12-02T01:00:00.000Z';
 
-function mount(
-  assets: Asset[],
-  today = todayIso(),
-  cached?: { payload: unknown; fetchedAt: string },
-) {
-  // No backoff: the feed query keeps its own `retry`, so a failure runs out at once.
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } });
-  // The last good fetch, as the device cache would hold it; its query never re-reads while fresh.
-  if (cached) client.setQueryData(inzhurKeys.lastFetch, cached);
-  const wrapper = ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client }, children);
-  // The ledger the screen renders with; a test changes it and rerenders, as a write would.
-  const ledger = { units: { reit: 6164 } as Record<string, number> };
-  const hook = renderHook(() => useQuoteFetch(assets, ledger.units, [], today), { wrapper });
-  return { ...hook, client, ledger };
-}
+const sell = (price: number, observedAt = MORNING, ref = 'inzhur-reit'): QuoteRow => ({
+  ref,
+  basis: 'sell',
+  price,
+  returnRateBuy: null,
+  returnRateSell: null,
+  status: null,
+  observedAt,
+});
+const archive = (today: QuoteRow[], earlier: ArchiveQuotes['earlier'] = []): ArchiveQuotes => ({
+  today,
+  terms: [],
+  earlier,
+});
+/** units × sell, as the draft takes it. */
+const filled = (price: number, units = UNITS) =>
+  inputValue(Math.round(units * price * 100) / 100, 2);
 
-/** Lets a press that was going to fetch reach the mock and fill before anything is read. */
-const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
-
-afterEach(() => {
-  cleanup();
+/** The day the fake API answers for, and the screen's: read once, so a test that moves the clock
+ *  moves neither. */
+const TODAY = todayIso();
+const api = fakeApi({ assets: [linked] }, { today: TODAY });
+// What the press's read meets on its way: nothing (the fake answers), a hold until released, or
+// a lost connection. The provider is never reached: any request to it is recorded and refused.
+type Outcome = 'pass' | 'offline';
+type Gate = Outcome | { held: Promise<Outcome> };
+let gate: Gate = 'pass';
+const provider: string[] = [];
+const urlOf = (input: RequestInfo | URL) =>
+  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = urlOf(input);
+  if (url.includes('inzhur.reit')) {
+    provider.push(url);
+    throw new TypeError('Failed to fetch');
+  }
+  if (url.includes('/view/quotes')) {
+    const now = gate;
+    const outcome = typeof now === 'string' ? now : await now.held;
+    if (outcome === 'offline') throw new TypeError('Failed to fetch');
+  }
+  return api.fetch(input, init);
+});
+afterAll(() => {
   vi.restoreAllMocks();
-  useDraft.getState().setDate('');
+  vi.unstubAllGlobals();
 });
 
-describe('useQuoteFetch on a fresh profile', () => {
-  it('reads idle for a linked asset, and unlinked for none', () => {
-    expect(mount([linked]).result.current.state).toBe('idle');
-    expect(mount([{ ...linked, inzhur: undefined }]).result.current.state).toBe('unlinked');
+const { queryClient, repo } = await import('../../lib/api');
+const { session } = await import('../../auth/app');
+const { useDraft } = await import('../../state/draft');
+const { useQuoteFetch } = await import('./useQuoteFetch');
+
+const reads = () => api.seen.filter((r) => r.path === '/view/quotes');
+
+/** Holds the next read until released, which answers it or loses it. */
+function hold(): (outcome?: Outcome) => void {
+  let settle: (outcome: Outcome) => void = () => {};
+  gate = { held: new Promise<Outcome>((resolve) => (settle = resolve)) };
+  return (outcome = 'pass') => {
+    gate = outcome;
+    settle(outcome);
+  };
+}
+
+async function mount(assets: Asset[] = [linked], today = TODAY) {
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+  // The ledger the screen renders with; a test changes it and rerenders, as a write would.
+  const ledger = { units: { reit: UNITS } as Record<string, number> };
+  const hook = renderHook(() => useQuoteFetch(assets, ledger.units, [], today), { wrapper });
+  // The screen's own read on opening, before anything is pressed.
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  return { ...hook, ledger };
+}
+
+/** Presses and waits until the read it sent has answered. */
+async function press(fetchQuotes: () => void) {
+  const before = reads().length;
+  act(() => fetchQuotes());
+  await waitFor(() => expect(reads().length).toBe(before + 1));
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  await flush();
+}
+
+/** Lets a press settle before anything is read. */
+const flush = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 20)));
+
+beforeEach(async () => {
+  kept.clear();
+  api.rows = structuredClone({ assets: [linked], transactions: [], prices: [] });
+  api.quotes = archive([sell(11.14)]);
+  api.role = 'user';
+  api.signedIn = true;
+  api.seen.length = 0;
+  api.notModified = 0;
+  gate = 'pass';
+  provider.length = 0;
+  queryClient.clear();
+  repo.forget();
+  await session.respond({});
+  // The transport's retries wait a random share of their window: none, here.
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  useDraft.setState(useDraft.getInitialState(), true);
+});
+
+describe('a press reads the archive', () => {
+  it('reads idle for a linked asset, and unlinked for none', async () => {
+    expect((await mount()).result.current.state).toBe('idle');
+    expect((await mount([{ ...linked, inzhur: undefined }])).result.current.state).toBe('unlinked');
   });
 
-  it('reaches the feed when pressed', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(async () => Response.json(fixture));
-    const { result } = mount([linked]);
+  it("sends no request to inzhur.reit, and fills the row with units × the archive's sell", async () => {
+    const { result } = await mount();
 
-    result.current.fetchQuotes();
+    await press(result.current.fetchQuotes);
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.14));
+    expect(provider).toEqual([]);
   });
 
   it('on today set as the date, as the screen sets it, reads idle and a press fills', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(fixture));
-    useDraft.getState().setDate(todayIso());
-    const { result } = mount([linked]);
+    useDraft.getState().setDate(TODAY);
+    const { result } = await mount();
 
     expect(result.current.state).toBe('idle');
-    result.current.fetchQuotes();
+    await press(result.current.fetchQuotes);
 
-    await waitFor(() => expect(useDraft.getState().quotes.reit).toBe(REIT_FILL));
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.14));
   });
 
-  it('on today, a press fills the empty linked row with units × sell', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(fixture));
-    const { result } = mount([linked]);
+  it('fills nothing on opening: only a press fills', async () => {
+    await mount();
 
-    result.current.fetchQuotes();
-
-    await waitFor(() => expect(useDraft.getState().quotes.reit).toBe(REIT_FILL));
+    expect(reads()).toHaveLength(1);
+    expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 });
 
-describe('useQuoteFetch on a date other than today', () => {
-  // The feed's price is struck for today (#435): on any other day the button is gated, a press
-  // reaches no feed, and nothing is filled — the day would otherwise store today's price as its own.
-  it('gates the button, and a press neither fetches nor fills', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(async () => Response.json(fixture));
+describe('every press sends a request', () => {
+  it('fills at 12:00 the price a check rewrote after an 08:00 press', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T06:00:00.000Z')); // 08:00 Kyiv
+    const { result } = await mount();
+    await press(result.current.fetchQuotes);
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.14));
+
+    // The 10:00 check rewrites the row in place.
+    api.quotes = archive([sell(11.2, '2026-12-02T08:00:00.000Z')]);
+    vi.setSystemTime(new Date('2026-12-02T10:00:00.000Z')); // 12:00 Kyiv
+    await press(result.current.fetchQuotes);
+
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.2));
+  });
+
+  it('sends the validator it holds, so an unchanged answer is a 304', async () => {
+    const { result } = await mount();
+    await press(result.current.fetchQuotes);
+    const before = api.notModified;
+
+    await press(result.current.fetchQuotes);
+
+    expect(reads().at(-1)!.headers['if-none-match']).toBeDefined();
+    expect(api.notModified).toBe(before + 1);
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.14));
+  });
+});
+
+describe("the archive's own time", () => {
+  it('stamps the AUTO chip and the freshness line with when the row was observed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-02T10:00:00.000Z'));
+    const observed = '2026-12-02T08:00:00.000Z';
+    api.quotes = archive([sell(11.14, observed)]);
+    const { result } = await mount();
+
+    await press(result.current.fetchQuotes);
+
+    expect(result.current.chipFor(linked)).toEqual({ chip: 'auto', at: observed });
+    expect(result.current.freshness).toEqual({ state: 'fresh', at: observed });
+  });
+});
+
+describe('a ref with no row for today', () => {
+  it("fills nothing and is offered the archive's latest earlier quote, dated", async () => {
+    api.quotes = archive([], [{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11 }]);
+    const { result } = await mount();
+
+    await press(result.current.fetchQuotes);
+
+    expect(useDraft.getState().quotes.reit).toBeUndefined();
+    expect(result.current.offerFor(linked)).toEqual({
+      value: UNITS * 11,
+      stale: true,
+      at: '2026-11-28',
+    });
+    act(() => result.current.acceptOffer('reit'));
+    expect(useDraft.getState().quotes.reit).toBe(filled(11));
+    expect(result.current.chipFor(linked)).toEqual({ chip: 'stale', at: '2026-11-28' });
+  });
+});
+
+describe('the model note', () => {
+  it("reads the archive's rates and schedule, held from the screen's opening read", async () => {
+    const raw = parseAssetsFeed(fixture);
+    const bondQuote = raw.entries.find(
+      (e) => e.kind === 'bond' && e.returnRates?.sell !== undefined,
+    )!;
+    const bond: Asset = {
+      ...linked,
+      id: 'bond',
+      inzhur: { kind: 'bond', ref: bondQuote.ref, units: 10 },
+    };
+    api.rows.assets = [bond];
+    api.quotes = {
+      today: [
+        {
+          ref: bondQuote.ref,
+          basis: 'sell',
+          price: bondQuote.sellUAH,
+          returnRateBuy: bondQuote.returnRates?.buy ?? null,
+          returnRateSell: bondQuote.returnRates!.sell!,
+          status: null,
+          observedAt: MORNING,
+        },
+      ],
+      terms: [
+        {
+          ref: bondQuote.ref,
+          maturity: bondQuote.maturity ?? null,
+          paymentSchedule: bondQuote.paymentSchedule,
+        },
+      ],
+      earlier: [],
+    };
+    const { result } = await mount([bond]);
+
+    const entry = result.current.feed?.entries.find((e) => e.ref === bondQuote.ref);
+    expect(entry?.returnRates?.sell).toBe(bondQuote.returnRates!.sell);
+    expect(entry?.paymentSchedule).toEqual(bondQuote.paymentSchedule);
+    expect(result.current.feedFetchedAt).toBe(MORNING);
+    expect(kyivDateIso(new Date(result.current.feedFetchedAt!))).toBe('2026-12-02');
+  });
+});
+
+describe('a press on a date other than today', () => {
+  it('gates the button, and a press neither reads nor fills', async () => {
     useDraft.getState().setDate(ANOTHER_DAY);
-    const { result } = mount([linked]);
+    const { result } = await mount();
+    const before = reads().length;
 
     expect(result.current.state).toBe('otherDay');
-
-    result.current.fetchQuotes();
+    act(() => result.current.fetchQuotes());
     await flush();
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(reads()).toHaveLength(before);
     expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 
-  it('fills nothing when the date moved off today while the feed was in flight', async () => {
-    let land: (value: Response) => void = () => {};
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => new Promise<Response>((resolve) => (land = resolve)));
-    const { result } = mount([linked]);
+  it('fills nothing when the date moved off today while the read was out', async () => {
+    const { result } = await mount();
+    const release = hold();
 
-    result.current.fetchQuotes();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
     act(() => useDraft.getState().setDate(ANOTHER_DAY));
-    land(Response.json(fixture));
-
-    await waitFor(() => expect(result.current.feedFetchedAt).toBeDefined());
+    release();
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     await flush();
+
     expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 
   it('neither shows nor accepts an offer made on today', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json(fixture));
-    useDraft.getState().setDate(todayIso());
+    useDraft.getState().setDate(TODAY);
     useDraft.getState().setQuote('reit', '1');
-    const { result } = mount([linked]);
+    const { result } = await mount();
 
-    result.current.fetchQuotes();
-    await waitFor(() => expect(result.current.offerFor(linked)).toBeDefined());
+    await press(result.current.fetchQuotes);
+    expect(result.current.offerFor(linked)).toBeDefined();
     // The screen's prefill writes the other day's saved quote back as the user's own.
     act(() => {
       useDraft.getState().setDate(ANOTHER_DAY);
@@ -159,29 +339,24 @@ describe('useQuoteFetch on a date other than today', () => {
     expect(useDraft.getState().quotes.reit).toBe('2');
   });
 
-  it('raises no failure toast for a fetch that fails after the date moved off today', async () => {
-    let fail: (reason: unknown) => void = () => {};
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementationOnce(() => new Promise<Response>((_, reject) => (fail = reject)))
-      .mockImplementation(() => Promise.reject(new TypeError('offline')));
+  it('raises no failure toast for a read that fails after the date moved off today', async () => {
     const failure = vi.spyOn(toast, 'error');
-    const { result, client } = mount([linked]);
+    const { result } = await mount();
+    const release = hold();
 
-    result.current.fetchQuotes();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
     act(() => useDraft.getState().setDate(ANOTHER_DAY));
-    fail(new TypeError('offline'));
-    // On the query, not the button: the button reads `otherDay` the moment the date moves.
-    await waitFor(() => expect(client.getQueryState(inzhurKeys.assets)?.status).toBe('error'));
+    release('offline');
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
     await flush();
 
     expect(failure).not.toHaveBeenCalled();
   });
 
-  it('dismisses the failure toast when the date leaves today', () => {
+  it('dismisses the failure toast when the date leaves today', async () => {
     const dismiss = vi.spyOn(toast, 'dismiss');
-    const { rerender } = mount([linked]);
+    const { rerender } = await mount();
     expect(dismiss).not.toHaveBeenCalledWith('fetch-failed');
 
     act(() => useDraft.getState().setDate(ANOTHER_DAY));
@@ -192,62 +367,74 @@ describe('useQuoteFetch on a date other than today', () => {
 });
 
 describe('the failure toast', () => {
-  // A3: the cache offer must not vanish unread, so it stays until used or closed.
-  it('offers the cache on a toast that stays until it is used or closed', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
-      Promise.reject(new TypeError('offline')),
-    );
-    const failure = vi.spyOn(toast, 'error');
-    const { result } = mount([linked], todayIso(), {
-      payload: fixture,
-      fetchedAt: new Date().toISOString(),
-    });
-
-    result.current.fetchQuotes();
-    await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
-
-    const options = failure.mock.calls[0]![1]!;
-    expect(options.action, 'no cache was offered').toBeDefined();
-    expect(options.duration).toBe(Infinity);
-    expect(options.closeButton).toBe(true);
-  });
-
-  // A failure toast that stays must not outlive what it speaks for: a fetch that lands answers it,
-  // and its action acts on the screen as it is now, or not at all once the screen has gone.
   /** Presses the action a toast was raised with, as sonner's button would. */
   const pressAction = (action: unknown) => {
     expect(action, 'the toast carries no action').toHaveProperty('onClick');
     (action as { onClick: (event: never) => void }).onClick({} as never);
   };
-  const CACHED = () => ({ payload: fixture, fetchedAt: new Date().toISOString() });
-  const offline = () => Promise.reject(new TypeError('offline'));
 
-  it('dismisses the failure toast once a later fetch lands, and not before', async () => {
-    let land: (value: Response) => void = () => {};
-    vi.spyOn(globalThis, 'fetch')
-      .mockImplementationOnce(offline)
-      .mockImplementationOnce(offline)
-      .mockImplementation(() => new Promise<Response>((resolve) => (land = resolve)));
+  /** Mounted with the opening read answered, then the connection lost and a press made. */
+  async function failedPress() {
     const failure = vi.spyOn(toast, 'error');
-    const dismiss = vi.spyOn(toast, 'dismiss');
-    const { result } = mount([linked], todayIso(), CACHED());
-
-    result.current.fetchQuotes();
+    const hook = await mount();
+    gate = 'offline';
+    act(() => hook.result.current.fetchQuotes());
     await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
-    result.current.fetchQuotes();
+    return { ...hook, failure };
+  }
+
+  // A3: the held answer's offer must not vanish unread, so it stays until used or closed.
+  it('offers the answer the screen holds, on a toast that stays until used or closed', async () => {
+    const { failure } = await failedPress();
+
+    const options = failure.mock.calls[0]![1]!;
+    expect(options.action, 'no held answer was offered').toBeDefined();
+    expect(options.duration).toBe(Infinity);
+    expect(options.closeButton).toBe(true);
+    expect(useDraft.getState().quotes.reit, 'the offer was applied unasked').toBeUndefined();
+  });
+
+  it('offers nothing when the screen holds no answer', async () => {
+    gate = 'offline';
+    const failure = vi.spyOn(toast, 'error');
+    const { result } = await mount();
+
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
+
+    expect(failure.mock.calls[0]![1]!.action).toBeUndefined();
+  });
+
+  it('applies the held answer under the stale chip, against the ledger as it is when pressed', async () => {
+    const { result, rerender, ledger, failure } = await failedPress();
+    ledger.units = { reit: 1000 };
+    rerender();
+
+    act(() => pressAction(failure.mock.calls[0]![1]!.action));
+
+    expect(useDraft.getState().quotes.reit).toBe(filled(11.14, 1000));
+    expect(result.current.chipFor(linked)).toEqual({ chip: 'stale', at: MORNING });
+  });
+
+  it('dismisses the failure toast once a later read lands, and not before', async () => {
+    const dismiss = vi.spyOn(toast, 'dismiss');
+    const { result } = await failedPress();
+    const release = hold();
+
+    act(() => result.current.fetchQuotes());
     await flush();
-    expect(dismiss, 'the offer left before the fetch answered').not.toHaveBeenCalledWith(
+    expect(dismiss, 'the offer left before the read answered').not.toHaveBeenCalledWith(
       'fetch-failed',
     );
-    land(Response.json(fixture));
+    release();
 
-    await waitFor(() => expect(useDraft.getState().quotes.reit).toBe(REIT_FILL));
+    await waitFor(() => expect(useDraft.getState().quotes.reit).toBe(filled(11.14)));
     expect(dismiss).toHaveBeenCalledWith('fetch-failed');
   });
 
-  it('dismisses the failure toast when the screen goes', () => {
+  it('dismisses the failure toast when the screen goes', async () => {
     const dismiss = vi.spyOn(toast, 'dismiss');
-    const { unmount } = mount([linked]);
+    const { unmount } = await mount();
     expect(dismiss).not.toHaveBeenCalledWith('fetch-failed');
 
     unmount();
@@ -255,71 +442,102 @@ describe('the failure toast', () => {
     expect(dismiss).toHaveBeenCalledWith('fetch-failed');
   });
 
-  it('applies the cache against the ledger as it is when the action is pressed', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(offline);
-    const failure = vi.spyOn(toast, 'error');
-    const { result, rerender, ledger } = mount([linked], todayIso(), CACHED());
-
-    result.current.fetchQuotes();
-    await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
-    ledger.units = { reit: 1000 };
-    rerender();
-    act(() => pressAction(failure.mock.calls[0]![1]!.action));
-
-    // The fixture's REIT `sell` × the 1000 units held now, not the 6164 held at the failure.
-    expect(useDraft.getState().quotes.reit).toBe(inputValue(11138.9, 2));
-  });
-
-  it('does nothing from the cache action once the screen has gone', async () => {
-    vi.spyOn(globalThis, 'fetch').mockImplementation(offline);
-    const failure = vi.spyOn(toast, 'error');
-    const { result, unmount } = mount([linked], todayIso(), CACHED());
-
-    result.current.fetchQuotes();
-    await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
+  it('does nothing from the held answer once the screen has gone', async () => {
+    const { unmount, failure } = await failedPress();
     unmount();
+
     act(() => pressAction(failure.mock.calls[0]![1]!.action));
 
     expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 
-  // Its last observer gone, the query cancels the fetch, which reads as no feed: not a failure.
-  it('raises no failure toast for a fetch the screen cancelled by going', async () => {
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => new Promise<Response>(() => {}));
+  it('raises no failure toast for a read that fails after the screen went', async () => {
     const failure = vi.spyOn(toast, 'error');
-    const { result, unmount } = mount([linked], todayIso(), CACHED());
+    const { result, unmount } = await mount();
+    const release = hold();
 
-    result.current.fetchQuotes();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
     unmount();
+    release('offline');
+    await flush();
     await flush();
 
     expect(failure).not.toHaveBeenCalled();
+  });
+
+  it('fills nothing from a read that lands after the screen has gone', async () => {
+    const { result, unmount } = await mount();
+    const release = hold();
+
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+    unmount();
+    release();
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await flush();
+
+    expect(useDraft.getState().quotes.reit).toBeUndefined();
+  });
+});
+
+describe('review round 1', () => {
+  // A write or the day rolling over invalidates the view's key, whose refetch cancels the press's
+  // own read silently: the press waits for that one, never re-applying the answer it held.
+  it("fills from the answer a write's refetch brings, not the one held before the press", async () => {
+    const { result } = await mount();
+    const release = hold();
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(1));
+    api.quotes = archive([sell(11.2)]);
+
+    await act(async () => void queryClient.invalidateQueries({ queryKey: ['view'] }));
+    await flush();
+    expect(useDraft.getState().quotes.reit, 'the held answer was applied').toBeUndefined();
+    release();
+
+    await waitFor(() => expect(useDraft.getState().quotes.reit).toBe(filled(11.2)));
+  });
+
+  // The screen is the view's day; an answer for another (the two reads straddling midnight)
+  // would store that day's price as this one's.
+  it("fills nothing from an answer for a day other than the screen's", async () => {
+    const { result } = await mount([linked], ANOTHER_DAY);
+
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+    await flush();
+
+    expect(reads().length).toBeGreaterThan(1);
     expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 
-  // Another screen still reading the feed keeps the query alive, so the feed lands after this one
-  // has gone, against a ledger it no longer shows.
-  it('fills nothing from a feed that lands after the screen has gone', async () => {
-    let land: (value: Response) => void = () => {};
-    const fetchMock = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => new Promise<Response>((resolve) => (land = resolve)));
-    const { result, unmount, client } = mount([linked], todayIso(), CACHED());
-    renderHook(() => useInzhurAssets(), {
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(QueryClientProvider, { client }, children),
+  it('labels the failure offer with the day its values were observed', async () => {
+    api.quotes = archive([], [{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11 }]);
+    const failure = vi.spyOn(toast, 'error');
+    const { result } = await mount();
+    gate = 'offline';
+
+    act(() => result.current.fetchQuotes());
+    await waitFor(() => expect(failure).toHaveBeenCalledTimes(1));
+
+    const action = failure.mock.calls[0]![1]!.action as { label: string };
+    expect(action.label).toContain('28.11');
+  });
+
+  it('names a ref valued only from an earlier day whose count nobody knows', async () => {
+    const uncounted: Asset = { ...linked, inzhur: { kind: 'fund', ref: 'inzhur-reit' } };
+    api.rows.assets = [uncounted];
+    api.quotes = archive([], [{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11 }]);
+    const info = vi.spyOn(toast, 'info');
+    const { result, ledger, rerender } = await mount([uncounted]);
+    ledger.units = {};
+    rerender();
+
+    await press(result.current.fetchQuotes);
+
+    expect(info).toHaveBeenCalledWith(expect.stringContaining(uncounted.name), {
+      id: 'no-units-recorded',
     });
-
-    result.current.fetchQuotes();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    unmount();
-    land(Response.json(fixture));
-
-    await waitFor(() => expect(client.getQueryState(inzhurKeys.assets)?.status).toBe('success'));
-    await flush();
-    expect(useDraft.getState().quotes.reit).toBeUndefined();
   });
 });

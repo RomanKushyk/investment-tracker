@@ -67,7 +67,6 @@ const KYIV_PARTS = new Intl.DateTimeFormat('en-US', {
   day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
-  second: '2-digit',
 });
 
 interface KyivParts {
@@ -76,7 +75,6 @@ interface KyivParts {
   day: number;
   hour: number;
   minute: number;
-  second: number;
 }
 
 function kyivPartsOf(instant: Date): KyivParts {
@@ -90,22 +88,7 @@ function kyivPartsOf(instant: Date): KyivParts {
     day: Number(p.day),
     hour: Number(p.hour) % 24, // some ICU builds render midnight as "24"
     minute: Number(p.minute),
-    second: Number(p.second),
   };
-}
-
-function kyivOffsetMs(instant: Date): number {
-  const p = kyivPartsOf(instant);
-  const wallAsUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  return wallAsUtc - Math.floor(instant.getTime() / 1000) * 1000;
-}
-
-// Two passes: guess with the offset at the guessed instant, then correct with the
-// one that actually applies there. They differ only across a DST switch.
-function kyivHourMs(year: number, month: number, day: number, hour: number): number {
-  const wall = Date.UTC(year, month - 1, day, hour);
-  const guess = wall - kyivOffsetMs(new Date(wall));
-  return wall - kyivOffsetMs(new Date(guess));
 }
 
 // An instant’s Kyiv calendar date — a naive UTC slice lands a day early and
@@ -120,19 +103,4 @@ export function kyivDateIso(instant: Date): string {
 export function kyivTimeHm(instant: Date): string {
   const p = kyivPartsOf(instant);
   return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
-}
-
-// The Inzhur query’s staleTime: quotes stay fresh until the feed refreshes.
-export function msUntilNextKyivHour(now: Date, hour: number): number {
-  const p = kyivPartsOf(now);
-  const today = kyivHourMs(p.year, p.month, p.day, hour);
-  if (today > now.getTime()) return today - now.getTime();
-  const tomorrow = new Date(Date.UTC(p.year, p.month - 1, p.day) + 86_400_000);
-  const next = kyivHourMs(
-    tomorrow.getUTCFullYear(),
-    tomorrow.getUTCMonth() + 1,
-    tomorrow.getUTCDate(),
-    hour,
-  );
-  return next - now.getTime();
 }

@@ -1109,8 +1109,9 @@ coming; a file published after all is imported manually, and the import writes o
 archive lacks.
 
 ## External sources
-**Decision.** The list is closed: the provider's asset feed, which the app fetches only on the
-user's click, its bond offer page, which the capture reads, its price files and the CMS document
+**Decision.** The list is closed: the provider's asset feed, which the browser fetches only when
+the asset form's picker opens — the quotes screen's press reads the archive through `GET
+/view/quotes` (*Cloud target*), so no press reaches the provider — its bond offer page, which the capture reads, its price files and the CMS document
 list that names them, its app's fund charts, and the National Bank — daily fair-value files and
 the official rate. The
 offer page carries the dealer quote: the catalogue in the page's serialized state, decoded with

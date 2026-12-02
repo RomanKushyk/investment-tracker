@@ -3,7 +3,7 @@
 //
 // A FETCH MAY FILL A DRAFT INPUT BUT NEVER OVERWRITE A NUMBER THE USER PUT
 // THERE. `reconcileFetched` is where that rule is decided, per row, once.
-import { kyivDateIso, msUntilNextKyivHour } from '@quirenote/core/dates';
+import { kyivDateIso } from '@quirenote/core/dates';
 import type { InzhurMatch } from '@quirenote/core/inzhur/parse';
 import type { Lang } from '@quirenote/core/money';
 import { amountInputSchema } from '@quirenote/core/schemas';
@@ -25,7 +25,7 @@ export interface FeedFreshness {
 }
 
 /** The button machine; the error state is a toast, never a button style. `otherDay` gates a
- *  date other than today: the feed is struck for today and is no price of any other day's. */
+ *  date other than today: the archive's quote is today's and is no price of any other day's. */
 export type FetchButtonState = 'unlinked' | 'otherDay' | 'loading' | 'success' | 'idle';
 
 export interface DraftRow {
@@ -66,10 +66,11 @@ export function isTyped(row: DraftRow): boolean {
 /**
  * An offer is shown only while the row still holds a differing value of the
  * user's own, so accepting it, clearing the draft or switching the date all
- * retire it without any extra bookkeeping.
+ * retire it without any extra bookkeeping. A stale offer fills nothing by itself,
+ * so it is shown on an empty or machine-filled row as well.
  */
-export function offerVisible(row: DraftRow, value: number, lang: Lang): boolean {
-  return isTyped(row) && !sameQuote(row.raw, value, lang);
+export function offerVisible(row: DraftRow, value: number, lang: Lang, stale = false): boolean {
+  return (stale || isTyped(row)) && !sameQuote(row.raw, value, lang);
 }
 
 export function provenanceChip(linked: boolean, row: DraftRow): ProvenanceChip | undefined {
@@ -136,8 +137,8 @@ export function latestFetchedAt(...instants: (string | undefined)[]): string | u
 }
 
 /**
- * A payload fetched on today's KYIV date is fresh; anything older is the
- * last-good cache. Kyiv because the feed's own refresh is Kyiv's.
+ * A quote observed on today's KYIV date is fresh; anything older is stale. Kyiv
+ * because the provider's day is Kyiv's.
  */
 export function feedFreshness(fetchedAt: string | undefined, now: Date): FeedFreshness | undefined {
   if (fetchedAt === undefined) return undefined;
@@ -145,14 +146,17 @@ export function feedFreshness(fetchedAt: string | undefined, now: Date): FeedFre
   return { state: fresh ? 'fresh' : 'stale', at: fetchedAt };
 }
 
-/**
- * A click while the query is still fresh re-serves the cache instantly, on the
- * same boundary the query's own staleTime uses. The hour is a parameter because
- * this module imports core only and never learns the query's constants.
- */
-export function payloadStillFresh(fetchedAt: string, now: Date, refreshHour: number): boolean {
-  const at = new Date(fetchedAt);
-  return now.getTime() < at.getTime() + msUntilNextKyivHour(at, refreshHour);
+/** The archive's answer: its latest observation of today, else its latest earlier day, which is
+ *  stale whatever the clock says. */
+export function answerFreshness(
+  observed: string[],
+  earlier: string[],
+  now: Date,
+): FeedFreshness | undefined {
+  const at = latestFetchedAt(...observed);
+  if (at !== undefined) return feedFreshness(at, now);
+  const asOf = latestFetchedAt(...earlier);
+  return asOf === undefined ? undefined : { state: 'stale', at: asOf };
 }
 
 /** Gating plus machine state. "Nothing to fetch" first, so a date moved off today while a
