@@ -27,6 +27,7 @@ import { bondAbbrev, shortLabel } from './daily-quotes/quotes';
 import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
 import { Scroller } from '../components/ui/Scroller';
+import { FirstLook } from './overview/FirstLook';
 
 /** The paint of a figure. A «—» is muted: it has no sign or direction for a colour to name. */
 const paint = (n: number, tone = '') => (Number.isFinite(n) ? tone : 'text-muted');
@@ -101,6 +102,9 @@ export function Overview() {
         subtitle={t.screen.overview.subtitle(f.date(today))}
         actions={control}
       />
+
+      {/* Every asset is a row, bought or not, so the card goes with the first one. */}
+      {view.rows.length === 0 && <FirstLook />}
 
       {/* The hero (shell.md § Page): the capital, the period's change on its row, the rate line
         under that row (H3), and the capital's area over the window, across the card. */}

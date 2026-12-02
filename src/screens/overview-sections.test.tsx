@@ -78,7 +78,9 @@ it.each([
       expect(found?.querySelector('h2')).toBeTruthy();
       return found!;
     });
-    const headings = [...main.querySelectorAll('h2')];
+    // A new account: the first look's title leads, a sibling h2 with no glyph of its own.
+    const [firstLook, ...headings] = [...main.querySelectorAll('h2')];
+    expect(firstLook.textContent).toBe(o.firstLook.title);
     expect(headings.map((h) => h.textContent)).toEqual([o.figures, o.assets, o.payouts]);
     for (const h of headings) {
       expect(h.firstElementChild?.tagName.toLowerCase(), h.textContent!).toBe('svg');
