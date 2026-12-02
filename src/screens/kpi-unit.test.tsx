@@ -107,6 +107,16 @@ async function valueOf(label: string) {
   return el as unknown as Element;
 }
 
+/** The /overview hero's capital figure, the one carrying the figures' mark. */
+async function heroFigure() {
+  let el: Element | null = null;
+  await waitFor(() => {
+    el = main().querySelector('[data-hero] [elementtiming="figures"]');
+    expect(el).not.toBeNull();
+  });
+  return el as unknown as Element;
+}
+
 /** One unit element holding the NBSP and the ₴, the digits outside it. */
 function expectK2(value: Element, text: string) {
   expect(value.textContent).toBe(text);
@@ -123,7 +133,7 @@ describe('K2 on the figures drawn today', () => {
   it('every money KPI on /overview sets its ₴ apart, the text unchanged', async () => {
     await mount('/overview');
     const ov = uk.analytics.overview;
-    expectK2(await valueOf(ov.totalCapital), f.money(o.total));
+    expectK2(await heroFigure(), f.money(o.total));
     expectK2(await valueOf(ov.capitalGain), f.signedMoney(o.net.uah));
     expectK2(await valueOf(ov.totalReturnNet), f.signedMoney(o.totalReturn.uah));
     expectK2(await valueOf(ov.depositedReinvested), f.moneyWhole(o.deposited));
@@ -178,9 +188,18 @@ describe('K2 on the figures drawn today', () => {
     expectK2(value!, f.moneyWhole(o.total));
   });
 
-  it('the /overview capital is at a 600 role', async () => {
+  it('the /overview capital is at the display row’s capital role, 32 below md', async () => {
     await mount('/overview');
-    expect((await valueOf(uk.analytics.overview.totalCapital)).className).toContain('text-title');
+    const figure = await heroFigure();
+    expect(figure.className).toMatch(/(?:^|\s)text-display-capital(?:\s|$)/);
+    expect(figure.className).toContain('max-md:text-display-capital-sm');
+  });
+
+  it('«Отриманий дохід» is at the display row’s income role', async () => {
+    await mount('/overview');
+    expect((await valueOf(uk.analytics.overview.incomeReceived)).className).toMatch(
+      /(?:^|\s)text-display-income(?:\s|$)/,
+    );
   });
 });
 

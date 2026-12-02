@@ -13,7 +13,7 @@ import type { Asset, Transaction } from '@quirenote/core/types';
 import { viewBody } from '@quirenote/core/view/serve';
 import { RouterProvider } from '../__fixtures__/router';
 import { fakeApi, type FakeApi } from '../__fixtures__/fake-api';
-import { en, uk } from '../i18n/messages';
+import { uk } from '../i18n/messages';
 
 const SEED = buildSeedBackup('2026-07-28T12:00:00');
 const TODAY = '2026-07-28';
@@ -113,27 +113,30 @@ async function open(
   );
 }
 
+/** The hero's capital figure, the one carrying the figures' mark. */
+const heroFigure = () =>
+  document.querySelector<HTMLElement>('main [data-hero] [elementtiming="figures"]')!;
 /** A card of the page, read off the label that heads it: its value, its sub-line, and the paint of
- *  the value. */
+ *  the value. The capital is the hero's figure. */
 function card(label: string) {
-  const value = within(document.querySelector('main')!).getByText(label).nextElementSibling!;
+  const value =
+    label === uk.analytics.overview.totalCapital
+      ? heroFigure()
+      : within(document.querySelector('main')!).getByText(label).nextElementSibling!;
   return {
     value: value.textContent,
     sub: value.nextElementSibling?.textContent ?? '',
     valuePaint: value.className,
   };
 }
-/** The Total-capital card's sub-line: the figure in the other currency, then the rate line under
- *  it. `dict` is the language the page is in. */
-function capitalSub(dict: typeof uk | typeof en = uk) {
-  const value = within(document.querySelector('main')!).getByText(
-    dict.analytics.overview.totalCapital,
-  ).nextElementSibling!;
-  const sub = value.nextElementSibling!;
+/** The hero's rate line, under the figure-and-change row (H3): the figure in the other currency,
+ *  then the dated rate. */
+function capitalSub() {
+  const rate = heroFigure().parentElement!.nextElementSibling!;
   return {
-    figure: sub.firstChild?.textContent,
-    figurePaint: sub.className,
-    line: sub.lastElementChild as HTMLElement,
+    figure: rate.firstChild?.textContent,
+    figurePaint: rate.className,
+    line: rate.lastElementChild as HTMLElement,
   };
 }
 /** The figure the sidebar's capital line shows, the text right after its `sr-only` name. */
@@ -182,14 +185,16 @@ describe('the $ view with a rate served', () => {
     expect(capitalSub().line.textContent).toBe(`НБУ${NB}50 на${NB}28.07.2026`);
   });
 
-  it('shows the dollar total beside the ₴ headline, in the card’s green', async () => {
+  // H3: one 12 px `muted` line, the converted figure and the rate it was taken at.
+  it('shows the dollar total under the ₴ headline, on the muted rate line', async () => {
     api.fx = { rate: 40, date: TODAY };
     await open('UAH');
 
     const capital = capitalSub();
     expect(card(uk.analytics.overview.totalCapital).value).toBe(f.money(o.total));
     expect(capital.figure).toBe(f.money(o.total / 40, 'USD'));
-    expect(capital.figurePaint).toContain('text-pos');
+    expect(capital.figurePaint).toContain('text-muted');
+    expect(capital.figurePaint).not.toContain('text-pos');
   });
 });
 
@@ -230,7 +235,7 @@ describe('the rate line under the Total-capital card', () => {
     api.fx = { rate: 40.5, date: '2026-07-26' };
     await open('UAH', false, 'en');
 
-    const { line } = capitalSub(en);
+    const { line } = capitalSub();
     expect(line.textContent).toBe(`NBU${NB}40.5 for${NB}26${NB}Jul${NB}2026`);
     const link = within(line).getByRole('link', { name: 'NBU, open data' });
     expect(link.textContent).toBe('NBU');
@@ -281,8 +286,8 @@ describe('the $ view with no rate served', () => {
       expect(valuePaint, label).toContain('text-muted');
       expect(valuePaint, label).not.toMatch(/text-(pos|neg)/);
     }
-    // The ₴ total under the dash is the portfolio's own, and keeps the card's green.
-    expect(capitalSub().figurePaint).toContain('text-pos');
+    // The ₴ total under the dash is the portfolio's own, on the muted rate line.
+    expect(capitalSub().figurePaint).toContain('text-muted');
   });
 
   it('says so under the card, and keeps «НБУ» linked', async () => {
@@ -314,7 +319,7 @@ describe('the $ view with no rate served', () => {
   it('says it in English, and links the English page', async () => {
     await open('UAH', false, 'en');
 
-    const { line } = capitalSub(en);
+    const { line } = capitalSub();
     expect(line.textContent).toBe('NBU rate unavailable');
     const link = within(line).getByRole('link', { name: 'NBU, open data' });
     expect(link.getAttribute('href')).toBe(NBU_PAGE.en);

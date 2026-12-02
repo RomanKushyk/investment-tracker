@@ -17,6 +17,7 @@ import { Share } from '../components/ui/Share';
 import { CashShortChip } from '../components/ui/CashShortChip';
 import { useView } from '../hooks/queries';
 import { overviewOf } from '../hooks/slices';
+import { CapitalArea } from '../components/charts/CapitalArea';
 import { useFxRate } from '../hooks/useFxRate';
 import { useTweenedNumber } from '../hooks/useTweenedNumber';
 import { toUsd } from '@quirenote/core/money';
@@ -40,22 +41,22 @@ export function Overview() {
 
   const { period, control } = usePeriodWindow();
   // The view's day moves on at midnight with the view: the next payouts and the subtitle follow,
-  // and a payout dated before today is not next.
-  const { overview: view, today } = useView(overviewOf[period]);
+  // and a payout dated before today is not next. The hero's area follows the period.
+  const { overview: view, today, area } = useView(overviewOf[period]);
   const { total, cash, cashShort, deposited, reinvested, net, totalReturn, income, incomeNet } =
     view;
   const win = view.window;
   // Only these headline cards convert; tables and every other card stay ₴.
   const capitalUsd = toUsd(total, rate);
   const tweenedCapital = useTweenedNumber(usd ? capitalUsd : total);
-  // The card shows the portfolio in both currencies: the headline, and the other one under it.
-  const capitalOther = usd ? total : capitalUsd;
+  // The hero shows the portfolio in both currencies: the headline, and the other one on its rate line.
   const capital = usd
     ? { value: f.moneyParts(tweenedCapital, 'USD'), other: f.money(total) }
     : { value: f.moneyParts(tweenedCapital), other: f.money(capitalUsd, 'USD') };
 
   const tweenedNet = useTweenedNumber(usd ? toUsd(net.uah, rate) : net.uah);
   const netValue = usd ? f.signedMoneyParts(tweenedNet, 'USD') : f.signedMoneyParts(tweenedNet);
+  const netPaint = paint(tweenedNet, net.uah < 0 ? 'text-neg' : 'text-pos');
 
   const tweenedTotalReturn = useTweenedNumber(usd ? toUsd(totalReturn.uah, rate) : totalReturn.uah);
   const totalReturnValue = usd
@@ -99,29 +100,55 @@ export function Overview() {
         actions={control}
       />
 
+      {/* The hero (shell.md § Page): the capital, the period's change on its row, the rate line
+        under that row (H3), and the capital's area over the window, across the card. */}
+      <Card data-hero radius={24} className="mb-7 flex flex-col overflow-hidden">
+        <div className="px-[23px] pt-[21px] pb-3">
+          <div className="text-label-figure text-muted">{t.analytics.overview.totalCapital}</div>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <div
+              // Mounted only once the view has answered, so an entry for this is never the loading
+              // state's. The screen's entry is part of what it reads unless collapsed (*Measurement*).
+              // React's types lack the attribute, so it is spread in.
+              {...{ elementtiming: 'figures' }}
+              className={`font-display text-display-capital max-md:text-display-capital-sm ${paint(tweenedCapital)}`}
+            >
+              <Amount parts={capital.value} />
+            </div>
+            {win && (
+              <div className="text-body">
+                {/* The % needs no rate and keeps its sign's paint; only an amount's «—» is muted. */}
+                <span
+                  className={`font-bold whitespace-nowrap ${net.uah < 0 ? 'text-neg' : 'text-pos'}`}
+                >
+                  <span className={paint(tweenedNet)}>
+                    {usd ? f.signedMoney(tweenedNet, 'USD') : f.signedMoney(tweenedNet)}
+                  </span>{' '}
+                  · {f.pct(net.pct)}
+                </span>{' '}
+                <span className="text-muted">{t.analytics.prose.since(f.date(win.from))}</span>
+              </div>
+            )}
+          </div>
+          <div className="mt-1 text-small text-muted">
+            <span>{capital.other}</span> · <RateLine inline />
+          </div>
+        </div>
+        {/* A picture of the figures above, so hidden from assistive technology. One px clear of
+          the sides and the floor: the glass edge is an inset shadow, painted under children. */}
+        <div data-hero-area aria-hidden="true" className="mx-px mb-px h-[110px]">
+          <CapitalArea data={area} />
+        </div>
+      </Card>
+
       <Section icon={ChartLine} title={t.analytics.overview.figures} className="mb-7">
-        {/* min(200px,100%) caps auto-fit's track floor to the container width — plain
-          minmax(200px,1fr) forces an overflow once the container drops below it. */}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-3.5">
+        {/* Two across below xl, where four would squeeze the 30 px figures; four from there. */}
+        <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
           <KpiCard
-            label={t.analytics.overview.totalCapital}
-            value={<Amount parts={capital.value} />}
-            // Mounted only once the view has answered, so an entry for this is never the loading
-            // state's. The screen's entry is part of what it reads unless collapsed (*Measurement*).
-            timing="figures"
-            valueClassName={paint(tweenedCapital)}
-            sub={
-              <>
-                {capital.other}
-                <RateLine />
-              </>
-            }
-            subClassName={paint(capitalOther, 'text-pos')}
-          />
-          <KpiCard
+            variant="tile"
             label={t.analytics.overview.capitalGain}
             value={<Amount parts={netValue} />}
-            valueClassName={`whitespace-nowrap ${paint(tweenedNet, net.uah < 0 ? 'text-neg' : 'text-pos')}`}
+            valueClassName={`whitespace-nowrap ${netPaint}`}
             // A card measured ACROSS the window points at its LEFT end, which is the end that
             // moves on every press. `sinceDate` already names that end exactly, so it is fed
             // `win.from` and no copy is invented.
@@ -131,6 +158,7 @@ export function Overview() {
             subClassName={`font-semibold ${net.pct < 0 ? 'text-neg' : 'text-pos'}`}
           />
           <KpiCard
+            variant="tile"
             label={t.analytics.overview.totalReturnNet}
             value={<Amount parts={totalReturnValue} />}
             valueClassName={`whitespace-nowrap ${paint(tweenedTotalReturn, totalReturn.uah < 0 ? 'text-neg' : 'text-pos')}`}
@@ -164,12 +192,14 @@ export function Overview() {
             }
           />
           <KpiCard
+            variant="tile"
             label={t.analytics.overview.depositedReinvested}
             value={<Amount parts={deposit.value} />}
             valueClassName={paint(tweenedDeposited)}
             sub={deposit.sub}
           />
           <KpiCard
+            variant="tile"
             label={t.analytics.overview.freeCash}
             value={<Amount parts={cashValue} />}
             valueClassName={paint(tweenedCash)}
@@ -192,7 +222,7 @@ export function Overview() {
       </Section>
 
       {/* Stacked below lg, the two sections part by the section gap, not the cards'. */}
-      <div className="grid grid-cols-[1.5fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
+      <div className="grid grid-cols-[1.6fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
         <Section icon={Table} title={t.analytics.overview.assets}>
           <Card radius={24} className="p-[22px]">
             {view.rows.length === 0 ? (
@@ -274,7 +304,25 @@ export function Overview() {
               </div>
             </Card>
 
-            <Card radius={24} className="p-5">
+            <KpiCard
+              label={t.analytics.overview.incomeReceived}
+              value={<Amount parts={f.moneyParts(income.total)} />}
+              valueSize="income"
+              sub={
+                <>
+                  {t.analytics.prose.dividendsCouponsSplit(
+                    f.money(income.dividends),
+                    f.money(income.coupons),
+                  )}
+                  {/* The two categories printed above come from the GROSS figure while only the
+                    NET total is read here, so the split and the total are deliberately on
+                    different bases. */}
+                  <div>{t.analytics.prose.netOfTax(f.money(incomeNet.total))}</div>
+                </>
+              }
+            />
+
+            <Card radius={24} className="px-5 pt-5 pb-2">
               <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
                 {t.analytics.overview.rebalanceHint}
               </div>
@@ -300,31 +348,16 @@ export function Overview() {
               ) : (
                 <p className="text-[13px]">{t.analytics.overview.onTarget}</p>
               )}
-              <Link
-                to="/allocation"
-                className={buttonVariants({ variant: 'ghost', inset: 'flushLeft' })}
-              >
-                {t.analytics.overview.openAllocation}
-              </Link>
+              {/* The B4 ghost link in a hairline-topped footer (loading-and-compositions.md). */}
+              <div className="mt-3 border-t border-hairline pt-1">
+                <Link
+                  to="/allocation"
+                  className={buttonVariants({ variant: 'ghost', inset: 'flushLeft' })}
+                >
+                  {t.analytics.overview.openAllocation}
+                </Link>
+              </div>
             </Card>
-
-            <KpiCard
-              label={t.analytics.overview.incomeReceived}
-              value={<Amount parts={f.moneyParts(income.total)} />}
-              valueSize="md"
-              sub={
-                <>
-                  {t.analytics.prose.dividendsCouponsSplit(
-                    f.money(income.dividends),
-                    f.money(income.coupons),
-                  )}
-                  {/* The two categories printed above come from the GROSS figure while only the
-                    NET total is read here, so the split and the total are deliberately on
-                    different bases. */}
-                  <div>{t.analytics.prose.netOfTax(f.money(incomeNet.total))}</div>
-                </>
-              }
-            />
           </div>
         </Section>
       </div>

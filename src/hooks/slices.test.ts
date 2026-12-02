@@ -131,10 +131,14 @@ describe.each(LEDGERS.map((l) => [l.name, l.input] as const))('%s', (_, input) =
   });
 
   it.each(PERIOD_OPTIONS)('Overview at %s', (period) => {
-    same(slices.overviewOf[period](body), {
-      overview: overviewView({ ...cut, period }),
-      today: input.today,
-    });
+    const { overview, today } = slices.overviewOf[period](body);
+    same(
+      { overview, today },
+      {
+        overview: overviewView({ ...cut, period }),
+        today: input.today,
+      },
+    );
   });
 
   it.each(PERIOD_OPTIONS)('Yield at %s', (period) => {
@@ -179,6 +183,16 @@ describe.each(LEDGERS.map((l) => [l.name, l.input] as const))('%s', (_, input) =
     const got = slices.selectBalances(body);
     expect(got.earliest).toBe(legacy.earliest);
     same(got.chart, legacy.chart);
+  });
+
+  // Wave 26 item 8: the hero's area follows the period, from the window's first snapshot, cut
+  // from the served chart and cropped to its own range.
+  it.each(PERIOD_OPTIONS)("the hero's area at %s", (period) => {
+    const w = windowView({ ...cut, period });
+    const legacy = w
+      ? balancesView(cut).chart.filter((p) => p.date >= w.from && p.date <= w.to)
+      : [];
+    same(slices.overviewOf[period](body).area, legacy);
   });
 
   it.each(PERIOD_OPTIONS)('the Yield curve at %s', (period) => {

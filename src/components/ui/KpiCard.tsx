@@ -3,53 +3,54 @@ import type { CSSProperties, ReactNode } from 'react';
 // One glass, no tones, tokens only (`sidebar-plane.test.ts` holds this file to that by name).
 // Padding 23 / 21: the glass's 1px edge is drawn inset over it; the content sits 22 / 20 inside.
 
-type ValueSize = 'lg' | 'md' | 'sm';
+type ValueSize = 'lg' | 'md' | 'sm' | 'income';
 
 const VALUE_SIZE: Record<ValueSize, string> = {
   lg: 'text-title',
   md: 'text-kpi',
   sm: 'text-kpi',
+  income: 'text-display-income',
 };
 
-// `valueSize` is an explicit variant, not a className override, so a caller
-// cannot end up with two same-property utilities fighting over generated-CSS
-// order.
+// `valueSize` and `variant` are explicit variants, not className overrides, so a caller cannot end
+// up with two same-property utilities fighting over generated-CSS order. A `tile` is shell.md's H2:
+// 16 inside the edge, the lines 8 apart, the value at the display row's tile size, 22 below md.
 export function KpiCard({
   label,
   value,
   valueSize = 'lg',
+  variant = 'card',
   valueClassName = '',
   sub,
   subClassName = 'text-muted',
   className = '',
   style,
-  timing,
 }: {
   label: string;
   value: ReactNode;
   valueSize?: ValueSize;
+  variant?: 'card' | 'tile';
   valueClassName?: string;
   sub?: ReactNode;
   subClassName?: string;
   className?: string;
   style?: CSSProperties;
-  /** The name the paint of this value is reported under (`PerformanceElementTiming.identifier`).
-   *  The browser stamps the paint of the element itself, which a mark set from an effect cannot. */
-  timing?: string;
 }) {
+  const tile = variant === 'tile';
   return (
     <div
-      className={`rounded-3xl glass px-[23px] py-[21px] text-ink transition-control ${className}`}
+      className={`rounded-3xl glass text-ink transition-control ${tile ? 'flex flex-col gap-2 p-[17px]' : 'px-[23px] py-[21px]'} ${className}`}
       style={style}
     >
       <div className="text-label-figure text-muted">{label}</div>
       <div
-        className={`font-display ${VALUE_SIZE[valueSize]} ${valueClassName}`}
-        {...(timing === undefined ? {} : { elementtiming: timing })}
+        className={`font-display ${tile ? 'text-display-tile max-md:text-kpi' : VALUE_SIZE[valueSize]} ${valueClassName}`}
       >
         {value}
       </div>
-      {sub != null && <div className={`mt-0.5 text-small ${subClassName}`}>{sub}</div>}
+      {sub != null && (
+        <div className={`${tile ? '' : 'mt-0.5'} text-small ${subClassName}`}>{sub}</div>
+      )}
     </div>
   );
 }

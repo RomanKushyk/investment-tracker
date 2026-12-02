@@ -199,6 +199,32 @@ describe('the capital area chart is the accent', () => {
     expect(area).toMatch(/fillOpacity=\{1\}/);
   });
 
+  // The /overview hero's area (shell.md § Page): stroke `accent` 1.6, fill `accent` 26 % → 0.
+  describe("the hero's area", () => {
+    const hero = stripTs(
+      read('components/charts/CapitalArea.tsx'),
+      'components/charts/CapitalArea.tsx',
+    );
+
+    it('paints the line and both stops from the accent, and nothing from the gain pair', () => {
+      expect(hero.match(/CHART\.accent\b/g) ?? []).toHaveLength(3);
+      expect(hero).not.toMatch(/CHART\.pos/);
+      expect(hero).toMatch(/strokeWidth=\{1\.6\}/);
+    });
+
+    it('fades from 26 % at the line to 0, through its own gradient at full fill opacity', () => {
+      const stops = [...hero.matchAll(/<stop\b[^>]*\/>/g)].map((m) => m[0]);
+      expect(stops).toHaveLength(2);
+      expect(stops[0]).toMatch(/offset="0"/);
+      expect(stops[0]).toMatch(/stopOpacity=\{0\.26\}/);
+      expect(stops[1]).toMatch(/offset="1"/);
+      expect(stops[1]).toMatch(/stopOpacity=\{0\}/);
+      const id = hero.match(/<linearGradient\b[^>]*\bid=\{(\w+)\}/)![1];
+      expect(hero).toContain('fill={`url(#${' + id + '})`}');
+      expect(hero).toMatch(/fillOpacity=\{1\}/);
+    });
+  });
+
   // The `chart-` alias is asserted in `palette-mirror.test.ts`, which reads `index.css`
   // through `stripCss` and this file does not: `index.css` argues from its own token text on
   // nearly every line, so an unstripped `toContain` there is satisfied by a comment.

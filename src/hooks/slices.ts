@@ -35,10 +35,16 @@ export const selectReminders = (body: ViewBody) => ({
 
 // --- the screens with a period
 
-export const overviewOf = perPeriod((body, period) => ({
-  overview: body.view.periods[period].overview,
-  today: body.today.date,
-}));
+/** Overview, and its hero's area: the served capital series cut to the period's window, cropped
+ *  to its own range. */
+export const overviewOf = perPeriod((body, period) => {
+  const w = body.view.periods[period].window;
+  return {
+    overview: body.view.periods[period].overview,
+    today: body.today.date,
+    area: w ? body.view.balances.chart.filter((p) => p.date >= w.from && p.date <= w.to) : [],
+  };
+});
 
 export const yieldOf = perPeriod((body, period) => ({
   yield: body.view.periods[period].yield,

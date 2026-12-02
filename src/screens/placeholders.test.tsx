@@ -143,18 +143,37 @@ describe('what a placeholder keeps of its screen', () => {
     expect(root.querySelectorAll('[data-dash]').length).toBeGreaterThanOrEqual(10);
   });
 
-  it('Overview holds the capital card’s figure and both its sub-lines as «—», and names no rate', () => {
+  // L2 (`loading-and-compositions.md` § Signed): the hero at its real size, its rate line's bar
+  // under the change, its area a block of its size; then the four tiles.
+  it('Overview holds the hero: the figure and the change as «—», the rate line under them, the area a block', () => {
     const root = mount('overview');
-    const label = [...root.querySelectorAll('div')].find(
-      (d) => d.textContent === uk.analytics.overview.totalCapital,
-    )!;
-    const value = label.nextElementSibling!;
-    expect(value.querySelectorAll('[data-dash]')).toHaveLength(1);
-    expect(value.nextElementSibling!.querySelectorAll('[data-dash]')).toHaveLength(2);
+    const hero = root.querySelector('[data-hero]')!;
+    expect(hero).not.toBeNull();
+    const [text, area] = [...hero.children];
+    const [label, row, rate] = [...text.children];
+    expect(label.textContent).toBe(uk.analytics.overview.totalCapital);
+    // The figure and the change, on their row.
+    expect(row.querySelectorAll('[data-dash]')).toHaveLength(2);
+    expect(rate.querySelectorAll('[data-dash]')).toHaveLength(1);
+    expect(area.getAttribute('data-placeholder')).toBe('chart');
+    expect(area.className).toContain('h-[110px]');
     // The rate is the view's, so nothing is known of it before the view answers.
     const subtitle = root.querySelector('p')!.textContent;
     expect(subtitle).toMatch(/ · \d{2}\.\d{2}\.\d{4}$/);
     expect(subtitle).not.toMatch(/курс|₴\/\$/);
+  });
+
+  it('Overview holds four tiles under «Показники», and the capital is not one of them', () => {
+    const root = mount('overview');
+    const o = uk.analytics.overview;
+    const heading = [...root.querySelectorAll('h2')].find((h) => h.textContent === o.figures)!;
+    const tiles = [...heading.nextElementSibling!.children];
+    expect(tiles.map((t) => t.firstElementChild!.textContent)).toEqual([
+      o.capitalGain,
+      o.totalReturnNet,
+      o.depositedReinvested,
+      o.freeCash,
+    ]);
   });
 
   // Wave 23 L2 (`loading-and-compositions.md` § Signed): «Дохідність» draws the toggle and the small

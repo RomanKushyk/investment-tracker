@@ -103,14 +103,18 @@ function mount(path: string) {
 }
 
 describe("the mark of the figures' paint", () => {
-  it('is on the capital figure once the view has answered, and on nothing else', async () => {
+  it("is on the hero's capital figure once the view has answered, and on nothing else", async () => {
     const client = mount('/overview');
     await waitFor(() => expect(client.isFetching()).toBe(0));
     await waitFor(() => expect(marked()).toHaveLength(1));
 
     const [mark] = marked();
     expect(mark.getAttribute('elementtiming')).toBe('figures');
-    expect(mark.previousElementSibling?.textContent).toBe(uk.analytics.overview.totalCapital);
+    const hero = mark.closest('[data-hero]');
+    expect(hero).not.toBeNull();
+    expect(hero!.firstElementChild!.firstElementChild!.textContent).toBe(
+      uk.analytics.overview.totalCapital,
+    );
     expect(mark.textContent).toBe(f.money(o.total));
   });
 

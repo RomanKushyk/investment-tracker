@@ -80,8 +80,32 @@ const CHARTS = readdirSync(here)
   .filter((f) => f.endsWith('.tsx') && !/\.test\.tsx$/.test(f))
   .map((f) => ({ file: f, source: stripTs(readFileSync(join(here, f), 'utf8'), f) }))
   .filter(({ source }) => /<(?:Area|Line|Bar|Pie)Chart\b/.test(source));
-const CARTESIAN = CHARTS.filter(({ source }) => /<(?:Area|Line|Bar)Chart\b/.test(source));
+// THE AXIS-LESS CHARTS, BY NAME: word-sized pictures whose figures are printed beside them (the
+// /overview hero's area, shell.md § Page). They draw no grid, no axis and no tooltip; every other
+// cartesian chart keeps the whole anatomy.
+const AXIS_LESS = ['CapitalArea.tsx'];
+const CARTESIAN = CHARTS.filter(
+  ({ file, source }) => /<(?:Area|Line|Bar)Chart\b/.test(source) && !AXIS_LESS.includes(file),
+);
 const SERIES_TAGS = ['Area', 'Line', 'Bar', 'Pie'];
+
+describe.each(AXIS_LESS)('%s, axis-less', (file) => {
+  const chart = CHARTS.find((c) => c.file === file);
+
+  it('is a chart of this folder', () => {
+    expect(chart, `${file} draws no recharts chart here`).toBeDefined();
+  });
+
+  it('draws no grid, no visible axis and no tooltip', () => {
+    const source = chart!.source;
+    expect(tags(source, 'CartesianGrid')).toHaveLength(0);
+    expect(tags(source, 'XAxis')).toHaveLength(0);
+    expect(tags(source, 'DateAxis')).toHaveLength(0);
+    for (const y of tags(source, 'YAxis')) expect(y).toMatch(/\bhide\b/);
+    expect(tags(source, 'ChartTooltip')).toHaveLength(0);
+    expect(source).not.toMatch(/\bTooltip\b/);
+  });
+});
 
 describe('the census', () => {
   it('finds the four charts, at least', () => {

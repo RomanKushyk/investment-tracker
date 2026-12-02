@@ -117,6 +117,24 @@
   --text-display-hero--line-height: 44px;
   --text-display-hero--letter-spacing: -0.01em;
   --text-display-hero--font-weight: 600;
+  /* The display row's /overview capital, 32 below md, its tiles and «Отриманий дохід»; their line
+     heights are Material 3's steps, as the hero's 44 is. */
+  --text-display-capital: 46px;
+  --text-display-capital--line-height: 52px;
+  --text-display-capital--letter-spacing: -0.01em;
+  --text-display-capital--font-weight: 600;
+  --text-display-capital-sm: 32px;
+  --text-display-capital-sm--line-height: 40px;
+  --text-display-capital-sm--letter-spacing: -0.01em;
+  --text-display-capital-sm--font-weight: 600;
+  --text-display-tile: 30px;
+  --text-display-tile--line-height: 36px;
+  --text-display-tile--letter-spacing: -0.01em;
+  --text-display-tile--font-weight: 600;
+  --text-display-income: 24px;
+  --text-display-income--line-height: 32px;
+  --text-display-income--letter-spacing: -0.01em;
+  --text-display-income--font-weight: 600;
   /* K2's unit, a share of the figure's size. A zero line height keeps the figure's line box,
      and no tracking keeps the figure's, inherited as a length, out of the gap. */
   --text-unit: 70%;
