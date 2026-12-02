@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
+import { assetStart } from '../derive';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '../seed';
 import type { Asset, Snapshot, Transaction } from '../types';
 import {
+  assetValueSeries,
   balanceChartData,
+  balancesView,
   buildBalanceRow,
   completeSnapshots,
   isCompleteSnapshot,
   pageHasNotHeldQuote,
   paginateSnapshots,
 } from './balances';
+import { buildView } from './build';
 import { TEST_LEDGERS } from './test-ledgers';
 
 const snaps = buildSeedSnapshots();
@@ -270,5 +274,82 @@ describe('an asset whose units the ledger cannot count keeps the first-purchase 
     );
     expect(row.cells[2]).toEqual({ status: 'value', amount: expect.closeTo(15846.3, 2) });
     expect(row.total).toBeCloseTo(164743.62, 2);
+  });
+});
+
+describe("each asset's value series, served beside the capital's chart", () => {
+  const byDate = (a: Snapshot, b: Snapshot) => a.date.localeCompare(b.date);
+
+  it('has one row per snapshot day, ascending, and no key before the asset starts', () => {
+    for (const { input } of TEST_LEDGERS) {
+      const series = balancesView(input).byAsset;
+      expect(series.map((p) => p.date)).toEqual(
+        [...input.snapshots].sort(byDate).map((s) => s.date),
+      );
+      for (const asset of input.assets) {
+        const start = assetStart(asset, input.transactions)!;
+        for (const point of series.filter((p) => p.date < start)) {
+          expect(Object.hasOwn(point, asset.id)).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('ends at the view day: no row is dated after it', () => {
+    const view = buildView({
+      assets: SEED_ASSETS,
+      snapshots: snaps,
+      transactions: SEED_TRANSACTIONS,
+      today: '2026-07-24',
+    });
+    expect(view.balances.byAsset.at(-1)?.date).toBe('2026-07-24');
+  });
+
+  // The /view/balances cell for the same day: a value counted there is the point; a held day no
+  // source has priced is no point, so a line breaks there instead of dropping to 0.
+  it('equals the Balances cell on every day from the start, and a pending cell is no point', () => {
+    for (const { input } of TEST_LEDGERS) {
+      const series = balancesView(input).byAsset;
+      for (const snapshot of input.snapshots) {
+        const point = series.find((p) => p.date === snapshot.date)!;
+        const row = buildBalanceRow(snapshot, input.assets, input.transactions);
+        input.assets.forEach((asset, i) => {
+          if (snapshot.date < assetStart(asset, input.transactions)!) return;
+          const cell = row.cells[i];
+          if (cell.status === 'pending') expect(Object.hasOwn(point, asset.id)).toBe(false);
+          else if (cell.status === 'value' && !cell.notHeld)
+            expect(point[asset.id]).toBe(cell.amount);
+          else expect(point[asset.id]).toBe(0);
+        });
+      }
+    }
+  });
+
+  it('reads 0 on a day the ledger holds none, with a quote stored that day or without', () => {
+    const soldOut = TEST_LEDGERS.find((l) => l.name === 'sold-out')!.input;
+    const series = balancesView(soldOut).byAsset;
+    const on = (date: string) => series.find((p) => p.date === date)!;
+    const cell = (date: string, i: number) =>
+      buildBalanceRow(
+        soldOut.snapshots.find((s) => s.date === date)!,
+        soldOut.assets,
+        soldOut.transactions,
+      ).cells[i];
+    // ovdp8976, sold 01.07, still quoted on 25.07; energy, sold 26.07, quoted on no later day.
+    expect(cell('2026-07-25', 2)).toMatchObject({ status: 'value', notHeld: true });
+    expect(on('2026-07-25').ovdp8976).toBe(0);
+    expect(cell('2026-07-27', 1)).toEqual({ status: 'none' });
+    expect(on('2026-07-27').energy).toBe(0);
+  });
+
+  // The cell reads `none` before the recorded first purchase, but units the ledger cannot count
+  // are absent, never 0 (*Derived figures and the seed*).
+  it('leaves an unpriced day of an asset the ledger cannot count without a point', () => {
+    const uncounted: Asset = { ...SEED_ASSETS[0], id: 'x', firstPurchase: '2026-02-10' };
+    const buy: Transaction = { id: 'bx', date: '2026-02-03', type: 'buy', assetId: 'x', amount: 1 };
+    const feb4 = snaps.find((s) => s.date === '2026-02-04')!;
+    const row = buildBalanceRow(feb4, [uncounted], [buy]);
+    expect(row.cells[0]).toEqual({ status: 'none' });
+    expect(Object.hasOwn(assetValueSeries([feb4], [uncounted], [buy])[0], 'x')).toBe(false);
   });
 });

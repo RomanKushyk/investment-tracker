@@ -1,5 +1,12 @@
 // Pure data-shaping for the Balances screen. Covered by balances.test.ts.
-import { freeCashFromLedger, holdsNone, ledgerUnits, needsQuote, totalCapital } from '../derive';
+import {
+  assetStart,
+  freeCashFromLedger,
+  holdsNone,
+  ledgerUnits,
+  needsQuote,
+  totalCapital,
+} from '../derive';
 import type { Asset, Snapshot, Transaction } from '../types';
 import { BALANCES_PAGE_SIZE } from './balances-page';
 import type { LedgerInput } from './input';
@@ -123,8 +130,38 @@ export function paginateSnapshots(snapshots: Snapshot[], page: number): Snapshot
   };
 }
 
+/** One snapshot day, each asset's value keyed by its id. */
+export interface AssetValuePoint {
+  date: string;
+  [assetId: string]: string | number;
+}
+
+/** Every snapshot day, so a missing key is a gap a line breaks at: unpriced, never 0, unless the
+ *  ledger holds none. *Derived figures and the seed* */
+export function assetValueSeries(
+  snapshots: Snapshot[],
+  assets: Asset[],
+  transactions: Transaction[],
+): AssetValuePoint[] {
+  const starts = assets.map((a) => assetStart(a, transactions));
+  return [...snapshots]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((s) => {
+      const point: AssetValuePoint = { date: s.date };
+      const units = ledgerUnits(transactions, s.date).units;
+      assets.forEach((asset, i) => {
+        const start = starts[i];
+        if (start === undefined || s.date < start) return;
+        const value = holdsNone(units[asset.id]) ? 0 : s.quotes[asset.id];
+        if (value !== undefined) point[asset.id] = value;
+      });
+      return point;
+    });
+}
+
 export interface BalancesView {
   chart: BalanceChartPoint[];
+  byAsset: AssetValuePoint[];
   /** The first snapshot's date, which the pager states; the table itself is read page
    *  by page. */
   earliest: string | undefined;
@@ -133,6 +170,7 @@ export interface BalancesView {
 export function balancesView({ assets, snapshots, transactions }: LedgerInput): BalancesView {
   return {
     chart: balanceChartData(snapshots, assets, transactions),
+    byAsset: assetValueSeries(snapshots, assets, transactions),
     earliest: [...snapshots].sort((a, b) => a.date.localeCompare(b.date))[0]?.date,
   };
 }

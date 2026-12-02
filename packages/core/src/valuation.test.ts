@@ -351,12 +351,14 @@ describe('every golden ledger a per-unit price can express rebuilds to its own f
   });
 
   // The figures a carried price moves, per ledger: the seed's last day quotes one position, and
-  // the other three complete it at their carried price, so Balances gains the day.
+  // the other three complete it at their carried price, so Balances gains the day and each of the
+  // three its point.
+  const CARRIED = ['energy', 'ovdp8976', 'ovdp6475'].map((id) => `$.balances.byAsset.173.${id}`);
   const MOVES: Record<string, string[]> = {
-    seed: ['$.balances.chart.173'],
+    seed: ['$.balances.chart.173', ...CARRIED],
     empty: [],
-    'sold-and-unquoted': [],
-    'cash-short': ['$.balances.chart.173'],
+    'sold-and-unquoted': CARRIED,
+    'cash-short': ['$.balances.chart.173', ...CARRIED],
     linked: [],
   };
 
@@ -499,7 +501,12 @@ describe('every figure that moves against the stored series on a ledger with arc
     '$.attributes.cards.1.actualAnnualized',
   ];
   // The grid: the buy's day is a new point, and the last day is complete.
-  const GRID: string[] = ['$.balances.chart.173', '$.balances.chart.174'];
+  const GRID: string[] = [
+    '$.balances.chart.173',
+    '$.balances.chart.174',
+    ...['date', 'reit', 'energy', 'ovdp8976', 'ovdp6475'].map((k) => `$.balances.byAsset.173.${k}`),
+    '$.balances.byAsset.174',
+  ];
 
   it('lists every moved figure under the rule that predicts it', () => {
     expect([...moves].sort()).toEqual([...CARRY, ...PRECEDENCE, ...TOTALS, ...GRID].sort());

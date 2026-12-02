@@ -10,7 +10,7 @@ import { PERIOD_OPTIONS } from '@quirenote/core/period';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '@quirenote/core/seed';
 import type { Transaction } from '@quirenote/core/types';
 import { rebuildSnapshots, type PriceRow } from '@quirenote/core/valuation';
-import { buildView } from '@quirenote/core/view/build';
+import { buildView, type View } from '@quirenote/core/view/build';
 import {
   balancesBody,
   dayQuotes,
@@ -301,6 +301,15 @@ describe('a signed-in caller gets every figure in one answer', () => {
       expect(coded.headers['content-encoding']).toBe(accept);
       expect(decoded(coded)).toEqual(JSON.parse(JSON.stringify(expected)));
     }
+  });
+
+  // #733 draws a line per asset row from it, with no paged read of /view/balances.
+  it("carries each asset's value series beside the capital's chart", async () => {
+    const res = (await view(deps(), event())) as ApiResult;
+    const { byAsset } = (JSON.parse(res.body) as { view: View }).view.balances;
+    expect(byAsset.length).toBeGreaterThan(0);
+    const keyed = new Set(byAsset.flatMap((p) => Object.keys(p)));
+    for (const asset of LEDGER.assets) expect(keyed.has(asset.id)).toBe(true);
   });
 
   it('opens the archive for a linked ledger, and closes it', async () => {

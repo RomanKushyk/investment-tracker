@@ -278,7 +278,11 @@ that moves is listed under the rule that moves it. The app shows none of those m
 `src/hooks/slices.test.ts` holds the slice of each analytics screen and of the capital card, the
 Yield curve and each page of the Balances table to the composers over the stored rows on every
 golden ledger, so the seed's newest stored day, which quotes one position, still leaves the
-rest awaiting on Balances, whose chart ends on the last complete snapshot. Automation stays suggest-only wherever the app
+rest awaiting on Balances, whose chart ends on the last complete snapshot. Beside that chart `GET /view`
+serves each asset's value series, `balances.byAsset`: one row per snapshot day, the asset keyed
+from its first purchase on with its Balances cell, 0 on a day the ledger holds none, and no key on
+a day it is held, or cannot be counted, and no source has priced, so a line breaks there instead of
+dropping to 0. Automation stays suggest-only wherever the app
 still decides: the user's Save is the sole write path. A hand-entered value is MARKED; an archive
 one is not.
 The seed also exists as a backup file, `buildSeedBackup`, under fixed uuids, since the API's door
@@ -320,7 +324,11 @@ to the currency's minor unit once, at valuation; unrounded, a value divided into
 multiplied back carries float noise into every figure built on it. A non-zero quote of a position
 the ledger holds none of has no per-unit price that reproduces it, so a ledger carrying one is not
 expressible. The lookup is silent, so without the mark an observed value and a carried one read
-identically.
+identically. The per-asset series rides in the view because drawing a line per asset from the
+paged Balances read is the Chatty I/O antipattern; it is one row per day, every asset beside the
+date, because a line breaks only where a row stands without the value — recharts' and Chart.js's
+null point — and Grafana's data plane inserts nulls so every series in a wide frame shares one
+time field.
 **Rejected.** A minimal purpose-built fixture: checkpoints that move with the fixture cannot catch a
 regression · A 0 for a held asset no source has priced yet: the corruption `quotesAsOf` refuses · A
 quote without its observation: a carried price could not be told from an observed one, and the mark
