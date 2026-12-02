@@ -389,17 +389,21 @@ describe('the floating surfaces point at the token', () => {
     expect(CHART_COLORS, 'the old panel tooltip is back').not.toContain('var(--color-panel)');
   });
 
-  it('carries the toast, which paints from a style object', () => {
-    const main = source('app/AppToaster.tsx');
-    expect(main, 'the toast no longer reads the popover shadow').toContain(
-      "boxShadow: 'var(--shadow-popover)'",
+  // Wave 22 (`controls-and-overlays.md` § Signed): the toast is the glass on wave 15's own edge,
+  // and its `field-border` edge retires; it keeps the popover shadow (wave 11). Sonner's CSS is
+  // unlayered, so the glass is the important utility, fallbacks and all.
+  it('puts the toast on the glass, with the glass edge and the popover shadow', () => {
+    const toastClass = source('app/AppToaster.tsx')
+      .match(/toast: `([^`]*)`/)?.[1]
+      .split(/\s+/);
+    expect(toastClass, 'the toaster names no toast class').toBeDefined();
+    expect(toastClass).toEqual(
+      expect.arrayContaining(['!glass', '[--shadow-glass:var(--shadow-popover)]', '!border-0']),
     );
-    expect(main).toContain("border: '1px solid var(--color-field-border)'");
-    expect(
-      main,
-      'the toast is back on the rank it left — matched on the DECLARATION, so a sonner ' +
-        'action button legitimately reading `panel-border` is not a border regression',
-    ).not.toContain("border: '1px solid var(--color-panel-border)'");
+    expect(toastClass!.filter((c) => /--glass-edge|field-border/.test(c))).toEqual([]);
+    const main = source('app/AppToaster.tsx');
+    expect(main, 'the toast is back on a border of its own').not.toMatch(/\bborder: '/);
+    expect(main, 'an inline fill would sit under the glass').not.toMatch(/\bbackground: '/);
   });
 
   // Not a popover, but it rides this token. ON THE ELEMENT, not merely in the file: EVERY

@@ -2,6 +2,11 @@ import { Toaster } from 'sonner';
 
 import { TAP_44 } from '../components/ui/tap-target';
 import { useT } from '../i18n/useT';
+import { TOAST_ICONS } from './toast-glyphs';
+
+// The B4 knob (controls-and-overlays.md § Signed). Sonner's own `outline: 0` hides the app's ring,
+// so the ring is put back; its halo rides the knob's shadow.
+const TOAST_KNOB = `!glass-button hover:!bg-glass-button-hover !text-ink !h-7 !m-0 !rounded-[7px] !border-0 !px-2.5 !text-small !font-semibold !whitespace-nowrap !transition-control active:scale-[.97] focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-focus !col-start-2 !justify-self-start ${TAP_44}`;
 
 /** The app's one toaster, mounted beside the router by `main.tsx`. A component only so the close
  *  button can be named in the language on screen, which sonner takes nowhere but here. */
@@ -10,8 +15,7 @@ export function AppToaster() {
   return (
     <>
       {/* Every value below is set here rather than in the stylesheet: sonner injects its CSS
-          unlayered, which beats any layered utility, so the toast takes inline styles and its
-          parts take `!` classes. */}
+          unlayered, which beats any layered utility, so the toast and its parts take `!` classes. */}
       <Toaster
         // Sonner focuses its list on its hotkey and hides the list's outline; the halo goes too.
         className="focus-ring-none"
@@ -50,31 +54,31 @@ export function AppToaster() {
         // body, which the toast would inherit, passing its presses to whatever lies beneath.
         // No modal dialog closes for such a press (`keepOpenForToasts`).
         style={{ pointerEvents: 'auto' }}
+        icons={TOAST_ICONS}
         toastOptions={{
           closeButtonAriaLabel: t.toast.close,
           // The close sits INSIDE the trailing edge, so its tap overlay stays on the toast
           // (`docs/superpowers/specs/2026-11-05-layout-refresh/notices-and-toasts.md` § Signed).
           // Sonner gives its buttons the hand; only a link shows it (*Interaction rules*).
           classNames: {
-            closeButton: `!relative !top-auto !right-auto !left-auto !order-last !ml-auto !size-7 !shrink-0 !transform-none not-data-[disabled=true]:!cursor-default !rounded-[7px] !border-field-border !bg-card !text-ink !transition-control hover:!bg-card-hover active:scale-[.97] ${TAP_44}`,
-            actionButton: '!cursor-default',
-            cancelButton: '!cursor-default',
+            // The glass on its own edge, with the popover shadow, so the toast loses its shadow in
+            // dark with the popovers. A grid: the glyph, the sentence and the close on the first
+            // row, the one action under the sentence on the next, one gap for both.
+            toast: `!glass [--shadow-glass:var(--shadow-popover)] !border-0 !rounded-[13px] !py-[14px] !px-4 !gap-2.5 !grid !grid-cols-[auto_1fr] !items-start`,
+            icon: '!size-[18px] !m-0 [&_svg]:!m-0',
+            content: '!col-start-2',
+            closeButton: `!relative !top-auto !right-auto !left-auto !col-start-3 !row-start-1 !size-7 !shrink-0 !transform-none not-data-[disabled=true]:!cursor-default !rounded-[7px] !border-field-border !bg-card !text-ink !transition-control hover:!bg-card-hover active:scale-[.97] ${TAP_44}`,
+            actionButton: `!cursor-default ${TOAST_KNOB}`,
+            cancelButton: `!cursor-default ${TOAST_KNOB}`,
             // The body role, over sonner's own line heights.
             title: '!text-body',
             description: '!text-body',
           },
+          // Sonner paints from its own `theme` prop, light by default; the palette makes the text
+          // follow the app's theme, with no second source of truth for which is on.
           style: {
-            borderRadius: '13px',
             fontFamily: 'var(--font-sans)',
-            // Same token as the popovers, so the toast loses its shadow in dark with
-            // everything else rather than keeping a lone halo.
-            boxShadow: 'var(--shadow-popover)',
-            // sonner paints from its own `theme` prop, light by default; the palette makes the
-            // toast follow the app's theme, with no second source of truth for which is on.
-            background: 'var(--color-card)',
             color: 'var(--color-ink)',
-            // The palette's control-boundary rank (WCAG 1.4.11).
-            border: '1px solid var(--color-field-border)',
           },
         }}
       />

@@ -15,7 +15,12 @@ import { ApiError, type Refusal } from '../lib/repository';
 
 vi.mock('sonner', () => ({
   Toaster: () => null,
-  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), dismiss: vi.fn() }),
+  toast: Object.assign(vi.fn(), {
+    error: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 // The API's client: its reads answer the seed, and its save is held for the case to settle.

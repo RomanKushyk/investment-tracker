@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 
+import { BELL_GLYPH } from '../app/toast-glyphs';
 import { reminderToastText } from '../components/ui/reminder-labels';
 import { computeReminders, type Reminder, type ReminderOptions } from '@quirenote/core/reminders';
 import { useSettings } from '../state/settings';
@@ -61,6 +62,6 @@ export function useReminderToast(): void {
     if (toastShown || !ready) return;
     toastShown = true; // first resolved read decides — nothing announces twice
     const text = reminderToastText(reminders, names, f, t);
-    if (text !== '') toast(text); // informational: default sonner look, no action
+    if (text !== '') toast.info(text, { icon: BELL_GLYPH }); // the nudge's bell, no action
   }, [ready, reminders, names, f, t]);
 }

@@ -1,7 +1,7 @@
 // The Daily-quotes fetch ritual; pure decisions live in ./fetch-quotes.ts. NOTHING
 // HERE TOUCHES THE REPOSITORY — a fetch writes draft text and provenance, and the
 // save press is still the only way in.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { kyivDateIso } from '@quirenote/core/dates';
@@ -100,10 +100,16 @@ export function useQuoteFetch(
     if (offToday(date, today)) toast.dismiss(FETCH_FAILED_TOAST);
   }, [date, today]);
 
+  // The toast stays until used, but its offer is this screen's: it goes with the screen, and with
+  // the session the screen leaves for. Its action does nothing once the screen has gone (`live`).
+  useEffect(() => () => void toast.dismiss(FETCH_FAILED_TOAST), []);
+
   // Reads the draft through getState(), so a second press reconciles against the screen, and a
   // date moved off today since the press or the failure toast is refused.
   const apply = useCallback(
     (feed: InzhurFeed, source: QuoteSource) => {
+      // A fetch that lands answers the failure, whose cache would overwrite its offers.
+      if (source === 'fetch') toast.dismiss(FETCH_FAILED_TOAST);
       const draft = useDraft.getState();
       if (offToday(draft.date, today)) return;
       const { linked } = matchAssets(assets, feed.feed, unitsHeld);
@@ -141,11 +147,11 @@ export function useQuoteFetch(
         (id) => linked.some((m) => m.asset.id === id) && !noCount.includes(id),
       );
       if (source === 'fetch' && stale.length > 0) {
-        toast.message(t.dailyQuotes.staleLedgerRows(stale.map(nameOf).join(', ')), {
+        toast.info(t.dailyQuotes.staleLedgerRows(stale.map(nameOf).join(', ')), {
           id: 'stale-ledger',
         });
       }
-      // A HOLDING CANNOT BE NEGATIVE. `error`, not `message`: the one above describes
+      // A HOLDING CANNOT BE NEGATIVE. `error`, not `info`: the one above describes
       // a value that is merely old, this an impossible ledger. The prices it was
       // noticed alongside are irrelevant, and the cache path is the one the owner
       // takes for days while the network is down.
@@ -157,16 +163,26 @@ export function useQuoteFetch(
 
       // NO COUNT AT ALL, the one state nothing else on the screen explains: the row is
       // linked, the feed HAS it, and the fetch still leaves it empty. It takes
-      // precedence over the stale toast, which claims the row WAS valued. `message`,
+      // precedence over the stale toast, which claims the row WAS valued. `info`,
       // not `error` — nothing is wrong, the app is saying what it needs.
       if (noCount.length > 0) {
-        toast(t.dailyQuotes.noUnitsRecorded(noCount.map(nameOf).join(', ')), {
+        toast.info(t.dailyQuotes.noUnitsRecorded(noCount.map(nameOf).join(', ')), {
           id: 'no-units-recorded',
         });
       }
     },
     [assets, unitsHeld, incompleteLedgers, language, t, today],
   );
+
+  // The screen as it renders now, or null once it has gone: a fetch or a toast that outlives the
+  // render that started it acts on the current ledger, or not at all.
+  const live = useRef<typeof apply | null>(null);
+  useLayoutEffect(() => {
+    live.current = apply;
+    return () => {
+      live.current = null;
+    };
+  }, [apply]);
 
   const fetchQuotes = useCallback(() => {
     void (async () => {
@@ -181,8 +197,11 @@ export function useQuoteFetch(
         return;
       }
       const feed = await fetchAssets();
+      // The screen went while the feed was out, which cancels it: nothing is left to fill or tell.
+      const current = live.current;
+      if (current === null) return;
       if (feed !== undefined) {
-        apply(feed, 'fetch');
+        current(feed, 'fetch');
         return;
       }
       // A failure on a day the date has since left offers a cache that day would refuse.
@@ -193,11 +212,14 @@ export function useQuoteFetch(
         ...(lastGood === undefined
           ? {}
           : {
+              // The offer must not vanish unread: it stays until used or closed (A3).
+              duration: Infinity,
+              closeButton: true,
               action: {
                 label: t.dailyQuotes.useValuesFrom(
                   f.dateShort(kyivDateIso(new Date(lastGood.fetchedAt))),
                 ),
-                onClick: () => apply(lastGood, 'cache'),
+                onClick: () => live.current?.(lastGood, 'cache'),
               },
             }),
       });

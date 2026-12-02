@@ -16,7 +16,12 @@ import { uk } from '../i18n/messages';
 
 vi.mock('sonner', () => ({
   Toaster: () => null,
-  toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn(), dismiss: vi.fn() }),
+  toast: Object.assign(vi.fn(), {
+    error: vi.fn(),
+    success: vi.fn(),
+    info: vi.fn(),
+    dismiss: vi.fn(),
+  }),
 }));
 
 const SEED = buildSeedBackup('2026-07-28T12:00:00');
