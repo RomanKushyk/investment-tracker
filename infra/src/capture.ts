@@ -12,14 +12,14 @@ import {
 } from '@aws-sdk/client-notifications';
 import type { Client } from 'pg';
 
-import { addDays, kyivDateIso } from '@quirenote/core/dates';
+import { addDays, kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
 import { backupAgeHours } from './backup-age';
 import { reconcileObservations } from './diagnose-reconciliation';
 import { connect } from './dsql';
 import type { SqlClient } from './migrate';
 // Re-exported so the deploy's bundle smoke test can reach them.
 export { inzhurAsOf, nbuAsOf } from './dates';
-import { inzhurAsOf, nbuAsOf } from './dates';
+import { INZHUR_CHECK_FROM, inzhurAsOf, nbuAsOf } from './dates';
 // Re-exported for the tests that name it here.
 export { SOURCE } from '@quirenote/core/archive';
 import { FUND_REFS, isFundRef, SOURCE } from '@quirenote/core/archive';
@@ -40,7 +40,7 @@ import {
   type ArchivedRow,
   type ArchiveSell,
 } from './derived-sell';
-import { BASIS_NAV, inzhurObservationRows } from './observation-rows';
+import { BASIS_NAV, inzhurObservationRows, type ObservationRow } from './observation-rows';
 import { observeProgress, observeWindowEnd } from './observe-window';
 import { readXlsx } from './xlsx';
 import { parseNuxtOfferPage } from '@quirenote/core/inzhur/nuxt-page';
@@ -323,6 +323,28 @@ export async function alreadySettled(
   return res.rows.length > 0;
 }
 
+/** Settled by a page that was read, the one kind of day a check compares against. */
+async function capturedOk(client: SqlClient, source: string, asOf: string): Promise<boolean> {
+  const res = await client.query(
+    `SELECT 1 FROM price_capture WHERE source = $1 AND as_of = $2 AND ok = true LIMIT 1`,
+    [source, asOf],
+  );
+  return res.rows.length > 0;
+}
+
+/** One fetch of a source, read by the capture's rules; `feed` is the Inzhur page as parsed. */
+interface SourceRead {
+  requestedAt: Date;
+  outcome: FetchOutcome;
+  parserVersion: string;
+  entryCount: number | null;
+  skipped: string | null;
+  quotes?: QuoteTally;
+  error: string | null;
+  digest: string | null;
+  feed?: ParsedFeed;
+}
+
 /** `expectTracked` false for a BACKFILL, where a tracked ISIN's absence is the calendar and not a
  *  fault: applied unconditionally it marked every historical date an error. */
 async function captureOne(
@@ -331,6 +353,25 @@ async function captureOne(
   asOf: string,
   { expectTracked = true }: { expectTracked?: boolean } = {},
 ): Promise<CaptureResult> {
+  const read = await readSource(source, asOf, expectTracked);
+  await recordCapture(client, source, asOf, read);
+  const { entryCount, skipped, quotes, error } = read;
+  return {
+    source,
+    asOf,
+    ok: error === null,
+    entries: entryCount ?? 0,
+    skipped: skipped === null || skipped === '' ? 0 : skipped.split(',').length,
+    ...(quotes === undefined ? {} : { quotes }),
+    error,
+  };
+}
+
+async function readSource(
+  source: string,
+  asOf: string,
+  expectTracked: boolean,
+): Promise<SourceRead> {
   const requestedAt = new Date();
   const outcome =
     source === SOURCE.nbuFairValue ? await fetchNbu(asOf) : await fetchFeed(process.env.FEED_URL!);
@@ -341,6 +382,7 @@ async function captureOne(
   let quotes: QuoteTally | undefined;
   let error = outcome.error ?? null;
   let digest: string | null = null;
+  let feed: ParsedFeed | undefined;
 
   if (outcome.ok && outcome.body !== undefined && outcome.body !== '') {
     try {
@@ -354,7 +396,7 @@ async function captureOne(
       } else {
         // The SAME parser the app uses, or client and server eventually disagree about a price:
         // the page is reshaped into the feed's entries before `parseAssetsFeed` reads them.
-        const feed = parseInzhurPayload(outcome.body, parserVersion);
+        feed = parseInzhurPayload(outcome.body, parserVersion);
         entryCount = feed.entries.length;
         // `ref:reason` per entry, so the archive records WHY an asset dropped out — a renamed
         // field is the likeliest cause and the one a bare ref list cannot distinguish.
@@ -388,7 +430,25 @@ async function captureOne(
       error = `parse failed: ${err instanceof Error ? err.message : String(err)}`;
     }
   }
+  return {
+    requestedAt,
+    outcome,
+    parserVersion,
+    entryCount,
+    skipped,
+    ...(quotes === undefined ? {} : { quotes }),
+    error,
+    digest,
+    ...(feed === undefined ? {} : { feed }),
+  };
+}
 
+async function recordCapture(
+  client: Client,
+  source: string,
+  asOf: string,
+  { requestedAt, outcome, parserVersion, entryCount, skipped, error, digest }: SourceRead,
+): Promise<void> {
   const body = outcome.body ?? '';
   await client.query(
     `INSERT INTO price_capture (id, requested_at, as_of, source, ok, http_status, error,
@@ -413,16 +473,94 @@ async function captureOne(
       parserVersion,
     ],
   );
+}
 
-  return {
-    source,
-    asOf,
-    ok: error === null,
-    entries: entryCount ?? 0,
-    skipped: skipped === null || skipped === '' ? 0 : skipped.split(',').length,
-    ...(quotes === undefined ? {} : { quotes }),
-    error,
-  };
+/** The columns a check compares, as stored. */
+interface HeldRow {
+  ref: string;
+  basis: string;
+  price: string;
+  buy: string | null;
+  sell: string | null;
+  status: string | null;
+}
+
+/** A captured day against the page now, since a day's row holds the latest value seen that day
+ *  (*The price archive*). Never throws: the next check covers a failed one. */
+async function checkInzhur(client: Client, asOf: string) {
+  try {
+    const read = await readSource(SOURCE.inzhur, asOf, true);
+    if (read.error !== null || read.feed === undefined) throw new Error(read.error ?? 'no page');
+
+    const { rows: held } = await client.query<HeldRow>(
+      `SELECT instrument_ref AS ref, basis, price::text AS price, return_rate_buy::text AS buy,
+              return_rate_sell::text AS sell, status
+         FROM price_observation WHERE source = $1 AND as_of = $2`,
+      [SOURCE.inzhur, asOf],
+    );
+    const byKey = new Map(held.map((h) => [`${h.ref}\n${h.basis}`, h]));
+    const rate = (v: string | null) => (v === null ? null : Number(v));
+    const holds = (row: ObservationRow) => {
+      const h = byKey.get(`${row.ref}\n${row.basis}`);
+      return (
+        h !== undefined &&
+        Number(h.price) === row.price &&
+        rate(h.buy) === row.returnRateBuy &&
+        rate(h.sell) === row.returnRateSell &&
+        h.status === row.status
+      );
+    };
+    const changed = read.feed.entries
+      .map(inzhurObservationRows)
+      .filter((rows) => !rows.every(holds));
+
+    if (changed.length > 0) {
+      await client.query('BEGIN');
+      try {
+        await recordCapture(client, SOURCE.inzhur, asOf, read);
+        for (const row of changed.flat()) {
+          await client.query(
+            `INSERT INTO price_observation
+               (as_of, instrument_ref, basis, source, price, observed_at,
+                parser_version, return_rate_buy, return_rate_sell, status)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+             ON CONFLICT (as_of, instrument_ref, basis, source) DO UPDATE SET
+               price            = EXCLUDED.price,
+               observed_at      = EXCLUDED.observed_at,
+               parser_version   = EXCLUDED.parser_version,
+               return_rate_buy  = EXCLUDED.return_rate_buy,
+               return_rate_sell = EXCLUDED.return_rate_sell,
+               status           = EXCLUDED.status`,
+            [
+              asOf,
+              row.ref,
+              row.basis,
+              SOURCE.inzhur,
+              row.price,
+              read.requestedAt.toISOString(),
+              read.parserVersion,
+              row.returnRateBuy,
+              row.returnRateSell,
+              row.status,
+            ],
+          );
+        }
+        await client.query('COMMIT');
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        throw err;
+      }
+    }
+
+    const refs = changed.map((rows) => rows[0].ref);
+    console.log(JSON.stringify({ metric: 'inzhurCheck', asOf, value: refs.length, refs }));
+    return { asOf, changed: refs };
+  } catch (err) {
+    const error = err instanceof Error ? err.message : String(err);
+    // A value no healthy check reports, as `observeAndReport`'s, so a failure reads apart from a count.
+    console.log(JSON.stringify({ metric: 'inzhurCheck', asOf, value: OBSERVE_FAILED, error }));
+    return { asOf, error };
+  }
 }
 
 /** No retry: the only caller is a manual mode, and a hashed file name does not change. */
@@ -1384,16 +1522,28 @@ async function run(event: HandlerEvent) {
       event.asOf ?? (source === SOURCE.inzhur ? inzhurAsOf(now) : nbuAsOf(now));
 
     const results: CaptureResult[] = [];
+    let check: Awaited<ReturnType<typeof checkInzhur>> | undefined;
     for (const source of [SOURCE.inzhur, SOURCE.nbuFairValue]) {
       const asOf = asOfOf(source);
       // The schedule fires several times a day, so a provider outage at 01:00 is not the end of
-      // it. The guard runs BEFORE the fetch, so the providers still see one request a day.
-      if (await alreadySettled(client, source, asOf)) continue;
+      // it. The guard runs BEFORE the fetch, so a retry asks nothing of a source already settled.
+      if (await alreadySettled(client, source, asOf)) {
+        // Inzhur alone revises a published day, a hand re-capture names a date of its own, and a
+        // day a refusal settled is asked nothing more (*External sources*).
+        const checks =
+          source === SOURCE.inzhur &&
+          event.asOf === undefined &&
+          kyivTimeHm(now) >= INZHUR_CHECK_FROM &&
+          (await capturedOk(client, source, asOf));
+        if (checks) check = await checkInzhur(client, asOf);
+        continue;
+      }
       results.push(await captureOne(client, source, asOf));
     }
+    const checked = check === undefined ? {} : { check };
     // Reported under the RUN date, the one fact both sources share: each row carries its own
     // `as_of`, and a single top-level one would conflate the two.
-    if (results.length === 0) return { runDate, results, skipped: 'already settled' };
+    if (results.length === 0) return { runDate, results, skipped: 'already settled', ...checked };
 
     // A TRAILING WINDOW RATHER THAN JUST `asOf`, because a missed night is a hole nobody fills,
     // and a hole here is invisible. BOUNDED AT BOTH ENDS: `to` defaults to today, so omitting it
@@ -1459,7 +1609,7 @@ async function run(event: HandlerEvent) {
           failed.map((f) => `${f.source} (as_of ${f.asOf}): ${f.error}`).join('; '),
       );
     }
-    return { runDate, results };
+    return { runDate, results, ...checked };
   } finally {
     await client.end();
   }

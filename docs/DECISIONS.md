@@ -1042,7 +1042,13 @@ dealer quote the archive will never hold. NBU
 fair value is a different basis, archived from each bond's issuance, and the two are NEVER merged.
 The observation key is `(as_of, instrument_ref, basis, source)` and immutable: a wrong key is a
 DROP/CREATE of a live archive. `as_of` is per source, the observer writes every day, an imported
-file is not archived but its rows are, and the provider's FX rate is stored nowhere at all. Where an
+file is not archived but its rows are, and the provider's FX rate is stored nowhere at all. The
+capture journal is append-only, and a day's provider rows hold the latest value seen that day: the
+01:00 capture writes them, and the firings at 10:00, 13:00 and 16:00 Kyiv check a captured day's page
+and rewrite in place, at the check's time, every row of an instrument whose price, yields or status
+changed, the page journaled beside the first. A check that changes nothing writes nothing, a failed
+one waits for the next, and a basis the page stopped serving stays. NBU's file does not change once
+published and is never checked. Where an
 imported history stops short of a source's first capture in this archive, the days between are a
 SEAM: prices that existed and that the archive does not hold. It closes on a day where the
 provider's own publication is found, a copy of its page included, and nowhere else. The provider
@@ -1086,9 +1092,15 @@ quote reaches a holding, the run's own parameters say so, so a reader can tell t
 is refused where `ON CONFLICT DO NOTHING` would keep one of two different values unseen; an equal
 repeat hides nothing. A chart point is the provider's present telling of a past day where a capture
 is what it served then, so where the two differ the held row stays and the difference is named, as
-a statistical archive keeps each release beside its revision.
-**Rejected.** Alarming on a price that did not move: maintenance, a weekend and a holiday all trip
-it, so every capture check is structural and none reads a price. · Archiving the price file beside
+a statistical archive keeps each release beside its revision. A day's quote is its last one, as a
+closing price is the last price of the trading day: the provider's dealers revise yields by hand
+in working hours, Ghostfolio overwrites today's quote on every gather and GnuCash replaces an
+earlier price for the same day, while the journal keeps every page that was read, so what was
+believed at 01:00 stays readable.
+**Rejected.** Leaving a revision to the next day's row: every yield revised by hand reached the
+archive a day late. · Checking hourly, or at night: three checks cover the working hours, and
+nobody revises a yield outside them. · Alarming on a price that did not move: maintenance, a weekend and a holiday all trip
+it, so every capture alarm is structural and none reads a price. · Archiving the price file beside
 its rows: the rows are the premise, the packaging is not. · Filling the seam's NAV from the owner's
 position values: value over units is the dealer's `sell`, and reaching `nav` takes the spread as
 well — an imputation from three figures, none of them a NAV. · Watching for a new cut of the price
@@ -1106,7 +1118,9 @@ offer page carries the dealer quote: the catalogue in the page's serialized stat
 `assets.bond-units`, found by that UID in whichever island's props hold it, the state carrying them
 empty. They are compared as the parser reads them: two that read differently for a bond, or one
 it cannot read in full, leave the bond with no schedule, and one listing it with no rows says
-nothing. A sell price that is not
+nothing. The page changes day at Kyiv midnight, and the capture reads it once a day and again at
+each of the three checks (*The price archive*), every read a full fetch: it answers `no-store`
+with no validator. A sell price that is not
 above zero is no quote: the entry is skipped as `no_price`, so it is neither observed nor held to a
 schedule. The page names a fund by its core id alone, so a fund is keyed through the
 id/slug pairs the asset feed published, and an id outside them is skipped by name. The price files

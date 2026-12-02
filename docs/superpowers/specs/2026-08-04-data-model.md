@@ -72,7 +72,8 @@ Global, unscoped, cron-owned. Written by the capture, which connects as `admin`,
 `archive_reader`, which holds `SELECT` alone. No grant limits the capture's writes. An
 observation or a schedule is inserted with `ON CONFLICT DO NOTHING`, an instrument is upserted, the
 one `UPDATE` fills `source` on capture rows written before that column, and no code deletes an
-archive row. The cron reaches no
+archive row. *(Overturned for the provider's rows: a check rewrites a revised instrument's rows for
+the day in place — `docs/DECISIONS.md`, *The price archive*.)* The cron reaches no
 user table because its function may connect to the archive's cluster alone (`ConnectToDsqlAsAdmin`
 in `infra/template.yaml`).
 
@@ -139,7 +140,8 @@ the two endpoints differing in kind:
 Inzhur's `as_of` is the Kyiv date of the run, its live endpoint serving the price struck for that date,
 published at `INZHUR_REFRESH_HOUR` (`packages/core/src/inzhur/parse.ts`) Kyiv the day before; NBU's is
 that date − 1, its URL naming a date's file that NBU writes later on that date than the 01:00 run, so
-the run's own date has no file yet. Pinned in writing because a silent redefinition poisons the
+the run's own date has no file yet. *(Overturned: Inzhur's page changes day at Kyiv midnight, the
+hour `INZHUR_REFRESH_HOUR` now names — `docs/DECISIONS.md`, *External sources*.)* Pinned in writing because a silent redefinition poisons the
 archive with no way to tell which rows used which rule. `infra/src/dates.ts` holds the rule and
 `dates.test.ts` pins the split.
 
@@ -148,7 +150,8 @@ archive with no way to tell which rows used which rule. `infra/src/dates.ts` hol
 A revised price or a wrong capture goes in a **separate append-only overlay table**
 (`price_correction`: same natural key, corrected price, reason, applied_at), left-joined at read
 time, so the base archive stays literally immutable and "what did we believe on date X" stays
-answerable. A `revision` column in the primary key is explicitly **not** used — on DSQL that is an
+answerable. *(Overturned for a provider's revision during the day: a check rewrites the day's row in
+place and the journal keeps each page — `docs/DECISIONS.md`, *The price archive*.)* A `revision` column in the primary key is explicitly **not** used — on DSQL that is an
 unrecoverable DROP/CREATE, not a migration. Raw payloads are stored **gzipped** and in a **separate
 table**, DSQL primary keys being index-organized and carrying every column, so a wide row inflates
 every range scan proportionally. The reason to keep them is **correctability, not provenance**: a raw

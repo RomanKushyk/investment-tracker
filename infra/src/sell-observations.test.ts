@@ -420,6 +420,32 @@ describe('the validator input moves with the observations it covers, and only wi
     expect(rows).toHaveLength(1);
   });
 
+  it('moves when a check rewrites an observation inside the span', async () => {
+    const from = '1004.2,22.386646,{"buy":651,"sell":651},14.9';
+    expect(PAGE.split(from)).toHaveLength(2);
+    const revised = PAGE.replace(from, '1005.5,22.386646,{"buy":651,"sell":651},14.5');
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      // 01:00 and then 10:00 in Kyiv, UTC+3 in September.
+      vi.setSystemTime(new Date('2026-09-24T22:00:00Z'));
+      await schema();
+      await store('nbu_fv', '2026-09-24', '', '1');
+      vi.stubEnv('FEED_URL', await provider(PAGE));
+      await handler({});
+      const before = await digest();
+
+      vi.setSystemTime(new Date('2026-09-25T07:00:00Z'));
+      vi.stubEnv('FEED_URL', await provider(revised));
+      await handler({});
+
+      const after = await readSellObservations(client(), REFS, '2026-09-01', '2026-09-30');
+      expect(after.rows).toContainEqual({ ref: 'UA4000238976', asOf: AS_OF, price: 1005.5 });
+      expect(after.digest).not.toBe(before);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('stands still when a capture repeats the same day’s identical quotes', async () => {
     await schema();
     // Without its schedules the page records `schedule absent`, which leaves the day unsettled,
@@ -448,7 +474,7 @@ describe('the validator input moves with the observations it covers, and only wi
     await schema();
     await observe('2026-09-10', 'UA4000238976', { price: 100 });
     const before = await digest();
-    // No writer rewrites a row, so the test does it by hand to isolate the price.
+    // Rewritten by hand, to isolate the price.
     await db.query(`DELETE FROM price_observation`);
     await observe('2026-09-10', 'UA4000238976', { price: 100.01 });
     expect(await digest()).not.toBe(before);

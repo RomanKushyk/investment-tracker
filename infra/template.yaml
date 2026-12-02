@@ -182,25 +182,24 @@ Resources:
   CaptureSchedule:
     Type: AWS::Scheduler::Schedule
     Properties:
-      Description: Capture the Inzhur and NBU feeds at 01:00 Europe/Kyiv, retrying every two hours until 11:00.
+      Description: Capture the Inzhur and NBU feeds at 01:00 Europe/Kyiv, retrying until 07:00, and check Inzhur for revised yields at 10:00, 13:00 and 16:00.
       State: ENABLED
       FlexibleTimeWindow:
         Mode: 'OFF'
-      # SIX FIRINGS TWO HOURS APART, STILL ONE SCHEDULE. The retry cannot be a RetryPolicy:
-      # Scheduler spaces attempts by its own exponential backoff, clustering them minutes
-      # apart, and a provider under maintenance is still under maintenance five minutes later.
+      # SEVEN FIRINGS, STILL ONE SCHEDULE. 01:00 captures, and 03:00 to 07:00 retry a source not
+      # yet settled. The retry cannot be a RetryPolicy: Scheduler spaces attempts by its own
+      # exponential backoff, clustering them minutes apart, and a provider under maintenance is
+      # still under maintenance five minutes later.
       #
-      # WHY IT STOPS AT 11:00 — the ceiling is the FEED REFRESH, not midnight. `inzhurAsOf`
-      # stamps the run's OWN Kyiv date, with no subtraction, because the live endpoint serves
-      # the price struck for that date until Inzhur refreshes, at the Kyiv hour
-      # `INZHUR_REFRESH_HOUR` in `packages/core/src/inzhur/parse.ts`. A capture after the
-      # refresh would stamp what it serves THEN with a date that is not its own: wrong data
-      # wearing a correct label, worse than a missing day. NBU is immune, its `as_of` being the
-      # REQUEST parameter rather than a stamp — `infra/src/dates.ts` says why it trails a day.
-      # 01:00 -> 11:00 is the widest window left, and six is how many two-hour attempts fit in
-      # it. Constant spacing, not backoff — one client waiting out a maintenance window, and
-      # every firing after the first is a no-op once a source settles.
-      ScheduleExpression: cron(0 1,3,5,7,9,11 * * ? *)
+      # 10:00, 13:00 and 16:00, past `INZHUR_CHECK_FROM`, CHECK a captured day's Inzhur page instead:
+      # its dealers revise yields by hand in working hours, none after 16:00.
+      #
+      # THE CEILING IS KYIV MIDNIGHT, where the page changes day (`INZHUR_REFRESH_HOUR`).
+      # `inzhurAsOf` stamps the run's OWN Kyiv date, so a run past it would stamp the next day's
+      # price with a date that is not its own: wrong data wearing a correct label. NBU is immune,
+      # its `as_of` being the REQUEST parameter rather than a stamp — `infra/src/dates.ts` says
+      # why it trails a day.
+      ScheduleExpression: cron(0 1,3,5,7,10,13,16 * * ? *)
       # Load-bearing. Ukraine still observes DST, so a fixed-UTC schedule would drift an hour
       # twice a year; Kyiv transitions at 03:00 local, so a 01:00 run never lands in a skipped
       # or repeated hour.

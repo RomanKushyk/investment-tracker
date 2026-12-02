@@ -6,11 +6,10 @@ import { basename, join } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { isScalar, parseDocument, visit, type Document, type Node } from 'yaml';
-import { INZHUR_REFRESH_HOUR } from '@quirenote/core/inzhur/parse';
 import { REPO } from '../../src/repo-root';
 import { DEADLINE_SECONDS, RUN_TIMEOUT_SECONDS } from './archive-operations';
 import { NO_BACKUP_HOURS } from './backup-age';
-import { NBU_RATE_SET_BY } from './dates';
+import { INZHUR_CHECK_FROM, NBU_RATE_SET_BY } from './dates';
 import { CLAIM_WINDOW_SECONDS } from './mutations';
 import { RATE_FETCH_TIMEOUT_MS } from './official-rate';
 import { FREE_TIER_USERS } from './pool-usage';
@@ -372,11 +371,11 @@ describe('the archive stack holds the archive and nothing else', () => {
     });
   });
 
-  // A run after Inzhur's refresh stamps the refreshed price with its own date, so every attempt
+  // A run after Inzhur's day changes stamps the next day's price with its own date, so every attempt
   // ends before it: Scheduler's delivery retries hand a firing over up to their event age late, and
   // Lambda starts no attempt on an event older than its age cap, throttled or not, where its default
-  // is six hours (lambda/latest/dg/invocation-async-error-handling.html). Kyiv's clock, the refresh's.
-  it('ends every capture, its retries spent, before Inzhur refreshes, on Kyiv’s clock', () => {
+  // is six hours (lambda/latest/dg/invocation-async-error-handling.html). Kyiv's clock, Inzhur's.
+  it('ends every capture, its retries spent, before Inzhur’s day changes, on Kyiv’s clock', () => {
     const schedule = archive.Resources.CaptureSchedule.Properties;
     expect(schedule?.ScheduleExpressionTimezone).toBe('Europe/Kyiv');
     expect(schedule?.FlexibleTimeWindow).toEqual({ Mode: 'OFF' });
@@ -408,10 +407,17 @@ describe('the archive stack holds the archive and nothing else', () => {
     const cron = /^cron\((\d+) ([\d,]+) /.exec(schedule?.ScheduleExpression ?? '');
     expect(cron).not.toBeNull();
     const [, minute, hours] = cron ?? [];
-    for (const hour of hours.split(',').map(Number))
-      expect(
-        hour * 3600 + Number(minute) * 60 + delivery + age + INIT_ALLOWANCE + timeout,
-      ).toBeLessThan(INZHUR_REFRESH_HOUR * 3600);
+    const firings = hours.split(',').map((hour) => Number(hour) * 3600 + Number(minute) * 60);
+    const lastEnd = (start: number) => start + delivery + age + INIT_ALLOWANCE + timeout;
+    // Kyiv midnight, where Inzhur's page changes day.
+    for (const start of firings) expect(lastEnd(start)).toBeLessThan(86_400);
+    // A retry runs as one even late: a firing before the check hour ends before it.
+    const [h, m] = INZHUR_CHECK_FROM.split(':').map(Number);
+    const checkFrom = h * 3600 + m * 60;
+    for (const start of firings.filter((s) => s < checkFrom))
+      expect(lastEnd(start)).toBeLessThan(checkFrom);
+    // The checks *The price archive* names, and no other firing.
+    expect(firings.filter((s) => s >= checkFrom)).toEqual([10, 13, 16].map((h) => h * 3600));
   });
 });
 

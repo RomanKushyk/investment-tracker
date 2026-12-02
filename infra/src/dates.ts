@@ -9,10 +9,14 @@ export function inzhurAsOf(now: Date): string {
   return kyivDateIso(now);
 }
 
+/** From this Kyiv `HH:mm` a firing on a captured day checks Inzhur's page for a hand revision; set
+ *  between the last retry's latest end and the 10:00 firing, so neither strays across it. */
+export const INZHUR_CHECK_FROM = '09:30';
+
 /**
  * NBU: the previous Kyiv date. `nbuFairValueUrl(asOf)` asks for a NAMED date's file, and NBU writes
- * D's file later on D than the 01:00 run (measured on #236), so D-1 is the newest date that run can
- * ask for — and a D-1 file holds D-1's values. The retries up to 11:00 ask for the same D-1, so they
+ * D's file later on D than the 01:00 run, so D-1 is the newest date that run can
+ * ask for — and a D-1 file holds D-1's values. The day's later firings ask for the same D-1, so they
  * repeat the 01:00 run instead of capturing a second date. The subtraction must happen on the KYIV
  * date: at 01:00 Kyiv the UTC date is already the previous day, so subtracting from the UTC date
  * silently yields D-2.
