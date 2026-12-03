@@ -27,6 +27,7 @@ Every pick together (R2, S3, L3, K2) with wave 17's controls and wave 15's light
   | display (wave 1, held) | capital 46 (360: 32) · tiles 30 (360: 22) · income 24 | Manrope | 600 −.01em, K2 | the signed canvas |
 
 - *Wave 25 adds to the table: the display row gains hero 36 and header capital 18, the collapsed header's capital ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+- *Overturned by wave 31: the tiles' 30 (360: 22) is where they start. A value that will not fit steps the four down to `kpi` 22, then `h3` 17, together ([kpi-figure-fit.md](kpi-figure-fit.md#signed)).*
 - **Faces (R2).**
   - Manrope, with `tnum` from `body`'s `tabular-nums`, for headings, prose, subtitles, labels, nav, buttons, footnotes, dialog text, KPI and display figures.
   - JetBrains Mono for data: tables, figures inside rows (amounts, percentages, row dates), fields, chart ticks and IDs.

@@ -79,6 +79,7 @@ Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.m
   - *Overturned by wave 18: 14 px maps to the body role, 13 / 18 ([type.md](type.md#signed)).*
 - **Tile (H2's anatomy).** Padding 16, stack gap 8; label 11 px uppercase .12em `muted`; value Manrope 30/600 −.02em, with the ₴ split off at 15/500 `muted`; sub 12 px. At 360: 2 columns, value 22, label 10, sub 11.
   - *Overturned by wave 18: the label is 11 px in sentence case, the value takes −.01em, and the ₴ is 70 % `muted` 500 (K2) ([type.md](type.md#signed)).*
+  - *Overturned by wave 31: a value that will not fit steps the four tiles down a role together, and past the last step the grid drops columns ([kpi-figure-fit.md](kpi-figure-fit.md#signed)).*
 - **Asset row line (H3).** 96 × 22 (56 × 20 at 360), axis-less, stroked in the asset's hue at 1.6, no fill, from first purchase. Read from /view/balances. The name stays beside it, so colour is never the only cue. The table stays a table.
   - *Overturned by wave 26: the line reads the series #731 adds to `GET /view`, not /view/balances ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
 
