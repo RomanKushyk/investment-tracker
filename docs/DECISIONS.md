@@ -2947,10 +2947,10 @@ the overturned line gains only a pointer to the section that did, as the folder'
 signed renders are not edited. The signed spec wins a layout dispute, the brief wins copy and
 behaviour, and colours come only from theme tokens: the `@theme` block of `src/index.css` holds
 every value, in both themes, and a spec section that changes one names the token and its value.
-The asset colours are `palette.md`'s C3: eight slots in a fixed order, passing the dataviz
-validator's gates on `card` in both themes. A slot under 3 : 1 there, or on the least of the
-planes a mark is painted on, takes the relief rule, so every place an asset colour appears also
-names the asset. 3 : 1 (WCAG 1.4.11) binds any
+The asset colours are wave 33's parchment palette (`asset-palette-parchment.md`): eight slots,
+every pair of them passing the dataviz validator's gates on `card` in both themes, each at least
+5 from the semantic colours. A slot under 3 : 1 there, or on the least of the planes a mark is
+painted on, takes the relief rule, so every place an asset colour appears also names the asset. 3 : 1 (WCAG 1.4.11) binds any
 boundary that identifies a component or its state, in both themes, and anything under it carries
 its reason where the value is declared.
 **Why.** The spec owns the RESULT and the code owns the mechanism: a signed frame has no

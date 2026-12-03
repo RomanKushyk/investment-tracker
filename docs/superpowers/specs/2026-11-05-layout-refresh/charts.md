@@ -68,6 +68,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 - **Motion.** Entry and update 400 ms on `ease-soft`. Recharts' `isAnimationActive: 'auto'` keeps honouring reduced motion.
 - **Contrast.** Every series mark is ≥ 3 : 1 against the card in both themes. Text is in text tokens only.
   - *Overturned by wave 20: in dark, three asset slots sit under the non-text floor and take the relief rule ([palette.md](palette.md#signed)).*
+  - *Overturned by wave 33: in light too, two asset slots take the relief rule ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 
 ### Identity
 

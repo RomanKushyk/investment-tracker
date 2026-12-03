@@ -39,6 +39,7 @@ P1: C3 as signed, with eight assets, light over dark.
 - **The hero's rate line (H3).** One 12 px `muted` line, «3 589,03 $ · НБУ 41,52 на 28.07.2026», left-aligned under the figure-and-change row at every width. The date is always shown (`rate-attribution` ruling 3, "the date is always true").
   - *Overturned by wave 32: the line moves to the foot of the card beside the hero, after the capital, unchanged in its date and link ([overview-hero.md](overview-hero.md#signed)).*
 - **The palette (P1).** C3 as signed. `parchment-5h` rule 7 ("without green-red associations") retires; asset names everywhere and wave 14's shapes carry identity.
+  - *Overturned by wave 33: C3 gives way to the parchment families; rule 7 stays retired ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Records superseded.**
   - `first-paint` (the shapes), `period-and-analytics` (C1 adopted; the RecordCard fit restated), `rate-attribution` (the layout).
   - `parchment-5h` (rule 7 and the glow's source), `screen-density` and `mobile` (restated).

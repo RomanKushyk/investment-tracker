@@ -30,6 +30,7 @@ The six-asset frames add two composed lines to the chart only. They show the cas
 - **Motion.** The focus change fades over 150 ms on `ease-soft`, stilled by reduced motion. Wave 3's entry timing is held.
 - **Contrast.** Every series line and glyph is at least 3 : 1 on the card. The 30 % fade applies only while hovering, which WCAG 1.4.11 allows.
   - *Overturned by wave 20: in dark, three asset slots sit under the non-text floor and take the relief rule ([palette.md](palette.md#signed)).*
+  - *Overturned by wave 33: in light too, two asset slots take the relief rule ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Held.** The palette; no dashes for identity (a dash means "expected" in this app); no direct end labels (rejected in wave 3); the tooltip's text stays in `ink`.
 - **New copy:** none.
 

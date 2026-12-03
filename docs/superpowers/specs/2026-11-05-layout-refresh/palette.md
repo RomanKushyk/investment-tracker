@@ -35,7 +35,10 @@ A new asset: the field starts on the cycled default.
   | 7 | `c7` | Бірюзовий / Teal | `#049d9d` · `#d1e7e2` · `#036f6f` | `#0da7a7` · `#173536` · `#34baba` |
   | 8 | `c8` | Зелений / Green | `#1a7031` · `#d4e0d1` · `#206f33` | `#247738` · `#1b2b20` · `#6db979` |
 
+  - *Overturned by wave 33: the eight values and their tints are the parchment families, P1 with T3's tints ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
+
 - **The gates it passes** (dataviz `validate_palette.js`, adjacent pairs, on `card` `#f8f5ef` / `#19181a`), in both themes: the lightness band, chroma ≥ 0.10, CVD separation and the normal-vision floor. Contrast against the card passes in light. In dark, brown, plum and crimson sit under the non-text contrast floor, which the relief rule covers: every place an asset colour appears also names the asset.
+  - *Overturned by wave 33: the gates hold over every pair, not neighbours, and in light two slots take the relief rule too ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Text never takes a series colour.** Avatar text uses each slot's tint-text on its tint, which holds AA for text.
 - **Order and the cycle.** `COLOR_KEYS = [reit, energy, ovdp8976, ovdp6475, c5, c6, c7, c8]`. A never-chosen asset takes `COLOR_KEYS[count % 8]`, so a 9th asset shares slot 1's colour. «Разом» still tells them apart by wave 14's shape, assigned by `createdAt`, so a 9th takes the triangle, not slot 1's circle ([yield-series-shapes.md](yield-series-shapes.md)). Every other place names the asset.
 - **Keys and tokens.**
@@ -57,10 +60,12 @@ A new asset: the field starts on the cycled default.
   - Keyboard: the field is a button (`aria-haspopup="dialog"`, `aria-expanded`). Enter, Space or Down opens it, with focus on the chosen swatch. Inside is a radio group (`aria-label` «Колір», each swatch `role=radio` named by its colour). The arrows move focus and select, per the WAI-ARIA radio group pattern, with the F2 accent ring as focus (offset 6 around the chosen ring). Enter, Escape or a click outside closes it and returns focus to the field; a click on a cell picks and closes.
   - Behaviour: the chosen colour is always named in words, never by colour alone. A pick repaints the avatar at once and is saved with the form. A new asset starts on the cycled default. The inline quick-create in `TransactionPanel` shows no field and takes the cycled default; the colour is changed later in «Змінити» (the owner's ruling at sign-off).
 - **New copy.** «Колір» / "Colour", and eight names: Бурштиновий, Коричневий, Синій, Сливовий, Оливковий, Малиновий, Бірюзовий, Зелений / Amber, Brown, Blue, Plum, Olive, Crimson, Teal, Green.
+  - *Overturned by wave 33: the eight names are material adjectives, Мідний to Моховий ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Storage.**
   - The DB check `color_slot < 4` widens to `< 8` (`infra/schema/user.ts`), a migration.
   - The backup enum (`packages/core/src/backup/json.ts`) and the CSV `colorKey` column accept the four new keys with no format-version bump, so old backups import unchanged.
 - **Records superseded.** `parchment-5h`'s four asset hues and its reserved `chart-1…6` (they fail the validator). The *Design pipeline* colour reference gains this palette for assets.
+  - *Overturned by wave 33: the colour reference names wave 33's palette, and C3's values are superseded in turn ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Kept against `parchment-5h` rule 7.** Wave 23 held crimson and green as signed and retired the rule's "without green-red associations" ([loading-and-compositions.md](loading-and-compositions.md#signed)).
 
 ## Rejected
