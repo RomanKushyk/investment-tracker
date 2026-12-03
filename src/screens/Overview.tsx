@@ -7,6 +7,7 @@ import { ColorDot } from '../components/ui/ColorDot';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Amount } from '../components/ui/Amount';
 import { KpiCard } from '../components/ui/KpiCard';
+import { KpiTileGrid } from '../components/ui/KpiTileGrid';
 import { ReminderStrip } from '../components/ui/ReminderStrip';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { Section } from '../components/ui/Section';
@@ -57,33 +58,46 @@ export function Overview() {
     ? { value: f.moneyParts(tweenedCapital, 'USD'), other: f.money(total) }
     : { value: f.moneyParts(tweenedCapital), other: f.money(capitalUsd, 'USD') };
 
-  const tweenedNet = useTweenedNumber(usd ? toUsd(net.uah, rate) : net.uah);
-  const netValue = usd ? f.signedMoneyParts(tweenedNet, 'USD') : f.signedMoneyParts(tweenedNet);
+  // Each tile's figure is drawn tweened, and its final value sizes the tiles (`KpiTileGrid`).
+  const signedParts = (n: number) => (usd ? f.signedMoneyParts(n, 'USD') : f.signedMoneyParts(n));
+  const depositParts = (n: number) => (usd ? f.moneyParts(n, 'USD') : f.moneyWholeParts(n));
+  const cashParts = (n: number) => (usd ? f.moneyParts(n, 'USD') : f.moneyParts(n));
+
+  const netTarget = usd ? toUsd(net.uah, rate) : net.uah;
+  const tweenedNet = useTweenedNumber(netTarget);
+  const netValue = signedParts(tweenedNet);
   const netPaint = paint(tweenedNet, net.uah < 0 ? 'text-neg' : 'text-pos');
 
-  const tweenedTotalReturn = useTweenedNumber(usd ? toUsd(totalReturn.uah, rate) : totalReturn.uah);
-  const totalReturnValue = usd
-    ? f.signedMoneyParts(tweenedTotalReturn, 'USD')
-    : f.signedMoneyParts(tweenedTotalReturn);
+  const totalReturnTarget = usd ? toUsd(totalReturn.uah, rate) : totalReturn.uah;
+  const tweenedTotalReturn = useTweenedNumber(totalReturnTarget);
+  const totalReturnValue = signedParts(tweenedTotalReturn);
 
   const depositedUsd = toUsd(deposited, rate);
   const reinvestedUsd = toUsd(reinvested, rate);
-  const tweenedDeposited = useTweenedNumber(usd ? depositedUsd : deposited);
+  const depositedTarget = usd ? depositedUsd : deposited;
+  const tweenedDeposited = useTweenedNumber(depositedTarget);
   const deposit = usd
     ? {
-        value: f.moneyParts(tweenedDeposited, 'USD'),
+        value: depositParts(tweenedDeposited),
         // `+ — reinvested` would read as a sum.
         sub: Number.isFinite(reinvestedUsd)
           ? t.analytics.prose.plusReinvested(f.money(reinvestedUsd, 'USD'))
           : '—',
       }
     : {
-        value: f.moneyWholeParts(tweenedDeposited),
+        value: depositParts(tweenedDeposited),
         sub: t.analytics.prose.plusReinvested(f.money(reinvested)),
       };
 
-  const tweenedCash = useTweenedNumber(usd ? toUsd(cash, rate) : cash);
-  const cashValue = usd ? f.moneyParts(tweenedCash, 'USD') : f.moneyParts(tweenedCash);
+  const cashTarget = usd ? toUsd(cash, rate) : cash;
+  const tweenedCash = useTweenedNumber(cashTarget);
+  const cashValue = cashParts(tweenedCash);
+  const finalFigures = [
+    signedParts(netTarget),
+    signedParts(totalReturnTarget),
+    depositParts(depositedTarget),
+    cashParts(cashTarget),
+  ];
 
   const shareSegments = view.rows.map((r) => ({
     colorKey: r.asset.colorKey,
@@ -148,8 +162,9 @@ export function Overview() {
       </Card>
 
       <Section icon={ChartLine} title={t.analytics.overview.figures} className="mb-7">
-        {/* Two across below xl, where four would squeeze the 30 px figures; four from there. */}
-        <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+        {/* Two across below xl, where four would squeeze the figures; four from there. A figure
+          that will not fit steps the four down a role, then drops columns (wave 31). */}
+        <KpiTileGrid figures={finalFigures}>
           <KpiCard
             variant="tile"
             label={t.analytics.overview.capitalGain}
@@ -224,7 +239,7 @@ export function Overview() {
               </>
             }
           />
-        </div>
+        </KpiTileGrid>
       </Section>
 
       {/* Stacked below lg, the two sections part by the section gap, not the cards'. */}

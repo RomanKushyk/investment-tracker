@@ -690,7 +690,10 @@ Every size is a ROLE, a `--text-<role>` token carrying its own px line height: l
 12/16, body 13/18, table 13/18, sub 15/20, h3 17/22, kpi 22/26 (600, −.01em) and title 26/32, plus
 the display row, all 600 −.01em: the collapsed-header capital 18/23, the «Атрибути» hero 36/44, and
 /overview's capital 46/52 (32/40 below md), tiles 30/36 and «Отриманий дохід» 24/32, their line
-heights Material 3's steps (androidx `TypeScaleTokens`), as the hero's is. The label has two recipes:
+heights Material 3's steps (androidx `TypeScaleTokens`), as the hero's is. A tile figure that will
+not fit steps the four tiles down to kpi, then h3, together, K2's −.01em kept, and past h3 the grid
+drops columns, the size decided again from the top; a fluid size or a compact figure would break the
+role table or lose the exact figure (`kpi-figure-fit.md`). The label has two recipes:
 caps at +.12em and 500 for section titles, sidebar groups, column heads and the source over the
 archive's hero, which names the card's subject, not the figure; sentence case at +.04em and 600 for
 a label over a figure. A kpi or display figure in money sets its unit apart (K2): the

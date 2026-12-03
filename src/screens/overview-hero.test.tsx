@@ -3,7 +3,7 @@
 // item 8): one hero card — the capital, the period's change on its row, the rate line under that
 // row — then four tiles under «Показники», where the XIRR line and the cash-short chip stay.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -288,6 +288,96 @@ describe('the four tiles under «Показники»', () => {
       : uk.period.portfolioXirr(f.pct(o.portfolioXirr!));
     expect(totalReturn.sub.textContent).toContain(line);
     for (const other of [deposited, cash]) expect(other.sub.textContent).not.toMatch(/XIRR/);
+  });
+
+  describe('with a figure wider than its tile (wave 31)', () => {
+    // jsdom lays nothing out: the grid's width, its gap, the tiles' padding and each ruler
+    // figure's width are answered here, the ruler's by the role it is drawn at.
+    const realStyle = window.getComputedStyle.bind(window);
+    let gridWidth = 0;
+    function lay(width: number, widths: Record<string, number>) {
+      gridWidth = width;
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: Element,
+      ) {
+        const role = (this as HTMLElement).dataset?.role;
+        const width = role
+          ? widths[role]
+          : this.classList.contains('xl:grid-cols-4')
+            ? gridWidth
+            : 0;
+        return {
+          width,
+          height: 0,
+          top: 0,
+          left: 0,
+          right: width,
+          bottom: 0,
+          x: 0,
+          y: 0,
+        } as DOMRect;
+      });
+      const isGrid = (el: Element | null) => !!el?.classList.contains('xl:grid-cols-4');
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, pseudo) =>
+        isGrid(el)
+          ? ({ columnGap: '14px' } as CSSStyleDeclaration)
+          : isGrid(el.parentElement)
+            ? ({ paddingLeft: '17px', paddingRight: '17px' } as CSSStyleDeclaration)
+            : realStyle(el, pseudo),
+      );
+    }
+    afterEach(() => vi.restoreAllMocks());
+
+    it('steps the four values down to kpi together where seven digits overflow 30 (1280)', async () => {
+      lay(920, { 'display-tile': 217.8, kpi: 159.71, h3: 123.42 });
+      await open(seedRows());
+      await waitFor(() => expect(tiles()[0].value.className).toMatch(/(?:^|\s)text-kpi(?:\s|$)/));
+      for (const t of tiles()) {
+        expect(t.value.className, t.label!).toMatch(/(?:^|\s)text-kpi(?:\s|$)/);
+        expect(t.value.className, t.label!).not.toContain('text-display-tile');
+      }
+      expect((tiles()[0].tile.parentElement as HTMLElement).style.gridTemplateColumns).toBe('');
+    });
+
+    it('drops to one column past h3, the size decided again from the top', async () => {
+      // Two columns hold 419 each, too few for h3; one holds 886, enough for kpi.
+      lay(920, { 'display-tile': 900, kpi: 880, h3: 600 });
+      await open(seedRows());
+      const grid = () => tiles()[0].tile.parentElement as HTMLElement;
+      await waitFor(() =>
+        expect(grid().style.gridTemplateColumns).toBe('repeat(1, minmax(0, 1fr))'),
+      );
+      for (const t of tiles())
+        expect(t.value.className, t.label!).toMatch(/(?:^|\s)text-kpi(?:\s|$)/);
+    });
+
+    it('decides again when the grid widens: the rail collapsing at 1280 brings back 30', async () => {
+      const observed: ResizeObserverCallback[] = [];
+      const before = globalThis.ResizeObserver;
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback: ResizeObserverCallback) {
+            observed.push(callback);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {}
+        },
+      );
+      try {
+        lay(920, { 'display-tile': 217.8, kpi: 159.71, h3: 123.42 });
+        await open(seedRows());
+        await waitFor(() => expect(tiles()[0].value.className).toMatch(/(?:^|\s)text-kpi(?:\s|$)/));
+        gridWidth = 1124;
+        act(() => observed.forEach((callback) => callback([], {} as ResizeObserver)));
+        await waitFor(() =>
+          expect(tiles()[0].value.className).toMatch(/(?:^|\s)text-display-tile(?:\s|$)/),
+        );
+      } finally {
+        vi.stubGlobal('ResizeObserver', before);
+      }
+    });
   });
 
   it('keep the cash-short chip under «Вільні кошти» when the cash is short, and nowhere when it is not', async () => {
