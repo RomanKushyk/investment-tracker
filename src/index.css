@@ -223,18 +223,36 @@
   --color-warn: #8a5a1a;
   --color-warn-tint: #ebe2d5;
   --color-warn-tint-text: #8a5a1a;
-  --color-reit: #b07a52;
-  --color-reit-tint: #efe6dc;
-  --color-reit-tint-text: #895f40;
-  --color-energy: #8a5a3a;
-  --color-energy-tint: #ebe2d9;
-  --color-energy-tint-text: #8a5a3a;
-  --color-ovdp8976: #4a6178;
-  --color-ovdp8976-tint: #e3e3e1;
-  --color-ovdp8976-tint-text: #4a6178;
-  --color-ovdp6475: #6f6b70;
-  --color-ovdp6475-tint: #e8e4e0;
-  --color-ovdp6475-tint-text: #686569;
+  /* The eight asset slots in their signed order (palette.md § Signed, C3), each a main, a tint
+     and the tint's text.
+     RECORDED SHORTFALL, under the relief rule: every main clears 3 : 1 on `card`, but on the
+     least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track)
+     `reit` reads 2.43, `ovdp8976` 2.40, `c5` 2.36 and `c7` 2.28, so every place an asset
+     colour appears also names the asset. */
+  --color-reit: #ad811f;
+  --color-reit-tint: #ece2ce;
+  --color-reit-tint-text: #805c03;
+  --color-energy: #973e28;
+  --color-energy-tint: #e8d8cf;
+  --color-energy-tint-text: #9b4630;
+  --color-ovdp8976: #4f8dcc;
+  --color-ovdp8976-tint: #dde4e9;
+  --color-ovdp8976-tint-text: #2766a2;
+  --color-ovdp6475: #7f447b;
+  --color-ovdp6475-tint: #e5d9dc;
+  --color-ovdp6475-tint-text: #854a81;
+  --color-c5: #8b9026;
+  --color-c5-tint: #e7e5cf;
+  --color-c5-tint-text: #656902;
+  --color-c6: #9b334e;
+  --color-c6-tint: #e9d6d5;
+  --color-c6-tint-text: #9a4156;
+  --color-c7: #049d9d;
+  --color-c7-tint: #d1e7e2;
+  --color-c7-tint-text: #036f6f;
+  --color-c8: #1a7031;
+  --color-c8-tint: #d4e0d1;
+  --color-c8-tint-text: #206f33;
   /* Payout types, never assets: literals at the asset values they replaced, so
      re-valuing an asset leaves /payouts alone. */
   --color-payout-dividend: #b07a52;
@@ -249,15 +267,18 @@
   --color-on-fill-light: #ffffff;
   --color-reit-label: var(--color-on-fill-dark);
   --color-energy-label: var(--color-on-fill-light);
-  --color-ovdp8976-label: var(--color-on-fill-light);
+  --color-ovdp8976-label: var(--color-on-fill-dark);
   --color-ovdp6475-label: var(--color-on-fill-light);
+  --color-c5-label: var(--color-on-fill-dark);
+  --color-c6-label: var(--color-on-fill-light);
+  --color-c7-label: var(--color-on-fill-dark);
+  --color-c8-label: var(--color-on-fill-light);
 
   /* THE ACCENT, spent on the mark, one main CTA per
      screen, the active route, the capital chart's line and the focus ring below — the
      accent is rationed, so a second action beside a filled one takes an outline or a ghost
-     (*Interaction rules*). TWO IDENTITIES ARE SPENT WITH IT, recorded rather
-     than resolved because an implementing task may not redraw a palette: `accent`
-     IS `energy` and `logo-outline`. */
+     (*Interaction rules*). It IS `logo-outline`, the plate (*Brand*), and shares no value
+     with an asset (palette.md § Signed, «Decoupled»). */
   /* RECORDED SHORTFALL: this reads 4.45 on `panel`, under 1.4.3's 4.5, and its
      usage rule makes the accent every link and active tab in light. The
      owner ruled the value stands; as a non-text fill it clears everywhere. It
@@ -280,10 +301,8 @@
   /* Sand in BOTH themes, at different alphas — the one place light keeps sand as
      a ground. Not `accent-tint`, which is copper here. */
   --color-selection: rgba(216, 180, 148, 0.45);
-  /* The informational rank. IT IS `ovdp8976` OUTRIGHT, hue and tint, in both
-     themes — deliberate, with a consequence: on `/` a status chip sits inside
-     that asset's row wearing its identity tint. Recorded at the value; a second
-     cue is a brief. */
+  /* The informational rank: its own values, shared with no asset (palette.md § Signed,
+     «Decoupled»). */
   --color-info: #4a6178;
   --color-info-tint: #e3e3e1;
   --color-info-tint-text: #4a6178;
@@ -469,26 +488,37 @@
   --color-warn-tint: #342c24;
   --color-warn-tint-text: #d9a55f;
 
-  /* Asset hues. These are never text — verified across the codebase, they appear
-     only as bg-* fills — so the requirement is 1.4.11's 3 : 1, not 4.5. THE
-     BLANKET LIGHT EXEMPTION IS NARROWED, NOT INHERITED: the reference that
-     granted it no longer governs either theme.
-     RECORDED SHORTFALL: `reit` alone reads 2.79 on the light `panel`, the plane
-     that binds because `ColorDot` and `ShareBar` paint the bare hue inside panels.
-     Colour alone never distinguishes the four in EITHER theme, so every chart,
-     legend and bar must keep its non-colour distinguisher. */
-  --color-reit: #b07a52;
-  --color-reit-tint: #2e2622;
-  --color-reit-tint-text: #bb8157;
-  --color-energy: #d8b494;
-  --color-energy-tint: #342e2b;
-  --color-energy-tint-text: #d8b494;
-  --color-ovdp8976: #93a4b5;
-  --color-ovdp8976-tint: #2a2c30;
-  --color-ovdp8976-tint-text: #93a4b5;
-  --color-ovdp6475: #8a8886;
-  --color-ovdp6475-tint: #292829;
-  --color-ovdp6475-tint-text: #918f8d;
+  /* Asset hues. These are never text, only fills, so the requirement is 1.4.11's
+     3 : 1, not 4.5, in both themes.
+     RECORDED SHORTFALL, under the relief rule (palette.md § Signed): on `card`,
+     `energy` reads 2.84, `ovdp6475` 2.83 and `c6` 2.78; on the least of the planes
+     a mark is painted on (the glass, a bar's `hairline` or ink track), 1.89, 1.89
+     and 1.85, and `c8` 2.12. So every place an asset colour appears also names the
+     asset, in EITHER theme. */
+  --color-reit: #b78a2c;
+  --color-reit-tint: #392f1e;
+  --color-reit-tint-text: #ca9c42;
+  --color-energy: #9f452f;
+  --color-energy-tint: #34211e;
+  --color-energy-tint-text: #e58870;
+  --color-ovdp8976: #5897d6;
+  --color-ovdp8976-tint: #263140;
+  --color-ovdp8976-tint-text: #6aaaea;
+  --color-ovdp6475: #874b82;
+  --color-ovdp6475-tint: #2f222f;
+  --color-ovdp6475-tint-text: #cc8bc5;
+  --color-c5: #949932;
+  --color-c5-tint: #32321f;
+  --color-c5-tint-text: #a6ac4c;
+  --color-c6: #a33a55;
+  --color-c6-tint: #351f26;
+  --color-c6-tint-text: #e48396;
+  --color-c7: #0da7a7;
+  --color-c7-tint: #173536;
+  --color-c7-tint-text: #34baba;
+  --color-c8: #247738;
+  --color-c8-tint: #1b2b20;
+  --color-c8-tint-text: #6db979;
   --color-payout-dividend: #b07a52;
   --color-payout-dividend-tint: #2e2622;
   --color-payout-dividend-tint-text: #bb8157;
@@ -498,9 +528,13 @@
   --color-on-fill-dark: #1c1a19;
   --color-on-fill-light: #ffffff;
   --color-reit-label: var(--color-on-fill-dark);
-  --color-energy-label: var(--color-on-fill-dark);
+  --color-energy-label: var(--color-on-fill-light);
   --color-ovdp8976-label: var(--color-on-fill-dark);
-  --color-ovdp6475-label: var(--color-on-fill-dark);
+  --color-ovdp6475-label: var(--color-on-fill-light);
+  --color-c5-label: var(--color-on-fill-dark);
+  --color-c6-label: var(--color-on-fill-light);
+  --color-c7-label: var(--color-on-fill-dark);
+  --color-c8-label: var(--color-on-fill-light);
 
   /* See the light block for why each exists. */
   --color-accent: #d8b494;

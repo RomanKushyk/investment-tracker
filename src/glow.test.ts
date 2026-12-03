@@ -25,13 +25,13 @@ const CSS = stripCss(readFileSync(join(here, 'index.css'), 'utf8'), 'index.css')
 const BLOCKS = themeBlocks(CSS);
 const THEMES: Theme[] = ['light', 'dark'];
 
-// [spot, the hue it was taken from, light hex, dark hex, light peak %, dark peak %]. The hexes are
-// literals here too: an asset colour moving must not move the glow.
+// [spot, the token that holds the same hue, light hex, dark hex, light peak %, dark peak %]. The
+// hexes are literals here too: an asset colour moving must not move the glow.
 const SPOTS: [number, string, string, string, number, number][] = [
   [1, 'accent', '#8a5a3a', '#d8b494', 19, 20],
-  [2, 'reit', '#b07a52', '#b07a52', 25, 18],
-  [3, 'ovdp8976', '#4a6178', '#93a4b5', 18.5, 16],
-  [4, 'energy', '#8a5a3a', '#d8b494', 19, 12],
+  [2, 'payout-dividend', '#b07a52', '#b07a52', 25, 18],
+  [3, 'info', '#4a6178', '#93a4b5', 18.5, 16],
+  [4, 'accent', '#8a5a3a', '#d8b494', 19, 12],
 ];
 
 const peakOf = (theme: Theme, spot: number) => {
@@ -46,9 +46,12 @@ const bare = (theme: Theme, spot: number) =>
 const muted = (theme: Theme) => resolve(BLOCKS, theme, 'muted');
 
 describe('the glow tokens', () => {
-  it.each(SPOTS)('--color-glow-%i holds %s’s hue as a literal in each theme', (spot, _, l, d) => {
+  it.each(SPOTS)('--color-glow-%i holds %s’s hue as a literal in each theme', (spot, hue, l, d) => {
     expect(declared(BLOCKS.light, `glow-${spot}`)).toBe(l);
     expect(declared(BLOCKS.dark, `glow-${spot}`)).toBe(d);
+    // The label is a claim too: it rots silently when that token is re-valued.
+    expect(resolve(BLOCKS, 'light', hue)).toBe(l);
+    expect(resolve(BLOCKS, 'dark', hue)).toBe(d);
   });
 
   it.each(SPOTS)(

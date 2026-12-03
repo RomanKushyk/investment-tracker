@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
+import { COLOR_KEYS } from '@quirenote/core/colors';
+
 import {
+  ASSET_SLOTS,
+  channels,
   composite,
   declaredHex,
+  declaredIn,
+  glassPlanes,
   knobTintOf,
   mixOf,
   ratio,
@@ -269,6 +275,48 @@ describe('the palette and its two mirrors carry no retired value', () => {
   });
 });
 
+// THE VALUES WAVE 20 REPLACED THAT NO TOKEN KEEPS, a second closed list beside `RETIRED`
+// (`open-values-charts-type.md` § Signed, «The retired list»). A value that came through under
+// another token — `accent`, `info`, `logo-outline`, the payouts, the sidebar's — is absent.
+const REPLACED_BY_WAVE_20 = [
+  '#ebe2d9',
+  '#6f6b70',
+  '#e8e4e0',
+  '#686569',
+  '#342e2b',
+  '#292829',
+  '#918f8d',
+] as const;
+
+describe('the palette and its two mirrors carry no value wave 20 replaced', () => {
+  // Comments included, for `RETIRED`'s reason.
+  it.each(Object.keys(FILES) as (keyof typeof FILES)[])('%s holds none of them', (file) => {
+    const source = FILES[file].toLowerCase();
+    expect(REPLACED_BY_WAVE_20.filter((hex) => source.includes(hex))).toEqual([]);
+  });
+
+  // The list's own rule: a value a live token holds came through, so it cannot be on it.
+  it('names no value a live token declares', () => {
+    const live = new Set(
+      [BLOCKS.light, BLOCKS.dark].flatMap((block) =>
+        [...block.matchAll(/--color-([a-z0-9-]+):/g)]
+          .map((m) => declaredIn(block, m[1])!.toLowerCase())
+          .filter((value) => /^#[0-9a-f]{6}$/.test(value)),
+      ),
+    );
+    expect(live.size, 'the reader found no declared hex').toBeGreaterThan(100);
+    expect(REPLACED_BY_WAVE_20.filter((hex) => live.has(hex))).toEqual([]);
+  });
+
+  // The positive control, held outside the swept set: the signed line that lists them.
+  it('is actually looking — every value still matches the signed record', () => {
+    const record = read(
+      '../docs/superpowers/specs/2026-11-05-layout-refresh/open-values-charts-type.md',
+    ).toLowerCase();
+    expect(REPLACED_BY_WAVE_20.filter((hex) => !record.includes(hex))).toEqual([]);
+  });
+});
+
 /* ─────────── the figures `index.css` records beside its values ─────────── */
 
 // A FIGURE LIVES IN A TEST OR NOT AT ALL, and *Design pipeline* pulls the other way for one
@@ -296,30 +344,31 @@ describe('the recorded readings still read as recorded', () => {
     ['sb-label on the panel card — the version, dark', 'dark', 'sb-label', 'card', 3.936],
     // Two more recorded at their values.
     [
-      'reit on panel — ColorDot and ShareBar paint the bare hue there',
-      'light',
-      'reit',
-      'panel',
-      2.785,
-    ],
-    [
       "the switch's OFF edge on its own track, dark",
       'dark',
       'switch-border',
       'switch-track',
       2.046,
     ],
+    // Three dark asset mains under 3 : 1 on `card`, under the relief rule: every place an asset
+    // colour appears also names the asset (`palette.md` § Signed).
+    ['energy on card — brown, dark', 'dark', 'energy', 'card', 2.836],
+    ['ovdp6475 on card — plum, dark', 'dark', 'ovdp6475', 'card', 2.83],
+    // Five places: at 2.775 the prose would round to 2.77, under the reading.
+    ['c6 on card — crimson, dark', 'dark', 'c6', 'card', 2.77504],
   ];
 
-  // The six the sheet prints beside the tokens; the set is frozen rather than derived, so a
+  // The eight the sheet prints beside the tokens; the set is frozen rather than derived, so a
   // figure added to or removed from the stylesheet has to move this list with it.
   const STATED_IN_THE_SHEET = [
     'accent on panel, under 4.5 — its usage rule makes it every link in light',
     'warn from accent — a caution and the brand are one colour',
     'sb-label on the panel card — the version, light',
     'sb-label on the panel card — the version, dark',
-    'reit on panel — ColorDot and ShareBar paint the bare hue there',
     "the switch's OFF edge on its own track, dark",
+    'energy on card — brown, dark',
+    'ovdp6475 on card — plum, dark',
+    'c6 on card — crimson, dark',
   ];
 
   // TO TWO DECIMALS, against the reading rather than the rounded figure the prose prints.
@@ -346,7 +395,7 @@ describe('the recorded readings still read as recorded', () => {
   // recomputes what the sheet states, but never checked the sheet still states it. The
   // stylesheet prints these to two decimals, so a reading is "stated" when its own rounding
   // appears IN A COMMENT — the declarations carry decimals of their own and would match by
-  // accident. All six are stated; the set is frozen, so deleting one or reverting
+  // accident. All eight are stated; the set is frozen, so deleting one or reverting
   // one to an older figure moves it and reddens here.
   it('index.css still states the readings it records, beside the tokens', () => {
     const stated = RECORDED.filter(([, , , , expected]) =>
@@ -380,20 +429,129 @@ describe('the recorded readings still read as recorded', () => {
     },
   );
 
-  // The identities `index.css` records beside the minted families, recorded rather than
-  // resolved, so what is guarded is that they stay KNOWN — a later session that separates them
-  // should have to delete a line here and say so.
-  it.each([
-    ['accent', 'energy', 'light'],
-    ['accent', 'energy', 'dark'],
-    ['accent', 'logo-outline', 'light'],
-    ['accent', 'logo-outline', 'dark'],
-    ['info', 'ovdp8976', 'light'],
-    ['info', 'ovdp8976', 'dark'],
-    ['info-tint', 'ovdp8976-tint', 'light'],
-    ['info-tint', 'ovdp8976-tint', 'dark'],
-  ] as [string, string, keyof typeof BLOCKS][])('`%s` is still `%s` in %s', (a, b, block) => {
-    expect(resolve(BLOCKS, block, a)).toBe(resolve(BLOCKS, block, b));
+  // The plate is the brand (*Brand*), so this identity is the decision, not a coincidence: a
+  // session that separates them should have to delete a line here and say so.
+  it.each(['light', 'dark'] as const)('`accent` is still `logo-outline` in %s', (block) => {
+    expect(resolve(BLOCKS, block, 'accent')).toBe(resolve(BLOCKS, block, 'logo-outline'));
+  });
+
+  // Wave 20's floor on the plane its gates were run on: in dark, three slots sit under it and
+  // are recorded above; in light, none may.
+  it.each(ASSET_SLOTS)('`%s` clears 3 : 1 on `card` in light', (slot) => {
+    expect(
+      ratio(resolve(BLOCKS, 'light', slot), resolve(BLOCKS, 'light', 'card')),
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  // THE PLANES THE MARKS ARE PAINTED ON, 1.4.11's adjacent colour: a dot and the share bar on the
+  // glass `Card` (its least plane, as `glass-surfaces.test.ts` reads text), /allocation's bars on
+  // their `hairline` track, /attributes' bars on `bg-ink/8` over the glass. Each slot's least
+  // reading across the three is recorded, under the relief rule.
+  const AT_LEAST: [keyof typeof BLOCKS, string, number][] = [
+    ['light', 'reit', 2.43],
+    ['light', 'ovdp8976', 2.399],
+    ['light', 'c5', 2.359],
+    ['light', 'c7', 2.284],
+    ['dark', 'energy', 1.892],
+    ['dark', 'ovdp6475', 1.887],
+    ['dark', 'c6', 1.851],
+    ['dark', 'c8', 2.119],
+  ];
+  const least = (block: keyof typeof BLOCKS, slot: string) => {
+    const glass = glassPlanes(CSS, block);
+    const inkTrack = { ch: channels(resolve(BLOCKS, block, 'ink')), alpha: 0.08 };
+    const planes = [
+      ...glass,
+      resolve(BLOCKS, block, 'hairline'),
+      ...glass.map((plane) => composite(inkTrack, plane)),
+    ];
+    return Math.min(...planes.map((plane) => ratio(resolve(BLOCKS, block, slot), plane)));
+  };
+
+  it.each(AT_LEAST)('in %s, `%s` reads %d on its least plane', (block, slot, expected) => {
+    expect(least(block, slot)).toBeCloseTo(expected, 2);
+  });
+
+  it('records every slot under 3 : 1 on its least plane, and no other', () => {
+    const under = (['light', 'dark'] as const).flatMap((block) =>
+      ASSET_SLOTS.filter((slot) => least(block, slot) < 3).map((slot) => `${block} ${slot}`),
+    );
+    expect(under).toEqual(AT_LEAST.map(([block, slot]) => `${block} ${slot}`));
+  });
+
+  // Against the computed reading, not the literal: a token nudge that moves the rounding is caught.
+  it('index.css states each least reading beside the tokens', () => {
+    const prose = cssProse(FILES['src/index.css']);
+    expect(
+      AT_LEAST.filter(([block, slot]) => !prose.includes(least(block, slot).toFixed(2))),
+    ).toEqual([]);
+  });
+});
+
+// AN ASSET IS NOT THE BRAND, THE INFORMATIONAL RANK OR A PAYOUT (`palette.md`, «Decoupled, values
+// kept»): re-valuing a slot must move none of them, so no value is shared, in either theme.
+describe('the asset slots share no value with accent, info or the payouts', () => {
+  const OTHERS = [
+    'accent',
+    'info',
+    'info-tint',
+    'info-tint-text',
+    'payout-dividend',
+    'payout-dividend-tint',
+    'payout-dividend-tint-text',
+    'payout-coupon',
+    'payout-coupon-tint',
+    'payout-coupon-tint-text',
+  ];
+  const asset = (block: keyof typeof BLOCKS) =>
+    new Set(
+      ASSET_SLOTS.flatMap((slot) =>
+        ['', '-tint', '-tint-text'].map((part) => resolve(BLOCKS, block, slot + part)),
+      ),
+    );
+
+  it.each(
+    (['light', 'dark'] as const).flatMap((block) => OTHERS.map((name) => [name, block] as const)),
+  )('`%s` in %s equals no asset value', (name, block) => {
+    expect(asset(block).has(resolve(BLOCKS, block, name))).toBe(false);
+  });
+});
+
+// WAVE 20'S PALETTE (C3), `palette.md` § Signed: slot, then main, tint and tint-text per theme.
+describe('the eight asset slots hold their signed values', () => {
+  const C3: Record<(typeof ASSET_SLOTS)[number], { light: string[]; dark: string[] }> = {
+    reit: { light: ['#ad811f', '#ece2ce', '#805c03'], dark: ['#b78a2c', '#392f1e', '#ca9c42'] },
+    energy: { light: ['#973e28', '#e8d8cf', '#9b4630'], dark: ['#9f452f', '#34211e', '#e58870'] },
+    ovdp8976: {
+      light: ['#4f8dcc', '#dde4e9', '#2766a2'],
+      dark: ['#5897d6', '#263140', '#6aaaea'],
+    },
+    ovdp6475: {
+      light: ['#7f447b', '#e5d9dc', '#854a81'],
+      dark: ['#874b82', '#2f222f', '#cc8bc5'],
+    },
+    c5: { light: ['#8b9026', '#e7e5cf', '#656902'], dark: ['#949932', '#32321f', '#a6ac4c'] },
+    c6: { light: ['#9b334e', '#e9d6d5', '#9a4156'], dark: ['#a33a55', '#351f26', '#e48396'] },
+    c7: { light: ['#049d9d', '#d1e7e2', '#036f6f'], dark: ['#0da7a7', '#173536', '#34baba'] },
+    c8: { light: ['#1a7031', '#d4e0d1', '#206f33'], dark: ['#247738', '#1b2b20', '#6db979'] },
+  };
+
+  it.each(
+    ASSET_SLOTS.flatMap((slot) =>
+      (['light', 'dark'] as const).flatMap((block) =>
+        ['', '-tint', '-tint-text'].map((part, i) => [slot + part, block, C3[slot][block][i]]),
+      ),
+    ),
+  )('`%s` in %s is %s', (name, block, hex) => {
+    expect(declaredHex(BLOCKS, block as keyof typeof BLOCKS, name)).toBe(hex);
+  });
+
+  // Only for the keys `SERIES` paints: Tailwind prunes an alias nothing reads
+  // (`tailwind-sources.test.ts`), so a slot's aliases arrive with its `SERIES` entry.
+  it('declares the `chart-` aliases of every slot `SERIES` paints', () => {
+    for (const slot of COLOR_KEYS)
+      for (const part of ['', '-tint', '-tint-text', '-label'])
+        expect(CSS).toContain(`--color-chart-${slot}${part}: var(--color-${slot}${part});`);
   });
 });
 
