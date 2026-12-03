@@ -49,7 +49,9 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
 - **Route motion's reach (step 5, B; item 7).** E2 runs on every route change, the signed-out pages' included, and on every step swap inside a route: sign-in, apply and its answer, and re-authentication. The old step leaves over 90 ms; the new step's blocks rise 8 px in at 0 / 75 / 150 ms, and focus goes to the new step's heading.
 - **The /overview hero (step 3, B and A; item 8).**
   - The XIRR line stays the sub of «Загальна дохідність (чиста)», and the cash-short chip the sub of «Вільні кошти», as wave 11's C2. The hero draws neither.
+    - *Overturned by wave 32: the net-return tile leaves, and the XIRR moves into the hero beside its % ([overview-hero.md](overview-hero.md#signed)).*
   - The hero's area follows the period: it starts at the window's first snapshot, sliced from the served chart, and stays cropped to its own range.
+    - *Overturned by wave 32: the chart starts on the eve and draws the net return and the income after tax, not the total ([overview-hero.md](overview-hero.md#signed)).*
 - **The asset rows' lines (by #731; item 9).** Each asset row's line reads the asset's value series that #731 adds to `GET /view`, not the paged `/view/balances`. The rows draw the same: [the hero's round](renders/w26s3q2.jpeg).
 - **The «Атрибути» bar's unsigned cases (step 3, A; item 10).** The bar is drawn only with a value and a range.
   - A fund whose actual return is negative: no bar; the hero prints it in `neg`, and the caption is held.
@@ -77,6 +79,7 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
 - **A stronger scrim** (the light dialog's `muted` text falls further), **both changes** (the darkest veil for no gain over B), or **a stronger edge** (the text stays under AA).
 - **Route motion** kept to the shell's screens (two vocabularies), steps on a short y-axis (a third pattern too close to E2), or a 150 ms crossfade (both steps on screen at once).
 - **The hero** with XIRR and the chip inside it, or with the chip alone: the chip sits far from the cash it qualifies. **Its area** as full history, marked or not: the change and the chart describe different spans.
+  - *Overturned for the XIRR by wave 32: the hero now leads with the net return, and the XIRR, the net return's annual rate, sits beside its %. The chip stays in its tile ([overview-hero.md](overview-hero.md#signed)).*
 - **The bar** as an empty track (it reads as 0 %), or a negative fill left of a zero tick (a second scale rule, and the asset's hue swapped for `neg`).
 - **The first look's steps** as a static list (they name screens but do not lead there), or as links with no button (the card loses its one strong action).
 - **The tones** kept as a `pos`-tinted glass, as a `pos` label with a glyph, or with the wall as an edged glass: each an exception to one material.
@@ -107,10 +110,12 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
 
 - #721: the dock's placeholder state while `useRoleGate` is `pending`; a test that the dock is drawn before `/me` answers, and that a signed-out session keeps «Ще» alone. The inline actions replace `DailyQuotes`' fixed bar while the keyboard is closed; `useActionBarHeight` and `--action-bar-h` then serve the keyboard bar only.
 - #720: the header reads the NBU rate and its date, as the hero's H3 line does; no caution. `nav.superAdmin` and `profile.superAdmin` both keep «Суперадміністратор».
+  - *Overturned by wave 32: the rate line leaves the hero for the foot of the card beside it ([overview-hero.md](overview-hero.md#signed)).*
 - #715: `Dialog.tsx`'s top anchor stays for re-authentication alone, in M2's glass; below 768 its width becomes M2's, 100vw − 24, and `navigation-map.md:340` changes with it.
 - #716: the dialog fill is its own value, 90 / 92 %; a contrast test pins the light dialog's `muted` text over the scrim.
 - #727: the signed-out shell takes E2 on its routes, `GoogleCallback` included, and the steps of `SignIn`, `Apply`, `Answer` and `Reauthentication` take it on their swaps; their keyed `slide-in-from-top-1` entries go, and so does `GoogleCallback`'s own. A step's `setState` runs inside a Transition.
 - #732: the hero slices `balances.chart` by the period's window. `Overview.tsx`'s XIRR and chip stay in their tiles.
+  - *Overturned by wave 32: the hero draws its own served series from the eve, and the XIRR leaves the tiles for the hero ([overview-hero.md](overview-hero.md#signed)).*
 - #733: the asset rows read the series #731 adds to `GET /view`.
 - #696: no bar without a value and a range; the two captions join the catalogue.
 - #734: the first look's steps are links, each to its screen.

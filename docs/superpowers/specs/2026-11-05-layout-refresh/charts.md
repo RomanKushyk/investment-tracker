@@ -59,6 +59,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
   - *Overturned by wave 25: a y label carries its step's decimals, and zero is «0 %» unsigned ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
 - **Lines.** 2 px, round join and cap, no dots on daily data. The end marker is r4 in the series colour on an r6 disc in `card` (the 2 px ring).
 - **Area.** A gradient of the series colour from 32 % to 0, under the line. The capital area keeps today's cropped domain (data min − 5 000 … max + 2 000) with the fill, by the owner's ruling against Carbon's from-zero rule.
+  - *Amended by wave 32: /overview's hero no longer draws the capital area. Its two-layer chart's range always includes 0; /balances keeps the cropped capital area ([overview-hero.md](overview-hero.md#signed)).*
 - **0 % line.** On cumulative-return charts, a 1 px `field-border` line at 0.
 - **Crosshair.** On hover anywhere on the plot (≥ 768) or on tap (below), as `useTooltipTrigger` does today. A full-height 1 px `field-border` line, plus ringed markers on each series at that x.
   - *Overturned by wave 25 for bar charts: the hovered category takes a `hairline` band, and /seasonality tap-pins like the others ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
@@ -87,6 +88,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 - **Seasonality.** Columns ≤ 18 px (12 when paired with an expected bar). Expected bars stay outlined and dashed at 40 % with a «*» label. Empty days get an 8×4 hairline stub.
   - *Answered by wave 27: an expected-only bar names its asset after the «*» ([open-values-charts-type.md](open-values-charts-type.md#wave-27-a-day-several-assets-pay-the-expected-bar-and-the-tooltip)).*
 - **Capital.** The C2 area, cropped as above, with a single series and no legend.
+  - *Amended by wave 32: on /balances only; /overview's hero draws the net return and the income ([overview-hero.md](overview-hero.md#signed)).*
 
 ## Rejected
 

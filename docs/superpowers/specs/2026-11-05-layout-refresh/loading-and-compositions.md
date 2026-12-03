@@ -34,8 +34,10 @@ P1: C3 as signed, with eight assets, light over dark.
   - The timing is wave 19's P3: after 1000 ms, held 300 ms ([motion.md](motion.md#signed)).
   - The rule applies to «Огляд», «Дохідність» (small multiples + toggle), «Розподіл» (the tall bar, not the retired ring), «Котирування» (one glass card of rows, wave 6's Q2), and the 360 ledger (two-line rows).
   - The hero's placeholder carries the rate line's bar under the change (H3).
+    - *Overturned by wave 32: the rate line leaves the hero for the foot of the card beside it, so the hero's placeholder loses its bar ([overview-hero.md](overview-hero.md#signed)).*
 - **The /yield table (Y2).** A 1 px `hairline` after «Вартість зараз», with 8 px either side. Вкладено and Вартість зараз in `muted`. XIRR joins Δ загалом and Загальна дохідність in the bold signed family (`pos` / `neg`); Річна and проти очікуваної stay plain. Rows take wave 17's H2 `ink` 5 % hover.
 - **The hero's rate line (H3).** One 12 px `muted` line, «3 589,03 $ · НБУ 41,52 на 28.07.2026», left-aligned under the figure-and-change row at every width. The date is always shown (`rate-attribution` ruling 3, "the date is always true").
+  - *Overturned by wave 32: the line moves to the foot of the card beside the hero, after the capital, unchanged in its date and link ([overview-hero.md](overview-hero.md#signed)).*
 - **The palette (P1).** C3 as signed. `parchment-5h` rule 7 ("without green-red associations") retires; asset names everywhere and wave 14's shapes carry identity.
 - **Records superseded.**
   - `first-paint` (the shapes), `period-and-analytics` (C1 adopted; the RecordCard fit restated), `rate-attribution` (the layout).
@@ -87,4 +89,5 @@ Rules of the compositions and the period control that no code, test or decision 
 - **Below md, /yield's record card keeps Y2's bands as an order:** the result facts first, then the two basis facts (Вкладено, Вартість зараз) with their values in `muted`, and no rule line between them.
 - **«Купонний сезон» lists its tail:** the headline stays a sentence, and each other bond becomes a row of its own in the same words. Past the reminder strip's cap the list ends with a «+N» row. With one other bond it reads as a sentence. «Якір доходу» and «Тиха смуга» stay prose, since each names one thing however many assets there are.
 - **With something held the day before a window opens and no snapshot on or before that day, the capital-gain and net-return cards read «немає з чим порівняти в цьому періоді»** (EN «no comparison in this period») under a «—» in `muted`, never a zero: a zero claims the window made nothing.
+  - *Amended by wave 32: the net-return figure is now the hero's, which reads the line in place of its figure and draws no chart ([overview-hero.md](overview-hero.md#signed)).*
 - **The period select's options ease their hover over 150 ms, and the window line under it crossfades its words and its colour over 220 ms** when the period or the clamp changes.

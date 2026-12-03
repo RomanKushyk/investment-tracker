@@ -33,7 +33,9 @@ The round, the seed and the seven-digit figures as shipped beside A, B, B then A
 - **When it is decided.** On the figures' final values, never mid-tween, so a count-up never flips the layout. It is decided again when the tiles' width changes (the window, or the rail collapsing or expanding), when the figures change, and once the fonts have loaded. The change is not animated.
 - **The placeholder** keeps the shipped grid. It holds no figures to measure.
 - **The scope (step 2).** /overview's four tiles only. «Отриманий дохід» on /overview and /payouts' «Отримано загалом» and «Реінвестовано» hold a seven-digit figure at every width, so they keep their size. /portfolio's cards show asset names, not figures.
+  - *Overturned by wave 32: «Отриманий дохід» becomes one of /overview's four tiles, under this rule ([overview-hero.md](overview-hero.md#signed)).*
 - **What holds.** Wave 1's tile anatomy (padding 16, the lines 8 apart, label over value over sub), K2, the two-across and four-across grids for figures that fit, the hero's capital, and the asset rows' figures.
+  - *Overturned by wave 32 for the hero: its figure is now the net return, which keeps the hero's size ([overview-hero.md](overview-hero.md#signed)).*
 
 ## Rejected
 
@@ -55,4 +57,5 @@ The round, the seed and the seven-digit figures as shipped beside A, B, B then A
 - #839:
   - The rule lives in `KpiCard`'s `tile` variant and its grid on /overview. Sizes are the role utilities (`text-display-tile`, `text-kpi`, `text-h3`), never a `text-[Npx]`, so the type census holds.
   - The browser check, in the chrome-devtools MCP with transitions off: «+1 119 398,27 ₴» in the capital-gain tile and «−1 119 398,27 ₴» in the total-return tile, and then the seed's figures. Each value stays inside its tile's content box, and the page does not scroll sideways, at 320, 360, 767, 768, 1279, 1280 and 1440, in light and dark. At 1280 it is checked with the rail expanded and collapsed. 320 and 360 are mobile emulation.
+    - *Overturned by wave 32: the total-return tile leaves /overview, and «Отриманий дохід» takes its place among the four ([overview-hero.md](overview-hero.md#signed)).*
   - A unit test pins the decision: given the tile widths and the figures' widths, the role and the column count it returns. That includes 320, where the seed takes `h3` in two columns and the seven-digit figures take `kpi` in one.

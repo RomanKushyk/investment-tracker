@@ -41,6 +41,7 @@ Wave 1 sets the app's frame: the expanded and collapsed sidebar at 768 and up, t
 Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.md](glass.md)). The solid fills, edges and "no blur" below are wave 1's, and they stay as the glass's opaque fallback.
 
 - **Direction (Step 0).** Round 1 asked which reference leads; the answer was a mix of B and D. Round 2 picked E3: D's page (26 px title + subtitle, today's period select, a hero capital card with an axis-less area chart, icon + label `<h2>` sections over solid bordered cards) on B's ambient glow + grain. Round 3 gave the sidebar the anatomy of the owner's canvas (logo tile, uppercase groups, 44 px rows at r12, tint + 2 px indicator, account row at the foot) and settled F3, the 64 px icon rail, as the collapsed state. Its expanded form went to Step 1.
+  - *Amended by wave 32: the hero is no longer a capital card; it leads with the net return ([overview-hero.md](overview-hero.md#signed)).*
 - **Picks.** Step 1: G1, a floating card. Step 4: H3, the canvas tile anatomy plus word-sized value lines in the assets table. Step 5: M3, the floating dock with «Огляд · Розподіл · Дохідність · Атрибути · Ще».
 - **Steps 2 and 3** (the surface; the header and sections) were settled by those picks: solid cards over the glow, since translucent and frosted cards rendered identical to solid at a safe glow strength.
 - **Tokens.** Every colour is an existing token in `src/index.css`. Nothing new is minted except the glow alphas, and those are alphas on existing hues.
@@ -75,6 +76,7 @@ Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.m
 - **Hero (/overview).** One card: a 10 px label; the capital in Manrope 46/600; the change in `pos` 13 px 700 + «від DD.MM.YYYY» in `muted`; $ at the NBU rate, 12 px `muted`, right-aligned; an axis-less area of the /view/balances totals, 110 tall, full card width, stroke `accent` 1.6, fill `accent` 26 % → 0.
   - *Overturned by wave 23: the rate line sits under the change, left-aligned, at every width (H3) ([loading-and-compositions.md](loading-and-compositions.md#signed)); by wave 18: the label is 11 px and the ₴ steps back to 70 % ([type.md](type.md#signed)).*
   - *Answered by wave 26: the XIRR line and the cash-short chip stay in their tiles, and the area follows the period, sliced from the served `balances.chart` ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
+  - *Overturned by wave 32: the hero leads with the net return and its XIRR, its chart draws the net return and the income after tax from the eve, and the capital, the $ and the rate move to the card beside it ([overview-hero.md](overview-hero.md#signed)).*
 - **Sections.** A real `<h2>`: a lucide icon 16 `muted` + the label in Manrope 14/600 `ink`, gap 8, 10 below; section gap 28. On /overview: «Показники» (4 tiles), then «Активи» (1.6fr) | «Виплати» (1fr).
   - *Overturned by wave 18: 14 px maps to the body role, 13 / 18 ([type.md](type.md#signed)).*
 - **Tile (H2's anatomy).** Padding 16, stack gap 8; label 11 px uppercase .12em `muted`; value Manrope 30/600 −.02em, with the ₴ split off at 15/500 `muted`; sub 12 px. At 360: 2 columns, value 22, label 10, sub 11.
@@ -122,6 +124,7 @@ Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.m
 - **The glow's cap** is set by WCAG F83: `muted` must keep 4.5 : 1 on a spot's peak.
   - *Overturned by wave 30: `pos` and `neg` meet the same floor by their own values ([rail-and-account-foot.md](rail-and-account-foot.md#wave-30-the-change-line-on-the-bare-glow)).*
 - **The hero total + chart** follows Ghostfolio, IBKR and Trading 212. D is the research recommendation (hybrid header, sections, solid cards over the glow, Mica's model).
+  - *Overturned by wave 32: the hero leads with the net return over a chart of the net return and the income; its own research cites Ghostfolio, Portfolio Performance and SEC Form N-1A ([overview-hero.md](overview-hero.md#signed)).*
 - **The floating sidebar** follows the owner's canvas (its Розподіл/Актив boards), shadcn floating (p-2, rounded-lg border shadow-sm) and Apple HIG: sidebars "can float above content".
 - **The rail as the collapsed state only** follows HA's 56 px rail and the M3 rail (≤ 7 destinations collapsed). 10 destinations exceed M3's 7, and NN/g found hidden labels halve discoverability on desktop.
 - **The tile anatomy** follows the canvas's «Зараз» tiles and the HA tile card (value + unit). A 30 px value is large text under WCAG 1.4.3; the 11/12 px lines still need 4.5 : 1, and `muted` on `card` clears it.

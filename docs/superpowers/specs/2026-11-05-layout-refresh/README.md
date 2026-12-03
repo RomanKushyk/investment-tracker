@@ -19,9 +19,10 @@ This folder is the only design reference (*Design pipeline* in `docs/DECISIONS.m
 - Wave 29 adds each round's sheet beside the two composite frames of its «Final» and its two motion strips, collapsing and expanding; its motion is shown as strips of stills, and the review page plays them.
 - Wave 30 adds its round's two sheets and two window frames beside the five frames of its «Final».
 - Wave 31 composes its «Final» frames, two themes to a frame, and adds its round's sheet at each width.
+- Wave 32 adds each of its eight rounds' sheets beside the four frames of its «Final».
 
 A third private review page, [part 3](https://claude.ai/artifact/TgGrhxuQGwSY1MBWxdz1os), holds wave 25, with every round's variants.
-Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1).
+Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1), with wave 32 above it.
 
 ## Waves
 
@@ -59,5 +60,6 @@ Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is o
 | 29 | The floating rail: a glass card with the plate, the header dissolved into the page, and the morph | [rail-and-account-foot.md](rail-and-account-foot.md#wave-29-the-floating-rail) | [the shell, 1440, 768 and 700](renders/w29f1.jpeg) |
 | 30 | The dissolved header's change line on the bare glow: three `pos` / `neg` values move | [rail-and-account-foot.md](rail-and-account-foot.md#wave-30-the-change-line-on-the-bare-glow) | [/balances, 1440 and 768](renders/w30f1.jpeg) |
 | 31 | A KPI figure wider than its tile: a role step down, then fewer columns | [kpi-figure-fit.md](kpi-figure-fit.md) | [/overview's tiles, 360 and 320](renders/w31f3.jpeg) |
+| 32 | The /overview hero leads with the net return: its chart from the eve, the day's card, the tiles without repeats | [overview-hero.md](overview-hero.md) | [/overview, 1440, dark](renders/w32f-1440-dark.jpeg) |
 
 Each file shows all of its wave's frames.

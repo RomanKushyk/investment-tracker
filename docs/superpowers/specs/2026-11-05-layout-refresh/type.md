@@ -27,6 +27,7 @@ Every pick together (R2, S3, L3, K2) with wave 17's controls and wave 15's light
   | display (wave 1, held) | capital 46 (360: 32) · tiles 30 (360: 22) · income 24 | Manrope | 600 −.01em, K2 | the signed canvas |
 
 - *Wave 25 adds to the table: the display row gains hero 36 and header capital 18, the collapsed header's capital ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+- *Overturned by wave 32: the display row's capital size now sets /overview's hero figure, the net return, and its «Отриманий дохід» size leaves /overview, whose income becomes a tile at the tile size ([overview-hero.md](overview-hero.md#signed)).*
 - *Overturned by wave 31: the tiles' 30 (360: 22) is where they start. A value that will not fit steps the four down to `kpi` 22, then `h3` 17, together ([kpi-figure-fit.md](kpi-figure-fit.md#signed)).*
 - **Faces (R2).**
   - Manrope, with `tnum` from `body`'s `tabular-nums`, for headings, prose, subtitles, labels, nav, buttons, footnotes, dialog text, KPI and display figures.
@@ -39,11 +40,13 @@ Every pick together (R2, S3, L3, K2) with wave 17's controls and wave 15's light
 - **Labels (L3).**
   - Uppercase +.12em, 500 for section titles, sidebar groups and column heads.
   - Sentence case +.04em, 600 for a label that names a figure (KPI labels, the capital's label).
+    - *Amended by wave 32: /overview's hero label now names the net return; the capital's label moves with the capital to the card beside it ([overview-hero.md](overview-hero.md#signed)).*
   - The other trackings (.08, .06, .02 em) retire.
 - **The KPI figure (K2).**
   - The integer and decimals at the role size, Manrope 600, −.01em, the sign colour held.
   - The ₴ at 70 %, `muted`, 500, .18em from the digits.
   - It applies to every `kpi` and `display` figure: the capital in the card and the 360 card, the KPI tiles, «Отриманий дохід». The sidebar's one-line capital is body text and keeps one string.
+    - *Amended by wave 32: on /overview the hero's display figure is the net return, the card beside it carries the day's change as a tile figure, and the capital moves to that card's foot as text ([overview-hero.md](overview-hero.md#signed)).*
   - The capital's weight is one: 600.
   - `money.ts` keeps its grammar and gains a way to hand back the unit apart (a parts formatter or a wrapper); tables keep one string.
 - **Colours** are unchanged. Muted text at 11–13 px still needs AA, which the tokens give.
