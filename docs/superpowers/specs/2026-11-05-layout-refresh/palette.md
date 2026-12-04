@@ -41,9 +41,12 @@ A new asset: the field starts on the cycled default.
   - *Overturned by wave 33: the gates hold over every pair, not neighbours, and in light two slots take the relief rule too ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Text never takes a series colour.** Avatar text uses each slot's tint-text on its tint, which holds AA for text.
 - **Order and the cycle.** `COLOR_KEYS = [reit, energy, ovdp8976, ovdp6475, c5, c6, c7, c8]`. A never-chosen asset takes `COLOR_KEYS[count % 8]`, so a 9th asset shares slot 1's colour. «Разом» still tells them apart by wave 14's shape, assigned by `createdAt`, so a 9th takes the triangle, not slot 1's circle ([yield-series-shapes.md](yield-series-shapes.md)). Every other place names the asset.
+  - *Overturned by the owner on #865: `COLOR_KEYS = [c1, c2, c3, c4, c5, c6, c7, c8]`, slots 1–4 in today's order; the cycle holds ([The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
 - **Keys and tokens.**
   - The four keys keep their spelling; four opaque keys are added, `c5`, `c6`, `c7`, `c8`.
+    - *Overturned by the owner on #865: the four keys are renamed `c1`, `c2`, `c3`, `c4`, so no key names a holding ([The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
   - The `ColorKey` union widens, and `SERIES` in `packages/core/src/colors.ts` gains four entries.
+    - *Overturned by the owner on #865: the `ColorKey` union and `SERIES` are keyed `c1…c8` ([The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
   - Tokens `--color-c5…c8` with `-tint` and `-tint-text` in both theme blocks, plus their `--color-chart-c5…c8` aliases.
   - The four existing keys take C3's values.
   - The class maps gain the four: `AssetAvatar`, `Tag`, `Allocation`'s bar map, `ColorDot`, `ShareBar`.
@@ -64,6 +67,7 @@ A new asset: the field starts on the cycled default.
 - **Storage.**
   - The DB check `color_slot < 4` widens to `< 8` (`infra/schema/user.ts`), a migration.
   - The backup enum (`packages/core/src/backup/json.ts`) and the CSV `colorKey` column accept the four new keys with no format-version bump, so old backups import unchanged.
+    - *Overturned by the owner on #865: the enum and the column carry `c1…c8`, the format becomes 17, and a format-16 backup is refused as an older format ([The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
 - **Records superseded.** `parchment-5h`'s four asset hues and its reserved `chart-1…6` (they fail the validator). The *Design pipeline* colour reference gains this palette for assets.
   - *Overturned by wave 33: the colour reference names wave 33's palette, and C3's values are superseded in turn ([asset-palette-parchment.md](asset-palette-parchment.md#signed)).*
 - **Kept against `parchment-5h` rule 7.** Wave 23 held crimson and green as signed and retired the rule's "without green-red associations" ([loading-and-compositions.md](loading-and-compositions.md#signed)).
@@ -84,6 +88,7 @@ A new asset: the field starts on the cycled default.
 ## Implementation checks
 
 - `asset-builder.test.ts`: the 5th asset takes `c5`; a 6th and 7th take distinct colours, tested over `COLOR_KEYS`; the 9th wraps to `reit`.
+  - *Overturned by the owner on #865: the 9th wraps to `c1` ([The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
 - `palette-mirror.test.ts`: the reit reading; the shared-value equalities (accent = energy, logo = reit, info = ovdp8976) turn into independence checks; today's asset hexes join the retired list.
   - *Overturned by wave 25: `RETIRED` stays closed; a second list holds the values wave 20 replaced that no token keeps, and `--color-glass-rim` is exempt by name ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
 - `model-parity.test.ts`.

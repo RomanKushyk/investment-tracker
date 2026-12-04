@@ -63,5 +63,6 @@ Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is o
 | 31 | A KPI figure wider than its tile: a role step down, then fewer columns | [kpi-figure-fit.md](kpi-figure-fit.md) | [/overview's tiles, 360 and 320](renders/w31f3.jpeg) |
 | 32 | The /overview hero leads with the net return: its chart from the eve, the day's card, the tiles without repeats | [overview-hero.md](overview-hero.md) | [/overview, 1440, dark](renders/w32f-1440-dark.jpeg) |
 | 33 | The asset palette in the parchment families: eight colours apart from every other, their tints and names | [asset-palette-parchment.md](asset-palette-parchment.md) | [eight assets, light](renders/w33f-light.jpeg) |
+| 33, amended | The asset keys are ordinal and a backup from before is refused, the owner's ruling on #865 | [asset-palette-parchment.md](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865) | none: a ruling on keys, no colour moves |
 
 Each file shows all of its wave's frames.

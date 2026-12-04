@@ -65,6 +65,7 @@ Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.m
 
 - **Glow.** A fixed layer behind the content: four radial spots, `color-mix(var(--color-HUE) A%, transparent)`, fading to transparent at 68 % of the radius. The hues are `accent`, `reit`, `ovdp8976` and `energy`, at 20 / 18 / 16 / 12 % in dark and the same at ×0.7 (14 / 12.6 / 11.2 / 8.4 %) in light. The spots overlap at 360.
   - *Overturned in light by wave 15: each light glow hue sits at its own cap (B3) ([glass-light.md](glass-light.md#signed)).*
+  - *Overturned by the owner on #865: no key names a holding, so the four hues are named by their source, the parchment primitives `glow-1…4` alias, `parchment-bronze`, `parchment-copper`, `parchment-slate` and `parchment-bronze`, at the values those keys held when this line was signed (`docs/DECISIONS.md` § Design pipeline; [The keys are ordinal](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865)).*
 - **Why those caps.** `muted` sitting directly on a spot's peak must keep 4.5 : 1 (WCAG F83). At 20 % the light theme would fail, hence ×0.7.
   - *Overturned by wave 30: `pos` and `neg` are held to the same floor, and their values move to meet it; the caps hold ([rail-and-account-foot.md](rail-and-account-foot.md#wave-30-the-change-line-on-the-bare-glow)).*
 - **Grain.** SVG `feTurbulence` noise at 3 % opacity, normal blend. An overlay blend left a hard compositing seam across the 360 frame.
