@@ -677,7 +677,7 @@ describe('the eight asset slots hold their signed values', () => {
 
 // THE KEYS ARE ORDINAL (`asset-palette-parchment.md` § The keys are ordinal): any asset may take any
 // slot, so a token named after a holding lies about every asset that is not it. The seed's ids are
-// the holdings' names the keys once wore.
+// the holding names this guard reads.
 describe('no colour token is named after a holding', () => {
   it('declares no custom property with a seed asset’s id in its name', () => {
     const names = [...CSS.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);

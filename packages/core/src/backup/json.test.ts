@@ -1305,8 +1305,8 @@ describe('the envelope’s settings name no rate', () => {
   });
 });
 
-// THE KEYS ARE ORDINAL (#867): a key named after a holding lied once any asset took its slot, so
-// the reader stopped accepting those names, which is the narrowing the version gate is for.
+// THE KEYS ARE ORDINAL (#867): any asset may take any slot, so the reader accepts slot keys only,
+// and a file whose keys name holdings is an older format the version gate refuses.
 describe('an asset’s colour key is its slot, c1 to c4', () => {
   const LAST_WITH_HOLDING_KEYS = JSON.stringify({
     format: 'quirenote-backup',

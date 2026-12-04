@@ -145,9 +145,8 @@ work is what the dialog must state before the press. The envelope's version trac
 ACCEPTS, not how long ago it shipped, so two live builds cannot share a number and disagree about
 fields — which is why a projecting writer bumps nothing, and why dropping the dataset, then the
 database version and then the rate from the envelope each bumped it: a file that still names one is
-an older build's. So did renaming the colour keys from the holdings they once named to their slots
-(*Design pipeline*): the reader narrowed, so format 17 refuses a format-16 file as older and never
-migrates it.
+an older build's. A colour key names a slot, never a holding (*Design pipeline*), so a file whose
+keys name holdings is format 16's, and format 17 refuses it as older and never migrates it.
 A strict reader needs a strict writer, so the file is read back through the parser before it is
 saved and a download that fails it is shut, both destructive dialogs' backup and the import's
 safety backup with it. The export is terminal, the server the only truth and the file there to be
