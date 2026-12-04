@@ -25,7 +25,7 @@ const RESERVE = 150_000
 
 const GATES = {
   type: 'array',
-  description: 'every gate that ran, with its own exit code',
+  description: 'every gate, once, with the exit code of its last run on the final tree',
   items: { type: 'object', required: ['name', 'exit'], properties: { name: { type: 'string' }, exit: { type: 'integer' }, output: { type: 'string', description: 'the failing lines, when exit is not 0' } } },
 }
 const IMPLEMENTED = {
@@ -79,7 +79,9 @@ const MERGED = {
 }
 const PARKED = { type: 'object', required: ['branchKept', 'cardMoved', 'commented'], properties: { branchKept: { type: 'string' }, cardMoved: { type: 'boolean' }, commented: { type: 'boolean' } } }
 
-const red = gates => gates.filter(g => g.exit !== 0).map(g => g.name)
+// A gate is judged by its last run: a stage that fixed a failure and re-ran it may report both.
+const gateKey = name => name.replace(/s*(.*)s*$/, '').replace(/^pnpms+/, '').trim()
+const red = gates => [...new Map(gates.map(g => [gateKey(g.name), g])).values()].filter(g => g.exit !== 0).map(g => g.name)
 const head = it => `Issue #${it.n} ("${it.title}"). Its approved plan, with the acceptance criteria: \`${it.plan}\`.`
 
 const implementPrompt = (it, prev) => `${RULES}
