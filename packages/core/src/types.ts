@@ -50,7 +50,7 @@ export interface Asset {
   couponRatePct?: number;
   couponAmount?: number;
   nextCoupon?: string;
-  // `ref` = fund slug ('inzhur-reit') or bond ISIN ('UA4000238976').
+  // `ref` = fund slug ('fund-slug') or bond ISIN ('UA4000241234').
   //
   // `units` is LEGACY and never written again — units are Σ `transaction.quantity`.
   // The property stays because it is the ONLY unit count an asset linked before the

@@ -28,7 +28,7 @@ export interface InzhurReturnRates {
 
 export interface InzhurQuote {
   kind: 'fund' | 'bond';
-  /** Fund slug ('inzhur-reit') or bond ISIN ('UA4000238976'), as published. */
+  /** Fund slug ('fund-slug') or bond ISIN ('UA4000241234'), as published. */
   ref: string;
   /** The feed’s own display title, whitespace-collapsed. Absent when the feed
    *  omits it; bonds carry a generic title and are labeled by ISIN. */

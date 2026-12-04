@@ -11,7 +11,7 @@ import { TAP_44 } from './tap-target';
 export interface SelectOption {
   value: string;
   label: string;
-  // Muted secondary text after the label ("Inzhur REIT · inzhur-reit"). It sits
+  // Muted secondary text after the label ("Fund name · fund-slug"). It sits
   // OUTSIDE Radix's ItemText on purpose: the trigger shows the selected item's
   // ItemText only, so a picked option reads as its label alone.
   hint?: string;

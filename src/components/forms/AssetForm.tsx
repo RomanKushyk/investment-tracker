@@ -121,7 +121,7 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
     if (!changed) return;
     if (inzhur === undefined) return;
     // NO `inzhur.kind === kind` SHORTCUT. It reads as a cheap no-op guard and it
-    // defeats the clearing: a stored `{kind:'bond', ref:'inzhur-reit'}` under
+    // defeats the clearing: a stored `{kind:'bond', ref:'fund-slug'}` under
     // `yieldType: 'dividends'` derives `fund` on mount, and switching to Fixed
     // coupon makes the derived kind `bond`, which the STORED kind already says —
     // so the guard returns and leaves a fund slug under `kind: 'bond'`, a pair
@@ -138,13 +138,12 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
   // Keyed on the ref last applied, so this fires once per instrument rather than
   // on every render, and clearing the ref re-arms it.
   //
-  // SEEDED WITH THE REF THE FORM OPENED ON, so mount fills nothing. Starting at
-  // `undefined`, opening Edit on an already-linked bond — to fix its NAME —
-  // rewrote its stored maturity and next coupon from the cache, and Save
-  // persisted them. On mount the user has named nothing.
+  // SEEDED WITH THE REF THE FORM OPENED ON, so mount fills nothing: opening Edit
+  // to fix a NAME must not rewrite the stored schedule. On mount the user has
+  // named nothing.
   //
-  // NORMALIZED on both sides, so canonicalising `ua4000238976` to the feed's
-  // `UA4000238976` is not read as the user naming a new instrument and does not
+  // NORMALIZED on both sides, so canonicalising `ua4000241234` to the feed's
+  // `UA4000241234` is not read as the user naming a new instrument and does not
   // refill the whole group.
   const pickedRef = useRef<string | undefined>(undefined);
   const appliedRef = useRef<string | undefined>(
@@ -153,8 +152,8 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
 
   // THE STORED REF TAKES THE PROVIDER'S SPELLING once the feed can supply it,
   // because `RadixSelect.Value` matches the root value against each item's value
-  // as an EXACT string: a stored `ua4000238976` against a published
-  // `UA4000238976` renders the PLACEHOLDER, a linked asset reading as unlinked.
+  // as an EXACT string: a stored `ua4000241234` against a published
+  // `UA4000241234` renders the PLACEHOLDER, a linked asset reading as unlinked.
   //
   // `shouldDirty: false` — the provider's casing is not the user's edit, and an
   // asset opened and closed untouched must not come out dirty.
@@ -162,7 +161,7 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
     const ref = inzhur?.ref?.trim() ?? '';
     if (ref === '' || feed === undefined) return;
     // `sameRef`, the one owner of "do these two names mean the same instrument":
-    // `ref.ts` exists because every private copy of it has been a bug.
+    // a private copy of that rule drifts from it.
     const entry = feed.feed.entries.find((e) => sameRef(e, { kind, ref }));
     if (entry === undefined || entry.ref === ref) return;
     form.setValue('inzhur.ref', entry.ref, { shouldDirty: false });
@@ -290,7 +289,9 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
                     className: INPUT,
                   })}
                   aria-invalid={!!errors.inzhur?.ref || undefined}
-                  placeholder={kind === 'bond' ? 'UA4000238976' : 'inzhur-reit'}
+                  placeholder={
+                    kind === 'bond' ? t.asset.placeholder.bondRef : t.asset.placeholder.fundRef
+                  }
                   value={field.value ?? ''}
                   onChange={(e) => nameRef(e.target.value, false)}
                   onBlur={field.onBlur}
@@ -557,7 +558,7 @@ export function AssetFormFields({
           </Field>
         </div>
         {/* One child, and the half width is the point: it keeps the column the
-            two date fields above establish, where a rate reading "15,68" would be
+            two date fields above establish, where a rate reading "16,2" would be
             the only full-row numeric input on the screen. */}
         <div className="grid grid-cols-2 gap-2.5">
           <Field

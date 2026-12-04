@@ -298,8 +298,8 @@ export const asset = pgTable(
   (t) => [
     // NO CHECK IN THIS FILE MAY ENUMERATE A VALUE NAMING A SPECIFIC HOLDING —
     // the spec's one explicit DDL rule, for any table, not only this one.
-    // `color_slot` is a palette INDEX rather than a `reit | energy | ovdp...`
-    // enum for exactly this reason: a CHECK that names a holding turns "the
+    // `color_slot` is a palette INDEX rather than an enum of holding names
+    // for exactly this reason: a CHECK that names a holding turns "the
     // user sold it" into a migration. It does not exempt a closed
     // vocabulary that names no holding — `yield_type` and `payout_schedule`
     // below are constrained for exactly that reason.

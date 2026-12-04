@@ -947,7 +947,7 @@
                       ],
                       "observations": [
                         {
-                          "instrument_ref": "UA4000236475",
+                          "instrument_ref": "UA4000241234",
                           "basis": "fair",
                           "source": "nbu",
                           "n": "<rows>",
@@ -3973,7 +3973,7 @@
                       "entries": [
                         {
                           "kind": "bond",
-                          "ref": "UA4000238976",
+                          "ref": "UA4000241234",
                           "sellUAH": 1032.46,
                           "buyUAH": 1032.46,
                           "maturity": "2027-03-24",
@@ -3994,7 +3994,7 @@
                       "earlier": [
                         {
                           "kind": "fund",
-                          "ref": "inzhur-reit",
+                          "ref": "fund-slug",
                           "sellUAH": 11.0288,
                           "asOf": "2026-12-01"
                         }

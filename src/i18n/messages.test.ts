@@ -49,6 +49,10 @@ const SHARED = new Set([
   // A whole-number placeholder: no thousands mark and no decimals, so there is
   // nothing for a convention to change.
   'asset.placeholder.targetPct',
+  // An ISIN and a slug are Latin identifiers the provider publishes and the user types as
+  // published, so neither language translates the example.
+  'asset.placeholder.bondRef',
+  'asset.placeholder.fundRef',
   // A provider's name, which neither language translates.
   'profile.google',
   // The provider and its funds, named as it names them.

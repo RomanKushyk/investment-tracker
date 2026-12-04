@@ -13,6 +13,7 @@ import { describe, expect, it } from 'vitest';
 import { parseDocument } from 'yaml';
 
 import { ADDRESS, MAX_ADDRESS } from '@quirenote/core/address';
+import { FUND_REFS } from '@quirenote/core/archive';
 import { PERIOD_OPTIONS } from '@quirenote/core/period';
 import { SETTING_NAMES } from '@quirenote/core/settings';
 import { REQUEST_BODY as TERMS_BODY, RESPONSES as TERMS_RESPONSES } from './accept-terms';
@@ -279,6 +280,51 @@ describe('the document is regenerated, never typed', () => {
     for (const reach of ['child_process', 'execFileSync', 'fetch(']) {
       expect([reach, generator.includes(reach)]).toEqual([reach, false]);
     }
+  });
+});
+
+describe('the document’s examples name no holding', () => {
+  // A holding's id, slug or ISIN as an example reads as a binding to it; the examples take shapes.
+  const HOLDINGS = [
+    'reit',
+    'energy',
+    'ovdp8976',
+    'ovdp6475',
+    'inzhur-reit',
+    'inzhur-energy',
+    'UA4000238976',
+    'UA4000236475',
+  ].map((name) => name.toLowerCase());
+
+  /** Every key and string in the document that names a holding, with where it stands. */
+  const hits = (node: unknown, at: string, inFundEnum = false): string[] => {
+    if (typeof node === 'string') {
+      const lower = node.toLowerCase();
+      return HOLDINGS.some((name) => lower.includes(name)) && !inFundEnum ? [`${at}: ${node}`] : [];
+    }
+    if (Array.isArray(node))
+      return node.flatMap((item, i) => hits(item, `${at}[${i}]`, inFundEnum));
+    if (node === null || typeof node !== 'object') return [];
+    return Object.entries(node).flatMap(([key, value]) => {
+      const lower = key.toLowerCase();
+      const own = HOLDINGS.some((name) => lower.includes(name)) ? [`${at}.${key} (key)`] : [];
+      // The import's `refs` enum is FUND_REFS itself, a binding #874 removes, not an example.
+      const fundEnum = key === 'enum' && JSON.stringify(value) === JSON.stringify([...FUND_REFS]);
+      return [...own, ...hits(value, `${at}.${key}`, fundEnum)];
+    });
+  };
+
+  it('finds a holding only in the fund import’s enum', () => {
+    const committed: unknown = JSON.parse(readFileSync(COMMITTED, 'utf8'));
+    expect(hits(committed, '$')).toEqual([]);
+  });
+
+  it('reads the fund enum as the one exception, so the check above is not vacuous', () => {
+    expect(JSON.stringify(buildSpec())).toContain(JSON.stringify([...FUND_REFS]));
+    expect(hits({ enum: ['inzhur-reit'], example: 'UA4000238976' }, '$')).toEqual([
+      '$.enum[0]: inzhur-reit',
+      '$.example: UA4000238976',
+    ]);
   });
 });
 

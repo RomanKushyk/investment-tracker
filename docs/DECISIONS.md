@@ -289,7 +289,7 @@ dropping to 0. Automation stays suggest-only wherever the app
 still decides: the user's Save is the sole write path. A hand-entered value is MARKED; an archive
 one is not.
 The seed also exists as a backup file, `buildSeedBackup`, under fixed uuids, since the API's door
-takes no id like `'reit'` or `'d1'`; `seed.test.ts` pins them, and that the file rebuilds the
+takes no id like `'asset-1'` or `'d1'`; `seed.test.ts` pins them, and that the file rebuilds the
 seed's own ledger and series. The app seeds nothing, at boot or after an erase: a profile holds the
 seed only once it has imported that file, and an empty store stays empty.
 **Why.** The seed exists as the reference the pinned figures reproduce, and it reconciles by

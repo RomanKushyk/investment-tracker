@@ -67,7 +67,7 @@ export const TRANSACTION_CSV_COLUMNS = [
 
 export const SNAPSHOT_WIDE_LEAD_COLUMNS = ['date'] as const;
 
-/** `Inzhur REIT (reit)` — the bracketed id names the asset unambiguously. */
+/** `Asset name (<asset id>)` — the bracketed id names the asset unambiguously. */
 export function snapshotColumnHeader(asset: Asset): string {
   return `${asset.name} (${asset.id})`;
 }

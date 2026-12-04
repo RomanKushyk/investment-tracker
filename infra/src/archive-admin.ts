@@ -51,7 +51,7 @@ const DIAGNOSED = derived({
     bySource: [{ source: 'nbu', n: '<rows>', bytes: '<bytes>' }],
     observations: [
       {
-        instrument_ref: 'UA4000236475',
+        instrument_ref: 'UA4000241234',
         basis: 'fair',
         source: 'nbu',
         n: '<rows>',

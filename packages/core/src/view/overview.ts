@@ -181,7 +181,7 @@ export function portfolioXirrIn(
 export interface PayoutRow {
   assetId: string;
   kind: 'coupon' | 'dividend';
-  assetRef: string; // data-derived: '…8976' (bond last-4) / 'REIT' (last name word)
+  assetRef: string; // data-derived: '…1234' (bond last-4) / 'Fund' (last name word)
   amount: number;
   approx: boolean; // dividend rows are estimates — the UI renders a '~' prefix
   date: string; // ISO; chronological sort key — the UI renders '10 Aug'

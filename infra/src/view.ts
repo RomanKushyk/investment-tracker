@@ -137,7 +137,7 @@ const QUOTES = derived({
     entries: [
       {
         kind: 'bond',
-        ref: 'UA4000238976',
+        ref: 'UA4000241234',
         sellUAH: 1032.46,
         buyUAH: 1032.46,
         maturity: '2027-03-24',
@@ -147,7 +147,7 @@ const QUOTES = derived({
         observedAt: '2026-12-02T08:00:00.000Z',
       },
     ],
-    earlier: [{ kind: 'fund', ref: 'inzhur-reit', sellUAH: 11.0288, asOf: '2026-12-01' }],
+    earlier: [{ kind: 'fund', ref: 'fund-slug', sellUAH: 11.0288, asOf: '2026-12-01' }],
   },
 });
 /** RFC 9110 §15.4.5: the validator, the cache policy and the `Vary` a 200 would carry, and no
