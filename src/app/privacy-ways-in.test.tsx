@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 import { RouterProvider } from '../__fixtures__/router';
 import { fakeApi, ME_EMAIL, ME_USER_ID, type FakeApi } from '../__fixtures__/fake-api';
+import { TAP_44 } from '../components/ui/tap-target';
 import { en, uk } from '../i18n/messages';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID } from './nav-ids';
 
@@ -50,6 +51,7 @@ const { routes } = await import('../routes');
 const { session, showAnswer } = await import('../auth/app');
 const { useSettings } = await import('../state/settings');
 const { settingsCopy } = await import('../lib/api');
+const { WIDE_MARGIN } = await import('./SignedOutShell');
 
 const SECTIONS = [
   'controller',
@@ -105,7 +107,9 @@ describe('the page', () => {
     useSettings.setState({ language });
     const { page } = await open('/privacy');
     expect(heading(page)).toBe(t.privacy.title);
-    const contents = [...page.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href'));
+    const contents = [...page.querySelectorAll('nav a[href^="#"]')].map((a) =>
+      a.getAttribute('href'),
+    );
     expect(contents).toEqual(SECTIONS.map((id) => `#${id}`));
     for (const id of SECTIONS) {
       const section = page.querySelector(`#${id}`);
@@ -155,6 +159,161 @@ describe('the page', () => {
     const back = [...page.querySelectorAll('a')].find((a) => a.textContent === uk.privacy.back);
     expect(back?.getAttribute('href')).toBe('/');
     expect(await follow(back!, router)).toBe('/');
+  });
+});
+
+const classesOf = (el: Element) => [...el.classList];
+
+// THE WAY BACK TO THE LIST (legal.md § Signed, «Зміст»): pinned beside the card at md and up once
+// the list has left the window, and closing each section below md.
+describe('«↑ Зміст»', () => {
+  const backLinks = (root: ParentNode) => [...root.querySelectorAll('a[href="#contents"]')];
+  const pinnedOf = (root: ParentNode) => backLinks(root).find((a) => !a.closest('section'));
+  const hiddenBelowMd = (el: Element) => el.closest('[class~="max-md:hidden"]') !== null;
+
+  it.each([
+    ['uk', uk],
+    ['en', en],
+  ] as const)(
+    'reads %s from the contents copy on every link, its glyph hidden',
+    async (language, t) => {
+      useSettings.setState({ language });
+      const { page } = await open('/privacy');
+      const links = backLinks(page);
+      // One closes each section, and one is pinned.
+      expect(links).toHaveLength(SECTIONS.length + 1);
+      for (const link of links) {
+        expect(link.textContent).toBe(t.privacy.contents);
+        expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      }
+      expect(page.querySelector('#contents')?.tagName).toBe('NAV');
+    },
+  );
+
+  it('closes each section with a static link that has a 44 × 44 hit area below md', async () => {
+    const { page } = await open('/privacy');
+    expect(page.querySelectorAll('section > a[href="#contents"]')).toHaveLength(SECTIONS.length);
+    for (const id of SECTIONS) {
+      const last = page.querySelector(`#${id}`)?.lastElementChild;
+      expect(last?.getAttribute('href'), `#${id} does not end on the link`).toBe('#contents');
+      for (const token of [
+        'md:hidden',
+        'text-small',
+        'text-muted',
+        'underline',
+        ...TAP_44.split(' '),
+      ]) {
+        expect(classesOf(last!), `#${id}'s link lacks ${token}`).toContain(token);
+      }
+    }
+  });
+
+  it('leaves the pinned link its margin, so the card narrows and the link stands as wide as it', async () => {
+    const { page } = await open('/privacy');
+    const card = page.querySelector('[data-document]')!.closest('.glass')!;
+    expect(classesOf(card)).toContain('md:max-w-(--wide-card)');
+    // The one number the card's width and the link's place both read.
+    expect(page.querySelector('main')!.style.getPropertyValue('--wide-card')).toContain(
+      `${2 * WIDE_MARGIN}px`,
+    );
+    const stand = pinnedOf(page)?.closest('[class~="md:max-w-(--wide-card)"]') ?? null;
+    expect(stand, 'the pinned link stands on no box as wide as the card').not.toBeNull();
+    expect(stand).not.toBe(card);
+  });
+
+  // jsdom has no `IntersectionObserver`, and the page feature-detects it; this one is driven by hand.
+  it('shows the pinned link only once the list has scrolled above the window', async () => {
+    const live = new Set<{ notify: IntersectionObserverCallback; watched: Element[] }>();
+    class Watcher {
+      watched: Element[] = [];
+      constructor(public notify: IntersectionObserverCallback) {
+        live.add(this);
+      }
+      observe(el: Element) {
+        this.watched.push(el);
+      }
+      unobserve() {}
+      disconnect() {
+        live.delete(this);
+      }
+    }
+    const entry = (isIntersecting: boolean, top: number) =>
+      ({ isIntersecting, boundingClientRect: { top } }) as IntersectionObserverEntry;
+    Object.defineProperty(globalThis, 'IntersectionObserver', {
+      value: Watcher,
+      configurable: true,
+    });
+    try {
+      const { page } = await open('/privacy');
+      const link = pinnedOf(page)!;
+      expect(link, 'the page pins no «↑ Зміст»').toBeDefined();
+      expect(hiddenBelowMd(link), 'the pinned link shows below md').toBe(true);
+      const [watcher] = live;
+      expect(watcher?.watched).toEqual([page.querySelector('#contents')]);
+      const see = (isIntersecting: boolean, top: number) =>
+        act(() =>
+          watcher!.notify([entry(isIntersecting, top)], watcher as unknown as IntersectionObserver),
+        );
+
+      // The glass is a box round the link, which takes the focus; the box fades and goes inert.
+      const box = link.parentElement!;
+      expect(classesOf(box)).toContain('glass');
+      expect(classesOf(link)).not.toContain('glass');
+
+      // At the top, the list is in view.
+      expect(box.hasAttribute('inert')).toBe(true);
+      expect(classesOf(box)).toContain('opacity-0');
+      // Scrolled past it.
+      await see(false, -10);
+      expect(box.hasAttribute('inert')).toBe(false);
+      expect(classesOf(box)).toContain('opacity-100');
+      expect(classesOf(box)).not.toContain('opacity-0');
+      // Not reached yet: the list is below the fold.
+      await see(false, 900);
+      expect(box.hasAttribute('inert')).toBe(true);
+      await see(false, -10);
+      // Back in view.
+      await see(true, 40);
+      expect(box.hasAttribute('inert')).toBe(true);
+    } finally {
+      delete (globalThis as Partial<typeof globalThis>).IntersectionObserver;
+    }
+  });
+});
+
+// PRIVACY §8 (legal.md § Signed, «Storage list»): wave 6's zebra records, in the card's column.
+describe('the storage list', () => {
+  it('is zebra rows on the column’s edge, with no box and no hairlines, stacked at every width', async () => {
+    const { page } = await open('/privacy');
+    const uses = Object.values(uk.privacy.sections.cookies.rows);
+    const use = [...page.querySelectorAll('#cookies div')].find((d) => d.textContent === uses[0]);
+    const list = use?.parentElement?.parentElement;
+    expect(list, 'the entries are not in a list of rows').toBeDefined();
+    const rows = [...list!.children];
+    expect(rows).toHaveLength(uses.length);
+
+    // Pulled 12 into the card's padding, so the text keeps the column's edge.
+    expect(classesOf(list!)).toContain('-mx-3');
+    const restyled = [list!, ...rows].flatMap(classesOf);
+    for (const gone of ['bg-panel', 'rounded-[16px]', 'border-t', 'border-hairline']) {
+      expect(restyled, `the box's ${gone} is still there`).not.toContain(gone);
+    }
+    expect(restyled.filter((c) => c === 'border' || c.startsWith('border-'))).toEqual([]);
+    expect(restyled.filter((c) => /^(sm|md|lg|xl):(flex-row|grid)/.test(c))).toEqual([]);
+
+    for (const row of rows) {
+      for (const token of ['rounded-[11px]', 'px-3', 'py-2.5', 'even:bg-ink/3']) {
+        expect(classesOf(row), `a row lacks ${token}`).toContain(token);
+      }
+      const [name, text] = [...row.children];
+      expect(name?.textContent).not.toBe('');
+      for (const token of ['text-small', 'font-semibold', 'text-ink']) {
+        expect(classesOf(name!), `a name lacks ${token}`).toContain(token);
+      }
+      for (const token of ['text-small', 'text-muted']) {
+        expect(classesOf(text!), `a use lacks ${token}`).toContain(token);
+      }
+    }
   });
 });
 

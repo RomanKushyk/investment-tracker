@@ -342,7 +342,6 @@ const ALLOWED: Record<string, Record<string, number>> = {
     'tracking-[.12em]': 1,
     'uppercase without the caps recipe': 1,
   },
-  'src/screens/privacy/Privacy.tsx': { 'leading-[18px]': 2, 'text-[12px]': 2 },
   'src/screens/sign-in/Answer.tsx': {
     'leading-[18px]': 2,
     'leading-[19.5px]': 2,

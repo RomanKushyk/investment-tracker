@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 import { RouterProvider } from '../__fixtures__/router';
 import { fakeApi, ME_EMAIL, ME_USER_ID, type FakeApi } from '../__fixtures__/fake-api';
+import { TAP_44 } from '../components/ui/tap-target';
 import { en, uk } from '../i18n/messages';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID } from './nav-ids';
 
@@ -108,7 +109,9 @@ describe('the page', () => {
     useSettings.setState({ language });
     const { page } = await open('/terms');
     expect(heading(page)).toBe(t.terms.title);
-    const contents = [...page.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute('href'));
+    const contents = [...page.querySelectorAll('nav a[href^="#"]')].map((a) =>
+      a.getAttribute('href'),
+    );
     expect(contents).toEqual(SECTIONS.map((id) => `#${id}`));
     SECTIONS.forEach((id, i) => {
       const title = page.querySelector(`#${id} > h2`);
@@ -147,6 +150,49 @@ describe('the page', () => {
     const [link] = [...page.querySelectorAll('#data a[href="/privacy"]')];
     expect(link).toBeDefined();
     expect(await follow(link!, router)).toBe('/privacy');
+  });
+});
+
+// THE WAY BACK TO THE LIST (legal.md § Signed, «Зміст»): `privacy-ways-in.test.tsx` holds the pinned
+// link; the sections close with theirs here too.
+describe('«↑ Зміст»', () => {
+  const backLinks = (root: ParentNode) => [...root.querySelectorAll('a[href="#contents"]')];
+
+  it.each([
+    ['uk', uk],
+    ['en', en],
+  ] as const)(
+    'reads %s from the contents copy on every link, its glyph hidden',
+    async (language, t) => {
+      useSettings.setState({ language });
+      const { page } = await open('/terms');
+      const links = backLinks(page);
+      // One closes each section, and one is pinned.
+      expect(links).toHaveLength(SECTIONS.length + 1);
+      for (const link of links) {
+        expect(link.textContent).toBe(t.privacy.contents);
+        expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      }
+      expect(page.querySelector('#contents')?.tagName).toBe('NAV');
+    },
+  );
+
+  it('closes each section with a static link that has a 44 × 44 hit area below md', async () => {
+    const { page } = await open('/terms');
+    expect(page.querySelectorAll('section > a[href="#contents"]')).toHaveLength(SECTIONS.length);
+    for (const id of SECTIONS) {
+      const last = page.querySelector(`#${id}`)?.lastElementChild;
+      expect(last?.getAttribute('href'), `#${id} does not end on the link`).toBe('#contents');
+      for (const token of [
+        'md:hidden',
+        'text-small',
+        'text-muted',
+        'underline',
+        ...TAP_44.split(' '),
+      ]) {
+        expect([...last!.classList], `#${id}'s link lacks ${token}`).toContain(token);
+      }
+    }
   });
 });
 

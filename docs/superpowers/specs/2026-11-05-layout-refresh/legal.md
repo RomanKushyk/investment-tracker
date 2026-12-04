@@ -22,6 +22,7 @@ The live pages in wave 9's frame, signed out; the page is the same signed in. No
   - the type, the 16 px landing, and the links under the card.
 - **«Зміст» (T2).** The inline numbered list stays where the record has it.
   - At md and up: once that list has scrolled out of view, a «↑ Зміст» link pins to the window's foot, 24 up, in the margin left of the card, with its right edge 16 off it. It is wave-4 glass at r9 (round(34 × 0.26)), padding 8 / 12, a 14 px arrow-up glyph and «Зміст» 13 / 600 in `ink`. It jumps to the list smoothly, and instantly under reduced motion.
+    - *Refined for the md band by [The md band](#the-md-band): the card narrows so the margin always holds the link.*
   - Below md: each section closes with a static «↑ Зміст»: 12 / 18 `muted`, underlined, a 12 px glyph, 12 above, with a 44 hit area.
     - *Overturned by wave 18: 12 px text takes the small role, 12 / 16 ([type.md](type.md#signed)).*
   - Its copy reuses `privacy.contents`; the glyph is aria-hidden.
@@ -32,6 +33,16 @@ The live pages in wave 9's frame, signed out; the page is the same signed in. No
   - Held from the record: every entry and its words, the names being the code's own, and nothing scrolling sideways at 360.
 - **Contrast.** The zebra is decorative.
 - **New copy:** none.
+
+## The md band
+
+The signed frame draws 1440, where the margin left of the 680 card is wide enough for the pinned link. From md (768) up to where it stops being wide enough, it is not, and the owner ruled what the link does there.
+
+- **The card narrows.** From md up, the legal card is `min(680, the window's width − 2R)`, where R is the widest pinned link, the English «↑ Contents», rounded up to a whole pixel, plus 16 from the card and 16 to the window's edge. The link therefore stands in the margin with its right edge 16 off the card, never over it, at every width from md up, and md stays the only breakpoint. The card's width and the link's place read one number.
+- **Below md** nothing changes: no pinned link, the card is the signed 336 at 360.
+- **Rejected, A:** hold the link 16 off the window's edge and let it lie over the card's padding below the fit width. It is a translucent box over text at the window's foot (WCAG 2.2 Understanding 2.4.11, NN/g on sticky headers).
+- **Rejected, B:** show the pinned link only where it fits and the per-section links below that width. It makes a second breakpoint, and NN/g found repeated per-section back links ignored.
+- **Settled by research.** USWDS in-page navigation sets the main landmark's maximum width so that the navigation fits; GOV.UK's split pane reserves a fixed width for its back-to-top; WCAG 2.2 Understanding Reflow takes adjusting or relocating content as no loss of information or function.
 
 ## Rejected
 

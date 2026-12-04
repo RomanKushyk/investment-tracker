@@ -347,6 +347,7 @@ describe('only the surfaces whose issue has landed wear the glass', () => {
       'components/ui/button-variants.ts',
       'screens/DailyQuotes.tsx',
       'screens/daily-quotes/CouponDueCard.tsx',
+      'screens/legal/LegalDocument.tsx',
     ]);
   });
 

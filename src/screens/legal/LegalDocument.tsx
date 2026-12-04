@@ -1,5 +1,5 @@
-import { ChevronLeft } from 'lucide-react';
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import { ArrowUp, ChevronLeft } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigationType } from 'react-router';
 
 import { SignedOutShell } from '../../app/SignedOutShell';
@@ -86,8 +86,40 @@ export function LegalDocument({
     else if (arrival.by !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [arrival]);
 
+  // The link back to the list is pinned only once the list has left the top of the window.
+  const contents = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const list = contents.current;
+    // Feature-detected: without it the inline list is the way back.
+    if (!list || typeof IntersectionObserver === 'undefined') return;
+    const seen = new IntersectionObserver((entries) => {
+      const entry = entries.at(-1);
+      if (entry) setAway(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    seen.observe(list);
+    return () => seen.disconnect();
+  }, []);
+
   return (
-    <SignedOutShell wide>
+    <SignedOutShell
+      wide
+      // The glass is a box round the link, which takes the focus: the glass's own shadow has no halo.
+      pinned={
+        <div
+          inert={!away || undefined}
+          className={`pointer-events-auto rounded-[9px] glass transition-control ${away ? 'opacity-100' : 'opacity-0'}`}
+        >
+          <a
+            href="#contents"
+            className="flex items-center gap-1 rounded-[9px] px-3 py-2 text-body font-semibold text-ink"
+          >
+            <ArrowUp aria-hidden className="size-3.5 flex-none" strokeWidth={2} />
+            {t.privacy.contents}
+          </a>
+        </div>
+      }
+    >
       {/* `index.css` scrolls the root smoothly while this is mounted, instantly under reduced
           motion. */}
       <div data-document className="flex flex-col">
@@ -108,7 +140,12 @@ export function LegalDocument({
           </p>
         ))}
 
-        <nav aria-label={t.privacy.contents} className="mt-5">
+        <nav
+          ref={contents}
+          id="contents"
+          aria-label={t.privacy.contents}
+          className="mt-5 scroll-mt-4"
+        >
           <div aria-hidden className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
             {t.privacy.contents}
           </div>
@@ -133,6 +170,13 @@ export function LegalDocument({
             </h2>
             <Body blocks={section.body} />
             {after?.(id)}
+            <a
+              href="#contents"
+              className={`mt-3 flex w-fit items-center gap-1 text-small text-muted underline underline-offset-2 transition-control-colors hover:text-ink md:hidden ${TAP_44}`}
+            >
+              <ArrowUp aria-hidden className="size-3 flex-none" strokeWidth={2} />
+              {t.privacy.contents}
+            </a>
           </section>
         ))}
       </div>

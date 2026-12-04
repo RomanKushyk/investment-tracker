@@ -38,15 +38,13 @@ export function Privacy() {
       sections={p.sections}
       after={(id) =>
         id === 'cookies' && (
-          <div className="mt-3 rounded-[16px] bg-panel px-4 py-1">
-            {ENTRIES.map(([name, row], j) => (
-              <div key={row} className={`py-2.5 ${j > 0 ? 'border-t border-hairline' : ''}`}>
-                <div className="text-[12px] leading-[18px] font-semibold">
+          <div className="-mx-3 mt-3 flex flex-col">
+            {ENTRIES.map(([name, row]) => (
+              <div key={row} className="rounded-[11px] px-3 py-2.5 even:bg-ink/3">
+                <div className="text-small font-semibold text-ink">
                   {name ?? p.sections.cookies.cognitoName}
                 </div>
-                <div className="text-[12px] leading-[18px] text-muted">
-                  {p.sections.cookies.rows[row]}
-                </div>
+                <div className="text-small text-muted">{p.sections.cookies.rows[row]}</div>
               </div>
             ))}
           </div>
