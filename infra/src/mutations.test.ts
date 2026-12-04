@@ -462,8 +462,8 @@ describe('a batch of ops', () => {
   });
 
   // The keys are ordinal (#867): a slot's key is its place, so a holding's name is no key.
-  it('accepts and serves each ordinal colour key, c1 to c4', async () => {
-    const keys = ['c1', 'c2', 'c3', 'c4'] as const;
+  it('accepts and serves each ordinal colour key, c1 to c8', async () => {
+    const keys = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'] as const;
     await OK(keys.map((colorKey, i) => addAsset(asset(i + 1, { colorKey }))));
     expect((await state()).assets.map((a) => a.colorKey)).toEqual(keys);
   });

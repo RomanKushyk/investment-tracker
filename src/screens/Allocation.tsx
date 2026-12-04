@@ -26,6 +26,10 @@ const BAR_BG: Record<ColorKey, string> = {
   c2: 'bg-c2',
   c3: 'bg-c3',
   c4: 'bg-c4',
+  c5: 'bg-c5',
+  c6: 'bg-c6',
+  c7: 'bg-c7',
+  c8: 'bg-c8',
 };
 
 function planLabel(asset: Asset): string {

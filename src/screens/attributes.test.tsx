@@ -8,12 +8,13 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeFormat } from '@quirenote/core/money';
-import type { Asset } from '@quirenote/core/types';
+import type { Asset, ColorKey } from '@quirenote/core/types';
 import type { AttributeCard, MarketCard } from '@quirenote/core/view/attributes';
 import type { ViewBody } from '@quirenote/core/view/serve';
 import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
 import { viewKey } from '../hooks/queries';
 import { uk } from '../i18n/messages';
+import { ASSET_SLOTS } from '../__fixtures__/palette';
 import { viewOf, type AllTables } from '../__fixtures__/stored-view';
 
 // No feed is held, so no bond solves a YTM: each shows its stored rate.
@@ -235,5 +236,16 @@ describe('the facts', () => {
     expect(item(root, 'energy').facts).toEqual(fund);
     expect(item(root, 'ovdp8976').facts).toEqual(bond);
     expect(item(root, 'ovdp6475').facts).toEqual(bond);
+  });
+});
+
+describe('the bar’s fill takes every slot', () => {
+  it.each(ASSET_SLOTS)('fills the bar in slot %s', async (slot) => {
+    const key = slot as ColorKey;
+    const root = await mount(viewOf(withAsset('ovdp8976', { colorKey: key }), TODAY));
+    const { fill } = item(root, 'ovdp8976');
+    expect(fill, 'the seed bond draws a bar').not.toBeNull();
+    expect(fill!.className).toContain(`bg-${key}`);
+    expect(fill!.className).not.toContain('undefined');
   });
 });

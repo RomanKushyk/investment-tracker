@@ -5,6 +5,10 @@ const TINT: Record<ColorKey, string> = {
   c2: 'bg-c2-tint text-c2-tint-text',
   c3: 'bg-c3-tint text-c3-tint-text',
   c4: 'bg-c4-tint text-c4-tint-text',
+  c5: 'bg-c5-tint text-c5-tint-text',
+  c6: 'bg-c6-tint text-c6-tint-text',
+  c7: 'bg-c7-tint text-c7-tint-text',
+  c8: 'bg-c8-tint text-c8-tint-text',
 };
 
 // `size` is a variant, not a free number, for the same reason `Card.radius` is: each size

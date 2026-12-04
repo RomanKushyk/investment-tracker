@@ -116,8 +116,8 @@ write and `GET /me` the read (*Cloud target*); and the sanitiser of those fields
 rule for each, is core's (`settings.ts`), so both sides run it: the server on a write and on the
 read `GET /me` serves, and the app's `migrateSettings` for the account's ten. The backup's `settings` member is the default currency alone, with no per-device field and no
 rate: a restore the person opts into sets it as any other change of it does.
-The JSON backup envelope is format 17: it names no dataset, no database version and no rate, an asset's
-colour key is its ordinal slot, `c1` to `c4`, and it refuses a newer, an
+The JSON backup envelope is format 18: it names no dataset, no database version and no rate, an asset's
+colour key is its ordinal slot, `c1` to `c8`, and it refuses a newer, an
 older and an unreadable version, A `__proto__` KEY in any object the schemas read — the envelope, settings, a row, its
 `inzhur` — and AN ASSET ID THAT IS ANY OWN PROPERTY NAME OF `Object.prototype`
 (`__proto__`, `constructor`, `toString`, `valueOf`, `hasOwnProperty` and the rest), both by place
@@ -146,7 +146,8 @@ ACCEPTS, not how long ago it shipped, so two live builds cannot share a number a
 fields — which is why a projecting writer bumps nothing, and why dropping the dataset, then the
 database version and then the rate from the envelope each bumped it: a file that still names one is
 an older build's. A colour key names a slot, never a holding (*Design pipeline*), so a file whose
-keys name holdings is format 16's, and format 17 refuses it as older and never migrates it.
+keys name holdings is format 16's, and format 17's reader stopped at `c4`; widening the keys is a
+reader change, so format 18 refuses both as older and never migrates either.
 A strict reader needs a strict writer, so the file is read back through the parser before it is
 saved and a download that fails it is shut, both destructive dialogs' backup and the import's
 safety backup with it. The export is terminal, the server the only truth and the file there to be

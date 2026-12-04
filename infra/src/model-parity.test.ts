@@ -8,11 +8,13 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { REPO } from '../../src/repo-root';
 import { asset } from '../schema/user';
+import { userDb } from './__fixtures__/pglite';
 import { COLOR_KEYS } from '@quirenote/core/colors';
 import type { Asset, TxType } from '@quirenote/core/types';
+import type { PGlite } from '@electric-sql/pglite';
 
 // From THIS file, never from `process.cwd()` — a cwd-relative read is a silent pass the
 // moment anything runs vitest from somewhere else.
@@ -64,6 +66,11 @@ const REQUIRED_ASSET_COLUMNS = {
 } satisfies Record<RequiredKeys<Asset>, keyof typeof asset>;
 
 describe('the schema agrees with the app model', () => {
+  let db: PGlite;
+  beforeAll(async () => {
+    db = await userDb();
+  });
+
   it('accepts every TxType the app can produce, under the spec name', () => {
     expect(new Set(checkValues('transaction_type_ck'))).toEqual(new Set(Object.values(SPEC_NAME)));
   });
@@ -77,9 +84,14 @@ describe('the schema agrees with the app model', () => {
     }
   });
 
-  it('bounds color_slot by the real palette', () => {
-    // COLOR_KEYS has four entries and new assets cycle `% 4`. A bound above that admits
-    // an unpainted chart series, silently.
-    expect(SQL).toContain(`color_slot" < ${COLOR_KEYS.length}`);
+  it('bounds color_slot by the real palette', async () => {
+    // The bound the migrated schema enforces, read from the catalogue: a bound above
+    // `COLOR_KEYS.length` admits an unpainted chart series, silently.
+    const { rows } = await db.query<{ def: string }>(
+      `SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint
+        WHERE conname = 'asset_color_slot_ck'`,
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0].def).toContain(`color_slot < ${COLOR_KEYS.length})`);
   });
 });

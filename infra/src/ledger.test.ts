@@ -107,6 +107,29 @@ describe('readLedger', () => {
     expect(new Set(keys.values())).toEqual(new Set(['c1', 'c2', 'c3', 'c4']));
   });
 
+  it('writes and reads back an asset in each of slots 4 to 7, as c5 to c8', async () => {
+    const keys = ['c5', 'c6', 'c7', 'c8'] as const;
+    const fifth = withUuids({
+      assets: keys.map((colorKey) => ({ ...LINKED, id: colorKey, colorKey })),
+      transactions: [],
+      userPrices: [],
+    });
+    await writeLedger(db, OTHER, fifth);
+    const { rows } = await db.query<{ id: string; slot: number }>(
+      `SELECT a.id::text AS id, a.color_slot AS slot FROM asset a
+       WHERE a.id = ANY($1::uuid[]) AND a.dataset_id = (SELECT dataset_id FROM app_user WHERE user_id = $2)
+       ORDER BY a.color_slot`,
+      [fifth.assets.map((a) => a.id), OTHER],
+    );
+    expect(rows.map((r) => r.slot)).toEqual([4, 5, 6, 7]);
+    expect((await readLedger(client(), OTHER)).assets.map((a) => a.colorKey).sort()).toEqual([
+      'c5',
+      'c6',
+      'c7',
+      'c8',
+    ]);
+  });
+
   it('reads back every transaction as core holds it, each of the eight types included', async () => {
     const { transactions } = await readLedger(client(), OWNER);
     expect(byId(transactions)).toEqual(byId(LEDGER.transactions));

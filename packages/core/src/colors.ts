@@ -30,10 +30,34 @@ export const SERIES: Record<
     tintText: 'var(--color-chart-c4-tint-text)',
     label: 'var(--color-chart-c4-label)',
   },
+  c5: {
+    main: 'var(--color-chart-c5)',
+    tint: 'var(--color-chart-c5-tint)',
+    tintText: 'var(--color-chart-c5-tint-text)',
+    label: 'var(--color-chart-c5-label)',
+  },
+  c6: {
+    main: 'var(--color-chart-c6)',
+    tint: 'var(--color-chart-c6-tint)',
+    tintText: 'var(--color-chart-c6-tint-text)',
+    label: 'var(--color-chart-c6-label)',
+  },
+  c7: {
+    main: 'var(--color-chart-c7)',
+    tint: 'var(--color-chart-c7-tint)',
+    tintText: 'var(--color-chart-c7-tint-text)',
+    label: 'var(--color-chart-c7-label)',
+  },
+  c8: {
+    main: 'var(--color-chart-c8)',
+    tint: 'var(--color-chart-c8-tint)',
+    tintText: 'var(--color-chart-c8-tint-text)',
+    label: 'var(--color-chart-c8-label)',
+  },
 };
 
 // New assets cycle: COLOR_KEYS[existingAssetCount % COLOR_KEYS.length]
-export const COLOR_KEYS: ColorKey[] = ['c1', 'c2', 'c3', 'c4'];
+export const COLOR_KEYS: ColorKey[] = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'];
 
 export const CHART = {
   // Gain and loss belong to DELTAS (*Interaction rules*), and total capital over

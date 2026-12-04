@@ -27,7 +27,7 @@ export const BACKUP_FORMAT = 'quirenote-backup';
  * imported into production between a merge and the next promotion — and without
  * the bump that refusal arrives as a wall of per-row errors for one fact.
  */
-export const BACKUP_FORMAT_VERSION = 17;
+export const BACKUP_FORMAT_VERSION = 18;
 
 // A CALENDAR date (RFC 3339 §5.7), not a shape: `Date` rolls `2026-02-30` into March.
 // Any string that is not one takes the sentence; a missing or non-string value keeps zod's.
@@ -58,7 +58,7 @@ export const assetRowSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string(),
   code: z.string(),
-  colorKey: z.enum(['c1', 'c2', 'c3', 'c4']),
+  colorKey: z.enum(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']),
   yieldType: z.enum(['fixed_coupon', 'dividends', 'capitalization', 'div_cap']),
   expectedPct: z.number(),
   targetPct: z.number(),

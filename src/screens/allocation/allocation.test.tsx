@@ -10,8 +10,9 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { SERIES } from '@quirenote/core/colors';
 import { makeFormat } from '@quirenote/core/money';
 import { buildSeedBackup } from '@quirenote/core/seed';
-import type { Asset, Transaction } from '@quirenote/core/types';
+import type { Asset, ColorKey, Transaction } from '@quirenote/core/types';
 import { viewBody } from '@quirenote/core/view/serve';
+import { ASSET_SLOTS } from '../../__fixtures__/palette';
 import { RouterProvider } from '../../__fixtures__/router';
 import { fakeApi, type FakeApi, type Rows } from '../../__fixtures__/fake-api';
 import { uk } from '../../i18n/messages';
@@ -232,5 +233,26 @@ describe('the allocation bar’s states', () => {
     expect(bar()).toBeNull();
     for (const row of legend().children)
       expect(row.textContent!.endsWith('—' + uk.analytics.notComputable)).toBe(true);
+  });
+});
+
+describe('the target bar’s fill takes every slot', () => {
+  it.each(ASSET_SLOTS)('paints the fill of an asset in slot %s', async (slot) => {
+    const key = slot as ColorKey;
+    const seed = seedRows();
+    const rows: Rows = {
+      ...seed,
+      assets: seed.assets.map((a, i) => (i === 0 ? { ...a, colorKey: key } : a)),
+    };
+    await open(rows);
+    const { rows: shown } = allocationOf(rows);
+    const at = shown.findIndex((r) => r.asset.id === rows.assets[0].id);
+    const fills = [
+      ...document.querySelectorAll<HTMLElement>('div.relative.h-2\\.5 > div:first-child'),
+    ];
+    expect(at).toBeGreaterThan(-1);
+    expect(fills).toHaveLength(shown.length);
+    expect(fills[at].className).toContain(`bg-${key}`);
+    expect(fills[at].className).not.toContain('undefined');
   });
 });

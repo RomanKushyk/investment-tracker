@@ -5,6 +5,10 @@ const BG: Record<ColorKey, string> = {
   c2: 'bg-c2',
   c3: 'bg-c3',
   c4: 'bg-c4',
+  c5: 'bg-c5',
+  c6: 'bg-c6',
+  c7: 'bg-c7',
+  c8: 'bg-c8',
 };
 
 // Segment widths transition whenever the underlying shares recompute — one
@@ -15,7 +19,7 @@ export function ShareBar({ segments }: { segments: { colorKey: ColorKey; pct: nu
     <div className="flex h-3 overflow-hidden rounded-[3px]">
       {segments.map((s, i) => (
         <div
-          // `colorKey` alone is NOT unique once a fifth asset wraps the four-hue
+          // `colorKey` alone is NOT unique once a ninth asset wraps the eight-hue
           // cycle; the position suffix keeps the keys unique, and segment order
           // is stable because assets render in `createdAt` order.
           key={`${i}-${s.colorKey}`}

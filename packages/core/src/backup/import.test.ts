@@ -196,14 +196,17 @@ describe('validateImport — accepted', () => {
   });
 
   // The keys are ordinal (#867): each slot's key comes back as written, and a holding's name does not.
-  it.each(['c1', 'c2', 'c3', 'c4'])('round-trips a format-17 asset keyed `%s`', (key) => {
-    const result = validateImport(
-      mutated((env) => void ((env.assets as Record<string, unknown>[])[0].colorKey = key)),
-    );
-    if (!result.ok) throw new Error('expected the file to pass');
-    expect(result.envelope.formatVersion).toBe(17);
-    expect(result.envelope.assets[0].colorKey).toBe(key);
-  });
+  it.each(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'])(
+    'round-trips a format-18 asset keyed `%s`',
+    (key) => {
+      const result = validateImport(
+        mutated((env) => void ((env.assets as Record<string, unknown>[])[0].colorKey = key)),
+      );
+      if (!result.ok) throw new Error('expected the file to pass');
+      expect(result.envelope.formatVersion).toBe(18);
+      expect(result.envelope.assets[0].colorKey).toBe(key);
+    },
+  );
 
   it('refuses a holding’s name as a key, addressed to the field', () => {
     const result = validateImport(
@@ -242,14 +245,14 @@ describe('validateImport — format-level rejections (one reason)', () => {
     expect(result.rejection.code).toBe('not-a-backup');
   });
 
-  it('rejects formatVersion 18 as a NEWER format, with the version and the detail', () => {
-    const result = validateImport(mutated((env) => void (env.formatVersion = 18)));
+  it('rejects formatVersion 19 as a NEWER format, with the version and the detail', () => {
+    const result = validateImport(mutated((env) => void (env.formatVersion = 19)));
     expect(result.ok).toBe(false);
     if (result.ok || result.rejection.kind !== 'format') return;
     expect(result.rejection.code).toBe('newer-format');
-    expect(result.rejection.version).toBe(18);
+    expect(result.rejection.version).toBe(19);
     expect(result.rejection.detail).toBe(
-      'Unsupported formatVersion 18 — this app reads formatVersion 17 only.',
+      'Unsupported formatVersion 19 — this app reads formatVersion 18 only.',
     );
   });
 
@@ -268,7 +271,7 @@ describe('validateImport — format-level rejections (one reason)', () => {
   it('gates the version BEFORE the row schemas — one reason, not a wall', () => {
     const result = validateImport(
       mutated((env) => {
-        env.formatVersion = 18;
+        env.formatVersion = 19;
         (env.assets as Record<string, unknown>[])[0].createdAt = 'nonsense';
       }),
     );
@@ -312,7 +315,7 @@ describe('validateImport — format-level rejections (one reason)', () => {
       expect(rejection.code).toBe('unsupported-format');
       expect(rejection.version).toBeUndefined();
       expect(rejection.detail).toBe(
-        'Unsupported formatVersion (an array) — this app reads formatVersion 17 only.',
+        'Unsupported formatVersion (an array) — this app reads formatVersion 18 only.',
       );
     });
 
@@ -321,7 +324,7 @@ describe('validateImport — format-level rejections (one reason)', () => {
       expect(rejection.code).toBe('unsupported-format');
       expect(rejection.version).toBeUndefined();
       expect(rejection.detail).toBe(
-        'Unsupported formatVersion (an object) — this app reads formatVersion 17 only.',
+        'Unsupported formatVersion (an object) — this app reads formatVersion 18 only.',
       );
     });
 
@@ -332,7 +335,7 @@ describe('validateImport — format-level rejections (one reason)', () => {
       expect(rejection.code).toBe('unsupported-format');
       expect(rejection.version).toBeUndefined();
       expect(rejection.detail).toBe(
-        'Unsupported formatVersion (an array) — this app reads formatVersion 17 only.',
+        'Unsupported formatVersion (an array) — this app reads formatVersion 18 only.',
       );
     });
   });
@@ -853,6 +856,19 @@ describe('an OLDER backup is named as older, not as broken', () => {
     expect(result.rejection.version).toBe(1);
   });
 
+  // Widening the colour keys is a reader change, so each file written before it is older and is
+  // never migrated (#737).
+  it.each([16, 17])(
+    'maps formatVersion %i, whose colour keys the reader has since widened, to `older-format`',
+    (version) => {
+      const result = validateImport(mutated((env) => void (env.formatVersion = version)));
+      expect(result.ok).toBe(false);
+      if (result.ok || result.rejection.kind !== 'format') return;
+      expect(result.rejection.code).toBe('older-format');
+      expect(result.rejection.version).toBe(version);
+    },
+  );
+
   it('maps formatVersion 2 to `older-format` too', () => {
     // A version only `dev` ever wrote is still a real backup: `dev` deploys on every push.
     const result = validateImport(mutated((env) => void (env.formatVersion = 2)));
@@ -1001,7 +1017,7 @@ describe('an OLDER backup is named as older, not as broken', () => {
     if (result.ok || result.rejection.kind !== 'format')
       throw new Error('expected a format reject');
     expect(result.rejection.detail).toContain('formatVersion 1');
-    expect(result.rejection.detail).toContain('formatVersion 17');
+    expect(result.rejection.detail).toContain('formatVersion 18');
   });
 });
 

@@ -18,13 +18,14 @@ describe('buildNewAsset (task 4 pinned rules)', () => {
     expect(buildNewAsset({ ...values, name: 'inzhur reit' }, '2026-07-27', 0).code).toBe('IN');
   });
 
-  it('cycles colorKey through the pinned 4-key sequence by existing asset count', () => {
-    expect(buildNewAsset(values, '2026-07-27', 0).colorKey).toBe('c1');
-    expect(buildNewAsset(values, '2026-07-27', 1).colorKey).toBe('c2');
-    expect(buildNewAsset(values, '2026-07-27', 2).colorKey).toBe('c3');
-    expect(buildNewAsset(values, '2026-07-27', 3).colorKey).toBe('c4');
-    expect(buildNewAsset(values, '2026-07-27', 4).colorKey).toBe('c1'); // wraps at 4
-    expect(buildNewAsset(values, '2026-07-27', 5).colorKey).toBe('c2');
+  it('cycles colorKey through the eight signed keys by existing asset count', () => {
+    const keys = Array.from(
+      { length: 9 },
+      (_, n) => buildNewAsset(values, '2026-07-27', n).colorKey,
+    );
+    expect(keys).toEqual(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c1']);
+    // The 6th and 7th assets take colours of their own, not a repeat of an earlier one.
+    expect(new Set(keys.slice(0, 7)).size).toBe(7);
   });
 
   it('sets firstPurchase to the transaction date and stamps a fresh createdAt', () => {
@@ -68,7 +69,7 @@ describe('assetFromForm (P2 create mode)', () => {
   it('keeps buildNewAsset-derived fields and overlays the form-owned ones', () => {
     const a = assetFromForm(formValues, '2026-08-01', 4);
     expect(a.id.length).toBeGreaterThan(0);
-    expect(a.colorKey).toBe('c1'); // cycle wraps at 4
+    expect(a.colorKey).toBe('c5'); // the 5th asset takes c5
     expect(a.createdAt.length).toBeGreaterThan(0);
     expect(a.firstPurchase).toBe('2026-08-01');
     expect(a.code).toBe('GB'); // the edited code wins over the name-derived 'OV'

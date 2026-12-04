@@ -153,6 +153,14 @@ describe('the CSV dialect (RFC 4180)', () => {
     expect(row[5]).toBe('16.4');
     expect(row[15]).toBe('6164');
   });
+
+  it.each(['c5', 'c6', 'c7', 'c8'] as const)(
+    'writes the colour key %s verbatim in the colorKey column',
+    (key) => {
+      const row = readCsv(serializeAssetsCsv([{ ...REIT, colorKey: key }]))[1];
+      expect(row[ASSET_CSV_COLUMNS.indexOf('colorKey')]).toBe(key);
+    },
+  );
 });
 
 describe('column orders (pinned contract)', () => {
