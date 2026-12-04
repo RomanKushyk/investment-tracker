@@ -304,9 +304,8 @@ export const asset = pgTable(
     // vocabulary that names no holding — `yield_type` and `payout_schedule`
     // below are constrained for exactly that reason.
     //
-    // The REAL palette size: `COLOR_KEYS` in `@quirenote/core/colors` has four
-    // entries and new assets cycle `% 4`.
-    check('asset_color_slot_ck', sql`${t.colorSlot} >= 0 AND ${t.colorSlot} < 4`),
+    // The signed palette has eight slots (`palette.md`); `020` carries the bound to the clusters.
+    check('asset_color_slot_ck', sql`${t.colorSlot} >= 0 AND ${t.colorSlot} < 8`),
     // Two letters, because that is what the avatar circle renders.
     check('asset_code_ck', sql`length(${t.code}) = 2`),
     // Percentages are percentages. Not bounded ABOVE at 100: a target may

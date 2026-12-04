@@ -38,6 +38,18 @@ it('regenerating the schema reproduces the committed SQL', () => {
     expect(committed, 'DROPPED_SINCE_003 names a line 003 does not carry').toContain(line);
     committed = committed.replace(line, '');
   }
+  // The same for a line a later file CHANGED: `003` keeps it as applied, the generator emits the
+  // one `user.ts` now states.
+  const CHANGED_SINCE_003: [string, string][] = [
+    [
+      '\tCONSTRAINT "asset_color_slot_ck" CHECK ("asset"."color_slot" >= 0 AND "asset"."color_slot" < 4),\n',
+      '\tCONSTRAINT "asset_color_slot_ck" CHECK ("asset"."color_slot" >= 0 AND "asset"."color_slot" < 8),\n',
+    ], // 020
+  ];
+  for (const [line, now] of CHANGED_SINCE_003) {
+    expect(committed, 'CHANGED_SINCE_003 names a line 003 does not carry').toContain(line);
+    committed = committed.replace(line, now);
+  }
   expect(fresh.trim()).toBe(committed.trim());
 
   // The comparison above cannot catch a wrong action: both sides are generated from

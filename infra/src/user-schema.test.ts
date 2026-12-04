@@ -381,8 +381,16 @@ describe('asset', () => {
     await refuses(insertAsset(nextId()).replace("'monthly'", "'semi_annual'"));
   });
 
-  it('refuses a color_slot past the palette — which has FOUR entries', async () => {
-    await refuses(insertAsset(nextId()).replace(', 0,', ', 4,'));
+  // `020` widens `003`'s `< 4` to the signed palette's eight slots.
+  it('accepts every color_slot of the eight-entry palette', async () => {
+    for (const slot of [4, 5, 6, 7]) {
+      await accepts(insertAsset(nextId()).replace(', 0,', `, ${slot},`));
+    }
+  });
+
+  it('refuses a color_slot past the eight-entry palette, or below it', async () => {
+    await refuses(insertAsset(nextId()).replace(', 0,', ', 8,'));
+    await refuses(insertAsset(nextId()).replace(', 0,', ', -1,'));
   });
 
   it('refuses a code that is not two letters', async () => {

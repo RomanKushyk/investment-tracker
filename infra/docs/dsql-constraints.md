@@ -90,6 +90,8 @@ rather than tolerated — measured on PGlite, never sent to a cluster.
 the only row it meets is `005`'s, already lower-cased — which is reasoning from what writes this
 table, not a cluster reading. `018`'s `app_user_terms_ck` and `019`'s `app_user_deletion_ck` rest
 on the same reasoning: every row already there is NULL in both columns, which each rule allows.
+`020`'s wider `asset_color_slot_ck` is the first on a table that holds rows, and rests on it too:
+every slot already written is 0 to 3, inside the wider bound.
 
 A late foreign key still carries its referential action — one added `ON DELETE CASCADE … NOT VALID`
 deletes its children when the parent goes. `ALTER COLUMN … SET DEFAULT` behaves the same way without

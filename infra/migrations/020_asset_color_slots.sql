@@ -1,0 +1,21 @@
+-- 020 — the asset's colour slot accepts the signed palette's eight entries (#736)
+--
+-- APPLIED BY `infra/src/migrate.ts`, which names its files rather than globbing
+-- them, so this one is enlisted by `MIGRATIONS` and by nothing else.
+--
+-- THE EXPAND HALF: no code writes a slot past 3 until `COLOR_KEYS` grows, the code being live
+-- before the schema (*User schema and deletes*). Every row already there holds 0 to 3.
+--
+-- HAND-WRITTEN, as `018` is: the live check is `012`'s, which recreated `asset` with `003`'s
+-- `< 4`, and both files are frozen, the ledger keying by statement content hash.
+-- `schema-generated.test.ts` names the line `003` still carries.
+--
+-- `IF EXISTS` CLOSES THE CRASH WINDOW, as in `007`: a DROP that landed unstamped is re-sent, and a
+-- bare one raises `42704`, which nothing absorbs. The ADD re-sent meets `42710`, which is absorbed.
+-- The clause is unproven on DSQL, whose matrix records the bare `DROP CONSTRAINT`; the rehearsal
+-- runs it before anything is applied for real.
+ALTER TABLE "asset" DROP CONSTRAINT IF EXISTS "asset_color_slot_ck";
+--> statement-breakpoint
+-- `NOT VALID` appended by the runner (`006`), DSQL refusing a plain `ADD CONSTRAINT`
+-- (`infra/docs/dsql-constraints.md`).
+ALTER TABLE "asset" ADD CONSTRAINT "asset_color_slot_ck" CHECK ("asset"."color_slot" >= 0 AND "asset"."color_slot" < 8);
