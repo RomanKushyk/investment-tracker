@@ -164,6 +164,40 @@ describe('the glass material', () => {
   );
 });
 
+// THE SIGNED-OUT BAR (signed-out.md § Signed): the glass's fill, sheen and blur with no edge of
+// its own, since a band runs off the screen. Its one hairline is the bar's own `border-b`.
+describe('the glass band, a full-bleed bar on the glass', () => {
+  it('declares the fill, the sheen and the blur, and no ring, bevel or shadow', () => {
+    expect(ownDeclarations(utility('glass-band'))).toEqual({
+      'background-color': 'var(--color-glass-fill)',
+      'background-image': 'linear-gradient(180deg, var(--color-glass-sheen) 0%, transparent 38%)',
+      '-webkit-backdrop-filter': BLUR,
+      'backdrop-filter': BLUR,
+    });
+  });
+
+  // F1's opaque card; the bar's `border-b` stays its edge.
+  it.each([
+    '@supports not (backdrop-filter: blur(1px))',
+    '@media (prefers-reduced-transparency: reduce)',
+  ])('falls back to the opaque card under %s', (query) => {
+    expect(ownDeclarations(ruleBody(utility('glass-band'), query))).toEqual({
+      'background-color': 'var(--color-card)',
+      'background-image': 'none',
+      '-webkit-backdrop-filter': 'none',
+      'backdrop-filter': 'none',
+    });
+  });
+
+  // The same dead-fallback trap as the glass: a base declaration after either block wins.
+  it('closes on its two fallbacks, with no declaration after them', () => {
+    const rule = utility('glass-band');
+    const tail = rule.slice(rule.indexOf('@', rule.indexOf('{')), rule.lastIndexOf('}'));
+    expect(tail.startsWith('@supports not'), 'the fallbacks are no longer nested').toBe(true);
+    expect(ownDeclarations(`{${tail}}`)).toEqual({});
+  });
+});
+
 describe('the glass knob and its well', () => {
   const knob = (fill: string, ...last: string[]) => ({
     'background-color': fill,
@@ -199,10 +233,11 @@ describe('the glass knob and its well', () => {
 describe('the build keeps what the utilities read', () => {
   // Tailwind drops a theme variable nothing it builds uses, so a utility with no consumer
   // yet could read a token the build pruned. Built here as a consumer would build it.
-  it('declares every glass variable the five utilities use, in the light theme too', async () => {
+  it('declares every glass variable the six utilities use, in the light theme too', async () => {
     const compiler = await compile(CSS, { base: here, onDependency: () => {} });
     const built = compiler.build([
       'glass',
+      'glass-band',
       'glass-knob',
       'glass-knob-tint',
       'glass-button',
@@ -300,6 +335,7 @@ describe('only the surfaces whose issue has landed wear the glass', () => {
       'app/AppToaster.tsx',
       'app/Dock.tsx',
       'app/Sidebar.tsx',
+      'app/SignedOutShell.tsx',
       'components/charts/ChartTooltip.tsx',
       'components/ui/Card.tsx',
       'components/ui/DatePicker.tsx',

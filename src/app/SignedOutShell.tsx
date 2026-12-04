@@ -32,7 +32,7 @@ export function SignedOutShell({
     // `isolate`, so the glow's -1 layer paints over this `bg-page` and under the content.
     <div className="isolate min-h-dvh bg-page text-ink">
       <Backdrop />
-      <header className="flex h-[57px] items-center justify-between border-b border-hairline bg-page px-9 max-md:px-3">
+      <header className="flex h-[57px] items-center justify-between border-b border-hairline glass-band px-9 max-md:px-3">
         <div className="flex items-center gap-2.5">
           <Mark size={28} />
           <span className="font-display text-sub text-ink">quirenote</span>

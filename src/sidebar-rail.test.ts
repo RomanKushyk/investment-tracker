@@ -4,8 +4,6 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { stripCss } from './__fixtures__/palette';
-
 // THE THIRD GEOMETRY. *Two shells, one breakpoint* once refused one, about the MOBILE job,
 // and now prescribes this rail as a DESKTOP one: navigation a press away while the rest of
 // the width goes back to the content. What that section still rejects is a rail that only
@@ -68,7 +66,6 @@ const BADGE = stripTs(
   readFileSync(join(here, 'app', 'CornerBadge.tsx'), 'utf8'),
   'CornerBadge.tsx',
 );
-const CSS = stripCss(readFileSync(join(here, 'index.css'), 'utf8'), 'index.css');
 
 const railLines = (re: RegExp) => RAIL.split('\n').filter((l) => re.test(l));
 
@@ -442,11 +439,10 @@ describe('the rail, as drawn', () => {
   });
 });
 
-// THE BAND IS RETIRED (§ Wave 29): the rail and the collapsed header were its only wearers, and
-// the rail now wears the panel's glass while the header wears nothing.
-describe('the glass band is gone', () => {
-  it('is declared nowhere, and nothing wears it', () => {
-    expect(CSS, '`glass-band` is still declared').not.toMatch(/@utility glass-band\b/);
+// The rail wears the panel's glass and the header wears nothing (§ Wave 29); the band is the
+// signed-out bar's.
+describe('the rail and the header wear no glass band', () => {
+  it('names neither the band nor an override of the glass’s edge', () => {
     for (const src of [RAIL, SIDEBAR, HEADER]) {
       expect(src, 'a shell surface still wears the band').not.toMatch(/\bglass-band\b/);
       expect(src).not.toMatch(/\[--(?:glass-edge|color-glass-bevel-\w+|shadow-glass):/);
