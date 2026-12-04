@@ -63,7 +63,7 @@ Workflow({ scriptPath: "$SKILL/plan.js", args: { scratch: "$SCRATCH", issues: [{
 
 It returns `plans` (one per issue: `ready`, `summary`, `files`, `ui`, `needsAws`, `questions`, and the path of `plan-N.md`) and `overlaps`. Read every plan file whole: these are what the owner approves and all an implementer gets. A plan that names intentions instead of files and checks is sent back by editing it here, not by hoping.
 
-An issue that came back `ready: false` leaves the batch; its finding goes into the round as information, and its fix is `triage-issue`'s.
+An issue that came back `ready: false` leaves the batch; its finding goes into the round as information, and its fix is `triage-issue`'s. One whose criteria need the owner during the work — a design session inside an issue no `[BRIEF]` title marks — comes back the same way, and is `work-issue`'s to run in a session.
 
 ## Step 3: One approval round
 

@@ -39,6 +39,7 @@ const prompt = it => `Plan GitHub issue #${it.n} ("${it.title}") of this reposit
 Follow \`.claude/skills/work-issue/SKILL.md\`, Steps 2 to 4, with three differences:
 - No plan mode and no \`AskUserQuestion\`. An open choice is researched as Step 4.2 says and, if only the owner can settle it, returned in \`questions\` with the researched options. The plan then says what it does under each option.
 - Step 2's readiness check ends your work when an item fails: return \`ready: false\` and the finding, and write no plan.
+- One more readiness item, read before any exploring: **unattended**. The plan will be carried out with nobody to answer. A criterion that needs the owner during the work — a design session, a signature on renders, a ruling, a brief — fails it, whatever the title says: return \`ready: false\`, naming the criterion.
 - Step 3 is read-only: report a dirty tree or a candidate branch in the plan, touch neither.
 
 Save the issue body to \`${scratch}/${it.n}.md\` and write the plan, in the format of Step 4.4, to \`${scratch}/plan-${it.n}.md\`. Copy the acceptance criteria into the plan word for word, numbered, so later stages can report against them. An implementer on a smaller model will follow this plan without you: name files, functions and the exact check for each item rather than intentions.
