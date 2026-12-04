@@ -15,6 +15,7 @@ import {
   declaredHex,
   declaredIn,
   glassPlanes,
+  rowPlanes,
   knobTintOf,
   mixOf,
   ratio,
@@ -23,6 +24,7 @@ import {
   stripCss,
   themeBlocks,
 } from './__fixtures__/palette';
+import { TD } from './components/ui/table-anatomy';
 
 // THE PALETTE HAS THREE COPIES OF ONE VALUE, AND TWO OF THEM ARE NOT CSS. `--color-page` is
 // duplicated in `src/app/theme.ts`'s `CHROME` map, which writes the `theme-color` meta, and
@@ -536,8 +538,9 @@ describe('the recorded readings still read as recorded', () => {
 
   // THE PLANES THE MARKS ARE PAINTED ON, 1.4.11's adjacent colour: a dot and the share bar on the
   // glass `Card` (its least plane, as `glass-surfaces.test.ts` reads text), /allocation's bars on
-  // their `hairline` track, /attributes' bars on `bg-ink/8` over the glass. Each slot's least
-  // reading across the three is recorded, under the relief rule.
+  // their `hairline` track, /attributes' bars on `bg-ink/8` over the glass, /portfolio's dot on a
+  // table row's zebra and hover veil over the glass. Each slot's least reading across them is
+  // recorded, under the relief rule.
   const AT_LEAST: [keyof typeof BLOCKS, string, number][] = [
     ['light', 'c1', 2.267],
     ['light', 'c4', 2.611],
@@ -551,11 +554,13 @@ describe('the recorded readings still read as recorded', () => {
   ];
   const least = (block: keyof typeof BLOCKS, slot: string) => {
     const glass = glassPlanes(CSS, block);
-    const inkTrack = { ch: channels(resolve(BLOCKS, block, 'ink')), alpha: 0.08 };
+    const ink = channels(resolve(BLOCKS, block, 'ink'));
+    const veil = (alpha: number, plane: string) => composite({ ch: ink, alpha }, plane);
     const planes = [
       ...glass,
       resolve(BLOCKS, block, 'hairline'),
-      ...glass.map((plane) => composite(inkTrack, plane)),
+      ...glass.map((plane) => veil(0.08, plane)),
+      ...rowPlanes(CSS, block, TD),
     ];
     return Math.min(...planes.map((plane) => ratio(resolve(BLOCKS, block, slot), plane)));
   };
@@ -934,7 +939,6 @@ describe('only the asset paint sites read an asset colour', () => {
     'src/components/ui/AssetAvatar.tsx',
     'src/components/ui/ColorDot.tsx',
     'src/components/ui/ShareBar.tsx',
-    'src/components/ui/Tag.tsx',
     'src/screens/Allocation.tsx',
     'src/screens/Attributes.tsx',
   ];

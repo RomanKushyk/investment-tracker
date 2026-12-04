@@ -1,14 +1,10 @@
-import type { ColorKey } from '@quirenote/core/types';
-
-type TagVariant = ColorKey | 'payout-dividend' | 'payout-coupon';
+type TagVariant = 'neutral' | 'payout-dividend' | 'payout-coupon';
 
 // The radius is proportional and NOT a capsule, taken off the RENDERED height: the label
 // role's line plus this padding is the tag the tables spec signs. *Shape system*
 const TINT: Record<TagVariant, string> = {
-  c1: 'bg-c1-tint text-c1-tint-text',
-  c2: 'bg-c2-tint text-c2-tint-text',
-  c3: 'bg-c3-tint text-c3-tint-text',
-  c4: 'bg-c4-tint text-c4-tint-text',
+  // A veil, not a plate: it rides the zebra and the hover, so it stands the same step off every row.
+  neutral: 'bg-ink/6 text-ink',
   'payout-dividend': 'bg-payout-dividend-tint text-payout-dividend-tint-text',
   'payout-coupon': 'bg-payout-coupon-tint text-payout-coupon-tint-text',
 };

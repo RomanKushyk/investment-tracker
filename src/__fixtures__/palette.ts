@@ -247,6 +247,26 @@ export function glassPlanes(
   );
 }
 
+/** The planes a table row lays over the glass: bare, the zebra, the hover veil, and the hover on
+ *  an even row. The two steps are read off the cell's own classes, so a change to the row moves
+ *  every reading taken on it. */
+export function rowPlanes(css: string, theme: Theme, cell: string): string[] {
+  const step = (variant: string) => {
+    const found = cell.match(new RegExp(`\\bgroup-${variant}/row:bg-ink/(\\d+)\\b`));
+    expect(found, `the cell declares its ${variant} veil as a step of ink`).not.toBeNull();
+    return +found![1] / 100;
+  };
+  const [zebra, hover] = [step('even'), step('hover')];
+  const ink = channels(resolve(themeBlocks(css), theme, 'ink'));
+  const veil = (alpha: number, plane: string) => composite({ ch: ink, alpha }, plane);
+  return glassPlanes(css, theme).flatMap((plane) => [
+    plane,
+    veil(zebra, plane),
+    veil(hover, plane),
+    veil(hover, veil(zebra, plane)),
+  ]);
+}
+
 /** The literal hex a theme declares; an alias is refused, since this reader's consumers
  *  cannot follow one. */
 export function declaredHex(blocks: Blocks, theme: Theme, name: string): string {

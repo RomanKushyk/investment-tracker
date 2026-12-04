@@ -7,6 +7,7 @@ import { useEditMode } from '../hooks/useEditMode';
 import { AssetDialogs } from './portfolio/AssetDialogs';
 import { useAssetDialogs } from './portfolio/useAssetDialogs';
 import { Card } from '../components/ui/Card';
+import { ColorDot } from '../components/ui/ColorDot';
 import { EmptyState } from '../components/ui/EmptyState';
 import { KpiCard } from '../components/ui/KpiCard';
 import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
@@ -147,10 +148,13 @@ export function Portfolio() {
                   <tr key={r.asset.id} className={TR}>
                     {/* `th scope="row"` so the action buttons are announced against the asset. */}
                     <th scope="row" className={`${TD} text-left font-semibold`}>
-                      {r.asset.name}
+                      <span className="flex items-center gap-2">
+                        <ColorDot colorKey={r.asset.colorKey} />
+                        {r.asset.name}
+                      </span>
                     </th>
                     <td className={TD}>
-                      <Tag variant={r.asset.colorKey}>{t.asset.yieldShort[r.asset.yieldType]}</Tag>
+                      <Tag variant="neutral">{t.asset.yieldShort[r.asset.yieldType]}</Tag>
                     </td>
                     <td className={`${TD} text-right`}>{f.num(r.invested)}</td>
                     <td className={`${TD} text-right`}>
@@ -223,7 +227,7 @@ export function Portfolio() {
                 index={i}
                 avatar={<AssetAvatar code={r.asset.code} colorKey={r.asset.colorKey} />}
                 title={r.asset.name}
-                tag={<Tag variant={r.asset.colorKey}>{t.asset.yieldShort[r.asset.yieldType]}</Tag>}
+                tag={<Tag variant="neutral">{t.asset.yieldShort[r.asset.yieldType]}</Tag>}
                 // A FOOTER BAND, not the header row, which two buttons would overflow at 360.
                 // The band is ALREADY `flex flex-wrap`, so the actions
                 // go in bare — a nested flex box makes the pair one unwrappable item and

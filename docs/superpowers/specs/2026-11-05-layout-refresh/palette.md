@@ -50,6 +50,7 @@ A new asset: the field starts on the cycled default.
   - Tokens `--color-c5…c8` with `-tint` and `-tint-text` in both theme blocks, plus their `--color-chart-c5…c8` aliases.
   - The four existing keys take C3's values.
   - The class maps gain the four: `AssetAvatar`, `Tag`, `Allocation`'s bar map, `ColorDot`, `ShareBar`.
+    - *Overturned by wave 34: `Tag` is no asset class map; on /portfolio a dot marks the asset and the yield-type tag is neutral ([portfolio-asset-mark.md](portfolio-asset-mark.md#signed)).*
 - **Decoupled, values kept.** `accent`, the logo and `info` keep their values and stop sharing tokens with assets.
   - `accent` `#8a5a3a` / `#d8b494`; it no longer equals `energy`.
   - `logo-pill-a` `#b07a52`; it no longer equals `reit` (wave 24 later retires it, [brand.md](brand.md#signed)).

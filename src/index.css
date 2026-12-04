@@ -226,7 +226,8 @@
   /* The eight asset slots in their signed order (asset-palette-parchment.md § Signed), each a
      main, a tint and the tint's text. They label and tell assets apart, nothing else.
      RECORDED SHORTFALL, under the relief rule: on `card`, `c6` reads 2.03 and `c8` 1.99; on the
-     least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track)
+     least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track, a
+     table row's zebra and hover)
      `c1` 2.27, `c4` 2.61, `c6` 1.52, `c7` 2.44 and `c8` 1.49 — so every place an asset
      colour appears also names the asset. */
   --color-c1: #cc793a;
@@ -499,7 +500,7 @@
      3 : 1, not 4.5, in both themes.
      RECORDED SHORTFALL, under the relief rule (asset-palette-parchment.md § Signed): on
      `card`, `c2` reads 2.93 and `c6` 2.62; on the least of the planes a mark is painted
-     on (the glass, a bar's `hairline` or ink track), `c2` 1.96, `c3` 2.50, `c6` 1.75
+     on (the glass, a bar's `hairline` or ink track, a table row's zebra and hover), `c2` 1.96, `c3` 2.50, `c6` 1.75
      and `c8` 2.05. So every place an asset colour appears also names the asset, in EITHER
      theme. */
   --color-c1: #ca7c68;
