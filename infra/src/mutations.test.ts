@@ -52,7 +52,7 @@ const asset = (n: number, over: Partial<Asset> = {}): Asset => ({
   id: u(n),
   name: 'REIT',
   code: 'RE',
-  colorKey: 'reit',
+  colorKey: 'c1',
   yieldType: 'dividends',
   expectedPct: 10,
   targetPct: 25,
@@ -460,13 +460,29 @@ describe('a batch of ops', () => {
       { error: 'invalid_op', index: 0, issues: [{ field: 'op', code: 'invalid' }] },
     ]);
   });
+
+  // The keys are ordinal (#867): a slot's key is its place, so a holding's name is no key.
+  it('accepts and serves each ordinal colour key, c1 to c4', async () => {
+    const keys = ['c1', 'c2', 'c3', 'c4'] as const;
+    await OK(keys.map((colorKey, i) => addAsset(asset(i + 1, { colorKey }))));
+    expect((await state()).assets.map((a) => a.colorKey)).toEqual(keys);
+  });
+
+  it('refuses a holding’s name as a colour key', async () => {
+    const op = { op: 'asset.add', asset: { ...asset(1), colorKey: 'reit' } };
+    expect(answer(await post([op]))).toEqual([
+      422,
+      { error: 'invalid_op', index: 0, issues: [{ field: 'colorKey', code: 'invalid' }] },
+    ]);
+    expect(await live('asset')).toBe(0);
+  });
 });
 
 describe('snapshots stored as prices', () => {
   beforeEach(async () => {
     await OK([
       addAsset(asset(1)),
-      addAsset(asset(2, { name: 'Energy', code: 'EN', colorKey: 'energy' })),
+      addAsset(asset(2, { name: 'Energy', code: 'EN', colorKey: 'c2' })),
       addTx(deposit(10)),
       addTx(buy(11, 1, '2026-03-02', 1000, 10)),
       addTx(buy(12, 2, '2026-03-02', 2000, 16.1486)),
@@ -1183,7 +1199,7 @@ describe('GET /state', () => {
   const BOND = asset(2, {
     name: 'OVDP',
     code: 'GB',
-    colorKey: 'ovdp6475',
+    colorKey: 'c4',
     yieldType: 'fixed_coupon',
     payoutSchedule: 'semiannual',
     expectedPct: 16.4,

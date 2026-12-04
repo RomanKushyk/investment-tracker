@@ -41,14 +41,14 @@ afterEach(() => {
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05'];
 const ASSETS = [
-  { id: 'hi', name: 'High', colorKey: 'reit', createdAt: '2026-01-01T00:00:00' },
-  { id: 'mid', name: 'Middle', colorKey: 'energy', createdAt: '2026-01-02T00:00:00' },
-  { id: 'lo', name: 'Low', colorKey: 'ovdp8976', createdAt: '2026-01-03T00:00:00' },
+  { id: 'hi', name: 'High', colorKey: 'c1', createdAt: '2026-01-01T00:00:00' },
+  { id: 'mid', name: 'Middle', colorKey: 'c2', createdAt: '2026-01-02T00:00:00' },
+  { id: 'lo', name: 'Low', colorKey: 'c3', createdAt: '2026-01-03T00:00:00' },
 ] as Asset[];
 const COLOUR = {
-  hi: 'var(--color-chart-reit)',
-  mid: 'var(--color-chart-energy)',
-  lo: 'var(--color-chart-ovdp8976)',
+  hi: 'var(--color-chart-c1)',
+  mid: 'var(--color-chart-c2)',
+  lo: 'var(--color-chart-c3)',
 };
 // The order of the lines changes on the last date: there `lo` climbs above `mid`.
 const DATA = DATES.map((date, i) => ({ date, hi: 3, mid: 1, lo: i === 2 ? 2 : -1 }));

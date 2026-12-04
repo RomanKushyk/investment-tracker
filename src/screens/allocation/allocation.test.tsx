@@ -195,7 +195,7 @@ describe('the allocation bar’s states', () => {
       id: 'new',
       name: 'New fund',
       code: 'NF',
-      colorKey: 'reit',
+      colorKey: 'c1',
       yieldType: 'capitalization',
       expectedPct: 12,
       targetPct: 0,

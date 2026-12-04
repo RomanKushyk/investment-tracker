@@ -26,10 +26,10 @@ function payoutScheduleLabel(fact: PayoutScheduleFact, t: Dict): string {
 
 // The asset's hue as a fill, held per component as the other four colour maps are.
 const HUE_BG: Record<ColorKey, string> = {
-  reit: 'bg-reit',
-  energy: 'bg-energy',
-  ovdp8976: 'bg-ovdp8976',
-  ovdp6475: 'bg-ovdp6475',
+  c1: 'bg-c1',
+  c2: 'bg-c2',
+  c3: 'bg-c3',
+  c4: 'bg-c4',
 };
 
 const share = (part: number, whole: number) => Math.min(100, Math.max(0, (part / whole) * 100));

@@ -70,8 +70,8 @@ afterEach(() => {
 const DATES = Array.from({ length: 30 }, (_, i) => `2026-01-${String(i + 1).padStart(2, '0')}`);
 const CAPITAL = DATES.map((date, i) => ({ date, total: 123_000 + (26_000 * i) / 29 }));
 const ASSETS = [
-  { id: 'reit', name: 'Inzhur REIT', colorKey: 'reit', yieldType: 'div_cap' },
-  { id: 'energy', name: 'Inzhur Energy', colorKey: 'energy', yieldType: 'capitalization' },
+  { id: 'reit', name: 'Inzhur REIT', colorKey: 'c1', yieldType: 'div_cap' },
+  { id: 'energy', name: 'Inzhur Energy', colorKey: 'c2', yieldType: 'capitalization' },
 ] as Asset[];
 const YIELD = DATES.map((date, i) => ({ date, reit: i / 10, energy: -i / 40 }));
 

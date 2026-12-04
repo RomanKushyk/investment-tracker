@@ -5,10 +5,10 @@ type TagVariant = ColorKey | 'payout-dividend' | 'payout-coupon';
 // The radius is proportional and NOT a capsule, taken off the RENDERED height: the label
 // role's line plus this padding is the tag the tables spec signs. *Shape system*
 const TINT: Record<TagVariant, string> = {
-  reit: 'bg-reit-tint text-reit-tint-text',
-  energy: 'bg-energy-tint text-energy-tint-text',
-  ovdp8976: 'bg-ovdp8976-tint text-ovdp8976-tint-text',
-  ovdp6475: 'bg-ovdp6475-tint text-ovdp6475-tint-text',
+  c1: 'bg-c1-tint text-c1-tint-text',
+  c2: 'bg-c2-tint text-c2-tint-text',
+  c3: 'bg-c3-tint text-c3-tint-text',
+  c4: 'bg-c4-tint text-c4-tint-text',
   'payout-dividend': 'bg-payout-dividend-tint text-payout-dividend-tint-text',
   'payout-coupon': 'bg-payout-coupon-tint text-payout-coupon-tint-text',
 };

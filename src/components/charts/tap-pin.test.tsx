@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05', '2026-04-05', '2026-05-05'];
-const ASSET = { id: 'a1', name: 'Asset one', colorKey: 'reit' } as Asset;
+const ASSET = { id: 'a1', name: 'Asset one', colorKey: 'c1' } as Asset;
 
 // Five points on each: with recharts reading jsdom's zero-sized rect as the origin, x = 130 lands
 // on the second point and x = 300 on the fourth of every plot here, and y = 198 is the x-axis strip

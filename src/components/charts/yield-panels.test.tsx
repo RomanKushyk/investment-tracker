@@ -64,10 +64,10 @@ afterEach(() => {
 
 const DATES = ['2026-07-23', '2026-07-24', '2026-07-25', '2026-07-26', '2026-07-27'];
 const ASSETS = [
-  { id: 'reit', name: 'Inzhur REIT', colorKey: 'reit', yieldType: 'div_cap' },
-  { id: 'energy', name: 'Inzhur Energy', colorKey: 'energy', yieldType: 'capitalization' },
-  { id: 'bond', name: 'OVDP UA4000238976', colorKey: 'ovdp8976', yieldType: 'fixed_coupon' },
-  { id: 'late', name: 'Inzhur Fund 3', colorKey: 'reit', yieldType: 'capitalization' },
+  { id: 'reit', name: 'Inzhur REIT', colorKey: 'c1', yieldType: 'div_cap' },
+  { id: 'energy', name: 'Inzhur Energy', colorKey: 'c2', yieldType: 'capitalization' },
+  { id: 'bond', name: 'OVDP UA4000238976', colorKey: 'c3', yieldType: 'fixed_coupon' },
+  { id: 'late', name: 'Inzhur Fund 3', colorKey: 'c1', yieldType: 'capitalization' },
 ] as Asset[];
 // reit climbs to +4, energy dips to −1, the bond starts late; `late` has no point at all.
 const DATA = DATES.map((date, i) => ({
@@ -105,7 +105,7 @@ describe('the panels', () => {
       c.getAttribute('stroke'),
       c.getAttribute('stroke-width'),
     ]);
-    expect(strokes).toContainEqual([SERIES.reit.main, '2']);
+    expect(strokes).toContainEqual([SERIES.c1.main, '2']);
     const context = strokes.filter(([s]) => s === 'var(--color-chart-faint)');
     // The two other assets with a line; `late` has none to draw.
     expect(context).toHaveLength(2);

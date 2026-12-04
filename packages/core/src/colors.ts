@@ -6,34 +6,34 @@ export const SERIES: Record<
   ColorKey,
   { main: string; tint: string; tintText: string; label: string }
 > = {
-  reit: {
-    main: 'var(--color-chart-reit)',
-    tint: 'var(--color-chart-reit-tint)',
-    tintText: 'var(--color-chart-reit-tint-text)',
-    label: 'var(--color-chart-reit-label)',
+  c1: {
+    main: 'var(--color-chart-c1)',
+    tint: 'var(--color-chart-c1-tint)',
+    tintText: 'var(--color-chart-c1-tint-text)',
+    label: 'var(--color-chart-c1-label)',
   },
-  energy: {
-    main: 'var(--color-chart-energy)',
-    tint: 'var(--color-chart-energy-tint)',
-    tintText: 'var(--color-chart-energy-tint-text)',
-    label: 'var(--color-chart-energy-label)',
+  c2: {
+    main: 'var(--color-chart-c2)',
+    tint: 'var(--color-chart-c2-tint)',
+    tintText: 'var(--color-chart-c2-tint-text)',
+    label: 'var(--color-chart-c2-label)',
   },
-  ovdp8976: {
-    main: 'var(--color-chart-ovdp8976)',
-    tint: 'var(--color-chart-ovdp8976-tint)',
-    tintText: 'var(--color-chart-ovdp8976-tint-text)',
-    label: 'var(--color-chart-ovdp8976-label)',
+  c3: {
+    main: 'var(--color-chart-c3)',
+    tint: 'var(--color-chart-c3-tint)',
+    tintText: 'var(--color-chart-c3-tint-text)',
+    label: 'var(--color-chart-c3-label)',
   },
-  ovdp6475: {
-    main: 'var(--color-chart-ovdp6475)',
-    tint: 'var(--color-chart-ovdp6475-tint)',
-    tintText: 'var(--color-chart-ovdp6475-tint-text)',
-    label: 'var(--color-chart-ovdp6475-label)',
+  c4: {
+    main: 'var(--color-chart-c4)',
+    tint: 'var(--color-chart-c4-tint)',
+    tintText: 'var(--color-chart-c4-tint-text)',
+    label: 'var(--color-chart-c4-label)',
   },
 };
 
 // New assets cycle: COLOR_KEYS[existingAssetCount % COLOR_KEYS.length]
-export const COLOR_KEYS: ColorKey[] = ['reit', 'energy', 'ovdp8976', 'ovdp6475'];
+export const COLOR_KEYS: ColorKey[] = ['c1', 'c2', 'c3', 'c4'];
 
 export const CHART = {
   // Gain and loss belong to DELTAS (*Interaction rules*), and total capital over

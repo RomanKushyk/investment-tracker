@@ -227,20 +227,20 @@
      main, a tint and the tint's text. They label and tell assets apart, nothing else.
      RECORDED SHORTFALL, under the relief rule: on `card`, `c6` reads 2.03 and `c8` 1.99; on the
      least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track)
-     `reit` 2.27, `ovdp6475` 2.61, `c6` 1.52, `c7` 2.44 and `c8` 1.49 — so every place an asset
+     `c1` 2.27, `c4` 2.61, `c6` 1.52, `c7` 2.44 and `c8` 1.49 — so every place an asset
      colour appears also names the asset. */
-  --color-reit: #cc793a;
-  --color-reit-tint: #efdccb;
-  --color-reit-tint-text: #9a4e00;
-  --color-energy: #7b3e05;
-  --color-energy-tint: #dfd0c0;
-  --color-energy-tint-text: #884a17;
-  --color-ovdp8976: #00628c;
-  --color-ovdp8976-tint: #c6d8db;
-  --color-ovdp8976-tint-text: #00628b;
-  --color-ovdp6475: #767ec1;
-  --color-ovdp6475-tint: #dedde6;
-  --color-ovdp6475-tint-text: #565c9c;
+  --color-c1: #cc793a;
+  --color-c1-tint: #efdccb;
+  --color-c1-tint-text: #9a4e00;
+  --color-c2: #7b3e05;
+  --color-c2-tint: #dfd0c0;
+  --color-c2-tint-text: #884a17;
+  --color-c3: #00628c;
+  --color-c3-tint: #c6d8db;
+  --color-c3-tint-text: #00628b;
+  --color-c4: #767ec1;
+  --color-c4-tint: #dedde6;
+  --color-c4-tint-text: #565c9c;
   --color-c5: #5e7200;
   --color-c5-tint: #d9dbbf;
   --color-c5-tint-text: #526400;
@@ -272,10 +272,10 @@
      more contrast on that fill. The same two in both themes, since the fills are what change. */
   --color-on-fill-dark: #1c1a19;
   --color-on-fill-light: #ffffff;
-  --color-reit-label: var(--color-on-fill-dark);
-  --color-energy-label: var(--color-on-fill-light);
-  --color-ovdp8976-label: var(--color-on-fill-light);
-  --color-ovdp6475-label: var(--color-on-fill-dark);
+  --color-c1-label: var(--color-on-fill-dark);
+  --color-c2-label: var(--color-on-fill-light);
+  --color-c3-label: var(--color-on-fill-light);
+  --color-c4-label: var(--color-on-fill-dark);
   --color-c5-label: var(--color-on-fill-light);
   --color-c6-label: var(--color-on-fill-dark);
   --color-c7-label: var(--color-on-fill-dark);
@@ -413,22 +413,22 @@
 
   /* Chart paint aliases — core/colors.ts emits var(--color-chart-*) for SVG
      fill/stroke, which gives the dark theme a chart-specific seam to redefine. */
-  --color-chart-reit: var(--color-reit);
-  --color-chart-reit-tint: var(--color-reit-tint);
-  --color-chart-reit-tint-text: var(--color-reit-tint-text);
-  --color-chart-energy: var(--color-energy);
-  --color-chart-energy-tint: var(--color-energy-tint);
-  --color-chart-energy-tint-text: var(--color-energy-tint-text);
-  --color-chart-ovdp8976: var(--color-ovdp8976);
-  --color-chart-ovdp8976-tint: var(--color-ovdp8976-tint);
-  --color-chart-ovdp8976-tint-text: var(--color-ovdp8976-tint-text);
-  --color-chart-ovdp6475: var(--color-ovdp6475);
-  --color-chart-ovdp6475-tint: var(--color-ovdp6475-tint);
-  --color-chart-ovdp6475-tint-text: var(--color-ovdp6475-tint-text);
-  --color-chart-reit-label: var(--color-reit-label);
-  --color-chart-energy-label: var(--color-energy-label);
-  --color-chart-ovdp8976-label: var(--color-ovdp8976-label);
-  --color-chart-ovdp6475-label: var(--color-ovdp6475-label);
+  --color-chart-c1: var(--color-c1);
+  --color-chart-c1-tint: var(--color-c1-tint);
+  --color-chart-c1-tint-text: var(--color-c1-tint-text);
+  --color-chart-c2: var(--color-c2);
+  --color-chart-c2-tint: var(--color-c2-tint);
+  --color-chart-c2-tint-text: var(--color-c2-tint-text);
+  --color-chart-c3: var(--color-c3);
+  --color-chart-c3-tint: var(--color-c3-tint);
+  --color-chart-c3-tint-text: var(--color-c3-tint-text);
+  --color-chart-c4: var(--color-c4);
+  --color-chart-c4-tint: var(--color-c4-tint);
+  --color-chart-c4-tint-text: var(--color-c4-tint-text);
+  --color-chart-c1-label: var(--color-c1-label);
+  --color-chart-c2-label: var(--color-c2-label);
+  --color-chart-c3-label: var(--color-c3-label);
+  --color-chart-c4-label: var(--color-c4-label);
   --color-chart-payout-dividend: var(--color-payout-dividend);
   --color-chart-payout-coupon: var(--color-payout-coupon);
   --color-chart-accent: var(--color-accent);
@@ -498,22 +498,22 @@
   /* Asset hues. These are never text, only fills, so the requirement is 1.4.11's
      3 : 1, not 4.5, in both themes.
      RECORDED SHORTFALL, under the relief rule (asset-palette-parchment.md § Signed): on
-     `card`, `energy` reads 2.93 and `c6` 2.62; on the least of the planes a mark is painted
-     on (the glass, a bar's `hairline` or ink track), `energy` 1.96, `ovdp8976` 2.50, `c6` 1.75
+     `card`, `c2` reads 2.93 and `c6` 2.62; on the least of the planes a mark is painted
+     on (the glass, a bar's `hairline` or ink track), `c2` 1.96, `c3` 2.50, `c6` 1.75
      and `c8` 2.05. So every place an asset colour appears also names the asset, in EITHER
      theme. */
-  --color-reit: #ca7c68;
-  --color-reit-tint: #47322e;
-  --color-reit-tint-text: #db8c77;
-  --color-energy: #9b4e00;
-  --color-energy-tint: #3b2613;
-  --color-energy-tint-text: #cf7e41;
-  --color-ovdp8976: #007baf;
-  --color-ovdp8976-tint: #123241;
-  --color-ovdp8976-tint-text: #3d9fd5;
-  --color-ovdp6475: #9289cf;
-  --color-ovdp6475-tint: #383549;
-  --color-ovdp6475-tint-text: #a199e0;
+  --color-c1: #ca7c68;
+  --color-c1-tint: #47322e;
+  --color-c1-tint-text: #db8c77;
+  --color-c2: #9b4e00;
+  --color-c2-tint: #3b2613;
+  --color-c2-tint-text: #cf7e41;
+  --color-c3: #007baf;
+  --color-c3-tint: #123241;
+  --color-c3-tint-text: #3d9fd5;
+  --color-c4: #9289cf;
+  --color-c4-tint: #383549;
+  --color-c4-tint-text: #a199e0;
   --color-c5: #898700;
   --color-c5-tint: #363513;
   --color-c5-tint-text: #a2a130;
@@ -540,10 +540,10 @@
   --color-payout-coupon-tint-text: var(--color-parchment-slate);
   --color-on-fill-dark: #1c1a19;
   --color-on-fill-light: #ffffff;
-  --color-reit-label: var(--color-on-fill-dark);
-  --color-energy-label: var(--color-on-fill-light);
-  --color-ovdp8976-label: var(--color-on-fill-light);
-  --color-ovdp6475-label: var(--color-on-fill-dark);
+  --color-c1-label: var(--color-on-fill-dark);
+  --color-c2-label: var(--color-on-fill-light);
+  --color-c3-label: var(--color-on-fill-light);
+  --color-c4-label: var(--color-on-fill-dark);
   --color-c5-label: var(--color-on-fill-dark);
   --color-c6-label: var(--color-on-fill-light);
   --color-c7-label: var(--color-on-fill-dark);

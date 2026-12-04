@@ -72,17 +72,8 @@ export const themeBlocks = (css: string): Blocks => ({
   dark: ruleBody(css, "[data-theme='dark']"),
 });
 
-/** The eight asset slots in their signed order (`palette.md` § Signed, «Order and the cycle»). */
-export const ASSET_SLOTS = [
-  'reit',
-  'energy',
-  'ovdp8976',
-  'ovdp6475',
-  'c5',
-  'c6',
-  'c7',
-  'c8',
-] as const;
+/** The eight asset slots in their signed order (`asset-palette-parchment.md` § The keys are ordinal). */
+export const ASSET_SLOTS = ['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8'] as const;
 
 export const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 export const rgbHex = (ch: number[]) =>

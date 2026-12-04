@@ -44,8 +44,8 @@ afterEach(() => {
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05', '2026-04-05', '2026-05-05'];
 const ASSETS = [
-  { id: 'a1', name: 'Asset one', colorKey: 'reit', createdAt: '2026-01-01T00:00:00' },
-  { id: 'a2', name: 'Asset two', colorKey: 'energy', createdAt: '2026-01-02T00:00:00' },
+  { id: 'a1', name: 'Asset one', colorKey: 'c1', createdAt: '2026-01-01T00:00:00' },
+  { id: 'a2', name: 'Asset two', colorKey: 'c2', createdAt: '2026-01-02T00:00:00' },
 ] as Asset[];
 
 const balances = () => (

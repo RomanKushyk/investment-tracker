@@ -26,7 +26,7 @@ const NEW: Asset = {
   id: 'new',
   name: 'New fund',
   code: 'NF',
-  colorKey: 'reit',
+  colorKey: 'c1',
   yieldType: 'capitalization',
   expectedPct: 12,
   targetPct: 20,

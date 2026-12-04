@@ -79,6 +79,12 @@ function deltaE(a: string, b: string, kind?: keyof typeof MACHADO): number {
   return 100 * Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 }
 
+// The keys are ordinal (`asset-palette-parchment.md` § The keys are ordinal): a slot's key names its
+// place, never a holding, since any asset may take slot 1.
+it('an asset can hold the keys c1 to c4, in the signed order', () => {
+  expect(COLOR_KEYS).toEqual(['c1', 'c2', 'c3', 'c4']);
+});
+
 it('the signed order begins with the keys an asset can hold today', () => {
   expect(SLOTS.slice(0, COLOR_KEYS.length)).toEqual(COLOR_KEYS);
 });

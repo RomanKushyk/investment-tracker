@@ -25,7 +25,7 @@ export type TxType =
 export function unnamedType<T>(_type: never, fallback: T): T {
   return fallback;
 }
-export type ColorKey = 'reit' | 'energy' | 'ovdp8976' | 'ovdp6475';
+export type ColorKey = 'c1' | 'c2' | 'c3' | 'c4';
 
 export interface Asset {
   id: string;

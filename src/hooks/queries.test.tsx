@@ -517,7 +517,7 @@ describe('the day', () => {
     id: 'energy',
     name: 'Inzhur Energy',
     code: 'EN',
-    colorKey: 'energy',
+    colorKey: 'c2',
     yieldType: 'capitalization',
     expectedPct: 10,
     targetPct: 40,

@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05', '2026-04-05', '2026-05-05'];
-const SLOTS: ColorKey[] = ['reit', 'energy', 'ovdp8976', 'ovdp6475'];
+const SLOTS: ColorKey[] = ['c1', 'c2', 'c3', 'c4'];
 const asset = (i: number, colorKey: ColorKey = SLOTS[i % 4]) =>
   ({
     id: `a${i}`,

@@ -64,7 +64,7 @@ const bond: Asset = {
   id: 'ovdp8976',
   name: 'OVDP UA4000238976',
   code: 'GB',
-  colorKey: 'ovdp8976',
+  colorKey: 'c3',
   yieldType: 'fixed_coupon',
   expectedPct: 16.4,
   targetPct: 17,

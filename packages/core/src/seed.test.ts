@@ -213,7 +213,7 @@ describe('backup envelope round-trip on the seed (D12)', () => {
     const result = parseBackup(JSON.stringify(env));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.data.formatVersion).toBe(16);
+    expect(result.data.formatVersion).toBe(17);
     expect(result.data.assets).toHaveLength(4);
     // One price per quote: the seed quotes a position only while the ledger holds it.
     expect(result.data.prices).toHaveLength(572);

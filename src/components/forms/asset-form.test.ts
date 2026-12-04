@@ -84,7 +84,7 @@ describe('assetFormDefaults round-trips through the schema in BOTH languages', (
     id: 'reit',
     name: 'Inzhur REIT',
     code: 'RE',
-    colorKey: 'reit',
+    colorKey: 'c1',
     yieldType: 'div_cap',
     expectedPct: 14,
     targetPct: 40,

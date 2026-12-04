@@ -169,7 +169,7 @@ describe('a transaction or a quote snapshot dated after today counts in no figur
       id: 'fresh',
       name: 'Fresh fund',
       code: 'FR',
-      colorKey: 'energy',
+      colorKey: 'c2',
       yieldType: 'capitalization',
       expectedPct: 12,
       targetPct: 0,

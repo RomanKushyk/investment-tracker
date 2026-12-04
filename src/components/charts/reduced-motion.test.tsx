@@ -60,8 +60,8 @@ afterEach(() => {
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05'];
 const ASSETS = [
-  { id: 'a1', name: 'Asset one', colorKey: 'reit' },
-  { id: 'a2', name: 'Asset two', colorKey: 'energy' },
+  { id: 'a1', name: 'Asset one', colorKey: 'c1' },
+  { id: 'a2', name: 'Asset two', colorKey: 'c2' },
 ] as Asset[];
 
 // Each chart at two data sets, so a data change is an update and not a mount.
@@ -82,7 +82,7 @@ const CHARTS: [string, (k: number) => ReactElement][] = [
       <AssetLine
         data={DATES.map((date, i) => ({ date, a1: 100_000 + i * k * 1000 }))}
         dataKey="a1"
-        colorKey="reit"
+        colorKey="c1"
       />
     ),
   ],

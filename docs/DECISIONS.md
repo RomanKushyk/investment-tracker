@@ -116,7 +116,8 @@ write and `GET /me` the read (*Cloud target*); and the sanitiser of those fields
 rule for each, is core's (`settings.ts`), so both sides run it: the server on a write and on the
 read `GET /me` serves, and the app's `migrateSettings` for the account's ten. The backup's `settings` member is the default currency alone, with no per-device field and no
 rate: a restore the person opts into sets it as any other change of it does.
-The JSON backup envelope names no dataset, no database version and no rate, and refuses a newer, an
+The JSON backup envelope is format 17: it names no dataset, no database version and no rate, an asset's
+colour key is its ordinal slot, `c1` to `c4`, and it refuses a newer, an
 older and an unreadable version, A `__proto__` KEY in any object the schemas read — the envelope, settings, a row, its
 `inzhur` — and AN ASSET ID THAT IS ANY OWN PROPERTY NAME OF `Object.prototype`
 (`__proto__`, `constructor`, `toString`, `valueOf`, `hasOwnProperty` and the rest), both by place
@@ -144,7 +145,9 @@ work is what the dialog must state before the press. The envelope's version trac
 ACCEPTS, not how long ago it shipped, so two live builds cannot share a number and disagree about
 fields — which is why a projecting writer bumps nothing, and why dropping the dataset, then the
 database version and then the rate from the envelope each bumped it: a file that still names one is
-an older build's.
+an older build's. So did renaming the colour keys from the holdings they once named to their slots
+(*Design pipeline*): the reader narrowed, so format 17 refuses a format-16 file as older and never
+migrates it.
 A strict reader needs a strict writer, so the file is read back through the parser before it is
 saved and a download that fails it is shut, both destructive dialogs' backup and the import's
 safety backup with it. The export is terminal, the server the only truth and the file there to be

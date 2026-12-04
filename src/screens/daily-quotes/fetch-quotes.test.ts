@@ -24,7 +24,7 @@ function asset(id: string, inzhur?: Asset['inzhur']): Asset {
     id,
     name: id,
     code: 'XX',
-    colorKey: 'reit',
+    colorKey: 'c1',
     yieldType: 'capitalization',
     expectedPct: 0,
     targetPct: 0,

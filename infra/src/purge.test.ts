@@ -80,7 +80,7 @@ const ledger = {
       id: '00000000-0000-4000-8000-000000000001',
       name: 'REIT',
       code: 'RE',
-      colorKey: 'reit' as const,
+      colorKey: 'c1' as const,
       yieldType: 'dividends' as const,
       expectedPct: 10,
       targetPct: 25,

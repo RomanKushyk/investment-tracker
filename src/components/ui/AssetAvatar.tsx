@@ -1,10 +1,10 @@
 import type { ColorKey } from '@quirenote/core/types';
 
 const TINT: Record<ColorKey, string> = {
-  reit: 'bg-reit-tint text-reit-tint-text',
-  energy: 'bg-energy-tint text-energy-tint-text',
-  ovdp8976: 'bg-ovdp8976-tint text-ovdp8976-tint-text',
-  ovdp6475: 'bg-ovdp6475-tint text-ovdp6475-tint-text',
+  c1: 'bg-c1-tint text-c1-tint-text',
+  c2: 'bg-c2-tint text-c2-tint-text',
+  c3: 'bg-c3-tint text-c3-tint-text',
+  c4: 'bg-c4-tint text-c4-tint-text',
 };
 
 // `size` is a variant, not a free number, for the same reason `Card.radius` is: each size

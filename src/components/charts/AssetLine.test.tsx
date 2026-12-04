@@ -53,10 +53,10 @@ const ys = (container: HTMLElement) =>
 describe('an asset row’s line', () => {
   it('is stroked in the asset’s hue at 1.6, with no fill', () => {
     const { container } = render(
-      <AssetLine data={series([100, 120, 110, 130])} dataKey={ID} colorKey="energy" />,
+      <AssetLine data={series([100, 120, 110, 130])} dataKey={ID} colorKey="c2" />,
     );
     const path = curve(container)!;
-    expect(path.getAttribute('stroke')).toBe(SERIES.energy.main);
+    expect(path.getAttribute('stroke')).toBe(SERIES.c2.main);
     expect(path.getAttribute('stroke-width')).toBe('1.6');
     expect(path.getAttribute('fill')).toBe('none');
     expect(container.querySelector('.recharts-area')).toBeNull();
@@ -64,7 +64,7 @@ describe('an asset row’s line', () => {
 
   it('spans its own range: the lowest value near the floor, the highest near the top', () => {
     const { container } = render(
-      <AssetLine data={series([15_000, 15_400, 15_200, 15_846])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([15_000, 15_400, 15_200, 15_846])} dataKey={ID} colorKey="c1" />,
     );
     const y = ys(container);
     expect(Math.max(...y)).toBeCloseTo(21, 0);
@@ -73,14 +73,14 @@ describe('an asset row’s line', () => {
 
   it('draws a flat series across the middle', () => {
     const { container } = render(
-      <AssetLine data={series([4374, 4374, 4374, 4374])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([4374, 4374, 4374, 4374])} dataKey={ID} colorKey="c1" />,
     );
     for (const y of ys(container)) expect(y).toBeCloseTo(11, 0);
   });
 
   it('breaks on a day without a value instead of dropping to 0', () => {
     const { container } = render(
-      <AssetLine data={series([100, 120, undefined, 130])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([100, 120, undefined, 130])} dataKey={ID} colorKey="c1" />,
     );
     const d = curve(container)!.getAttribute('d')!;
     expect(d.match(/M/g)).toHaveLength(2);
@@ -88,7 +88,7 @@ describe('an asset row’s line', () => {
 
   it('draws a 0 as a point on the floor: an asset sold out ends there', () => {
     const { container } = render(
-      <AssetLine data={series([100, 120, 130, 0])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([100, 120, 130, 0])} dataKey={ID} colorKey="c1" />,
     );
     const d = curve(container)!.getAttribute('d')!;
     expect(d.match(/M/g)).toHaveLength(1);
@@ -97,10 +97,10 @@ describe('an asset row’s line', () => {
 
   it('draws nothing while the asset has no point', () => {
     const { container } = render(
-      <AssetLine data={series([undefined, undefined])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([undefined, undefined])} dataKey={ID} colorKey="c1" />,
     );
     expect(container.querySelector('svg')).toBeNull();
-    const empty = render(<AssetLine data={[]} dataKey={ID} colorKey="reit" />);
+    const empty = render(<AssetLine data={[]} dataKey={ID} colorKey="c1" />);
     expect(empty.container.querySelector('svg')).toBeNull();
   });
 
@@ -110,7 +110,7 @@ describe('an asset row’s line', () => {
       <AssetLine
         data={series([undefined, undefined, undefined, 4374])}
         dataKey={ID}
-        colorKey="reit"
+        colorKey="c1"
       />,
     );
     expect(container.querySelector('svg')).toBeNull();
@@ -118,7 +118,7 @@ describe('an asset row’s line', () => {
 
   it('is no stop for a keyboard: the row’s figures are printed beside it', () => {
     const { container } = render(
-      <AssetLine data={series([100, 120, 110, 130])} dataKey={ID} colorKey="reit" />,
+      <AssetLine data={series([100, 120, 110, 130])} dataKey={ID} colorKey="c1" />,
     );
     const svg = container.querySelector('svg.recharts-surface')!;
     expect(svg.getAttribute('tabindex')).toBeNull();

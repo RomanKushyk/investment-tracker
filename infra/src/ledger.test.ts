@@ -19,7 +19,7 @@ const LINKED: Asset = {
   id: 'linked',
   name: 'OVDP UA4000238976',
   code: 'GB',
-  colorKey: 'ovdp6475',
+  colorKey: 'c4',
   yieldType: 'fixed_coupon',
   expectedPct: 16.4,
   targetPct: 0,
@@ -92,6 +92,19 @@ beforeEach(async () => {
 describe('readLedger', () => {
   it('reads back every asset as core holds it', async () => {
     expect(byId((await readLedger(client(), OWNER)).assets)).toEqual(byId(LEDGER.assets));
+  });
+
+  // The column holds a slot and the API serves its ordinal key (#867), never a holding's name.
+  it('serves a stored slot as its ordinal key, c1 to c4', async () => {
+    const { rows } = await db.query<{ id: string; slot: number }>(
+      'SELECT id::text AS id, color_slot AS slot FROM asset',
+    );
+    const keys = new Map((await readLedger(client(), OWNER)).assets.map((a) => [a.id, a.colorKey]));
+    expect(rows.length).toBe(LEDGER.assets.length);
+    expect(rows.map(({ id, slot }) => [keys.get(id), slot])).toEqual(
+      rows.map(({ slot }) => [`c${slot + 1}`, slot]),
+    );
+    expect(new Set(keys.values())).toEqual(new Set(['c1', 'c2', 'c3', 'c4']));
   });
 
   it('reads back every transaction as core holds it, each of the eight types included', async () => {

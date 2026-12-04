@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { COLOR_KEYS } from '@quirenote/core/colors';
+import { SEED_ASSETS } from '@quirenote/core/seed';
 
 import {
   ASSET_SLOTS,
@@ -439,7 +440,7 @@ describe('the recorded readings still read as recorded', () => {
     ['c6 on card — rose, light', 'light', 'c6', 'card', 2.032],
     ['c8 on card — moss, light', 'light', 'c8', 'card', 1.988],
     // Four places, so the pin sits on the reading (2.93492), not on a half-way 2.935.
-    ['energy on card — bronze, dark', 'dark', 'energy', 'card', 2.9349],
+    ['c2 on card — bronze, dark', 'dark', 'c2', 'card', 2.9349],
     ['c6 on card — rose, dark', 'dark', 'c6', 'card', 2.621],
   ];
 
@@ -453,7 +454,7 @@ describe('the recorded readings still read as recorded', () => {
     "the switch's OFF edge on its own track, dark",
     'c6 on card — rose, light',
     'c8 on card — moss, light',
-    'energy on card — bronze, dark',
+    'c2 on card — bronze, dark',
     'c6 on card — rose, dark',
   ];
 
@@ -523,7 +524,7 @@ describe('the recorded readings still read as recorded', () => {
 
   // The floor on the plane the gates were run on, a closed set: wave 33 signs rose and moss under
   // it in light, bronze and rose in dark, each recorded above; no other slot may join them.
-  const RELIEF_ON_CARD = ['light c6', 'light c8', 'dark energy', 'dark c6'];
+  const RELIEF_ON_CARD = ['light c6', 'light c8', 'dark c2', 'dark c6'];
   it('takes the relief rule on `card` for exactly the signed slots', () => {
     const under = (['light', 'dark'] as const).flatMap((block) =>
       ASSET_SLOTS.filter(
@@ -538,13 +539,13 @@ describe('the recorded readings still read as recorded', () => {
   // their `hairline` track, /attributes' bars on `bg-ink/8` over the glass. Each slot's least
   // reading across the three is recorded, under the relief rule.
   const AT_LEAST: [keyof typeof BLOCKS, string, number][] = [
-    ['light', 'reit', 2.267],
-    ['light', 'ovdp6475', 2.611],
+    ['light', 'c1', 2.267],
+    ['light', 'c4', 2.611],
     ['light', 'c6', 1.519],
     ['light', 'c7', 2.442],
     ['light', 'c8', 1.486],
-    ['dark', 'energy', 1.957],
-    ['dark', 'ovdp8976', 2.502],
+    ['dark', 'c2', 1.957],
+    ['dark', 'c3', 2.502],
     ['dark', 'c6', 1.748],
     ['dark', 'c8', 2.052],
   ];
@@ -612,19 +613,19 @@ describe('the asset slots share no value with accent, info or the payouts', () =
 // label per theme. The label is an alias of an on-fill token, so it is read resolved.
 describe('the eight asset slots hold their signed values', () => {
   const W33: Record<(typeof ASSET_SLOTS)[number], { light: string[]; dark: string[] }> = {
-    reit: {
+    c1: {
       light: ['#cc793a', '#efdccb', '#9a4e00', '#1c1a19'],
       dark: ['#ca7c68', '#47322e', '#db8c77', '#1c1a19'],
     },
-    energy: {
+    c2: {
       light: ['#7b3e05', '#dfd0c0', '#884a17', '#ffffff'],
       dark: ['#9b4e00', '#3b2613', '#cf7e41', '#ffffff'],
     },
-    ovdp8976: {
+    c3: {
       light: ['#00628c', '#c6d8db', '#00628b', '#ffffff'],
       dark: ['#007baf', '#123241', '#3d9fd5', '#ffffff'],
     },
-    ovdp6475: {
+    c4: {
       light: ['#767ec1', '#dedde6', '#565c9c', '#1c1a19'],
       dark: ['#9289cf', '#383549', '#a199e0', '#1c1a19'],
     },
@@ -674,6 +675,18 @@ describe('the eight asset slots hold their signed values', () => {
   });
 });
 
+// THE KEYS ARE ORDINAL (`asset-palette-parchment.md` § The keys are ordinal): any asset may take any
+// slot, so a token named after a holding lies about every asset that is not it. The seed's ids are
+// the holdings' names the keys once wore.
+describe('no colour token is named after a holding', () => {
+  it('declares no custom property with a seed asset’s id in its name', () => {
+    const names = [...CSS.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+    expect(names.length, 'the census found no declaration').toBeGreaterThan(100);
+    const ids = SEED_ASSETS.map((asset) => asset.id);
+    expect(names.filter((name) => name.split('-').some((part) => ids.includes(part)))).toEqual([]);
+  });
+});
+
 /** Every TypeScript source under `src/` but the tests: the code a utility class is named from. */
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((entry) => {
@@ -684,7 +697,7 @@ function sources(dir: string): string[] {
 }
 
 // THE LOGO IS A PLATE AND A «q» (*Brand*), two tokens per theme, so the pill tokens are gone. Their
-// hexes cannot join `RETIRED`: `reit` and `accent-pressed` still hold them.
+// hexes cannot join `RETIRED`: `c1` and `accent-pressed` still hold them.
 describe('the logo’s retired pill tokens are gone', () => {
   // The code through the canonical reader, so a comment that mentions them is not a consumer;
   // the stylesheet raw, its prose included. The favicon and the touch-icon script hold the logo
@@ -811,7 +824,7 @@ describe('the focus ring is the accent, and clears 1.4.11 on every plane', () =>
 });
 
 // A payout type is not an asset: its families alias the parchment (`palette.md`, «Decoupled, values
-// kept»), so re-valuing `reit` or `ovdp8976` moves no payout.
+// kept»), so re-valuing `c1` or `c3` moves no payout.
 describe('the payout families hold their signed values', () => {
   it.each([
     ['payout-dividend', 'light', '#b07a52'],
@@ -837,7 +850,7 @@ describe('the payout families hold their signed values', () => {
 });
 
 // THE PARCHMENT IS THE APP'S OWN COLOURS, held as it stood before wave 20 re-valued the assets: the
-// values `reit`, `energy` and `ovdp8976` declared then, now primitives that only the app's tokens
+// values the first three asset slots declared then, now primitives that only the app's tokens
 // alias. The aliases are the decision — a token that takes a literal again can drift off it.
 describe('the app keeps the parchment, under its own names', () => {
   const PARCHMENT: Record<string, { light: string; dark: string }> = {
@@ -903,9 +916,9 @@ describe('the app keeps the parchment, under its own names', () => {
 // "Don't use colors specific to data visualization for UI elements"). An asset token is read only
 // where an asset is painted, so this list is closed: a new reader is a palette decision.
 describe('only the asset paint sites read an asset colour', () => {
-  const SLOT = '(?:reit|energy|ovdp8976|ovdp6475|c[5-8])';
+  const SLOT = 'c[1-8]';
   // Every Tailwind colour utility, the sided borders and the ring's offset included. A bare
-  // `-reit` would take `'inzhur-reit'`, which is a feed's name and no colour.
+  // `-c1` would take any name that ends so, a colour or not.
   const UTILITY =
     '(?:bg|text|border(?:-[trblxyse])?|fill|stroke|ring(?:-offset)?|outline|from|via|to|decoration|shadow|divide|accent|caret|placeholder)';
   const READS = new RegExp(
@@ -933,9 +946,10 @@ describe('only the asset paint sites read an asset colour', () => {
     }));
 
   it('matches every colour utility a slot can be written in', () => {
-    for (const cls of ['bg-c6-tint', 'border-l-c6', 'ring-offset-c7', 'accent-c5', 'caret-reit'])
+    for (const cls of ['bg-c6-tint', 'border-l-c6', 'ring-offset-c7', 'accent-c5', 'caret-c1'])
       expect(READS.test(cls), cls).toBe(true);
-    expect(READS.test("'inzhur-reit'")).toBe(false);
+    for (const text of ["'inzhur-c1'", 'bg-c9', 'text-c10'])
+      expect(READS.test(text), text).toBe(false);
   });
 
   // Both directions in one: a reader off the list fails, and so does a listed site that no longer

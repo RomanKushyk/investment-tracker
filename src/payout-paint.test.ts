@@ -57,7 +57,8 @@ function stripTs(source: string, file: string): string {
   return out + source.slice(at);
 }
 
-const ASSET_PAINT = /\breit\b|\bovdp8976\b|\bSERIES\b/;
+// A slot's key standing alone: a class (`bg-c1`), a token (`--color-chart-c1`) or the key itself.
+const ASSET_PAINT = /\bc[1-8]\b|\bSERIES\b/;
 const count = (text: string, pattern: RegExp) => (text.match(pattern) ?? []).length;
 
 describe('/payouts paints a payout type from its own tokens', () => {

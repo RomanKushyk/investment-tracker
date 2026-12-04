@@ -33,7 +33,7 @@ export const ledger = (n: number, prices = 2): LedgerRows => ({
       id: u(n),
       name: 'REIT',
       code: 'RE',
-      colorKey: 'reit',
+      colorKey: 'c1',
       yieldType: 'dividends',
       expectedPct: 10,
       targetPct: 25,

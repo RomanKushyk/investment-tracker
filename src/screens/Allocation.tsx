@@ -22,10 +22,10 @@ import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
 
 const BAR_BG: Record<ColorKey, string> = {
-  reit: 'bg-reit',
-  energy: 'bg-energy',
-  ovdp8976: 'bg-ovdp8976',
-  ovdp6475: 'bg-ovdp6475',
+  c1: 'bg-c1',
+  c2: 'bg-c2',
+  c3: 'bg-c3',
+  c4: 'bg-c4',
 };
 
 function planLabel(asset: Asset): string {

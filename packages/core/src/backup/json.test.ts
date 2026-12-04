@@ -17,7 +17,7 @@ const ASSETS: Asset[] = [
     id: 'reit',
     name: 'Inzhur REIT',
     code: 'RE',
-    colorKey: 'reit',
+    colorKey: 'c1',
     yieldType: 'div_cap',
     expectedPct: 14,
     targetPct: 40,
@@ -29,7 +29,7 @@ const ASSETS: Asset[] = [
     id: 'energy',
     name: 'Inzhur Energy',
     code: 'EN',
-    colorKey: 'energy',
+    colorKey: 'c2',
     yieldType: 'capitalization',
     expectedPct: 10,
     targetPct: 40,
@@ -102,7 +102,7 @@ describe('buildBackup', () => {
   it('assembles the pinned envelope shape', () => {
     const env = envelope();
     expect(env.format).toBe('quirenote-backup');
-    expect(env.formatVersion).toBe(16);
+    expect(env.formatVersion).toBe(17);
     expect(env.exportedAt).toBe('2026-07-28T12:00:00');
     expect(Object.keys(env)).not.toContain('dbVersion');
     expect(env.settings).toEqual(SETTINGS);
@@ -311,13 +311,13 @@ describe('parseBackup rejections', () => {
     expect(result.issues[0]).toMatch(/Not a quirenote-backup file/);
   });
 
-  it('rejects formatVersion 17 with a clear single issue', () => {
-    const result = parseBackup(mutated((env) => void (env.formatVersion = 17)));
+  it('rejects formatVersion 18 with a clear single issue', () => {
+    const result = parseBackup(mutated((env) => void (env.formatVersion = 18)));
     expect(result).toMatchObject({ ok: false });
     if (result.ok) return;
     expect(result.issues).toHaveLength(1);
-    expect(result.issues[0]).toMatch(/Unsupported formatVersion 17/);
-    expect(result.issues[0]).toMatch(/formatVersion 16/);
+    expect(result.issues[0]).toMatch(/Unsupported formatVersion 18/);
+    expect(result.issues[0]).toMatch(/formatVersion 17/);
   });
 
   // `String` of a parsed value can throw: an array joins itself once per level of nesting, and
@@ -351,19 +351,19 @@ describe('parseBackup rejections', () => {
 
     it('a formatVersion that is an array nested 20,000 deep', () => {
       expect(oneIssue(deepArrayAt('formatVersion'))).toMatch(
-        /^Unsupported formatVersion \(an array\) — this app reads formatVersion 16 only\./,
+        /^Unsupported formatVersion \(an array\) — this app reads formatVersion 17 only\./,
       );
     });
 
     it('a formatVersion whose toString is not callable', () => {
       expect(oneIssue(mutated((env) => void (env.formatVersion = { toString: 1 })))).toMatch(
-        /^Unsupported formatVersion \(an object\) — this app reads formatVersion 16 only\./,
+        /^Unsupported formatVersion \(an object\) — this app reads formatVersion 17 only\./,
       );
     });
 
     it('a formatVersion that is an array holding such an object', () => {
       expect(oneIssue(mutated((env) => void (env.formatVersion = [{ toString: 1 }])))).toMatch(
-        /^Unsupported formatVersion \(an array\) — this app reads formatVersion 16 only\./,
+        /^Unsupported formatVersion \(an array\) — this app reads formatVersion 17 only\./,
       );
     });
   });
@@ -499,7 +499,7 @@ describe('parseBackup rejections', () => {
       amount: 1000,
     };
     const env = buildBackup(ASSETS, PRICES, [legacy], SETTINGS, '2026-09-01T12:00:00');
-    expect(env.formatVersion).toBe(16);
+    expect(env.formatVersion).toBe(17);
     expect(env.transactions).toHaveLength(1);
     const readBack = parseBackup(JSON.stringify(env));
     expect(readBack.ok).toBe(false);
@@ -1302,5 +1302,54 @@ describe('the envelope’s settings name no rate', () => {
     );
     if (result.ok) throw new Error('expected a refusal');
     expect(result.issues).toEqual(['settings: Unrecognized key: "usdRate"']);
+  });
+});
+
+// THE KEYS ARE ORDINAL (#867): a key named after a holding lied once any asset took its slot, so
+// the reader stopped accepting those names, which is the narrowing the version gate is for.
+describe('an asset’s colour key is its slot, c1 to c4', () => {
+  const LAST_WITH_HOLDING_KEYS = JSON.stringify({
+    format: 'quirenote-backup',
+    formatVersion: 16,
+    exportedAt: '2026-07-28T12:00:00',
+    assets: [{ ...ASSETS[0], colorKey: 'reit' }],
+    prices: [],
+    transactions: [],
+    settings: { currency: 'UAH' },
+  });
+  const withKeys = (keys: string[]) => {
+    const written = JSON.parse(
+      JSON.stringify(buildBackup(ASSETS, PRICES, TRANSACTIONS, SETTINGS, '2026-07-28T12:00:00')),
+    ) as { assets: Record<string, unknown>[] };
+    written.assets = keys.map((colorKey, i) => ({
+      ...written.assets[i % 2],
+      id: `a${i}`,
+      colorKey,
+    }));
+    return written;
+  };
+
+  it('round-trips a format-17 file holding every key', () => {
+    const written = withKeys(['c1', 'c2', 'c3', 'c4']);
+    const parsed = parseBackup(JSON.stringify({ ...written, transactions: [], prices: [] }));
+    if (!parsed.ok) throw new Error(`expected the file to pass: ${parsed.issues.join('; ')}`);
+    expect(parsed.data.formatVersion).toBe(17);
+    expect(parsed.data.assets.map((a) => a.colorKey)).toEqual(['c1', 'c2', 'c3', 'c4']);
+  });
+
+  it('refuses a format-16 file, whose keys named holdings, as the older version it is', () => {
+    const result = parseBackup(LAST_WITH_HOLDING_KEYS);
+    if (result.ok) throw new Error('expected a refusal');
+    expect(result.issues).toEqual([
+      `Unsupported formatVersion 16 — this app reads formatVersion ${BACKUP_FORMAT_VERSION} only.`,
+    ]);
+  });
+
+  it('refuses a holding’s name as a key in the current version', () => {
+    const written = withKeys(['reit']);
+    const result = parseBackup(JSON.stringify({ ...written, transactions: [], prices: [] }));
+    if (result.ok) throw new Error('expected a refusal');
+    expect(result.issues).toHaveLength(1);
+    expect(result.issues[0]).toMatch(/^assets\.0\.colorKey: /);
   });
 });

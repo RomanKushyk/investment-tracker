@@ -48,7 +48,7 @@ const fund = (id: string, ref: string, createdAt = '2026-09-01T10:00:00'): Asset
   id,
   name: `Fund ${id}`,
   code: 'FU',
-  colorKey: 'reit',
+  colorKey: 'c1',
   yieldType: 'capitalization',
   expectedPct: 10,
   targetPct: 50,

@@ -81,7 +81,7 @@ describe('noLineMessage', () => {
 // Wave 14 (`yield-series-shapes.md` § Signed): a shape per asset by its order, never by its colour
 // slot, and one glyph drawing in a box of its signed size.
 describe('shapeByAsset', () => {
-  const asset = (id: string, createdAt: string, colorKey = 'reit') =>
+  const asset = (id: string, createdAt: string, colorKey = 'c1') =>
     ({ ...SEED_ASSETS[0], id, createdAt, colorKey }) as (typeof SEED_ASSETS)[number];
 
   it('follows createdAt through the six shapes, then repeats', () => {
@@ -106,8 +106,8 @@ describe('shapeByAsset', () => {
 
   it('breaks a createdAt tie by id, and reads no colour slot', () => {
     const shapes = shapeByAsset([
-      asset('b', '2026-01-01T00:00:00', 'reit'),
-      asset('a', '2026-01-01T00:00:00', 'reit'),
+      asset('b', '2026-01-01T00:00:00', 'c1'),
+      asset('a', '2026-01-01T00:00:00', 'c1'),
     ]);
     expect([shapes.get('a'), shapes.get('b')]).toEqual(['circle', 'square']);
   });

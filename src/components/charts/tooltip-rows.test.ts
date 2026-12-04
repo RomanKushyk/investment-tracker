@@ -142,9 +142,9 @@ function draw(
 }
 
 const PAYLOAD = [
-  { name: 'Small', value: 1, color: 'var(--color-chart-reit)' },
-  { name: 'Large', value: 300, color: 'var(--color-chart-energy)' },
-  { name: 'Middle', value: 20, color: 'var(--color-chart-ovdp8976)' },
+  { name: 'Small', value: 1, color: 'var(--color-chart-c1)' },
+  { name: 'Large', value: 300, color: 'var(--color-chart-c2)' },
+  { name: 'Middle', value: 20, color: 'var(--color-chart-c3)' },
 ];
 
 describe('the shared tooltip', () => {
@@ -187,7 +187,7 @@ describe('the shared tooltip', () => {
     const key = row.querySelector<HTMLElement>('[data-tooltip-key]')!;
     expect(key.style.width).toBe('12px');
     expect(key.style.height).toBe('2px');
-    expect(key.style.backgroundColor).toBe('var(--color-chart-energy)');
+    expect(key.style.backgroundColor).toBe('var(--color-chart-c2)');
   });
 
   it('prints the value in 700, and every row in the one text colour', () => {

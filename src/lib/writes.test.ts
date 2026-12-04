@@ -64,7 +64,7 @@ const asset = (n: number, over: Partial<Asset> = {}): Asset => ({
   id: u(n),
   name: 'REIT',
   code: 'RE',
-  colorKey: 'reit',
+  colorKey: 'c1',
   yieldType: 'dividends',
   expectedPct: 10,
   targetPct: 25,
@@ -433,7 +433,7 @@ describe('editing an asset', () => {
   const stored = asset(1, {
     name: form.name,
     code: form.code,
-    colorKey: 'ovdp8976',
+    colorKey: 'c3',
     yieldType: form.yieldType,
     expectedPct: form.expectedPct,
     targetPct: form.targetPct,

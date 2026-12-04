@@ -57,7 +57,7 @@ const asset = (n: number, over: Partial<Asset> = {}): Asset => ({
   id: u(n),
   name: 'REIT',
   code: 'RE',
-  colorKey: 'reit',
+  colorKey: 'c1',
   yieldType: 'dividends',
   expectedPct: 10,
   targetPct: 25,

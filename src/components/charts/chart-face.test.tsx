@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 const DATES = ['2026-01-05', '2026-02-05', '2026-03-05'];
-const ASSET = { id: 'a1', name: 'Asset one', colorKey: 'reit' } as Asset;
+const ASSET = { id: 'a1', name: 'Asset one', colorKey: 'c1' } as Asset;
 
 const CHARTS: [string, ReactElement][] = [
   ['Balances', <BalancesArea data={DATES.map((date, i) => ({ date, total: 100_000 + i }))} />],
