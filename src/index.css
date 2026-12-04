@@ -223,56 +223,63 @@
   --color-warn: #8a5a1a;
   --color-warn-tint: #ebe2d5;
   --color-warn-tint-text: #8a5a1a;
-  /* The eight asset slots in their signed order (palette.md § Signed, C3), each a main, a tint
-     and the tint's text.
-     RECORDED SHORTFALL, under the relief rule: every main clears 3 : 1 on `card`, but on the
+  /* The eight asset slots in their signed order (asset-palette-parchment.md § Signed), each a
+     main, a tint and the tint's text. They label and tell assets apart, nothing else.
+     RECORDED SHORTFALL, under the relief rule: on `card`, `c6` reads 2.03 and `c8` 1.99; on the
      least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track)
-     `reit` reads 2.43, `ovdp8976` 2.40, `c5` 2.36 and `c7` 2.28, so every place an asset
+     `reit` 2.27, `ovdp6475` 2.61, `c6` 1.52, `c7` 2.44 and `c8` 1.49 — so every place an asset
      colour appears also names the asset. */
-  --color-reit: #ad811f;
-  --color-reit-tint: #ece2ce;
-  --color-reit-tint-text: #805c03;
-  --color-energy: #973e28;
-  --color-energy-tint: #e8d8cf;
-  --color-energy-tint-text: #9b4630;
-  --color-ovdp8976: #4f8dcc;
-  --color-ovdp8976-tint: #dde4e9;
-  --color-ovdp8976-tint-text: #2766a2;
-  --color-ovdp6475: #7f447b;
-  --color-ovdp6475-tint: #e5d9dc;
-  --color-ovdp6475-tint-text: #854a81;
-  --color-c5: #8b9026;
-  --color-c5-tint: #e7e5cf;
-  --color-c5-tint-text: #656902;
-  --color-c6: #9b334e;
-  --color-c6-tint: #e9d6d5;
-  --color-c6-tint-text: #9a4156;
-  --color-c7: #049d9d;
-  --color-c7-tint: #d1e7e2;
-  --color-c7-tint-text: #036f6f;
-  --color-c8: #1a7031;
-  --color-c8-tint: #d4e0d1;
-  --color-c8-tint-text: #206f33;
-  /* Payout types, never assets: literals at the asset values they replaced, so
-     re-valuing an asset leaves /payouts alone. */
-  --color-payout-dividend: #b07a52;
-  --color-payout-dividend-tint: #efe6dc;
-  --color-payout-dividend-tint-text: #895f40;
-  --color-payout-coupon: #4a6178;
-  --color-payout-coupon-tint: #e3e3e1;
-  --color-payout-coupon-tint-text: #4a6178;
+  --color-reit: #cc793a;
+  --color-reit-tint: #efdccb;
+  --color-reit-tint-text: #9a4e00;
+  --color-energy: #7b3e05;
+  --color-energy-tint: #dfd0c0;
+  --color-energy-tint-text: #884a17;
+  --color-ovdp8976: #00628c;
+  --color-ovdp8976-tint: #c6d8db;
+  --color-ovdp8976-tint-text: #00628b;
+  --color-ovdp6475: #767ec1;
+  --color-ovdp6475-tint: #dedde6;
+  --color-ovdp6475-tint-text: #565c9c;
+  --color-c5: #5e7200;
+  --color-c5-tint: #d9dbbf;
+  --color-c5-tint-text: #526400;
+  --color-c6: #de99c8;
+  --color-c6-tint: #f3e3e7;
+  --color-c6-tint-text: #91527f;
+  --color-c7: #009987;
+  --color-c7-tint: #c6e3da;
+  --color-c7-tint-text: #006d60;
+  --color-c8: #a2b96f;
+  --color-c8-tint: #e7e9d5;
+  --color-c8-tint-text: #5a6d24;
+  /* THE PARCHMENT: the app's own colours, which the asset slots held before wave 20, kept under
+     the names below. Only the app's tokens alias them; an asset slot never does. */
+  --color-parchment-copper: #b07a52;
+  --color-parchment-copper-tint: #efe6dc;
+  --color-parchment-copper-tint-text: #895f40;
+  --color-parchment-bronze: #8a5a3a;
+  --color-parchment-slate: #4a6178;
+  --color-parchment-slate-tint: #e3e3e1;
+  /* Payout types, never assets, so re-valuing an asset leaves /payouts alone. */
+  --color-payout-dividend: var(--color-parchment-copper);
+  --color-payout-dividend-tint: var(--color-parchment-copper-tint);
+  --color-payout-dividend-tint-text: var(--color-parchment-copper-tint-text);
+  --color-payout-coupon: var(--color-parchment-slate);
+  --color-payout-coupon-tint: var(--color-parchment-slate-tint);
+  --color-payout-coupon-tint-text: var(--color-parchment-slate);
   /* A share printed on an asset's fill (the allocation bar): near-black or white, whichever has
      more contrast on that fill. The same two in both themes, since the fills are what change. */
   --color-on-fill-dark: #1c1a19;
   --color-on-fill-light: #ffffff;
   --color-reit-label: var(--color-on-fill-dark);
   --color-energy-label: var(--color-on-fill-light);
-  --color-ovdp8976-label: var(--color-on-fill-dark);
-  --color-ovdp6475-label: var(--color-on-fill-light);
-  --color-c5-label: var(--color-on-fill-dark);
-  --color-c6-label: var(--color-on-fill-light);
+  --color-ovdp8976-label: var(--color-on-fill-light);
+  --color-ovdp6475-label: var(--color-on-fill-dark);
+  --color-c5-label: var(--color-on-fill-light);
+  --color-c6-label: var(--color-on-fill-dark);
   --color-c7-label: var(--color-on-fill-dark);
-  --color-c8-label: var(--color-on-fill-light);
+  --color-c8-label: var(--color-on-fill-dark);
 
   /* THE ACCENT, spent on the mark, one main CTA per
      screen, the active route, the capital chart's line and the focus ring below — the
@@ -285,7 +292,7 @@
      also lands 1.013 from `warn` — `warn` is #8a5a1a against this #8a5a3a, so
      they separate by chroma alone and by no contrast reading. A caution that must
      be told apart needs a second cue, which is a brief and not a hex. */
-  --color-accent: #8a5a3a;
+  --color-accent: var(--color-parchment-bronze);
   --color-accent-hover: #74482c;
   --color-accent-pressed: #5c3a26;
   --color-accent-fg: #f8f5ef;
@@ -301,15 +308,15 @@
   /* Sand in BOTH themes, at different alphas — the one place light keeps sand as
      a ground. Not `accent-tint`, which is copper here. */
   --color-selection: rgba(216, 180, 148, 0.45);
-  /* The informational rank: its own values, shared with no asset (palette.md § Signed,
+  /* The informational rank: the parchment's slate, shared with no asset (palette.md § Signed,
      «Decoupled»). */
-  --color-info: #4a6178;
-  --color-info-tint: #e3e3e1;
-  --color-info-tint-text: #4a6178;
+  --color-info: var(--color-parchment-slate);
+  --color-info-tint: var(--color-parchment-slate-tint);
+  --color-info-tint-text: var(--color-parchment-slate);
   /* The logo's plate; the «q» knocked into it is `card`. `Mark` in Sidebar.tsx reads
      both through Tailwind, and public/favicon.svg and scripts/build-touch-icon.mjs
      hold them as literals. */
-  --color-logo-outline: #8a5a3a;
+  --color-logo-outline: var(--color-parchment-bronze);
   /* THE WALL AND ITS FURNITURE, and the wall follows the theme: a step deeper
      than the canvas rather than a dark plane inside a light app. `sb-badge-bg`
      is the tint under the nav's count, whose figure is `ink`, since `sb-badge`
@@ -328,19 +335,19 @@
      `accent-tint` (shell.md § Signed, G1). The rail's active box still wears
      `sb-item-active-bg` until its own slice; both leave the theme with the other
      retired `sb-*` tokens. */
-  --color-sb-item-active: #8a5a3a;
+  --color-sb-item-active: var(--color-parchment-bronze);
   --color-sb-item-active-bg: rgba(138, 90, 58, 0.12);
   /* The half of the active state that survives a colour-blind reading — 1.4.1
      asks for more than colour, and the 2px inset edge is the more. */
-  --color-sb-indicator: #8a5a3a;
+  --color-sb-indicator: var(--color-parchment-bronze);
   --color-sb-icon: #6f6a64;
-  --color-sb-icon-active: #8a5a3a;
+  --color-sb-icon-active: var(--color-parchment-bronze);
   /* RECORDED SHORTFALL: the version and the legal links' dot, 11px and still small
      text, so 1.4.3 asks 4.5. On the floating panel's opaque `card` fallback 3.69 here
      and 3.94 in dark, and under 4.5 on the «Ще» sheet's glass too. The owner ruled the value stands: a second grey for one caption is a re-mint. `sidebar-plane.test.ts`
      deliberately holds no floor over it; `palette-mirror.test.ts` records it. */
   --color-sb-label: #847e77;
-  --color-sb-badge: #8a5a3a;
+  --color-sb-badge: var(--color-parchment-bronze);
   --color-sb-badge-bg: rgba(138, 90, 58, 0.12);
   --color-sb-footer-bg: #e1d9cc;
   /* GOOGLE'S OWN, at the values its branding guidelines fix for the Light and Dark buttons, which
@@ -393,12 +400,12 @@
   /* A table's header band (tables.md § Signed): `ink` 7 % over an opaque `card`, mixed into one
      colour, so rows passing under the sticky header do not show through it. */
   --color-table-band: color-mix(in srgb, var(--color-ink) 7%, var(--color-card));
-  /* THE GLOW (shell.md § Backdrop). Its own literal hues, not the asset tokens, so the caps hold
+  /* THE GLOW (shell.md § Backdrop). The parchment's hues, never an asset token, so the caps hold
      when an asset colour moves; each peak is that hue's cap for `muted` on a bare peak. */
-  --color-glow-1: #8a5a3a;
-  --color-glow-2: #b07a52;
-  --color-glow-3: #4a6178;
-  --color-glow-4: #8a5a3a;
+  --color-glow-1: var(--color-parchment-bronze);
+  --color-glow-2: var(--color-parchment-copper);
+  --color-glow-3: var(--color-parchment-slate);
+  --color-glow-4: var(--color-parchment-bronze);
   --color-glow-1-peak: color-mix(in srgb, var(--color-glow-1) 19%, transparent);
   --color-glow-2-peak: color-mix(in srgb, var(--color-glow-2) 25%, transparent);
   --color-glow-3-peak: color-mix(in srgb, var(--color-glow-3) 18.5%, transparent);
@@ -490,64 +497,70 @@
 
   /* Asset hues. These are never text, only fills, so the requirement is 1.4.11's
      3 : 1, not 4.5, in both themes.
-     RECORDED SHORTFALL, under the relief rule (palette.md § Signed): on `card`,
-     `energy` reads 2.84, `ovdp6475` 2.83 and `c6` 2.78; on the least of the planes
-     a mark is painted on (the glass, a bar's `hairline` or ink track), 1.89, 1.89
-     and 1.85, and `c8` 2.12. So every place an asset colour appears also names the
-     asset, in EITHER theme. */
-  --color-reit: #b78a2c;
-  --color-reit-tint: #392f1e;
-  --color-reit-tint-text: #ca9c42;
-  --color-energy: #9f452f;
-  --color-energy-tint: #34211e;
-  --color-energy-tint-text: #e58870;
-  --color-ovdp8976: #5897d6;
-  --color-ovdp8976-tint: #263140;
-  --color-ovdp8976-tint-text: #6aaaea;
-  --color-ovdp6475: #874b82;
-  --color-ovdp6475-tint: #2f222f;
-  --color-ovdp6475-tint-text: #cc8bc5;
-  --color-c5: #949932;
-  --color-c5-tint: #32321f;
-  --color-c5-tint-text: #a6ac4c;
-  --color-c6: #a33a55;
-  --color-c6-tint: #351f26;
-  --color-c6-tint-text: #e48396;
-  --color-c7: #0da7a7;
-  --color-c7-tint: #173536;
-  --color-c7-tint-text: #34baba;
-  --color-c8: #247738;
-  --color-c8-tint: #1b2b20;
-  --color-c8-tint-text: #6db979;
-  --color-payout-dividend: #b07a52;
-  --color-payout-dividend-tint: #2e2622;
-  --color-payout-dividend-tint-text: #bb8157;
-  --color-payout-coupon: #93a4b5;
-  --color-payout-coupon-tint: #2a2c30;
-  --color-payout-coupon-tint-text: #93a4b5;
+     RECORDED SHORTFALL, under the relief rule (asset-palette-parchment.md § Signed): on
+     `card`, `energy` reads 2.93 and `c6` 2.62; on the least of the planes a mark is painted
+     on (the glass, a bar's `hairline` or ink track), `energy` 1.96, `ovdp8976` 2.50, `c6` 1.75
+     and `c8` 2.05. So every place an asset colour appears also names the asset, in EITHER
+     theme. */
+  --color-reit: #ca7c68;
+  --color-reit-tint: #47322e;
+  --color-reit-tint-text: #db8c77;
+  --color-energy: #9b4e00;
+  --color-energy-tint: #3b2613;
+  --color-energy-tint-text: #cf7e41;
+  --color-ovdp8976: #007baf;
+  --color-ovdp8976-tint: #123241;
+  --color-ovdp8976-tint-text: #3d9fd5;
+  --color-ovdp6475: #9289cf;
+  --color-ovdp6475-tint: #383549;
+  --color-ovdp6475-tint-text: #a199e0;
+  --color-c5: #898700;
+  --color-c5-tint: #363513;
+  --color-c5-tint-text: #a2a130;
+  --color-c6: #7c497e;
+  --color-c6-tint: #332534;
+  --color-c6-tint-text: #b57eb7;
+  --color-c7: #00a998;
+  --color-c7-tint: #123e3b;
+  --color-c7-tint-text: #23b5a3;
+  --color-c8: #00754d;
+  --color-c8-tint: #123027;
+  --color-c8-tint-text: #46a378;
+  --color-parchment-copper: #b07a52;
+  --color-parchment-copper-tint: #2e2622;
+  --color-parchment-copper-tint-text: #bb8157;
+  --color-parchment-bronze: #d8b494;
+  --color-parchment-slate: #93a4b5;
+  --color-parchment-slate-tint: #2a2c30;
+  --color-payout-dividend: var(--color-parchment-copper);
+  --color-payout-dividend-tint: var(--color-parchment-copper-tint);
+  --color-payout-dividend-tint-text: var(--color-parchment-copper-tint-text);
+  --color-payout-coupon: var(--color-parchment-slate);
+  --color-payout-coupon-tint: var(--color-parchment-slate-tint);
+  --color-payout-coupon-tint-text: var(--color-parchment-slate);
   --color-on-fill-dark: #1c1a19;
   --color-on-fill-light: #ffffff;
   --color-reit-label: var(--color-on-fill-dark);
   --color-energy-label: var(--color-on-fill-light);
-  --color-ovdp8976-label: var(--color-on-fill-dark);
-  --color-ovdp6475-label: var(--color-on-fill-light);
+  --color-ovdp8976-label: var(--color-on-fill-light);
+  --color-ovdp6475-label: var(--color-on-fill-dark);
   --color-c5-label: var(--color-on-fill-dark);
   --color-c6-label: var(--color-on-fill-light);
   --color-c7-label: var(--color-on-fill-dark);
   --color-c8-label: var(--color-on-fill-light);
 
   /* See the light block for why each exists. */
-  --color-accent: #d8b494;
+  --color-accent: var(--color-parchment-bronze);
   --color-accent-hover: #e2c4a8;
   --color-accent-pressed: #c49a74;
   --color-accent-fg: #1c1a19;
   --color-accent-tint: rgba(216, 180, 148, 0.14);
   --color-focus: var(--color-accent);
   --color-selection: rgba(216, 180, 148, 0.28);
-  --color-info: #93a4b5;
-  --color-info-tint: #2a2c30;
-  --color-info-tint-text: #93a4b5;
-  --color-logo-outline: #d8b494;
+  --color-info: var(--color-parchment-slate);
+  --color-info-tint: var(--color-parchment-slate-tint);
+  --color-info-tint-text: var(--color-parchment-slate);
+  --color-logo-outline: var(--color-parchment-bronze);
   --color-sb-bg: #0d0d0c;
   --color-sb-border: #26232a;
   --color-sb-divider: #1c1a1c;
@@ -555,13 +568,13 @@
   --color-sb-item: #a3a19e;
   --color-sb-item-hover: #eceae7;
   --color-sb-item-hover-bg: rgba(236, 234, 231, 0.05);
-  --color-sb-item-active: #d8b494;
+  --color-sb-item-active: var(--color-parchment-bronze);
   --color-sb-item-active-bg: rgba(216, 180, 148, 0.12);
-  --color-sb-indicator: #d8b494;
+  --color-sb-indicator: var(--color-parchment-bronze);
   --color-sb-icon: #8a8886;
-  --color-sb-icon-active: #d8b494;
+  --color-sb-icon-active: var(--color-parchment-bronze);
   --color-sb-label: #7a7674;
-  --color-sb-badge: #d8b494;
+  --color-sb-badge: var(--color-parchment-bronze);
   /* 0.14, NOT 0.12: dark at 0.12 would collapse this onto `sb-item-active-bg`. */
   --color-sb-badge-bg: rgba(216, 180, 148, 0.14);
   --color-sb-footer-bg: #131312;
@@ -597,10 +610,10 @@
   );
   --color-card-hover: color-mix(in srgb, var(--color-ink) 5%, var(--color-card));
   --color-table-band: color-mix(in srgb, var(--color-ink) 7%, var(--color-card));
-  --color-glow-1: #d8b494;
-  --color-glow-2: #b07a52;
-  --color-glow-3: #93a4b5;
-  --color-glow-4: #d8b494;
+  --color-glow-1: var(--color-parchment-bronze);
+  --color-glow-2: var(--color-parchment-copper);
+  --color-glow-3: var(--color-parchment-slate);
+  --color-glow-4: var(--color-parchment-bronze);
   --color-glow-1-peak: color-mix(in srgb, var(--color-glow-1) 20%, transparent);
   --color-glow-2-peak: color-mix(in srgb, var(--color-glow-2) 18%, transparent);
   --color-glow-3-peak: color-mix(in srgb, var(--color-glow-3) 16%, transparent);

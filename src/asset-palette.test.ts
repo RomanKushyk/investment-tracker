@@ -1,8 +1,8 @@
-// Wave 20's gates over the shipped asset tokens in both themes (`palette.md` § Signed). The checks
-// and thresholds are the dataviz skill's `validate_palette.js`, ported because the script is not
-// in the repo: OKLCH lightness band, chroma floor, adjacent-pair CVD separation under
-// Machado–Oliveira–Fernandes (2009) at severity 1.0, and the normal-vision floor. Its contrast
-// check against `card` is `palette-mirror.test.ts`'s.
+// Wave 33's gates over the shipped asset tokens in both themes (`asset-palette-parchment.md`
+// § Signed). The checks and thresholds are the dataviz skill's `validate_palette.js` with
+// `pairs: 'all'`, ported because the script is not in the repo: OKLCH lightness band, chroma
+// floor, every-pair CVD separation under Machado–Oliveira–Fernandes (2009) at severity 1.0, and
+// the normal-vision floor. Its contrast check against `card` is `palette-mirror.test.ts`'s.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,19 @@ const BAND = { light: [0.43, 0.77], dark: [0.48, 0.67] } as const;
 const CHROMA_FLOOR = 0.1;
 const CVD_TARGET = 8;
 const NORMAL_FLOOR = 15;
+// The app's own colours an asset main keeps its distance from; the owner chose 5 over 10 so the
+// palette could stay near the parchment.
+const SEMANTIC = [
+  'accent',
+  'warn',
+  'pos',
+  'neg',
+  'info',
+  'payout-dividend',
+  'payout-coupon',
+  'logo-outline',
+];
+const SEMANTIC_FLOOR = 5;
 const MACHADO = {
   protan: [
     [0.152286, 1.052583, -0.204868],
@@ -72,7 +85,22 @@ it('the signed order begins with the keys an asset can hold today', () => {
 
 describe.each(['light', 'dark'] as const)('the eight asset slots in %s', (theme) => {
   const main = (slot: string) => resolve(BLOCKS, theme, slot);
-  const pairs = SLOTS.slice(1).map((slot, i) => [SLOTS[i], slot] as const);
+  // Every pair, not neighbours: the order is then a key assignment only.
+  const pairs = SLOTS.flatMap((a, i) => SLOTS.slice(i + 1).map((b) => [a, b] as const));
+
+  it('gates all twenty-eight pairs', () => {
+    expect(pairs).toHaveLength(28);
+  });
+
+  it.each(SLOTS.flatMap((slot) => SEMANTIC.map((token) => [slot, token] as const)))(
+    '`%s` is not `%s` and sits at least 5 from it',
+    (slot, token) => {
+      expect(main(slot)).not.toBe(resolve(BLOCKS, theme, token));
+      expect(deltaE(main(slot), resolve(BLOCKS, theme, token))).toBeGreaterThanOrEqual(
+        SEMANTIC_FLOOR,
+      );
+    },
+  );
 
   it.each(SLOTS)('`%s` sits inside the lightness band', (slot) => {
     const [L] = oklab(linear(main(slot)));

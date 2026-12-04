@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { declaredHex, stripCss, themeBlocks } from '../__fixtures__/palette';
+import { declaredHex, resolve, stripCss, themeBlocks } from '../__fixtures__/palette';
 
 // THE LOGO, THE «q» KNOCKED INTO A PLATE, IS DRAWN IN FOUR PLACES (*Brand*): `Mark` in
 // ./Sidebar.tsx, ../../public/favicon.svg (the tab's own 16-grid drawing),
@@ -89,7 +89,7 @@ const BLOCKS = themeBlocks(CSS);
 
 /** The plate and the «q», per theme. */
 const PAIR = (theme: 'light' | 'dark') => [
-  declaredHex(BLOCKS, theme, 'logo-outline'),
+  resolve(BLOCKS, theme, 'logo-outline'),
   declaredHex(BLOCKS, theme, 'card'),
 ];
 
@@ -536,7 +536,7 @@ describe("the mail's mark is the «q» on its plate, in both themes", () => {
 
   it('paints the plate in `logo-outline` and the «q» in `card`, per theme', () => {
     for (const [theme, plate, q] of THEMES) {
-      expect(scriptConst(plate), `${theme} plate`).toBe(declaredHex(BLOCKS, theme, 'logo-outline'));
+      expect(scriptConst(plate), `${theme} plate`).toBe(resolve(BLOCKS, theme, 'logo-outline'));
       expect(scriptConst(q), `${theme} «q»`).toBe(declaredHex(BLOCKS, theme, 'card'));
       expect(SCRIPT).toContain(`['${theme}', ${plate}, ${q}]`);
     }

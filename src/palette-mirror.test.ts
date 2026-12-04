@@ -10,6 +10,7 @@ import {
   ASSET_SLOTS,
   channels,
   composite,
+  declared,
   declaredHex,
   declaredIn,
   glassPlanes,
@@ -317,6 +318,89 @@ describe('the palette and its two mirrors carry no value wave 20 replaced', () =
   });
 });
 
+// THE C3 VALUES WAVE 33 REPLACED THAT NO TOKEN KEEPS, a third closed list
+// (`asset-palette-parchment.md` § Signed, «Records superseded»): all forty-eight, main, tint and
+// tint-text per slot and theme, since none came through.
+const REPLACED_BY_WAVE_33 = [
+  '#ad811f',
+  '#ece2ce',
+  '#805c03',
+  '#b78a2c',
+  '#392f1e',
+  '#ca9c42',
+  '#973e28',
+  '#e8d8cf',
+  '#9b4630',
+  '#9f452f',
+  '#34211e',
+  '#e58870',
+  '#4f8dcc',
+  '#dde4e9',
+  '#2766a2',
+  '#5897d6',
+  '#263140',
+  '#6aaaea',
+  '#7f447b',
+  '#e5d9dc',
+  '#854a81',
+  '#874b82',
+  '#2f222f',
+  '#cc8bc5',
+  '#8b9026',
+  '#e7e5cf',
+  '#656902',
+  '#949932',
+  '#32321f',
+  '#a6ac4c',
+  '#9b334e',
+  '#e9d6d5',
+  '#9a4156',
+  '#a33a55',
+  '#351f26',
+  '#e48396',
+  '#049d9d',
+  '#d1e7e2',
+  '#036f6f',
+  '#0da7a7',
+  '#173536',
+  '#34baba',
+  '#1a7031',
+  '#d4e0d1',
+  '#206f33',
+  '#247738',
+  '#1b2b20',
+  '#6db979',
+] as const;
+
+describe('the palette and its two mirrors carry no C3 value wave 33 replaced', () => {
+  // Comments included, for `RETIRED`'s reason.
+  it.each(Object.keys(FILES) as (keyof typeof FILES)[])('%s holds none of them', (file) => {
+    const source = FILES[file].toLowerCase();
+    expect(REPLACED_BY_WAVE_33.filter((hex) => source.includes(hex))).toEqual([]);
+  });
+
+  it('names no value a live token declares', () => {
+    const live = new Set(
+      [BLOCKS.light, BLOCKS.dark].flatMap((block) =>
+        [...block.matchAll(/--color-([a-z0-9-]+):/g)]
+          .map((m) => declaredIn(block, m[1])!.toLowerCase())
+          .filter((value) => /^#[0-9a-f]{6}$/.test(value)),
+      ),
+    );
+    expect(live.size, 'the reader found no declared hex').toBeGreaterThan(100);
+    expect(REPLACED_BY_WAVE_33.filter((hex) => live.has(hex))).toEqual([]);
+  });
+
+  // The positive control, held outside the swept set: C3's signed table in `palette.md`.
+  it('is actually looking — every value still matches the signed record', () => {
+    const record = read(
+      '../docs/superpowers/specs/2026-11-05-layout-refresh/palette.md',
+    ).toLowerCase();
+    expect(new Set(REPLACED_BY_WAVE_33).size).toBe(48);
+    expect(REPLACED_BY_WAVE_33.filter((hex) => !record.includes(hex))).toEqual([]);
+  });
+});
+
 /* ─────────── the figures `index.css` records beside its values ─────────── */
 
 // A FIGURE LIVES IN A TEST OR NOT AT ALL, and *Design pipeline* pulls the other way for one
@@ -350,15 +434,16 @@ describe('the recorded readings still read as recorded', () => {
       'switch-track',
       2.046,
     ],
-    // Three dark asset mains under 3 : 1 on `card`, under the relief rule: every place an asset
-    // colour appears also names the asset (`palette.md` § Signed).
-    ['energy on card — brown, dark', 'dark', 'energy', 'card', 2.836],
-    ['ovdp6475 on card — plum, dark', 'dark', 'ovdp6475', 'card', 2.83],
-    // Five places: at 2.775 the prose would round to 2.77, under the reading.
-    ['c6 on card — crimson, dark', 'dark', 'c6', 'card', 2.77504],
+    // The asset mains under 3 : 1 on `card`, under the relief rule: every place an asset colour
+    // appears also names the asset (`asset-palette-parchment.md` § Signed).
+    ['c6 on card — rose, light', 'light', 'c6', 'card', 2.032],
+    ['c8 on card — moss, light', 'light', 'c8', 'card', 1.988],
+    // Four places, so the pin sits on the reading (2.93492), not on a half-way 2.935.
+    ['energy on card — bronze, dark', 'dark', 'energy', 'card', 2.9349],
+    ['c6 on card — rose, dark', 'dark', 'c6', 'card', 2.621],
   ];
 
-  // The eight the sheet prints beside the tokens; the set is frozen rather than derived, so a
+  // The nine the sheet prints beside the tokens; the set is frozen rather than derived, so a
   // figure added to or removed from the stylesheet has to move this list with it.
   const STATED_IN_THE_SHEET = [
     'accent on panel, under 4.5 — its usage rule makes it every link in light',
@@ -366,9 +451,10 @@ describe('the recorded readings still read as recorded', () => {
     'sb-label on the panel card — the version, light',
     'sb-label on the panel card — the version, dark',
     "the switch's OFF edge on its own track, dark",
-    'energy on card — brown, dark',
-    'ovdp6475 on card — plum, dark',
-    'c6 on card — crimson, dark',
+    'c6 on card — rose, light',
+    'c8 on card — moss, light',
+    'energy on card — bronze, dark',
+    'c6 on card — rose, dark',
   ];
 
   // TO TWO DECIMALS, against the reading rather than the rounded figure the prose prints.
@@ -395,7 +481,7 @@ describe('the recorded readings still read as recorded', () => {
   // recomputes what the sheet states, but never checked the sheet still states it. The
   // stylesheet prints these to two decimals, so a reading is "stated" when its own rounding
   // appears IN A COMMENT — the declarations carry decimals of their own and would match by
-  // accident. All eight are stated; the set is frozen, so deleting one or reverting
+  // accident. All nine are stated; the set is frozen, so deleting one or reverting
   // one to an older figure moves it and reddens here.
   it('index.css still states the readings it records, beside the tokens', () => {
     const stated = RECORDED.filter(([, , , , expected]) =>
@@ -435,12 +521,16 @@ describe('the recorded readings still read as recorded', () => {
     expect(resolve(BLOCKS, block, 'accent')).toBe(resolve(BLOCKS, block, 'logo-outline'));
   });
 
-  // Wave 20's floor on the plane its gates were run on: in dark, three slots sit under it and
-  // are recorded above; in light, none may.
-  it.each(ASSET_SLOTS)('`%s` clears 3 : 1 on `card` in light', (slot) => {
-    expect(
-      ratio(resolve(BLOCKS, 'light', slot), resolve(BLOCKS, 'light', 'card')),
-    ).toBeGreaterThanOrEqual(3);
+  // The floor on the plane the gates were run on, a closed set: wave 33 signs rose and moss under
+  // it in light, bronze and rose in dark, each recorded above; no other slot may join them.
+  const RELIEF_ON_CARD = ['light c6', 'light c8', 'dark energy', 'dark c6'];
+  it('takes the relief rule on `card` for exactly the signed slots', () => {
+    const under = (['light', 'dark'] as const).flatMap((block) =>
+      ASSET_SLOTS.filter(
+        (slot) => ratio(resolve(BLOCKS, block, slot), resolve(BLOCKS, block, 'card')) < 3,
+      ).map((slot) => `${block} ${slot}`),
+    );
+    expect(under).toEqual(RELIEF_ON_CARD);
   });
 
   // THE PLANES THE MARKS ARE PAINTED ON, 1.4.11's adjacent colour: a dot and the share bar on the
@@ -448,14 +538,15 @@ describe('the recorded readings still read as recorded', () => {
   // their `hairline` track, /attributes' bars on `bg-ink/8` over the glass. Each slot's least
   // reading across the three is recorded, under the relief rule.
   const AT_LEAST: [keyof typeof BLOCKS, string, number][] = [
-    ['light', 'reit', 2.43],
-    ['light', 'ovdp8976', 2.399],
-    ['light', 'c5', 2.359],
-    ['light', 'c7', 2.284],
-    ['dark', 'energy', 1.892],
-    ['dark', 'ovdp6475', 1.887],
-    ['dark', 'c6', 1.851],
-    ['dark', 'c8', 2.119],
+    ['light', 'reit', 2.267],
+    ['light', 'ovdp6475', 2.611],
+    ['light', 'c6', 1.519],
+    ['light', 'c7', 2.442],
+    ['light', 'c8', 1.486],
+    ['dark', 'energy', 1.957],
+    ['dark', 'ovdp8976', 2.502],
+    ['dark', 'c6', 1.748],
+    ['dark', 'c8', 2.052],
   ];
   const least = (block: keyof typeof BLOCKS, slot: string) => {
     const glass = glassPlanes(CSS, block);
@@ -517,33 +608,61 @@ describe('the asset slots share no value with accent, info or the payouts', () =
   });
 });
 
-// WAVE 20'S PALETTE (C3), `palette.md` § Signed: slot, then main, tint and tint-text per theme.
+// WAVE 33'S PALETTE, `asset-palette-parchment.md` § Signed: slot, then main, tint, tint-text and
+// label per theme. The label is an alias of an on-fill token, so it is read resolved.
 describe('the eight asset slots hold their signed values', () => {
-  const C3: Record<(typeof ASSET_SLOTS)[number], { light: string[]; dark: string[] }> = {
-    reit: { light: ['#ad811f', '#ece2ce', '#805c03'], dark: ['#b78a2c', '#392f1e', '#ca9c42'] },
-    energy: { light: ['#973e28', '#e8d8cf', '#9b4630'], dark: ['#9f452f', '#34211e', '#e58870'] },
+  const W33: Record<(typeof ASSET_SLOTS)[number], { light: string[]; dark: string[] }> = {
+    reit: {
+      light: ['#cc793a', '#efdccb', '#9a4e00', '#1c1a19'],
+      dark: ['#ca7c68', '#47322e', '#db8c77', '#1c1a19'],
+    },
+    energy: {
+      light: ['#7b3e05', '#dfd0c0', '#884a17', '#ffffff'],
+      dark: ['#9b4e00', '#3b2613', '#cf7e41', '#ffffff'],
+    },
     ovdp8976: {
-      light: ['#4f8dcc', '#dde4e9', '#2766a2'],
-      dark: ['#5897d6', '#263140', '#6aaaea'],
+      light: ['#00628c', '#c6d8db', '#00628b', '#ffffff'],
+      dark: ['#007baf', '#123241', '#3d9fd5', '#ffffff'],
     },
     ovdp6475: {
-      light: ['#7f447b', '#e5d9dc', '#854a81'],
-      dark: ['#874b82', '#2f222f', '#cc8bc5'],
+      light: ['#767ec1', '#dedde6', '#565c9c', '#1c1a19'],
+      dark: ['#9289cf', '#383549', '#a199e0', '#1c1a19'],
     },
-    c5: { light: ['#8b9026', '#e7e5cf', '#656902'], dark: ['#949932', '#32321f', '#a6ac4c'] },
-    c6: { light: ['#9b334e', '#e9d6d5', '#9a4156'], dark: ['#a33a55', '#351f26', '#e48396'] },
-    c7: { light: ['#049d9d', '#d1e7e2', '#036f6f'], dark: ['#0da7a7', '#173536', '#34baba'] },
-    c8: { light: ['#1a7031', '#d4e0d1', '#206f33'], dark: ['#247738', '#1b2b20', '#6db979'] },
+    c5: {
+      light: ['#5e7200', '#d9dbbf', '#526400', '#ffffff'],
+      dark: ['#898700', '#363513', '#a2a130', '#1c1a19'],
+    },
+    c6: {
+      light: ['#de99c8', '#f3e3e7', '#91527f', '#1c1a19'],
+      dark: ['#7c497e', '#332534', '#b57eb7', '#ffffff'],
+    },
+    c7: {
+      light: ['#009987', '#c6e3da', '#006d60', '#1c1a19'],
+      dark: ['#00a998', '#123e3b', '#23b5a3', '#1c1a19'],
+    },
+    c8: {
+      light: ['#a2b96f', '#e7e9d5', '#5a6d24', '#1c1a19'],
+      dark: ['#00754d', '#123027', '#46a378', '#ffffff'],
+    },
   };
 
+  // `declaredHex` refuses an alias, so a main, tint or tint-text is a literal of the slot's own.
   it.each(
     ASSET_SLOTS.flatMap((slot) =>
       (['light', 'dark'] as const).flatMap((block) =>
-        ['', '-tint', '-tint-text'].map((part, i) => [slot + part, block, C3[slot][block][i]]),
+        ['', '-tint', '-tint-text'].map((part, i) => [slot + part, block, W33[slot][block][i]]),
       ),
     ),
   )('`%s` in %s is %s', (name, block, hex) => {
     expect(declaredHex(BLOCKS, block as keyof typeof BLOCKS, name)).toBe(hex);
+  });
+
+  it.each(
+    ASSET_SLOTS.flatMap((slot) =>
+      (['light', 'dark'] as const).map((block) => [`${slot}-label`, block, W33[slot][block][3]]),
+    ),
+  )('`%s` in %s resolves to %s', (name, block, hex) => {
+    expect(resolve(BLOCKS, block as keyof typeof BLOCKS, name)).toBe(hex);
   });
 
   // Only for the keys `SERIES` paints: Tailwind prunes an alias nothing reads
@@ -691,8 +810,8 @@ describe('the focus ring is the accent, and clears 1.4.11 on every plane', () =>
   });
 });
 
-// A payout type is not an asset: its families are literals at the asset values they replaced
-// (`palette.md`, «Decoupled, values kept»), so re-valuing `reit` or `ovdp8976` moves no payout.
+// A payout type is not an asset: its families alias the parchment (`palette.md`, «Decoupled, values
+// kept»), so re-valuing `reit` or `ovdp8976` moves no payout.
 describe('the payout families hold their signed values', () => {
   it.each([
     ['payout-dividend', 'light', '#b07a52'],
@@ -708,11 +827,130 @@ describe('the payout families hold their signed values', () => {
     ['payout-coupon-tint', 'dark', '#2a2c30'],
     ['payout-coupon-tint-text', 'dark', '#93a4b5'],
   ] as [string, keyof typeof BLOCKS, string][])('`%s` in %s is %s', (name, block, hex) => {
-    expect(declaredHex(BLOCKS, block, name)).toBe(hex);
+    expect(resolve(BLOCKS, block, name)).toBe(hex);
   });
 
   it('declares the `chart-` aliases the payout bars fill from', () => {
     expect(CSS).toContain('--color-chart-payout-dividend: var(--color-payout-dividend);');
     expect(CSS).toContain('--color-chart-payout-coupon: var(--color-payout-coupon);');
+  });
+});
+
+// THE PARCHMENT IS THE APP'S OWN COLOURS, held as it stood before wave 20 re-valued the assets: the
+// values `reit`, `energy` and `ovdp8976` declared then, now primitives that only the app's tokens
+// alias. The aliases are the decision — a token that takes a literal again can drift off it.
+describe('the app keeps the parchment, under its own names', () => {
+  const PARCHMENT: Record<string, { light: string; dark: string }> = {
+    copper: { light: '#b07a52', dark: '#b07a52' },
+    'copper-tint': { light: '#efe6dc', dark: '#2e2622' },
+    'copper-tint-text': { light: '#895f40', dark: '#bb8157' },
+    bronze: { light: '#8a5a3a', dark: '#d8b494' },
+    slate: { light: '#4a6178', dark: '#93a4b5' },
+    'slate-tint': { light: '#e3e3e1', dark: '#2a2c30' },
+  };
+  const ALIASES: [string, string][] = [
+    ['accent', 'bronze'],
+    ['logo-outline', 'bronze'],
+    ['sb-item-active', 'bronze'],
+    ['sb-indicator', 'bronze'],
+    ['sb-icon-active', 'bronze'],
+    ['sb-badge', 'bronze'],
+    ['glow-1', 'bronze'],
+    ['glow-4', 'bronze'],
+    ['payout-dividend', 'copper'],
+    ['payout-dividend-tint', 'copper-tint'],
+    ['payout-dividend-tint-text', 'copper-tint-text'],
+    ['glow-2', 'copper'],
+    ['info', 'slate'],
+    ['info-tint-text', 'slate'],
+    ['payout-coupon', 'slate'],
+    ['payout-coupon-tint-text', 'slate'],
+    ['glow-3', 'slate'],
+    ['info-tint', 'slate-tint'],
+    ['payout-coupon-tint', 'slate-tint'],
+  ];
+  const THEMES = ['light', 'dark'] as const;
+
+  it.each(
+    THEMES.flatMap((block) =>
+      Object.entries(PARCHMENT).map(([name, hex]) => [name, block, hex[block]] as const),
+    ),
+  )('`parchment-%s` in %s is %s', (name, block, hex) => {
+    expect(declared(BLOCKS[block], `parchment-${name}`).toLowerCase()).toBe(hex);
+  });
+
+  it.each(THEMES.flatMap((block) => ALIASES.map(([token, p]) => [token, block, p] as const)))(
+    '`%s` in %s is declared as the parchment’s %s',
+    (token, block, primitive) => {
+      expect(declared(BLOCKS[block], token)).toBe(`var(--color-parchment-${primitive})`);
+    },
+  );
+
+  // A parchment hex is held once per theme, by its primitive; any other literal of it is a
+  // token that slipped the alias.
+  it.each(THEMES)('no other declaration in %s holds a parchment value as a literal', (block) => {
+    const values = new Set(Object.values(PARCHMENT).map((hex) => hex[block]));
+    const names = [...BLOCKS[block].matchAll(/--color-([a-z0-9-]+):/g)].map((m) => m[1]);
+    expect(names.length, 'the census found no declaration').toBeGreaterThan(100);
+    const offenders = names
+      .filter((name) => !name.startsWith('parchment-'))
+      .filter((name) => values.has(declaredIn(BLOCKS[block], name)!.toLowerCase()));
+    expect(offenders).toEqual([]);
+  });
+});
+
+// WAVE 33 LABELS AND TELLS ASSETS APART, AND NOTHING ELSE (the owner's ruling on #861; Cloudscape:
+// "Don't use colors specific to data visualization for UI elements"). An asset token is read only
+// where an asset is painted, so this list is closed: a new reader is a palette decision.
+describe('only the asset paint sites read an asset colour', () => {
+  const SLOT = '(?:reit|energy|ovdp8976|ovdp6475|c[5-8])';
+  // Every Tailwind colour utility, the sided borders and the ring's offset included. A bare
+  // `-reit` would take `'inzhur-reit'`, which is a feed's name and no colour.
+  const UTILITY =
+    '(?:bg|text|border(?:-[trblxyse])?|fill|stroke|ring(?:-offset)?|outline|from|via|to|decoration|shadow|divide|accent|caret|placeholder)';
+  const READS = new RegExp(
+    `\\b${UTILITY}-${SLOT}(?:-tint(?:-text)?|-label)?\\b` +
+      `|--color-(?:chart-)?${SLOT}\\b|\\bSERIES\\b`,
+  );
+  const SITES = [
+    'packages/core/src/colors.ts',
+    'src/components/charts/AllocationBar.tsx',
+    'src/components/charts/AssetLine.tsx',
+    'src/components/charts/YieldLines.tsx',
+    'src/components/charts/YieldPanels.tsx',
+    'src/components/ui/AssetAvatar.tsx',
+    'src/components/ui/ColorDot.tsx',
+    'src/components/ui/ShareBar.tsx',
+    'src/components/ui/Tag.tsx',
+    'src/screens/Allocation.tsx',
+    'src/screens/Attributes.tsx',
+  ];
+  const root = join(here, '..');
+  const code = () =>
+    [...sources(here), ...sources(join(root, 'packages/core/src'))].map((file) => ({
+      file: file.slice(root.length + 1).replace(/\\/g, '/'),
+      text: stripTs(readFileSync(file, 'utf8'), file),
+    }));
+
+  it('matches every colour utility a slot can be written in', () => {
+    for (const cls of ['bg-c6-tint', 'border-l-c6', 'ring-offset-c7', 'accent-c5', 'caret-reit'])
+      expect(READS.test(cls), cls).toBe(true);
+    expect(READS.test("'inzhur-reit'")).toBe(false);
+  });
+
+  // Both directions in one: a reader off the list fails, and so does a listed site that no longer
+  // reads one — the control that keeps the pattern looking.
+  it('is read in exactly the listed sites', () => {
+    const files = code();
+    expect(files.length, 'the sweep found nothing to read').toBeGreaterThan(100);
+    const readers = files.filter(({ text }) => READS.test(text)).map(({ file }) => file);
+    expect(readers.sort()).toEqual(SITES);
+  });
+
+  // The parchment is read through the app's tokens, never by a component: its Tailwind utilities
+  // exist only because `@theme` declares it.
+  it('no source reads a parchment primitive directly', () => {
+    const readers = code().filter(({ text }) => /\bparchment-(?:copper|bronze|slate)/.test(text));
+    expect(readers.map(({ file }) => file)).toEqual([]);
   });
 });

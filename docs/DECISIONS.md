@@ -2950,7 +2950,13 @@ every value, in both themes, and a spec section that changes one names the token
 The asset colours are wave 33's parchment palette (`asset-palette-parchment.md`): eight slots,
 every pair of them passing the dataviz validator's gates on `card` in both themes, each at least
 5 from the semantic colours. A slot under 3 : 1 there, or on the least of the planes a mark is
-painted on, takes the relief rule, so every place an asset colour appears also names the asset. 3 : 1 (WCAG 1.4.11) binds any
+painted on, takes the relief rule, so every place an asset colour appears also names the asset.
+They label and tell assets apart and nothing else: only the asset paint sites read them. THE APP'S
+OWN COLOURS ARE THE PARCHMENT the assets held before wave 20 — copper, bronze and slate — declared
+once per theme as `parchment-*` primitives that only the app's tokens alias (the accent, the logo,
+info, the payouts, the sidebar's active marks, the glow); an asset slot never aliases one, and
+no component reads one directly. A translucent tint of bronze stays an `rgba()` literal, the form
+the veil readers parse. 3 : 1 (WCAG 1.4.11) binds any
 boundary that identifies a component or its state, in both themes, and anything under it carries
 its reason where the value is declared.
 **Why.** The spec owns the RESULT and the code owns the mechanism: a signed frame has no
@@ -2959,7 +2965,8 @@ decides — and says where it decided.
 **Rejected.** Rewriting a signed line in place to match a later ruling: the spec is the only record
 of what was signed and what overturned it, and `git log` does not say which ruling a line answers.
 Linking the private review pages as the reference: a reader without them has nothing to check
-against, so the signed frames are committed beside the spec.
+against, so the signed frames are committed beside the spec. The parchment as a literal in each
+token that wears it: one re-valued alone drifts off the rest, where an alias cannot.
 
 ## Measurement
 **Decision.** Geometry and colour are read through the chrome-devtools MCP, never Playwright's

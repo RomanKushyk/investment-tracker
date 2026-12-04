@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { declaredHex, stripCss, themeBlocks } from '../../../src/__fixtures__/palette.ts';
+import { resolve, stripCss, themeBlocks } from '../../../src/__fixtures__/palette.ts';
 import { KINDS, LANGUAGES, assertLinksOn, render, type Kind, type Params } from './index.ts';
 import { PALETTE } from './palette.ts';
 
@@ -174,7 +174,7 @@ describe('every colour is a src/index.css token', () => {
   it('holds each palette entry equal to its token, in both themes', () => {
     for (const theme of ['light', 'dark'] as const)
       for (const [token, hex] of Object.entries(PALETTE[theme]))
-        expect(hex, `${theme} ${token}`).toBe(declaredHex(BLOCKS, theme, token));
+        expect(hex, `${theme} ${token}`).toBe(resolve(BLOCKS, theme, token));
   });
 
   it('writes no hex outside the palette, in the source or the output', async () => {

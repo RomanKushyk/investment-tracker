@@ -2,8 +2,8 @@ import { expect } from 'vitest';
 
 // The colour guards' one reader of `index.css`; pure, so each guard hands the text in.
 // `resolve` reads what renders, following `var()` as the cascade does (CSS Variables L1 §3);
-// `declaredHex` reads the literal hex, for what cannot follow `var()`: the favicon, the browser
-// chrome and mail.
+// `declaredHex` reads the literal hex, for what cannot follow `var()`: the favicon's «q» and the
+// browser chrome.
 
 /** Quote-aware, because `index.css` holds a comment opener inside a string; loud on an open
  *  comment or string, because truncating would let every assertion pass over a partial file. */

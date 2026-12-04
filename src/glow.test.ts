@@ -9,7 +9,6 @@ import {
   channels,
   composite,
   declared,
-  declaredHex,
   ratio,
   resolve,
   ruleBody,
@@ -26,7 +25,8 @@ const BLOCKS = themeBlocks(CSS);
 const THEMES: Theme[] = ['light', 'dark'];
 
 // [spot, the token that holds the same hue, light hex, dark hex, light peak %, dark peak %]. The
-// hexes are literals here too: an asset colour moving must not move the glow.
+// hexes are literals here: an asset colour moving must not move the glow, and nor may the parchment
+// primitive the glow aliases (`palette-mirror.test.ts` pins the alias).
 const SPOTS: [number, string, string, string, number, number][] = [
   [1, 'accent', '#8a5a3a', '#d8b494', 19, 20],
   [2, 'payout-dividend', '#b07a52', '#b07a52', 25, 18],
@@ -38,7 +38,7 @@ const peakOf = (theme: Theme, spot: number) => {
   const value = declared(BLOCKS[theme], `glow-${spot}-peak`);
   const pct = value.match(/^color-mix\(in srgb, var\(--color-glow-\d\) ([0-9.]+)%, transparent\)$/);
   expect(pct, `--color-glow-${spot}-peak is not a mix of its hue (got ${value})`).not.toBeNull();
-  return { ch: channels(declaredHex(BLOCKS, theme, `glow-${spot}`)), alpha: +pct![1] / 100 };
+  return { ch: channels(resolve(BLOCKS, theme, `glow-${spot}`)), alpha: +pct![1] / 100 };
 };
 /** A spot's peak painted on the page, which is what text on the bare page reads against. */
 const bare = (theme: Theme, spot: number) =>
@@ -46,9 +46,9 @@ const bare = (theme: Theme, spot: number) =>
 const muted = (theme: Theme) => resolve(BLOCKS, theme, 'muted');
 
 describe('the glow tokens', () => {
-  it.each(SPOTS)('--color-glow-%i holds %s’s hue as a literal in each theme', (spot, hue, l, d) => {
-    expect(declared(BLOCKS.light, `glow-${spot}`)).toBe(l);
-    expect(declared(BLOCKS.dark, `glow-${spot}`)).toBe(d);
+  it.each(SPOTS)('--color-glow-%i holds %s’s hue in each theme', (spot, hue, l, d) => {
+    expect(resolve(BLOCKS, 'light', `glow-${spot}`)).toBe(l);
+    expect(resolve(BLOCKS, 'dark', `glow-${spot}`)).toBe(d);
     // The label is a claim too: it rots silently when that token is re-valued.
     expect(resolve(BLOCKS, 'light', hue)).toBe(l);
     expect(resolve(BLOCKS, 'dark', hue)).toBe(d);
