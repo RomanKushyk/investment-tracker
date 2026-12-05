@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 
 import { Button } from '../components/ui/Button';
+import { Card } from '../components/ui/Card';
 import { DatePicker } from '../components/ui/DatePicker';
 import { ParseSkips } from '../components/ui/ParseSkips';
 import { ReminderStrip } from '../components/ui/ReminderStrip';
@@ -282,7 +283,7 @@ export function DailyQuotes() {
                 panel, which read as one surface too many on a screen with cards on both
                 sides.
                 NO HORIZONTAL PADDING is what makes it look deliberate: the controls line up
-                with the row cards' own edges instead of sitting inside a box. */}
+                with the card of rows' own edge instead of sitting inside a box. */}
             <div className="mb-3.5">
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
@@ -309,39 +310,41 @@ export function DailyQuotes() {
                 <QuoteRowsPlaceholder />
               </div>
             ) : (
-              <div ref={dayRows} className="flex flex-col gap-2.5">
-                {assets.map((a) => (
-                  <QuoteRow
-                    key={a.id}
-                    asset={a}
-                    raw={quotes[a.id]}
-                    yesterday={yesterdayQuote(day.previous, a.id)}
-                    chip={fetch.chipFor(a)}
-                    offer={fetch.offerFor(a)}
-                    verdict={verdicts[a.id]}
-                    suggestion={suggestionFor(a.id)}
-                    onChange={(v) => setQuote(a.id, v)}
-                    onAcceptOffer={() => fetch.acceptOffer(a.id)}
-                    onDismissOffer={() => fetch.dismissOffer(a.id)}
-                    onAcceptSuggestion={() => {
-                      const value = suggestionFor(a.id);
-                      if (value === undefined) return;
-                      fillQuote(a.id, inputValue(value, 2), {
-                        source: 'accrual',
-                        at: new Date().toISOString(),
-                      });
-                    }}
-                    onDismissSuggestion={() =>
-                      setDismissed({
-                        date: selectedDate,
-                        ids: dismissedSuggestions.includes(a.id)
-                          ? dismissedSuggestions
-                          : [...dismissedSuggestions, a.id],
-                      })
-                    }
-                  />
-                ))}
-              </div>
+              assets.length > 0 && (
+                <Card ref={dayRows} radius={24} className="flex flex-col p-2">
+                  {assets.map((a) => (
+                    <QuoteRow
+                      key={a.id}
+                      asset={a}
+                      raw={quotes[a.id]}
+                      yesterday={yesterdayQuote(day.previous, a.id)}
+                      chip={fetch.chipFor(a)}
+                      offer={fetch.offerFor(a)}
+                      verdict={verdicts[a.id]}
+                      suggestion={suggestionFor(a.id)}
+                      onChange={(v) => setQuote(a.id, v)}
+                      onAcceptOffer={() => fetch.acceptOffer(a.id)}
+                      onDismissOffer={() => fetch.dismissOffer(a.id)}
+                      onAcceptSuggestion={() => {
+                        const value = suggestionFor(a.id);
+                        if (value === undefined) return;
+                        fillQuote(a.id, inputValue(value, 2), {
+                          source: 'accrual',
+                          at: new Date().toISOString(),
+                        });
+                      }}
+                      onDismissSuggestion={() =>
+                        setDismissed({
+                          date: selectedDate,
+                          ids: dismissedSuggestions.includes(a.id)
+                            ? dismissedSuggestions
+                            : [...dismissedSuggestions, a.id],
+                        })
+                      }
+                    />
+                  ))}
+                </Card>
+              )
             )}
 
             <div className="mt-[18px] flex flex-wrap items-center gap-2.5">

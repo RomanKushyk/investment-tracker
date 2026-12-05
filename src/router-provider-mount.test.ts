@@ -51,6 +51,7 @@ const MOUNTS = [
   'src/screens/portfolio-asset-mark.test.tsx',
   'src/screens/price-mode-segment.test.tsx',
   'src/screens/profile.test.tsx',
+  'src/screens/quotes-one-card.test.tsx',
   'src/screens/quotes-save-busy.test.tsx',
   'src/screens/records-one-card.test.tsx',
   'src/screens/routes-read-the-view.test.tsx',

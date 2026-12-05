@@ -246,30 +246,34 @@ export function OverviewPlaceholder() {
 
 // ---------------------------------------------------------------------------------------------
 
-/** A quote row's card: the avatar, two lines for the name, the field and the unit it is in. */
+/** A quote row nested in the card: the avatar, two lines for the name, the field and the unit it
+ *  is in. */
 function QuoteSlot() {
   return (
-    <Card className="relative h-[76px] max-md:h-[128px]">
+    <div
+      data-placeholder-row
+      className="relative h-[76px] rounded-2xl even:bg-ink/3 max-md:h-[128px]"
+    >
       <Block kind="avatar" className="absolute top-3.5 left-5 size-12 rounded-full" />
       <Bar w="144px" className="absolute top-6 left-[84px] max-md:left-[76px]" />
       <Bar w="96px" className="absolute top-[41px] left-[84px] max-md:left-[76px]" />
       <Block
         kind="field"
-        className="absolute top-5 right-[88px] h-9 w-40 rounded-[9px] max-md:top-[70px] max-md:right-auto max-md:left-5 max-md:h-11 max-md:w-[236px] max-md:rounded-[11px]"
+        className="absolute top-5 right-[88px] h-9 w-40 rounded-[9px] max-md:top-[70px] max-md:right-[80px] max-md:left-5 max-md:h-11 max-md:w-auto max-md:rounded-[11px]"
       />
       <Bar w="32px" className="absolute top-8 right-5 max-md:top-[86px]" />
-    </Card>
+    </div>
   );
 }
 
-/** The day's rows while its own read is out. */
+/** The day's rows while its own read is out: the one glass card the screen draws them in. */
 export function QuoteRowsPlaceholder() {
   return (
-    <div className="flex flex-col gap-2.5">
+    <Card radius={24} className="flex flex-col p-2">
       <QuoteSlot />
       <QuoteSlot />
       <QuoteSlot />
-    </div>
+    </Card>
   );
 }
 

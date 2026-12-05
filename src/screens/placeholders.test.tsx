@@ -265,6 +265,30 @@ describe('what a placeholder keeps of its screen', () => {
     expect(root.querySelector('[data-placeholder].rounded-full')).toBeNull();
   });
 
+  // tables.md § Signed, Q2: the day's rows are one glass card of rows, each nested at r16 inside its
+  // 8 px and every second tinted, so the read's answer moves neither the card nor a row.
+  it('Daily quotes holds its rows as three nested rows in one glass card', () => {
+    // A quote's slot is the element that holds its avatar block.
+    const slots = [...mount('dailyQuotes').querySelectorAll('[data-placeholder="avatar"]')].map(
+      (avatar) => avatar.parentElement!,
+    );
+    expect(slots).toHaveLength(3);
+    for (const slot of slots) expect(slot.hasAttribute('data-placeholder-row')).toBe(true);
+    const cards = new Set(slots.map((slot) => slot.parentElement));
+    expect(cards.size).toBe(1);
+    const [card] = cards;
+    expect(card!.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(['glass', 'rounded-3xl', 'p-2']),
+    );
+    for (const slot of slots) {
+      const classes = slot.className.split(/\s+/);
+      expect(classes).toEqual(
+        expect.arrayContaining(['rounded-2xl', 'even:bg-ink/3', 'h-[76px]', 'max-md:h-[128px]']),
+      );
+      expect(classes).not.toContain('glass');
+    }
+  });
+
   it('Transactions keeps the form’s title and holds its fields as one block', () => {
     const root = mount('transactions');
     expect(root.querySelectorAll('[data-placeholder="fields"]')).toHaveLength(1);

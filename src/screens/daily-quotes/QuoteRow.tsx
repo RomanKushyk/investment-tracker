@@ -4,7 +4,6 @@ import { AssetAvatar } from '../../components/ui/AssetAvatar';
 import { fieldVariants } from '../../components/ui/field-variants';
 import { NumberField } from '../../components/ui/NumberField';
 import { TAP_44, TAP_44_BOX } from '../../components/ui/tap-target';
-import { Card } from '../../components/ui/Card';
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
 import { yieldSinceStart } from '@quirenote/core/derive';
 import type { QuoteVerdict } from '@quirenote/core/inzhur/dcf';
@@ -235,7 +234,9 @@ export function QuoteRow({
   const errorId = `quote-${asset.id}-error`;
 
   return (
-    <Card className="flex flex-col gap-2 px-5 py-3.5">
+    // A ROW OF THE ONE GLASS CARD, not a card of its own (tables.md § Signed, Q2): nested at r16
+    // inside the card's 8 px, every second row tinted, so the offer line below sits in that tint.
+    <div className="flex flex-col gap-2 rounded-2xl px-5 py-3.5 even:bg-ink/3">
       {/* TWO LINES BELOW THE BREAKPOINT: the single wrapping row is a desktop shape —
           at 360 it left the input too little for a 16px value, so the number the
           screen exists to type was being clipped by its own field.
@@ -328,6 +329,6 @@ export function QuoteRow({
           onDismiss={onDismissSuggestion}
         />
       )}
-    </Card>
+    </div>
   );
 }
