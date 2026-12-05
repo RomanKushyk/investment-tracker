@@ -86,7 +86,7 @@ export function FetchQuotesButton({
       {freshness !== undefined && (
         <span
           key={freshness.state}
-          className={`animate-in text-[11px] duration-200 fade-in ${
+          className={`animate-in text-small duration-200 fade-in ${
             freshness.state === 'stale' ? 'text-warn' : 'text-muted'
           }`}
         >

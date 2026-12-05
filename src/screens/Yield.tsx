@@ -143,7 +143,7 @@ export function Yield() {
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}
           <TableBox>
-            <table className={`${TABLE} min-w-[780px] text-[12.5px]`}>
+            <table className={`${TABLE} min-w-[780px] text-table`}>
               <thead className={THEAD}>
                 <tr>
                   <th scope="col" className={TH}>
@@ -214,7 +214,7 @@ export function Yield() {
               </tbody>
             </table>
           </TableBox>
-          {note && <div className="mt-2.5 text-[11.5px] text-muted">{note}</div>}
+          {note && <div className="mt-2.5 text-small text-muted">{note}</div>}
         </Card>
       ) : (
         /* THE SAME ROWS AS RECORDS, and the `dt` text is the `th` text, character for character. */
@@ -271,7 +271,7 @@ export function Yield() {
               </RecordCard>
             ))}
           </RecordList>
-          {note && <div className="px-1 text-[11.5px] text-muted">{note}</div>}
+          {note && <div className="px-1 text-small text-muted">{note}</div>}
         </div>
       )}
     </div>

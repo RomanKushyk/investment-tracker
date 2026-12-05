@@ -118,8 +118,8 @@ describe('the withholding on the ledger row', () => {
     // and not the note's `overflow-wrap`, having no long unbroken token to break.
     const line = PANEL.match(/className="([^"]*)"[^>]*>\s*\{t\.transaction\.withheldAndNet\(/);
     expect(line, 'the element that renders the withholding is gone').not.toBeNull();
-    expect(line![1]).toContain('text-[11px]');
-    expect(line![1]).toContain('leading-4');
+    expect(line![1]).toContain('text-small');
+    expect(line![1]).not.toMatch(/\bleading-/);
     expect(line![1]).toContain('text-muted');
     expect(
       line![1],

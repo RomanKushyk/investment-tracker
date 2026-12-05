@@ -77,7 +77,7 @@ const TYPE_ORDER: TxType[] = [
 // cell's column sizes to that instead of to the cell and everything in it hangs
 // past its box. A `flex flex-col` cell never had this — the floor applies to the
 // MAIN axis, and there the main axis was vertical.
-const INPUT = 'min-w-0 px-3 text-[13px] text-ink';
+const INPUT = 'min-w-0 px-3 text-body text-ink';
 
 // The amount's own ids, so the error is LINKED to the input rather than folded into its name.
 const AMOUNT_ID = 'tx-amount';
@@ -432,12 +432,10 @@ export function TransactionPanel() {
         className="min-w-0 px-[23px] py-[21px] max-lg:max-w-[560px] lg:col-start-2 lg:row-start-1"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <div className="font-display text-lg font-semibold">{t.transaction.title}</div>
-          <span className="text-[10px] tracking-[.08em] text-muted uppercase">
-            {t.transaction.badge}
-          </span>
+          <div className="font-display text-h3">{t.transaction.title}</div>
+          <span className="text-label-caps text-muted uppercase">{t.transaction.badge}</span>
         </div>
-        <p className="mt-1 mb-3.5 text-xs text-muted">{t.transaction.subtitle}</p>
+        <p className="mt-1 mb-3.5 text-small text-muted">{t.transaction.subtitle}</p>
         {/* THE LATCH IS CHECKED IN THE DOM EVENT: the earliest point a second press can
             be seen — `handleSubmit` has not begun awaiting the resolver — and a ref read
             inside a function handed to `handleSubmit` DURING RENDER is what
@@ -454,7 +452,7 @@ export function TransactionPanel() {
           className="flex flex-col gap-2.5"
         >
           <div className="grid grid-cols-2 gap-2.5">
-            <label className="flex flex-col gap-1 text-[11px] text-muted">
+            <label className="flex flex-col gap-1 text-small text-muted">
               {t.transaction.date}
               <Controller
                 control={form.control}
@@ -469,7 +467,7 @@ export function TransactionPanel() {
                 )}
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-muted">
+            <label className="flex flex-col gap-1 text-small text-muted">
               {t.transaction.type}
               <Controller
                 control={form.control}
@@ -489,7 +487,7 @@ export function TransactionPanel() {
           </div>
 
           <Reveal show={needsAsset} className="flex min-w-0 flex-col">
-            <label className="flex flex-col gap-1 text-[11px] text-muted">
+            <label className="flex flex-col gap-1 text-small text-muted">
               {t.transaction.asset}
               <Controller
                 control={form.control}
@@ -524,7 +522,7 @@ export function TransactionPanel() {
           {isNewAsset && (
             <div className="animate-in duration-300 fade-in slide-in-from-top-2">
               <div className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-faint p-3.5">
-                <div className="flex items-center gap-2 text-[11px] font-bold tracking-[.06em] text-pos-tint-text uppercase">
+                <div className="flex items-center gap-2 text-label-caps text-pos-tint-text uppercase">
                   <Plus size={13} strokeWidth={2.75} />
                   {t.transaction.newAssetDetails}
                 </div>
@@ -567,7 +565,7 @@ export function TransactionPanel() {
               coupon figure anywhere and no explanation. */}
           <div className="group grid grid-cols-2 grid-rows-[auto_auto_auto] gap-2.5">
             <Reveal show={takesUnits} className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1">
-              <label className="self-center text-[11px] text-muted" htmlFor={QUANTITY_ID}>
+              <label className="self-center text-small text-muted" htmlFor={QUANTITY_ID}>
                 {t.transaction.quantity}
               </label>
               <Controller
@@ -597,7 +595,7 @@ export function TransactionPanel() {
                     {fieldState.error && (
                       <span
                         id={QUANTITY_ERROR_ID}
-                        className="animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+                        className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
                       >
                         {fieldState.error.type === 'product'
                           ? t.transaction.productTooSmall
@@ -625,7 +623,7 @@ export function TransactionPanel() {
               <div className="flex items-center justify-between gap-2">
                 <label
                   id={AMOUNT_LABEL_ID}
-                  className="min-w-0 text-[11px] text-muted"
+                  className="min-w-0 text-small text-muted"
                   htmlFor={AMOUNT_ID}
                 >
                   {/* THE LABEL IS THE CONTRACT. A number meaning one thing while the field says
@@ -704,7 +702,7 @@ export function TransactionPanel() {
                     {fieldState.error && (
                       <span
                         id={AMOUNT_ERROR_ID}
-                        className="animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+                        className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
                       >
                         {fieldState.error.type === 'product'
                           ? t.transaction.productTooSmall
@@ -746,7 +744,7 @@ export function TransactionPanel() {
               className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1"
             >
               <label
-                className="min-w-0 self-center truncate text-[11px] text-muted"
+                className="min-w-0 self-center truncate text-small text-muted"
                 htmlFor={WITHHOLDING_ID}
               >
                 {t.transaction.withholding}
@@ -775,7 +773,7 @@ export function TransactionPanel() {
                     {fieldState.error && (
                       <span
                         id={WITHHOLDING_ERROR_ID}
-                        className="animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+                        className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
                       >
                         {/* THERE IS NO "MISSING" ARM. `custom` is the BOUND rule and only the bound
                             rule: the schema's other custom refusal is a withholding on a type that takes
@@ -805,7 +803,7 @@ export function TransactionPanel() {
               gap it never asked for. The label is outside the `Controller` and linked by
               `htmlFor`, like «Сума» above and for the same reason. */}
           <div className="flex min-w-0 flex-col gap-1">
-            <label className="text-[11px] text-muted" htmlFor={NOTE_ID}>
+            <label className="text-small text-muted" htmlFor={NOTE_ID}>
               {t.transaction.note}
             </label>
             <Controller
@@ -833,7 +831,7 @@ export function TransactionPanel() {
                   {fieldState.error && (
                     <span
                       id={NOTE_ERROR_ID}
-                      className="animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+                      className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
                     >
                       {t.transaction.noteTooLong}
                     </span>
@@ -859,7 +857,7 @@ export function TransactionPanel() {
               the errors persist unbounded. */}
           {(Object.keys(form.formState.errors).length > 0 ||
             (isNewAsset && Object.keys(assetForm.formState.errors).length > 0)) && (
-            <p className="text-xs text-neg">{t.transaction.invalid}</p>
+            <p className="text-small text-neg">{t.transaction.invalid}</p>
           )}
         </form>
       </Card>
@@ -890,7 +888,7 @@ export function TransactionPanel() {
               The hairline between rows is what makes a ledger read as a ledger, and it is
               the line `/payouts`' own table draws. `divide-y` was the obvious spelling and
               produced NO rule in this build, so the row carries its own border. */}
-          <div className="flex w-0 min-w-full flex-col text-[12.5px]">
+          <div className="flex w-0 min-w-full flex-col text-table">
             {ledger.length === 0 && <span className="text-muted">{t.transaction.recentEmpty}</span>}
             {ledger.map((tx) => {
               // THE TYPE DECIDES, NOT THE ID. Three doors stopped WRITING a borrowed asset
@@ -1034,7 +1032,7 @@ export function TransactionPanel() {
                       portfolio's REIT position reaches. `signedMoney` carries the U+2212 the app
                       pins in one place. */}
                   {!asking && tx.taxWithheld !== undefined && (
-                    <div className="mt-0.5 font-mono text-[11px] leading-4 text-muted">
+                    <div className="mt-0.5 font-mono text-small text-muted">
                       {t.transaction.withheldAndNet(
                         f.signedMoney(-tx.taxWithheld),
                         f.money(tx.amount - tx.taxWithheld),
@@ -1050,7 +1048,7 @@ export function TransactionPanel() {
                       decision. It wraps rather than truncating, because a note the row hides is a
                       note nobody reads. */}
                   {!asking && tx.note !== undefined && (
-                    <div className="mt-0.5 text-[11px] leading-4 [overflow-wrap:anywhere] text-muted">
+                    <div className="mt-0.5 text-small [overflow-wrap:anywhere] text-muted">
                       {tx.note}
                     </div>
                   )}
@@ -1081,7 +1079,7 @@ function AheadChip({
   return (
     <span
       title={t.transaction.aheadTitle(f.date(date))}
-      className={`items-center gap-[5px] text-label font-bold tracking-[.08em] whitespace-nowrap text-ink uppercase transition-[opacity,visibility] duration-220 ease-soft ${state === 'out' ? 'invisible opacity-0' : ''} ${className}`}
+      className={`items-center gap-[5px] text-label font-semibold whitespace-nowrap text-ink transition-[opacity,visibility] duration-220 ease-soft ${state === 'out' ? 'invisible opacity-0' : ''} ${className}`}
     >
       <CalendarClock size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-info" />
       {t.transaction.ahead}

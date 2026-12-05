@@ -27,11 +27,7 @@ export function SectionLabel({
   className?: string;
   children: string;
 }) {
-  return (
-    <div className={`text-[10px] tracking-[.12em] text-muted uppercase ${className}`}>
-      {children}
-    </div>
-  );
+  return <div className={`text-label-caps text-muted uppercase ${className}`}>{children}</div>;
 }
 
 export function SettingRow({
@@ -47,8 +43,8 @@ export function SettingRow({
     <div className="flex flex-wrap items-center justify-between gap-4">
       {/* min() caps the 200px floor to the container width, so the card interior never overflows at 360. */}
       <div className="min-w-[min(200px,100%)] flex-[1_1_260px]">
-        <div className="text-[13px] font-semibold">{title}</div>
-        <div className="mt-[3px] text-xs leading-normal text-muted">{helper}</div>
+        <div className="text-body font-semibold">{title}</div>
+        <div className="mt-[3px] text-small text-muted">{helper}</div>
       </div>
       {children}
     </div>
@@ -156,13 +152,13 @@ function LeadDaysField() {
         aria-describedby={error ? LEAD_DAYS_ERROR_ID : undefined}
         className={fieldVariants({
           edge: error ? 'invalid' : 'rest',
-          className: 'w-[72px] px-2.5 text-right text-[13px]',
+          className: 'w-[72px] px-2.5 text-right text-body',
         })}
       />
       {error && (
         <div
           id={LEAD_DAYS_ERROR_ID}
-          className="mt-1 animate-in text-right text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+          className="mt-1 animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1"
         >
           {t.settings.reminders.leadInvalid}
         </div>

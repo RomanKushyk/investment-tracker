@@ -66,7 +66,7 @@ describe('the manual / list toggle', () => {
     expect(cls.filter((c) => /^hover:!?opacity-/.test(c))).toEqual([]);
   });
 
-  // 10 px aside and 4 px above and below: the inherited 16.5 px line makes 24.5, r round(24.5 × .26).
+  // 10 px aside and 4 px above and below: the small role's 16 px line makes 24, r round(24 × .26).
   it('draws a padded box at its shape radius, pulled back by its padding', () => {
     expect(cls).toEqual(expect.arrayContaining(['px-2.5', 'py-1', '-ml-2.5', 'rounded-[6px]']));
     expect(cls).not.toContain('p-0');
@@ -74,7 +74,7 @@ describe('the manual / list toggle', () => {
 
   it('keeps its type, colour, place and press', () => {
     expect(cls).toEqual(
-      expect.arrayContaining(['text-[11px]', 'text-ink', 'self-start', 'active:scale-[.97]']),
+      expect.arrayContaining(['text-small', 'text-ink', 'self-start', 'active:scale-[.97]']),
     );
   });
 });

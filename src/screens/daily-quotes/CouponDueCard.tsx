@@ -134,11 +134,9 @@ export function CouponDueCard({
       // A suggestion: the dashed `faint` edge in place of the glass's solid one, never pos/warn tinted.
     >
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <span className="text-[10px] tracking-[.12em] text-muted uppercase">
-          {t.dailyQuotes.coupon.badge}
-        </span>
+        <span className="text-label-caps text-muted uppercase">{t.dailyQuotes.coupon.badge}</span>
         {due.overdueDays > 0 && (
-          <span className="inline-flex items-center gap-[5px] text-label font-bold tracking-[.08em] text-ink uppercase">
+          <span className="inline-flex items-center gap-[5px] text-label font-semibold text-ink">
             <TriangleAlert
               size={12}
               strokeWidth={2.25}
@@ -149,16 +147,16 @@ export function CouponDueCard({
           </span>
         )}
       </div>
-      <div className="text-[13px] leading-[1.4] font-semibold">
+      <div className="text-body font-semibold">
         {prefill === undefined
           ? t.dailyQuotes.coupon.headingNoAmount(asset.name)
           : t.dailyQuotes.coupon.heading(asset.name, f.money(prefill))}
       </div>
-      <p className="mt-1.5 mb-3 text-xs leading-[1.5] text-muted">
+      <p className="mt-1.5 mb-3 text-small text-muted">
         {t.dailyQuotes.coupon.scheduled(f.date(due.date))}
       </p>
 
-      <label className="mb-1 block text-[11px] text-muted" htmlFor={`coupon-amount-${asset.id}`}>
+      <label className="mb-1 block text-small text-muted" htmlFor={`coupon-amount-${asset.id}`}>
         {t.transaction.amount}
       </label>
       <NumberField
@@ -172,13 +170,13 @@ export function CouponDueCard({
         aria-describedby={showAmountError ? errorId : undefined}
         className={fieldVariants({
           edge: showAmountError ? 'invalid' : 'rest',
-          className: 'w-full px-3 text-[13px]',
+          className: 'w-full px-3 text-body',
         })}
       />
       {showAmountError && (
         <div
           id={errorId}
-          className="mt-1 animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+          className="mt-1 animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
         >
           {/* The sign message is BORROWED from the panel exactly as Units borrows its
               own, because both cards write the same `Transaction`. */}
@@ -203,9 +201,10 @@ export function CouponDueCard({
             setUnitsError(false);
           }}
         />
-        <span className="text-xs leading-[1.45]">
+        {/* The checkbox keeps its own 1 px drop; the text takes the same, so the two centre. */}
+        <span className="pt-px text-small">
           {t.dailyQuotes.coupon.reinvest}
-          <span className="block text-[11px] text-muted">{t.dailyQuotes.coupon.reinvestHint}</span>
+          <span className="block text-small text-muted">{t.dailyQuotes.coupon.reinvestHint}</span>
         </span>
       </label>
 
@@ -216,7 +215,7 @@ export function CouponDueCard({
           cannot export. */}
       {reinvest && (
         <div className="mt-2.5 animate-in duration-200 fade-in slide-in-from-top-1">
-          <label className="mb-1 block text-[11px] text-muted" htmlFor={`coupon-units-${asset.id}`}>
+          <label className="mb-1 block text-small text-muted" htmlFor={`coupon-units-${asset.id}`}>
             {t.transaction.quantity}
           </label>
           <NumberField
@@ -231,13 +230,13 @@ export function CouponDueCard({
             aria-describedby={showUnitsError ? unitsErrorId : undefined}
             className={fieldVariants({
               edge: showUnitsError ? 'invalid' : 'rest',
-              className: 'w-full px-3 text-[13px]',
+              className: 'w-full px-3 text-body',
             })}
           />
           {showUnitsError && (
             <div
               id={unitsErrorId}
-              className="mt-1 animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+              className="mt-1 animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1"
             >
               {/* The panel's own split: blank is a missing count, a non-positive number is a
                   count that cannot be one. Showing "enter the number" over a field that HAS

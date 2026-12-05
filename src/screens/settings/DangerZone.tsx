@@ -84,14 +84,14 @@ function ClearDataDialog({ open, onClose }: { open: boolean; onClose: () => void
     >
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg">{t.danger.title}</h3>
+          <h3 className="m-0 text-h3">{t.danger.title}</h3>
         </AlertDialogTitle>
       </DialogHeader>
       <DialogBody>
         <AlertDialogDescription asChild>
-          <p className="m-0 mb-3.5 text-[13px] leading-normal text-muted">{t.danger.body}</p>
+          <p className="m-0 mb-3.5 text-body text-muted">{t.danger.body}</p>
         </AlertDialogDescription>
-        <label htmlFor={inputId} className="mb-1 block text-[11px] text-muted">
+        <label htmlFor={inputId} className="mb-1 block text-small text-muted">
           {t.danger.typeToConfirm(CONFIRM_WORD)}
         </label>
         <input
@@ -101,7 +101,7 @@ function ClearDataDialog({ open, onClose }: { open: boolean; onClose: () => void
           onChange={(e) => setTyped(e.target.value)}
           autoComplete="off"
           spellCheck={false}
-          className={fieldVariants({ className: 'w-full px-3 text-[13px]' })}
+          className={fieldVariants({ className: 'w-full px-3 text-body' })}
         />
         <Button
           variant="outline"

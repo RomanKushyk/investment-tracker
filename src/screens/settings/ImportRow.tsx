@@ -97,10 +97,8 @@ export function ImportRow() {
 
   return (
     <div>
-      <div className="text-[13px] font-semibold">{t.importing.row.title}</div>
-      <div className="mt-[3px] max-w-[520px] text-xs leading-normal text-muted">
-        {t.importing.row.helper}
-      </div>
+      <div className="text-body font-semibold">{t.importing.row.title}</div>
+      <div className="mt-[3px] max-w-[520px] text-small text-muted">{t.importing.row.helper}</div>
 
       {/* SOLID border, never dashed: a dashed affordance would read as a machine's
           guess. The panel is a container, not a pressable, and adds no second tab stop
@@ -128,7 +126,7 @@ export function ImportRow() {
           <>
             <FileText size={16} strokeWidth={2.25} className="text-muted opacity-75" />
             {/* Long names truncate in the MIDDLE and the line never wraps. */}
-            <div className="max-w-full animate-pulse truncate text-[13px] opacity-70 [animation-duration:1.2s]">
+            <div className="max-w-full animate-pulse truncate text-body opacity-70 [animation-duration:1.2s]">
               {t.importing.row.reading(middleTruncate(reading))}
             </div>
           </>
@@ -139,10 +137,10 @@ export function ImportRow() {
               strokeWidth={2.25}
               className={dragOver ? 'text-ink' : 'text-muted'}
             />
-            <div className={`text-[13px] leading-snug ${dragOver ? 'font-semibold' : ''}`}>
+            <div className={`text-body ${dragOver ? 'font-semibold' : ''}`}>
               {dragOver ? t.importing.row.dragLine : t.importing.row.dropLine}
             </div>
-            <div className="text-[11px] text-muted">{t.importing.row.dropHint}</div>
+            <div className="text-small text-muted">{t.importing.row.dropHint}</div>
           </>
         )}
         <Button
@@ -171,7 +169,7 @@ export function ImportRow() {
         // about, and the portfolio is untouched.
         <div
           role="status"
-          className="mt-2 animate-in text-xs leading-normal text-warn duration-200 fade-in slide-in-from-top-1"
+          className="mt-2 animate-in text-small text-warn duration-200 fade-in slide-in-from-top-1"
         >
           {fileRejection(rejection, t)}
         </div>

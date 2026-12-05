@@ -49,7 +49,7 @@ export function Payouts() {
 
       <div className="mb-3.5 grid grid-cols-[1.6fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
         <Card radius={24} className="p-[22px]">
-          <div className="mb-2 flex gap-4 text-[11.5px] text-muted">
+          <div className="mb-2 flex gap-4 text-small text-muted">
             <span className="flex items-center gap-1.5">
               <span className="inline-block size-2.5 rounded-[3px] bg-payout-dividend" />
               {t.analytics.dividends}
@@ -83,10 +83,10 @@ export function Payouts() {
           />
 
           <Card radius={24} className="px-[22px] py-5">
-            <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-1.5 text-label-caps text-muted uppercase">
               {t.analytics.upcoming}
             </div>
-            <div className="flex flex-col gap-2 text-[13px]">
+            <div className="flex flex-col gap-2 text-body">
               {payoutRows.length === 0 && (
                 <EmptyState message={t.analytics.noUpcoming} icon={CircleDollarSign} height={72} />
               )}
@@ -124,7 +124,7 @@ export function Payouts() {
           <TableBox>
             {/* 720 for the seven columns: a smaller bound would cramp the two tax columns
                 instead of letting the box scroll. */}
-            <table className={`${TABLE} min-w-[720px] text-[12.5px]`}>
+            <table className={`${TABLE} min-w-[720px] text-table`}>
               <thead className={THEAD}>
                 <tr>
                   <th scope="col" className={TH}>

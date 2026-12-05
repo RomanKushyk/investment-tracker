@@ -140,7 +140,7 @@ export function Allocation() {
               <EmptyState message={t.analytics.empty.allocation} icon={ChartPie} height={220} />
             )
           )}
-          <div data-allocation-legend className="mt-2.5 flex w-full flex-col gap-1.5 text-xs">
+          <div data-allocation-legend className="mt-2.5 flex w-full flex-col gap-1.5 text-small">
             {rows.map(({ asset: a, share }) => (
               <div key={a.id} className="flex items-center gap-2">
                 <ColorDot colorKey={a.colorKey} />
@@ -155,7 +155,7 @@ export function Allocation() {
 
         <div className="flex flex-col gap-3.5">
           <Card radius={24} className="p-[22px]">
-            <div className="mb-3.5 flex items-center gap-2.5 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-3.5 flex items-center gap-2.5 text-label-caps text-muted uppercase">
               {t.analytics.allocation.currentVsTarget}
               {editing && <span className="ml-auto">{t.targets.title}</span>}
             </div>
@@ -172,7 +172,7 @@ export function Allocation() {
                 const error = editing && targetRows[i].value === null;
                 return (
                   <div key={r.asset.id}>
-                    <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px]">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-table">
                       <span className="min-w-0 flex-[1_1_120px] truncate font-semibold">
                         {r.asset.name}
                       </span>
@@ -194,7 +194,7 @@ export function Allocation() {
                             aria-invalid={error}
                             className={fieldVariants({
                               edge: error ? 'invalid' : 'rest',
-                              className: 'w-[72px] px-2.5 text-right text-[13px]',
+                              className: 'w-[72px] px-2.5 text-right text-body',
                             })}
                           />
                           <span className="text-muted">%</span>
@@ -224,7 +224,7 @@ export function Allocation() {
                       )}
                     </div>
                     {error && (
-                      <div className="mb-1.5 animate-in text-right text-[11px] text-neg duration-200 fade-in slide-in-from-top-1">
+                      <div className="mb-1.5 animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1">
                         {t.targets.invalid}
                       </div>
                     )}
@@ -274,7 +274,7 @@ export function Allocation() {
           </Card>
 
           <Card radius={24} className="px-[23px] py-[21px]">
-            <div className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-2 text-label-caps text-muted uppercase">
               {t.analytics.allocation.rebalancePlan}
             </div>
             {cashShort && <CashShortChip className="mb-2" />}
@@ -283,7 +283,7 @@ export function Allocation() {
             {!cashShort && rows.length === 0 && (
               <EmptyState message={t.analytics.empty.plan} icon={ChartPie} height={104} />
             )}
-            <div className="flex flex-col gap-2 text-[13px]">
+            <div className="flex flex-col gap-2 text-body">
               {actions.map((a, i) => (
                 <div key={a.asset.id} className="flex justify-between gap-2.5">
                   <span>

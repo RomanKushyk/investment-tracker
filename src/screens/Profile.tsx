@@ -255,7 +255,7 @@ function AccountCard({ me }: { me: Shown | undefined }) {
             <AccountId id={me.userId} />
           ) : (
             <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <Dash className="min-w-[36ch] font-mono text-xs" />
+              <Dash className="min-w-[36ch] font-mono text-small" />
               <Block kind="copy" className="h-[30px] w-[114px] rounded-[8px]" />
             </span>
           )}
@@ -344,8 +344,8 @@ function Fact({ name, label, children }: { name: string; label: string; children
       data-fact={name}
       className="grid items-baseline gap-x-4 gap-y-0.5 md:grid-cols-[220px_minmax(0,1fr)]"
     >
-      <dt className="text-[12px] leading-[18px] text-muted">{label}</dt>
-      <dd className="min-w-0 text-[13px] font-semibold">{children ?? <Dash />}</dd>
+      <dt className="text-small text-muted">{label}</dt>
+      <dd className="min-w-0 text-body font-semibold">{children ?? <Dash />}</dd>
     </div>
   );
 }
@@ -395,7 +395,7 @@ function AccountId({ id }: { id: string }) {
         : [Copy, t.profile.copy, ''];
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span ref={value} className="font-mono text-xs font-normal">
+      <span ref={value} className="font-mono text-small font-normal">
         {id}
       </span>
       <Button variant="outline" size="sm" weight="semibold" onClick={copy}>
@@ -429,11 +429,11 @@ function Passkeys({ list, held }: { list: PasskeyList | undefined; held: boolean
           : '';
   return (
     <>
-      <div className="mb-2.5 text-[13px] font-semibold">{t.profile.passkeys.title}</div>
+      <div className="mb-2.5 text-body font-semibold">{t.profile.passkeys.title}</div>
       {list === undefined ? (
         <div className={`flex flex-col gap-2 ${shown ? '' : 'invisible'}`}>
           {[0, 1, 2].map((i) => (
-            <Block key={i} kind="passkey" className="h-[61.5px] w-full rounded-[16px]" />
+            <Block key={i} kind="passkey" className="h-[58px] w-full rounded-[15px]" />
           ))}
         </div>
       ) : (
@@ -445,14 +445,14 @@ function Passkeys({ list, held }: { list: PasskeyList | undefined; held: boolean
                 key={i}
                 data-passkey
                 // The edge's 1 px comes out of the padding, so the card keeps its placeholder's height.
-                className="flex items-center gap-3 rounded-[16px] border border-hairline px-3.5 py-[11px]"
+                className="flex items-center gap-3 rounded-[15px] border border-hairline px-3.5 py-[11px]"
               >
                 <KeyRound size={16} aria-hidden className="flex-none text-muted" />
                 <div className="min-w-0">
-                  <div className="truncate text-[13px] font-semibold">
+                  <div className="truncate text-body font-semibold">
                     {p.name === '' ? t.profile.passkeys.unnamed : p.name}
                   </div>
-                  <div className="text-[12px] leading-[18px] text-muted">
+                  <div className="text-small text-muted">
                     {t.profile.passkeys.created(f.date(p.createdAt))}
                   </div>
                 </div>
@@ -462,7 +462,7 @@ function Passkeys({ list, held }: { list: PasskeyList | undefined; held: boolean
         )
       )}
       {/* In place before the list lands, so a note that arrives after the page is announced. */}
-      <div data-passkeys-note role="status" className="text-[12px] leading-[18px] text-muted">
+      <div data-passkeys-note role="status" className="text-small text-muted">
         {note}
       </div>
     </>

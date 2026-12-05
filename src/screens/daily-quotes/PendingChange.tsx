@@ -47,9 +47,9 @@ export function PendingChange({
 
   return (
     <Card className="px-5 py-4">
-      <h2 className="text-[13px] font-semibold">{copy.label}</h2>
+      <h2 className="text-body font-semibold">{copy.label}</h2>
       {changed === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted">{copy.none}</p>
+        <p className="mt-1.5 text-body text-muted">{copy.none}</p>
       ) : (
         <>
           {/* A NET OF ZERO IS NOT A GAIN. Two offsetting drafts are two changed rows
@@ -57,13 +57,13 @@ export function PendingChange({
               and muted instead, with the count beside it still telling the truth. */}
           <p
             key={sum}
-            className={`mt-1.5 animate-in text-[19px] font-semibold duration-200 fade-in ${
+            className={`mt-1.5 animate-in text-kpi duration-200 fade-in ${
               net === 0 ? 'text-muted' : net > 0 ? 'text-pos' : 'text-neg'
             }`}
           >
             {net === 0 ? f.money(0) : f.signedMoney(sum)}
           </p>
-          <p className="mt-0.5 text-[12.5px] text-muted">{copy.count(changed, total)}</p>
+          <p className="mt-0.5 text-body text-muted">{copy.count(changed, total)}</p>
         </>
       )}
     </Card>

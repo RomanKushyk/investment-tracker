@@ -212,34 +212,34 @@ function Preview({
     <>
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg">{t.importing.preview.title}</h3>
+          <h3 className="m-0 text-h3">{t.importing.preview.title}</h3>
         </AlertDialogTitle>
       </DialogHeader>
       <DialogBody>
-        <div className="mb-3.5 text-[11px] leading-relaxed [overflow-wrap:anywhere] text-muted">
+        <div className="mb-3.5 text-small [overflow-wrap:anywhere] text-muted">
           {fileSubline(name, envelope.exportedAt, f, t)}
         </div>
 
         {/* Never dismissible, and it names what it destroys. */}
         <AlertDialogDescription asChild>
-          <div className="mb-4 flex items-start gap-2.5 rounded-2xl bg-neg-tint px-3.5 py-3 text-[12.5px] leading-[1.55] text-neg-tint-text">
-            <AlertTriangle size={16} strokeWidth={2.25} className="mt-0.5 flex-none" />
+          <div className="mb-4 flex items-start gap-2.5 rounded-2xl bg-neg-tint px-3.5 py-3 text-body text-neg-tint-text">
+            <AlertTriangle size={16} strokeWidth={2.25} className="mt-px flex-none" />
             <span>{t.importing.preview.banner}</span>
           </div>
         </AlertDialogDescription>
 
         <DiffPanel diff={diff} dimmed={pending} />
-        <div className="mt-3.5 text-[13px] leading-normal">{resultLine(diff.after, t)}</div>
+        <div className="mt-3.5 text-body">{resultLine(diff.after, t)}</div>
 
         {diff.warnings.length > 0 && (
           <>
-            <div className="mt-4 mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mt-4 mb-2 text-label-caps text-muted uppercase">
               {t.importing.preview.warningsLabel}
             </div>
             {/* One warn-tint block: a list of cautions reads as one object, and every warning is non-blocking. */}
             <div className="flex animate-in flex-col gap-2 rounded-2xl bg-warn-tint px-3.5 py-3 text-warn-tint-text duration-300 fade-in slide-in-from-top-1">
               {diff.warnings.map((w) => (
-                <div key={w.code} className="flex items-start gap-2 text-xs leading-normal">
+                <div key={w.code} className="flex items-start gap-2 text-small">
                   <span className="flex-none font-bold">!</span>
                   <span>{warningSentence(w, f, t)}</span>
                 </div>
@@ -260,19 +260,19 @@ function Preview({
               onCheckedChange={onApplySettings}
             />
             <span className="flex-1">
-              <span className="block text-[13px]">{t.importing.preview.settingsOptIn}</span>
-              <span className="mt-[3px] block text-[11px] leading-relaxed text-muted">
+              <span className="block text-body">{t.importing.preview.settingsOptIn}</span>
+              <span className="mt-[3px] block text-small text-muted">
                 {settingsOptInHelper(envelope.settings, t)}
               </span>
             </span>
           </label>
         ) : (
           // Never a disabled checkbox: there is nothing to opt into.
-          <div className="mt-4 text-[11px] text-muted">{t.importing.preview.noSettings}</div>
+          <div className="mt-4 text-small text-muted">{t.importing.preview.noSettings}</div>
         )}
 
-        <div className="mt-3.5 flex items-start gap-2 text-[11px] leading-relaxed text-muted">
-          <Download size={13} strokeWidth={2.5} className="mt-[3px] flex-none" />
+        <div className="mt-3.5 flex items-start gap-2 text-small text-muted">
+          <Download size={13} strokeWidth={2.5} className="mt-[1.5px] flex-none" />
           <span className="[overflow-wrap:anywhere]">
             {safetyBackupLine(safetyName, backedUp, t)}
           </span>
@@ -329,11 +329,11 @@ function DiffPanel({ diff, dimmed }: { diff: BackupDiff; dimmed: boolean }) {
         dimmed ? 'opacity-70' : ''
       }`}
     >
-      <div className="mb-2.5 text-[10px] tracking-[.12em] text-muted uppercase">
+      <div className="mb-2.5 text-label-caps text-muted uppercase">
         {t.importing.preview.diffLabel}
       </div>
-      <div className="flex flex-col gap-2.5 text-[12.5px] @min-[420px]:grid @min-[420px]:grid-cols-[1fr_auto_auto_auto] @min-[420px]:items-center @min-[420px]:gap-x-3.5 @min-[420px]:gap-y-1">
-        <div className="hidden text-[10px] tracking-[.08em] text-muted uppercase @min-[420px]:block">
+      <div className="flex flex-col gap-2.5 text-table @min-[420px]:grid @min-[420px]:grid-cols-[1fr_auto_auto_auto] @min-[420px]:items-center @min-[420px]:gap-x-3.5 @min-[420px]:gap-y-1">
+        <div className="hidden text-label-caps text-muted uppercase @min-[420px]:block">
           {t.importing.preview.colTable}
         </div>
         {[
@@ -343,7 +343,7 @@ function DiffPanel({ diff, dimmed }: { diff: BackupDiff; dimmed: boolean }) {
         ].map((c) => (
           <div
             key={c}
-            className="hidden text-right text-[10px] tracking-[.08em] text-muted uppercase @min-[420px]:block"
+            className="hidden text-right text-label-caps text-muted uppercase @min-[420px]:block"
           >
             {c}
           </div>
@@ -423,9 +423,7 @@ function Count({
     value === 0 ? '0' : sign ? signed(value, body) : negative ? signed(-value, body) : body;
   return (
     <span className={`@min-[420px]:block @min-[420px]:text-right ${cell}`}>
-      <span className="text-[10px] tracking-[.08em] text-muted uppercase @min-[420px]:hidden">
-        {label}{' '}
-      </span>
+      <span className="text-label-caps text-muted uppercase @min-[420px]:hidden">{label} </span>
       <span className={value === 0 ? 'text-muted' : TONE[tone]}>{text}</span>
     </span>
   );
@@ -444,31 +442,29 @@ function Report({
     <>
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg">{t.importing.report.title}</h3>
+          <h3 className="m-0 text-h3">{t.importing.report.title}</h3>
         </AlertDialogTitle>
       </DialogHeader>
       <DialogBody>
-        <div className="mb-3 font-mono text-[11px] [overflow-wrap:anywhere] text-muted">{name}</div>
+        <div className="mb-3 font-mono text-small [overflow-wrap:anywhere] text-muted">{name}</div>
         <AlertDialogDescription asChild>
-          <p className="m-0 mb-3.5 text-[13px] leading-normal text-neg">
-            {t.importing.report.lead}
-          </p>
+          <p className="m-0 mb-3.5 text-body text-neg">{t.importing.report.lead}</p>
         </AlertDialogDescription>
 
         {rejection.kind === 'format' ? (
           // A format-level rejection is ONE sentence, never a list.
           <div className="animate-in duration-200 fade-in">
-            <div className="text-[13px] leading-normal">
+            <div className="text-body">
               {formatReasonSentence(rejection.code, rejection.version, t)}
             </div>
             {/* The ONE place the parser's own sentence appears on screen. */}
-            <div className="mt-1.5 font-mono text-[11.5px] [overflow-wrap:anywhere] text-muted">
+            <div className="mt-1.5 font-mono text-small [overflow-wrap:anywhere] text-muted">
               {rejection.detail}
             </div>
           </div>
         ) : (
           <>
-            <div className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-2 text-label-caps text-muted uppercase">
               {problemCount(rejection.total, rejection.issues.length, t)}
             </div>
             {/* The list scrolls inside its own sub-panel — the page never does. Fade only,
@@ -479,7 +475,7 @@ function Report({
                   not. Passing `radius` already opens the gutter from the root, so px here
                   insets the issue lines a second time. */}
               <Scroller radius={16} className="max-h-[200px] py-3">
-                <div className="font-mono text-[11.5px] leading-[1.9] [overflow-wrap:anywhere]">
+                <div className="font-mono text-small [overflow-wrap:anywhere]">
                   {rejection.issues.map((issue, i) => (
                     <div key={`${issue.table}-${issue.at ?? i}-${issue.field ?? ''}-${i}`}>
                       {issueLine(issue, t)}
@@ -488,9 +484,7 @@ function Report({
                 </div>
               </Scroller>
             </div>
-            <div className="mt-2.5 text-xs leading-relaxed text-muted">
-              {t.importing.report.hint}
-            </div>
+            <div className="mt-2.5 text-small text-muted">{t.importing.report.hint}</div>
           </>
         )}
       </DialogBody>

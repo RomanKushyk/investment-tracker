@@ -54,7 +54,7 @@ export function Balances() {
   const hasNotHeldQuote = pageHasNotHeldQuote(rows);
 
   const pager = (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-muted">
+    <div className="flex flex-wrap items-center justify-between gap-3 text-small text-muted">
       <span>
         {body &&
           t.analytics.prose.showingSnapshots(
@@ -66,7 +66,7 @@ export function Balances() {
       <div className="flex gap-2">
         <Button
           variant="outline"
-          className="px-3.5 py-1.5 text-xs"
+          className="px-3.5 py-1.5 text-small"
           onClick={() => setPage((p) => Math.max(0, p - 1))}
           disabled={page === 0}
         >
@@ -74,7 +74,7 @@ export function Balances() {
         </Button>
         <Button
           variant="outline"
-          className="px-3.5 py-1.5 text-xs"
+          className="px-3.5 py-1.5 text-small"
           onClick={() => setPage(page + 1)}
           // The page shown while the next is out is the one before's, and its `next` is the page
           // already asked for: a step from it would ask for one past the end. Two presses before
@@ -88,7 +88,7 @@ export function Balances() {
   );
 
   const note = hasNotHeldQuote && (
-    <div className="text-[11.5px] text-muted">
+    <div className="text-small text-muted">
       {NOT_HELD_MARK} {t.analytics.balances.notHeldQuote}
     </div>
   );
@@ -126,7 +126,7 @@ export function Balances() {
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}
           <TableBox>
-            <table className={`${TABLE} min-w-[640px] text-[12.5px]`}>
+            <table className={`${TABLE} min-w-[640px] text-table`}>
               <thead className={THEAD}>
                 <tr>
                   <th scope="col" className={TH}>

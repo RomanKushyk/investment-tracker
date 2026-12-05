@@ -68,8 +68,8 @@ export function CsvExportRow() {
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-[min(200px,100%)] flex-[1_1_260px]">
-          <div className="text-[13px] font-semibold">{t.csv.title}</div>
-          <div className="mt-[3px] text-xs leading-normal text-muted">{t.csv.helper}</div>
+          <div className="text-body font-semibold">{t.csv.title}</div>
+          <div className="mt-[3px] text-small text-muted">{t.csv.helper}</div>
         </div>
         <div className="flex flex-wrap justify-end gap-2 max-[420px]:w-full max-[420px]:flex-col">
           {TABLES.map((table) => (
@@ -86,8 +86,8 @@ export function CsvExportRow() {
           ))}
         </div>
       </div>
-      <div className="mt-2.5 text-[11px] leading-relaxed text-muted">{t.csv.formatNote}</div>
-      <div className="mt-0.5 text-[11px] leading-relaxed text-muted">{t.csv.columnNote}</div>
+      <div className="mt-2.5 text-small text-muted">{t.csv.formatNote}</div>
+      <div className="mt-0.5 text-small text-muted">{t.csv.columnNote}</div>
     </div>
   );
 }

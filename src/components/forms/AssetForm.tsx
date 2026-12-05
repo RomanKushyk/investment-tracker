@@ -51,11 +51,11 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="flex min-w-0 flex-col gap-1 text-[11px] text-muted">
+    <label className="flex min-w-0 flex-col gap-1 text-small text-muted">
       {label}
       {children}
       {error && (
-        <span className="animate-in text-[11px] text-neg duration-200 fade-in slide-in-from-top-1">
+        <span className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1">
           {error}
         </span>
       )}
@@ -65,7 +65,7 @@ function Field({
 
 // `page` fill (the recipe's default), because BOTH hosts stand on `card` — the dialog body
 // and the dashed quick-create panel alike — so one value inverts against both.
-const INPUT = 'px-3 text-[13px] text-ink';
+const INPUT = 'px-3 text-body text-ink';
 
 // The Inzhur link group. Its own `useFormState`/`useWatch` subscriptions, for
 // the reason `AssetFormFields` gives below: the form arrives via props.
@@ -234,11 +234,11 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
   // about to fetch, so it reads "loading" rather than flashing "nothing here".
   const loading = isFetching || (feed === undefined && !isError);
   const status = loading ? (
-    <div className="animate-pulse px-3 py-2 text-[13px] text-muted">{PICK.loading}</div>
+    <div className="animate-pulse px-3 py-2 text-body text-muted">{PICK.loading}</div>
   ) : options.length === 0 ? (
-    <div className="px-3 py-2 text-[13px] text-muted">{PICK.empty}</div>
+    <div className="px-3 py-2 text-body text-muted">{PICK.empty}</div>
   ) : stale ? (
-    <div className="px-3 py-1.5 text-[11px] text-warn">
+    <div className="px-3 py-1.5 text-small text-warn">
       as of {f.dateShort(kyivDateIso(new Date(lastGood.fetchedAt)))}
     </div>
   ) : undefined;
@@ -315,7 +315,7 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
       {/* Under the row, not inside the field: inside, it pushes the ref control
           off the baseline. */}
       {note !== undefined && (
-        <p className="m-0 animate-in text-[11px] text-muted duration-200 fade-in">{note}</p>
+        <p className="m-0 animate-in text-small text-muted duration-200 fade-in">{note}</p>
       )}
       <button
         type="button"
@@ -325,11 +325,11 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
         }}
         // The ghost's veil on its own box, not the variant, which would set its height and weight;
         // pulled back by its padding, so the text keeps its edge.
-        className="-ml-2.5 self-start rounded-[6px] px-2.5 py-1 text-[11px] text-ink transition-control hover:bg-ink/5 active:scale-[.97]"
+        className="-ml-2.5 self-start rounded-[6px] px-2.5 py-1 text-small text-ink transition-control hover:bg-ink/5 active:scale-[.97]"
       >
         {showManual ? PICK.toPicker : PICK.toManual}
       </button>
-      <p className="m-0 text-[11px] leading-normal text-muted">{PICK.helper}</p>
+      <p className="m-0 text-small text-muted">{PICK.helper}</p>
     </>
   );
 }
@@ -485,8 +485,10 @@ export function AssetFormFields({
           <input
             className={fieldVariants({
               edge: errors.code ? 'invalid' : 'rest',
-              className: `${INPUT} w-20 uppercase`,
+              className: `${INPUT} w-20`,
             })}
+            // The one uppercase that is not a label, so it is set in a style, not as a role.
+            style={{ textTransform: 'uppercase' }}
             aria-invalid={!!errors.code || undefined}
             placeholder="GB"
             maxLength={2}
@@ -520,7 +522,7 @@ export function AssetFormFields({
       )}
 
       <Reveal show={isBond} className="flex flex-col gap-2.5 border-t border-hairline pt-2.5">
-        <div className="text-[11px] font-bold tracking-[.06em] text-pos-tint-text uppercase">
+        <div className="text-label-caps text-pos-tint-text uppercase">
           {t.asset.field.fixedCouponGroup}
         </div>
         <div className="grid grid-cols-2 gap-2.5">
@@ -581,7 +583,7 @@ export function AssetFormFields({
 
       <div className="border-t border-hairline pt-2.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[13px] font-semibold text-ink">{t.asset.field.linkToInzhur}</span>
+          <span className="text-body font-semibold text-ink">{t.asset.field.linkToInzhur}</span>
           <Switch
             label={t.asset.field.linkToInzhur}
             checked={linked}
@@ -648,7 +650,7 @@ export function AssetForm({
     <form onSubmit={form.handleSubmit(onSubmit)} className="contents">
       <DialogHeader>
         <DialogTitle asChild>
-          <div className="flex items-center gap-2 text-[11px] font-bold tracking-[.06em] text-pos-tint-text uppercase">
+          <div className="flex items-center gap-2 text-label-caps text-pos-tint-text uppercase">
             {mode === 'create' && <Plus size={13} strokeWidth={2.75} />}
             {mode === 'create' ? t.transaction.newAssetDetails : t.assets.editTitle}
           </div>
@@ -679,7 +681,7 @@ export function AssetForm({
             summary that scrolled away would be announced about a control the
             reader can no longer see. */}
         {hasErrors && (
-          <p className="m-0 mt-2 animate-in text-right text-xs text-neg duration-200 fade-in slide-in-from-top-1">
+          <p className="m-0 mt-2 animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1">
             {MSG.summary}
           </p>
         )}

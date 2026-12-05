@@ -100,14 +100,14 @@ export function Portfolio() {
           Portfolio card left an empty portfolio showing a table of zeros with nothing
           telling anyone what to do. */}
       {assets.length === 0 ? (
-        <div className="mb-3.5 text-[13px] leading-normal text-muted">{t.assets.empty}</div>
+        <div className="mb-3.5 text-body text-muted">{t.assets.empty}</div>
       ) : desktop ? (
         <Card radius={24} className="mb-3.5 animate-in px-[22px] py-2.5 duration-300 fade-in">
           {/* The table scrolls in a box of its own, so its header can stick (*Scrolling*). Card
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}
           <TableBox>
-            <table className={`${TABLE} text-[12.5px]`}>
+            <table className={`${TABLE} text-table`}>
               <thead className={THEAD}>
                 <tr>
                   <th scope="col" className={TH}>
@@ -216,7 +216,7 @@ export function Portfolio() {
           </TableBox>
           {/* Under the "Total + cash" line it explains; the chip does not fit the cell. */}
           {cashShort && <CashShortChip className="mt-2.5" />}
-          <div className="mt-2.5 text-[11.5px] text-muted">{t.analytics.prose.capitalGainNote}</div>
+          <div className="mt-2.5 text-small text-muted">{t.analytics.prose.capitalGainNote}</div>
         </Card>
       ) : (
         <div className="mb-3.5 flex flex-col gap-2.5">
@@ -276,7 +276,7 @@ export function Portfolio() {
               </Fact>
             </RecordCard>
           </RecordList>
-          <div className="px-1 text-[11.5px] text-muted">{t.analytics.prose.capitalGainNote}</div>
+          <div className="px-1 text-small text-muted">{t.analytics.prose.capitalGainNote}</div>
         </div>
       )}
 
@@ -307,7 +307,7 @@ export function Portfolio() {
           />
         ) : (
           <Card radius={24} className="px-[22px] py-5">
-            <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-1 text-label-caps text-muted uppercase">
               {t.analytics.portfolio.bestPerformer}
             </div>
             <EmptyState message={t.analytics.portfolio.noQuotes} height={40} />
@@ -325,7 +325,7 @@ export function Portfolio() {
           />
         ) : (
           <Card radius={24} className="px-[22px] py-5">
-            <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
+            <div className="mb-1 text-label-caps text-muted uppercase">
               {t.analytics.portfolio.laggard}
             </div>
             <EmptyState message={t.analytics.portfolio.noQuotes} height={40} />

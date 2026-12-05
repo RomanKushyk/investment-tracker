@@ -58,12 +58,12 @@ function DeleteAssetDialog({
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg">{t.assets.deleteTitle(asset.name)}</h3>
+          <h3 className="m-0 text-h3">{t.assets.deleteTitle(asset.name)}</h3>
         </AlertDialogTitle>
       </DialogHeader>
       <DialogBody>
         <AlertDialogDescription asChild>
-          <p className="m-0 mb-3.5 text-[13px] leading-normal text-muted">
+          <p className="m-0 mb-3.5 text-body text-muted">
             {t.assets.deleteBody(counts.transactions, counts.quoteDays)}
           </p>
         </AlertDialogDescription>

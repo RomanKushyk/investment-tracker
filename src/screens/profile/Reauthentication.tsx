@@ -510,7 +510,7 @@ export function Reauthentication({
                         <BotCheck {...retryCheck.props} action="sign-in" />
                       </div>
                     )}
-                    <p className="mt-4 text-[13px] leading-[19.5px]">
+                    <p className="mt-4 text-body">
                       <button type="button" className={LINK} onClick={retryPasskey}>
                         {t.auth.retry}
                       </button>
@@ -591,7 +591,7 @@ export function Reauthentication({
           ref={expiredRef}
           role="status"
           tabIndex={-1}
-          className="text-[11px] leading-[16.5px] text-neg focus-ring-none"
+          className="text-small text-neg focus-ring-none"
         >
           {expired > 0 && step.name === 'first' && <p className="mt-3">{t.reauth.expired}</p>}
         </div>
@@ -628,7 +628,7 @@ function TimeLeft({ until, held, onOut }: { until: number; held: boolean; onOut:
     seconds <= 60 ? f.duration(seconds, 'second') : f.duration(Math.ceil(seconds / 60), 'minute');
   return (
     <>
-      <div role="timer" aria-atomic="true" className="text-[12px] leading-[18px] text-muted">
+      <div role="timer" aria-atomic="true" className="text-small text-muted">
         {t.reauth.timeLeft(time)}
       </div>
       <div role="status" className="sr-only">
@@ -648,11 +648,7 @@ export function Title({ focus = false, children }: { focus?: boolean; children: 
   }, [onArrival]);
   return (
     <AlertDialogTitle asChild>
-      <h2
-        ref={ref}
-        tabIndex={-1}
-        className="m-0 font-display text-[18px] leading-6 font-semibold text-ink focus-ring-none"
-      >
+      <h2 ref={ref} tabIndex={-1} className="m-0 font-display text-h3 text-ink focus-ring-none">
         {children}
       </h2>
     </AlertDialogTitle>
@@ -674,7 +670,7 @@ export function Header({
       {title}
       {lead !== undefined && (
         <AlertDialogDescription asChild>
-          <div className="mt-[3px] grid text-[12px] leading-[18px] text-muted">
+          <div className="mt-[3px] grid text-small text-muted">
             <span
               aria-hidden={status ? true : undefined}
               className={`col-start-1 row-start-1 ${status ? 'invisible' : ''}`}
@@ -703,11 +699,7 @@ export function Body({ children }: { children: ReactNode }) {
 }
 
 function Address({ email, spaced = false }: { email: string; spaced?: boolean }) {
-  return (
-    <p className={`truncate text-[13px] leading-[19.5px] text-ink ${spaced ? 'mb-4' : ''}`}>
-      {email}
-    </p>
-  );
+  return <p className={`truncate text-body text-ink ${spaced ? 'mb-4' : ''}`}>{email}</p>;
 }
 
 /** The step's filled action; with no `onPress` it submits the step's form. */

@@ -174,7 +174,7 @@ describe('deleting a ledger row', () => {
     // structural rather than positional: the withholding line above it opens with the very
     // same utilities, so a class-string pattern found the WITHHOLDING and then asserted the
     // note's wrapping about it.
-    const note = CODE.match(/className="(mt-0\.5 text-\[11px\][^"]*)">\s*\{tx\.note\}/);
+    const note = CODE.match(/className="(mt-0\.5 text-small[^"]*)">\s*\{tx\.note\}/);
     expect(note).not.toBeNull();
     expect(note![1]).toContain('overflow-wrap:anywhere');
     expect(note![1]).not.toContain('truncate');

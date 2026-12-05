@@ -35,7 +35,7 @@ function ProvenanceChipPill({ chip }: { chip: ProvenanceChip }) {
       <span
         key={chip.chip}
         title={accrual ? t.dailyQuotes.provenance.accrual : t.dailyQuotes.provenance[chip.chip]}
-        className="inline-flex animate-in items-center gap-[5px] text-label font-bold tracking-[.08em] text-ink uppercase duration-150 zoom-in-95 fade-in"
+        className="inline-flex animate-in items-center gap-[5px] text-label font-semibold text-ink duration-150 zoom-in-95 fade-in"
       >
         <Glyph size={12} strokeWidth={2.25} aria-hidden className={`shrink-0 ${tone}`} />
         {chip.chip === 'stale'
@@ -78,7 +78,7 @@ function OfferLine({
       <button
         type="button"
         onClick={onAccept}
-        className={`${TAP_44} rounded-[7px] border border-dashed px-3 py-1 text-[11px] transition-control active:scale-[.97] ${
+        className={`${TAP_44} rounded-[7px] border border-dashed px-3 py-1 text-small transition-control active:scale-[.97] ${
           stale
             ? 'border-warn text-warn hover:bg-page'
             : 'border-field-border text-ink hover:border-ink hover:bg-page'
@@ -150,7 +150,7 @@ function ModelNote({ verdict }: { verdict: QuoteVerdict }) {
   if (verdict.state === 'stale') {
     const { daysStale, date, atWindowEdge } = verdict.fit;
     return (
-      <div className="animate-in text-[11px] text-muted duration-300 fade-in">
+      <div className="animate-in text-small text-muted duration-300 fade-in">
         {t.dailyQuotes.model.stale(daysStale, atWindowEdge, f.dateShort(date))}
       </div>
     );
@@ -161,7 +161,7 @@ function ModelNote({ verdict }: { verdict: QuoteVerdict }) {
   // a single price, so the number is offered and the conclusion left to the reader.
   if (verdict.state === 'revised') {
     return (
-      <div className="animate-in text-[11px] text-warn duration-300 fade-in">
+      <div className="animate-in text-small text-warn duration-300 fade-in">
         {t.dailyQuotes.priceDoesNotFit(
           f.pctPlain(verdict.publishedPct, 2),
           f.pctPlain(verdict.impliedPct, 2),
@@ -175,14 +175,14 @@ function ModelNote({ verdict }: { verdict: QuoteVerdict }) {
   // reasons.
   if (verdict.reason === 'unexplained') {
     return (
-      <div className="animate-in text-[11px] text-neg duration-300 fade-in">
+      <div className="animate-in text-small text-neg duration-300 fade-in">
         {t.dailyQuotes.model.unexplained}
       </div>
     );
   }
 
   return (
-    <div className="animate-in text-[11px] text-faint duration-300 fade-in">
+    <div className="animate-in text-small text-faint duration-300 fade-in">
       {t.dailyQuotes.model.tooCloseToMaturity}
     </div>
   );
@@ -245,8 +245,8 @@ export function QuoteRow({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:gap-x-2">
         <AssetAvatar code={asset.code} colorKey={asset.colorKey} size={48} />
         <div className="min-w-[110px] flex-1 break-words max-md:basis-[calc(100%-60px)]">
-          <div className="text-sm font-semibold">{asset.name}</div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+          <div className="text-body font-semibold">{asset.name}</div>
+          <div className="flex flex-wrap items-center gap-1.5 text-small text-muted">
             <span className="font-mono">
               {yesterday !== undefined ? t.dailyQuotes.yesterdayValue(f.money(yesterday)) : '—'}
             </span>
@@ -254,7 +254,7 @@ export function QuoteRow({
           </div>
         </div>
         {ghost !== undefined && (
-          <span className="flex-none animate-in text-[9px] tracking-[.12em] text-faint uppercase duration-300 fade-in">
+          <span className="flex-none animate-in text-label-caps text-faint uppercase duration-300 fade-in">
             {t.dailyQuotes.chip.suggested}
           </span>
         )}
@@ -278,7 +278,7 @@ export function QuoteRow({
                   : ghost !== undefined
                     ? 'proposed'
                     : 'quiet',
-              className: 'w-full px-3 text-right text-[13px] max-md:h-11 max-md:rounded-[11px]',
+              className: 'w-full px-3 text-right text-body max-md:h-11 max-md:rounded-[11px]',
             })}
             value={raw ?? ''}
             placeholder={
@@ -292,7 +292,7 @@ export function QuoteRow({
           {ghost !== undefined && (
             <span
               id={ghostId}
-              className="pointer-events-none absolute right-3 animate-in font-mono text-[13px] text-muted duration-300 fade-in"
+              className="pointer-events-none absolute right-3 animate-in font-mono text-body text-muted duration-300 fade-in"
             >
               {f.num(ghost)}
             </span>
@@ -301,7 +301,7 @@ export function QuoteRow({
         <span
           key={delta ?? 'empty'}
           className={
-            'w-[52px] animate-in text-right font-mono text-xs font-bold duration-150 zoom-in-95 fade-in ' +
+            'w-[52px] animate-in text-right font-mono text-small font-bold duration-150 zoom-in-95 fade-in ' +
             (delta === undefined ? 'text-faint' : delta < 0 ? 'text-neg' : 'text-pos')
           }
         >
@@ -311,7 +311,7 @@ export function QuoteRow({
       {unreadable && (
         <span
           id={errorId}
-          className="animate-in text-right text-[11px] text-neg duration-200 fade-in slide-in-from-top-1"
+          className="animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1"
         >
           {t.dailyQuotes.unreadable}
         </span>

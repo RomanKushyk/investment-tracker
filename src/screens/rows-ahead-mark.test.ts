@@ -81,9 +81,7 @@ describe('the rows-ahead mark on the ledger', () => {
       'items-center',
       'gap-[5px]',
       'text-label',
-      'font-bold',
-      'tracking-[.08em]',
-      'uppercase',
+      'font-semibold',
       // A larger text size would otherwise wrap the words onto a second, clipped line.
       'whitespace-nowrap',
       'text-ink',
@@ -94,6 +92,10 @@ describe('the rows-ahead mark on the ledger', () => {
     ]) {
       expect(cls, c).toContain(c);
     }
+    // A chip is sentence case at 600 (the repo's other chips): no caps, no bold, no tracking.
+    expect(cls).not.toContain('uppercase');
+    expect(cls).not.toContain('font-bold');
+    expect([...cls].filter((c) => c.startsWith('tracking-'))).toEqual([]);
     // «Ні» brings line 1 back with the chip on it, and the chip has no entrance of its own.
     expect(chip).not.toMatch(/animate-in|zoom-in|fade-in/);
     // Fading out, it leaves the accessibility tree with its opacity, as SignedOutNote's words do.

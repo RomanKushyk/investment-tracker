@@ -253,7 +253,7 @@ export function DailyQuotes() {
             to, so it is a control of its own, not decoration beside the title; the pill is a
             fact about the title's own subject. */}
         <div className="mb-1 flex flex-wrap items-center gap-3">
-          <h1 tabIndex={-1} className="text-[26px] focus-ring-none">
+          <h1 tabIndex={-1} className="text-title focus-ring-none">
             {t.screen.dailyQuotes.title}
           </h1>
           {progress && (
@@ -266,7 +266,7 @@ export function DailyQuotes() {
             </span>
           )}
         </div>
-        <p className="mb-[18px] text-[13px] text-muted">{t.screen.dailyQuotes.subtitle}</p>
+        <p className="mb-[18px] text-body text-muted">{t.screen.dailyQuotes.subtitle}</p>
 
         {/* `/payouts`' OWN EXPRESSION, character for character. "Like the other pages"
             IS the requirement here, so a second idiom that merely looked similar would
@@ -294,7 +294,7 @@ export function DailyQuotes() {
                   />
                 </div>
                 <div className="flex items-center gap-2">
-                  <label htmlFor="daily-quotes-date" className="text-[13px] whitespace-nowrap">
+                  <label htmlFor="daily-quotes-date" className="text-body whitespace-nowrap">
                     {t.dailyQuotes.dateLabel}
                   </label>
                   <DatePicker id="daily-quotes-date" value={selectedDate} onChange={setDate} />
@@ -361,7 +361,7 @@ export function DailyQuotes() {
                   open its bar has taken the two buttons. CSS cannot move a node between two
                   parents, so it is rendered in both places and each copy hidden where it does
                   not belong; `hidden` is display:none, so no reader meets it twice. */}
-              <span className="ml-auto text-xs text-muted lg:hidden">
+              <span className="ml-auto text-small text-muted lg:hidden">
                 {lastSavedAt
                   ? t.dailyQuotes.lastSaved(f.savedAt(lastSavedAt))
                   : t.dailyQuotes.notSavedYet}
@@ -399,7 +399,7 @@ export function DailyQuotes() {
             <YieldTeaser rows={yields} />
             {/* The side column's copy of the same line — see the action row. `px-1` lines it
                 up with the card text above it rather than with the card's edge. */}
-            <span className="hidden px-1 text-xs text-muted lg:block">
+            <span className="hidden px-1 text-small text-muted lg:block">
               {lastSavedAt
                 ? t.dailyQuotes.lastSaved(f.savedAt(lastSavedAt))
                 : t.dailyQuotes.notSavedYet}

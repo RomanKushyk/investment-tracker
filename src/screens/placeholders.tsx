@@ -167,7 +167,7 @@ export function OverviewPlaceholder() {
                 <div
                   key={i}
                   data-placeholder-row
-                  className="flex h-[22px] items-center gap-4 max-md:h-[44.5px] max-md:flex-wrap max-md:content-between max-md:gap-x-2 max-md:gap-y-1"
+                  className="flex h-[18px] items-center gap-4 max-md:h-[42px] max-md:flex-wrap max-md:content-between max-md:gap-x-2 max-md:gap-y-1 md:@min-[600px]:h-[22px]"
                 >
                   <div className="flex-1 max-md:basis-[calc(100%-64px)]">
                     <Bar w="60%" />
@@ -188,10 +188,8 @@ export function OverviewPlaceholder() {
         <Section icon={CircleDollarSign} title={o.payouts}>
           <div className="flex flex-col gap-3.5">
             <Card radius={24} className="px-[22px] py-5">
-              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
-                {o.nextPayouts}
-              </div>
-              <Rows className="flex flex-col gap-2" rowClassName="h-[19.5px]" />
+              <div className="mb-1.5 text-label-caps text-muted uppercase">{o.nextPayouts}</div>
+              <Rows className="flex flex-col gap-2" rowClassName="h-[18px]" />
             </Card>
 
             <KpiCard
@@ -207,10 +205,8 @@ export function OverviewPlaceholder() {
             />
 
             <Card radius={24} className="px-5 pt-5 pb-2">
-              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
-                {o.rebalanceHint}
-              </div>
-              <div className="flex h-[39px] items-center">
+              <div className="mb-1.5 text-label-caps text-muted uppercase">{o.rebalanceHint}</div>
+              <div className="flex h-9 items-center">
                 <Bar w="85%" />
               </div>
               {/* The link is a slot of its own height in the footer, the body a block. */}
@@ -232,8 +228,8 @@ function QuoteSlot() {
   return (
     <Card className="relative h-[76px] max-md:h-[128px]">
       <Block kind="avatar" className="absolute top-3.5 left-5 size-12 rounded-full" />
-      <Bar w="144px" className="absolute top-[23.75px] left-[84px] max-md:left-[76px]" />
-      <Bar w="96px" className="absolute top-[42px] left-[84px] max-md:left-[76px]" />
+      <Bar w="144px" className="absolute top-6 left-[84px] max-md:left-[76px]" />
+      <Bar w="96px" className="absolute top-[41px] left-[84px] max-md:left-[76px]" />
       <Block
         kind="field"
         className="absolute top-5 right-[88px] h-9 w-40 rounded-[9px] max-md:top-[70px] max-md:right-auto max-md:left-5 max-md:h-11 max-md:w-[236px] max-md:rounded-[11px]"
@@ -259,21 +255,21 @@ export function DailyQuotesPlaceholder() {
   return (
     <PlaceholderScreen>
       <div className="mb-1 flex flex-wrap items-center gap-3">
-        <h1 tabIndex={-1} className="text-[26px] focus-ring-none">
+        <h1 tabIndex={-1} className="text-title focus-ring-none">
           {t.screen.dailyQuotes.title}
         </h1>
         <Slot>
           <Block className="h-6 w-[132px] rounded-[6px]" />
         </Slot>
       </div>
-      <p className="mb-[18px] text-[13px] text-muted">{t.screen.dailyQuotes.subtitle}</p>
+      <p className="mb-[18px] text-body text-muted">{t.screen.dailyQuotes.subtitle}</p>
 
       <div className="grid grid-cols-[1.6fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
         <div className="min-w-0">
           <div className="mb-3.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <Block className="h-9 w-[256.1px] rounded-[10px]" />
             <div className="flex items-center gap-2">
-              <span aria-hidden="true" className="text-[13px] whitespace-nowrap">
+              <span aria-hidden="true" className="text-body whitespace-nowrap">
                 {t.dailyQuotes.dateLabel}
               </span>
               <Block className="h-9 w-[130px] rounded-[9px]" />
@@ -291,15 +287,16 @@ export function DailyQuotesPlaceholder() {
 
         <aside className="flex min-w-0 flex-col gap-3.5">
           <Card className="px-5 py-4">
-            <div className="text-[13px] font-semibold">{t.dailyQuotes.pendingChange.label}</div>
-            <div className="mt-1.5 flex h-[18.75px] items-center">
+            <div className="text-body font-semibold">{t.dailyQuotes.pendingChange.label}</div>
+            <div className="mt-1.5 flex h-[18px] items-center">
               <Bar w="55%" />
             </div>
           </Card>
           <Card className="px-5 py-4">
-            <div className="text-[13px] font-semibold">{t.dailyQuotes.yieldSinceStart}</div>
-            <Rows className="mt-2.5 flex flex-col" rowClassName="h-[30px]" />
-            <div className="mt-3 flex h-[18.75px] items-center max-md:h-11">
+            <div className="text-body font-semibold">{t.dailyQuotes.yieldSinceStart}</div>
+            <Rows className="mt-2.5 flex flex-col" rowClassName="h-[29px]" />
+            {/* 18.83, not 18: the link sits in a line box strutted by body's inherited 1.5 line. */}
+            <div className="mt-3 flex h-[18.83px] items-center max-md:h-11">
               <Bar w="45%" />
             </div>
           </Card>
@@ -328,13 +325,11 @@ export function TransactionsPlaceholder() {
           className="min-w-0 px-[23px] py-[21px] max-lg:max-w-[560px] lg:col-start-2 lg:row-start-1"
         >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <div className="font-display text-lg font-semibold">{t.transaction.title}</div>
-            <span className="text-[10px] tracking-[.08em] text-muted uppercase">
-              {t.transaction.badge}
-            </span>
+            <div className="font-display text-h3">{t.transaction.title}</div>
+            <span className="text-label-caps text-muted uppercase">{t.transaction.badge}</span>
           </div>
-          <p className="mt-1 mb-3.5 text-xs text-muted">{t.transaction.subtitle}</p>
-          <Block kind="fields" className="h-[318.5px] rounded-[1px] max-md:h-[322.5px]" />
+          <p className="mt-1 mb-3.5 text-small text-muted">{t.transaction.subtitle}</p>
+          <Block kind="fields" className="h-[325px] rounded-[1px] max-md:h-[329px]" />
         </Card>
         <Card className="min-w-0 py-4 lg:col-start-1 lg:row-start-1">
           {/* The ledger's rows stand its Scroller's content inset in, so these do too. */}
@@ -369,7 +364,7 @@ export function YieldPlaceholder() {
       </Card>
       {desktop ? (
         <Card radius={24} className="px-[22px] py-2.5">
-          <table className="w-full min-w-[780px] border-collapse text-[12.5px]">
+          <table className="w-full min-w-[780px] border-collapse text-table">
             <thead>
               <tr className="text-left text-muted">
                 {[a.asset, a.invested, a.valueNow, a.deltaTotal, a.annualized, a.totalReturn].map(
@@ -389,7 +384,7 @@ export function YieldPlaceholder() {
           </table>
           <div className="mt-2.5 flex flex-col">
             {['92%', '88%', '40%'].map((w) => (
-              <div key={w} className="flex h-[17.25px] items-center">
+              <div key={w} className="flex h-4 items-center">
                 <Bar w={w} />
               </div>
             ))}
@@ -430,7 +425,7 @@ export function BalancesTablePlaceholder({
 }) {
   return desktop ? (
     <Card radius={24} className="px-[22px] py-2.5">
-      <table className="w-full min-w-[640px] border-collapse text-[12.5px]">
+      <table className="w-full min-w-[640px] border-collapse text-table">
         <Header labels={headers} />
         <TableRows columns={headers.length} />
       </table>
@@ -455,7 +450,7 @@ export function PayoutsPlaceholder() {
       <ScreenHeader title={t.screen.payouts.title} subtitle={t.screen.payouts.subtitle} />
       <div className="mb-3.5 grid grid-cols-[1.6fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
         <Card radius={24} className="p-[22px]">
-          <div className="mb-2 flex gap-4 text-[11.5px] text-muted">
+          <div className="mb-2 flex gap-4 text-small text-muted">
             <span className="flex items-center gap-1.5">
               <span className="inline-block size-2.5 rounded-[3px] bg-payout-dividend" />
               {a.dividends}
@@ -470,10 +465,8 @@ export function PayoutsPlaceholder() {
         <div className="flex flex-col gap-3.5">
           <KpiCard label={a.receivedTotal} value={<Dash />} sub={<Dash className="h-4" />} />
           <Card radius={24} className="px-[22px] py-5">
-            <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
-              {a.upcoming}
-            </div>
-            <Rows className="flex flex-col gap-2" rowClassName="h-[19.5px]" />
+            <div className="mb-1.5 text-label-caps text-muted uppercase">{a.upcoming}</div>
+            <Rows className="flex flex-col gap-2" rowClassName="h-[18px]" />
           </Card>
           <KpiCard
             label={a.reinvested}
@@ -485,7 +478,7 @@ export function PayoutsPlaceholder() {
       </div>
       {desktop ? (
         <Card radius={24} className="px-[22px] py-2.5">
-          <table className="w-full min-w-[720px] border-collapse text-[12.5px]">
+          <table className="w-full min-w-[720px] border-collapse text-table">
             <thead>
               <tr className="text-left text-muted">
                 {[a.date, a.asset, a.type].map((label) => (
@@ -555,7 +548,7 @@ export function SeasonalityPlaceholder() {
           <Block className="h-[38px] w-[132px] rounded-[11px]" />
         </Slot>
         <Block kind="chart" className="h-[230px] rounded-[6px]" />
-        <div className="mt-2 text-[11.5px] text-muted">{t.analytics.prose.seasonalityNote}</div>
+        <div className="mt-2 text-small text-muted">{t.analytics.prose.seasonalityNote}</div>
       </Card>
       <div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
         <Conclusion label={s.incomeAnchor} />
@@ -570,8 +563,8 @@ export function SeasonalityPlaceholder() {
 function Conclusion({ label }: { label: string }) {
   return (
     <Card radius={24} className="px-[22px] py-5">
-      <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">{label}</div>
-      <div className="flex flex-col gap-2 py-1">
+      <div className="mb-1 text-label-caps text-muted uppercase">{label}</div>
+      <div className="flex flex-col gap-2 py-0.5">
         <Bar w="90%" />
         <Bar w="60%" />
       </div>
@@ -595,7 +588,7 @@ export function PortfolioPlaceholder() {
       />
       {desktop ? (
         <Card radius={24} className="mb-3.5 px-[22px] py-2.5">
-          <table className="w-full border-collapse text-[12.5px]">
+          <table className="w-full border-collapse text-table">
             <Header
               labels={[
                 a.asset,
@@ -611,7 +604,7 @@ export function PortfolioPlaceholder() {
             />
             <TableRows columns={8} />
           </table>
-          <div className="mt-2.5 text-[11.5px] text-muted">{a.prose.capitalGainNote}</div>
+          <div className="mt-2.5 text-small text-muted">{a.prose.capitalGainNote}</div>
         </Card>
       ) : (
         <div className="mb-3.5">
@@ -662,16 +655,12 @@ export function AllocationPlaceholder() {
         </Card>
         <div className="flex flex-col gap-3.5">
           <Card radius={24} className="p-[22px]">
-            <div className="mb-3.5 text-[10px] tracking-[.12em] text-muted uppercase">
-              {al.currentVsTarget}
-            </div>
+            <div className="mb-3.5 text-label-caps text-muted uppercase">{al.currentVsTarget}</div>
             <Rows className="flex flex-col gap-3.5" rowClassName="h-[34px]" />
           </Card>
           <Card radius={24} className="px-[23px] py-[21px]">
-            <div className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
-              {al.rebalancePlan}
-            </div>
-            <Rows className="flex flex-col gap-2" rowClassName="h-5" />
+            <div className="mb-2 text-label-caps text-muted uppercase">{al.rebalancePlan}</div>
+            <Rows className="flex flex-col gap-2" rowClassName="h-[18px]" />
           </Card>
         </div>
       </div>

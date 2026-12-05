@@ -198,7 +198,7 @@ export function Overview() {
                   table — under the XIRR column it reads as the assets' total, and in a Total
                   row of dashes it reads as a table that broke. */}
                 {view.portfolioXirr !== null && (
-                  <div className="mt-1 text-xs font-normal text-muted">
+                  <div className="mt-1 text-small font-normal text-muted">
                     {view.xirrExtrapolated
                       ? t.period.portfolioXirrAnn(f.pct(view.portfolioXirr))
                       : t.period.portfolioXirr(f.pct(view.portfolioXirr))}
@@ -270,10 +270,10 @@ export function Overview() {
                           <ColorDot colorKey={a.colorKey} />
                           {/* `basis-[calc(100%-82px)]` is the dot, the line and the row's two gaps: it
                             fills line 1 exactly, which is what makes the three figures wrap together. */}
-                          <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold max-md:basis-[calc(100%-82px)]">
+                          <span className="min-w-0 flex-1 truncate text-body font-semibold max-md:basis-[calc(100%-82px)]">
                             {a.name}
                           </span>
-                          <span className="font-mono text-xs whitespace-nowrap text-muted max-md:order-1">
+                          <span className="font-mono text-small whitespace-nowrap text-muted max-md:order-1">
                             {t.asset.yieldShort[a.yieldType]} · <Share pct={share} />
                           </span>
                           {/* The value line (H3): a picture of the figures beside it, so hidden from
@@ -288,11 +288,11 @@ export function Overview() {
                           >
                             <AssetLine data={lines[a.id]} dataKey={a.id} colorKey={a.colorKey} />
                           </span>
-                          <strong className="w-[110px] text-right font-mono text-[13.5px] whitespace-nowrap max-md:order-1 max-md:ml-auto max-md:w-auto">
+                          <strong className="w-[110px] text-right font-mono text-body whitespace-nowrap max-md:order-1 max-md:ml-auto max-md:w-auto">
                             {value === undefined ? '—' : f.money(value)}
                           </strong>
                           <span
-                            className={`w-[60px] text-right font-mono text-xs font-bold whitespace-nowrap max-md:order-1 max-md:w-auto ${yield_ === undefined ? 'text-muted' : yield_ < 0 ? 'text-neg' : 'text-pos'}`}
+                            className={`w-[60px] text-right font-mono text-small font-bold whitespace-nowrap max-md:order-1 max-md:w-auto ${yield_ === undefined ? 'text-muted' : yield_ < 0 ? 'text-neg' : 'text-pos'}`}
                           >
                             {yield_ === undefined ? '—' : f.pct(yield_)}
                           </span>
@@ -311,10 +311,10 @@ export function Overview() {
         <Section icon={CircleDollarSign} title={t.analytics.overview.payouts}>
           <div className="flex flex-col gap-3.5">
             <Card radius={24} className="px-[22px] py-5">
-              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
+              <div className="mb-1.5 text-label-caps text-muted uppercase">
                 {t.analytics.overview.nextPayouts}
               </div>
-              <div className="flex flex-col gap-2 text-[13px]">
+              <div className="flex flex-col gap-2 text-body">
                 {payoutRows.length === 0 && (
                   <EmptyState
                     message={t.analytics.noUpcoming}
@@ -357,7 +357,7 @@ export function Overview() {
             />
 
             <Card radius={24} className="px-5 pt-5 pb-2">
-              <div className="mb-1.5 text-[10px] tracking-[.12em] text-muted uppercase">
+              <div className="mb-1.5 text-label-caps text-muted uppercase">
                 {t.analytics.overview.rebalanceHint}
               </div>
               {/* A short ledger proposes nothing and says why; no total at all is the empty state. */}
@@ -370,7 +370,7 @@ export function Overview() {
                   )
                 )
               ) : underweight ? (
-                <p className="text-[13px] leading-[1.5]">
+                <p className="text-body">
                   {underweight.asset.yieldType === 'fixed_coupon'
                     ? bondAbbrev(underweight.asset)
                     : shortLabel(underweight.asset)}{' '}
@@ -380,7 +380,7 @@ export function Overview() {
                   <strong>{f.money(underweight.topUp)}</strong>.
                 </p>
               ) : (
-                <p className="text-[13px]">{t.analytics.overview.onTarget}</p>
+                <p className="text-body">{t.analytics.overview.onTarget}</p>
               )}
               {/* The B4 ghost link in a hairline-topped footer (loading-and-compositions.md). */}
               <div className="mt-3 border-t border-hairline pt-1">

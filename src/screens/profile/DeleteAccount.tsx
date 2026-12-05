@@ -128,14 +128,11 @@ export function DeleteAccount({
         <>
           <Header title={<Title>{d.confirm.title}</Title>} lead={rich(d.confirm.body, newTab)} />
           <Body>
-            <div className="flex flex-col gap-2 text-[12px] leading-[18px] text-muted">
+            <div className="flex flex-col gap-2 text-small text-muted">
               <p className="m-0">{d.confirm.nowMeans}</p>
               <p className="m-0">{d.confirm.laterMeans(f.date(lastDay))}</p>
             </div>
-            <label
-              htmlFor={fieldId}
-              className="mt-4 mb-1 block text-[11px] leading-[16.5px] text-muted"
-            >
+            <label htmlFor={fieldId} className="mt-4 mb-1 block text-small text-muted">
               {t.danger.typeToConfirm(email)}
             </label>
             <input
@@ -146,7 +143,7 @@ export function DeleteAccount({
               autoComplete="off"
               spellCheck={false}
               className={fieldVariants({
-                className: 'block w-full px-3 text-[13px] text-ink max-md:text-[16px]',
+                className: 'block w-full px-3 text-body text-ink',
               })}
             />
           </Body>

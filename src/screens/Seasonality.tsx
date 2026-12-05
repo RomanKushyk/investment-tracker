@@ -76,15 +76,15 @@ export function Seasonality() {
           />
         </div>
         <SeasonalityBars data={axis === 'day' ? chartData : monthData} axis={axis} />
-        <div className="mt-2 text-[11.5px] text-muted">{t.analytics.prose.seasonalityNote}</div>
+        <div className="mt-2 text-small text-muted">{t.analytics.prose.seasonalityNote}</div>
       </Card>
 
       <div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
         <Card radius={24} className="px-[22px] py-5">
-          <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
+          <div className="mb-1 text-label-caps text-muted uppercase">
             {t.analytics.seasonality.incomeAnchor}
           </div>
-          <div className="text-[13.5px] leading-[1.5]">
+          <div className="text-body">
             {anchor && anchorAsset && growth ? (
               <>
                 <strong>{t.analytics.seasonality.anchorDay(anchor.day)}</strong>
@@ -102,10 +102,10 @@ export function Seasonality() {
         </Card>
 
         <Card radius={24} className="px-[22px] py-5">
-          <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
+          <div className="mb-1 text-label-caps text-muted uppercase">
             {t.analytics.seasonality.couponSeason}
           </div>
-          <div className="text-[13.5px] leading-[1.5]">
+          <div className="text-body">
             {big && bigInfo ? (
               <>
                 <strong>
@@ -135,10 +135,10 @@ export function Seasonality() {
         </Card>
 
         <Card radius={24} className="px-[22px] py-5">
-          <div className="mb-1 text-[10px] tracking-[.12em] text-muted uppercase">
+          <div className="mb-1 text-label-caps text-muted uppercase">
             {t.analytics.seasonality.quietStretch}
           </div>
-          <div className="text-[13.5px] leading-[1.5]">
+          <div className="text-body">
             {view.quiet ? (
               <>
                 <strong>{t.analytics.seasonality.quietDays(view.quiet.from, view.quiet.to)}</strong>

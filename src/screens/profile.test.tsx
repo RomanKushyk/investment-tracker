@@ -255,8 +255,8 @@ describe('the passkeys', () => {
     ]);
   });
 
-  // Wave 26: transparent on a solid `hairline` at r16. The edge's 1 px comes out of the padding,
-  // so a card stays as tall as its `h-[61.5px]` placeholder and the list does not shift.
+  // Wave 26: transparent on a solid `hairline`, its radius round(58 × .26). The edge's 1 px comes out
+  // of the padding, so a card stays as tall as its `h-[58px]` placeholder and the list does not shift.
   it('draws each card on a solid `hairline` edge with no fill, its padding giving the edge room', async () => {
     api.passkeys = [{ name: 'Roaming passkey', createdAt: '2026-10-22' }];
     const { main } = await open();
@@ -265,7 +265,7 @@ describe('the passkeys', () => {
     for (const card of cards) {
       const list = card.className.split(/\s+/);
       expect(list).toEqual(
-        expect.arrayContaining(['rounded-[16px]', 'border', 'border-hairline', 'py-[11px]']),
+        expect.arrayContaining(['rounded-[15px]', 'border', 'border-hairline', 'py-[11px]']),
       );
       for (const gone of ['bg-panel', 'border-dashed', 'py-3'])
         expect(list, gone).not.toContain(gone);
@@ -296,6 +296,10 @@ describe('the passkeys', () => {
     // Laid out unseen at first, as a read that answers soon shows nothing, then shown.
     const blocks = () => [...main().querySelectorAll('[data-placeholder="passkey"]')];
     expect(blocks()).toHaveLength(3);
+    for (const b of blocks())
+      expect(b.className.split(/\s+/)).toEqual(
+        expect.arrayContaining(['h-[58px]', 'rounded-[15px]']),
+      );
     expect(blocks().every((b) => b.closest('.invisible') !== null)).toBe(true);
     await wait(400);
     expect(blocks().every((b) => b.closest('.invisible') === null)).toBe(true);

@@ -23,11 +23,11 @@ export function YieldTeaser({ rows }: { rows: YieldTableRow[] }) {
   const t = useT();
   return (
     <Card className="px-5 py-4">
-      <h2 className="text-[13px] font-semibold">{t.dailyQuotes.yieldSinceStart}</h2>
+      <h2 className="text-body font-semibold">{t.dailyQuotes.yieldSinceStart}</h2>
       {/* `minmax(0,max-content)` ON THE LABEL TRACK, because `truncate` cannot work
           without it: a `max-content` track always equals its own text, so the ellipsis
           never triggers and a long asset name pushes the tracks past the card. */}
-      <div className="mt-2.5 grid grid-cols-[minmax(0,max-content)_max-content] gap-x-4 gap-y-[5px] text-[12.5px] text-muted">
+      <div className="mt-2.5 grid grid-cols-[minmax(0,max-content)_max-content] gap-x-4 gap-y-[5px] text-table text-muted">
         {rows.map(({ asset: a, deltaTotal }) => (
           <Fragment key={a.id}>
             <span className="min-w-0 truncate">{shortLabel(a)}</span>
@@ -47,7 +47,7 @@ export function YieldTeaser({ rows }: { rows: YieldTableRow[] }) {
           breakpoint the link grows a REAL box instead. */}
       <Link
         to="/yield"
-        className="mt-3 inline-flex items-center text-[12.5px] text-ink max-md:min-h-11"
+        className="mt-3 inline-flex items-center text-body text-ink max-md:min-h-11"
       >
         {t.dailyQuotes.yieldChartLink}
       </Link>
