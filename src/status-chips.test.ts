@@ -59,9 +59,9 @@ function between(file: string, start: string, end: string): string {
 }
 
 type Tone = 'info' | 'warn' | 'muted';
-/** `chip`: the label size from wave 18; `line`: an 11 px line; `sentence`: the 12 / 18 prose its
- *  notice keeps; `inherit`: a line in its table cell's own size. */
-type Size = 'chip' | 'line' | 'sentence' | 'inherit';
+/** `chip`: the label size from wave 18; `sentence`: the 12 / 16 prose a notice or a stale line
+ *  keeps; `inherit`: a line in its table cell's own size. */
+type Size = 'chip' | 'sentence' | 'inherit';
 
 const SITES: { name: string; text: () => string; glyphs: [string, Tone][]; size: Size }[] = [
   {
@@ -128,21 +128,21 @@ const SITES: { name: string; text: () => string; glyphs: [string, Tone][]; size:
     name: 'the users’ stale line',
     text: () => between('screens/AdminUsers.tsx', 'function ReadLine(', 't.users.stale('),
     glyphs: [['TriangleAlert', 'warn']],
-    size: 'line',
+    size: 'sentence',
   },
   {
     name: 'the archive’s refresh-failed line',
     text: () =>
       between('screens/ArchiveAdmin.tsx', 'failure !== undefined ? (', 'r.refreshFailed('),
     glyphs: [['TriangleAlert', 'warn']],
-    size: 'line',
+    size: 'sentence',
   },
   {
     name: 'the run log’s more-failed line',
     text: () =>
       between('screens/archive/RunLog.tsx', 'log.moreFailed &&', 't.archive.read.offline'),
     glyphs: [['TriangleAlert', 'warn']],
-    size: 'line',
+    size: 'sentence',
   },
   {
     name: 'the run log’s incomplete line',
@@ -155,7 +155,7 @@ const SITES: { name: string; text: () => string; glyphs: [string, Tone][]; size:
     text: () =>
       between('screens/archive/RunLog.tsx', 'function Stale(', 't.archive.runs.staleStatus('),
     glyphs: [['TriangleAlert', 'warn']],
-    size: 'line',
+    size: 'sentence',
   },
 ];
 
@@ -195,11 +195,10 @@ describe('C2: every status chip and line is a glyph and a word', () => {
       expect(text).toMatch(/\btext-label\b/);
       expect(text).not.toMatch(/text-\[1[0-2]px\]|\btext-xs\b/);
     }
-    if (site.size === 'line') {
-      expect(text).toMatch(/text-\[11px\]|\btext-label\b/);
-      expect(text).not.toMatch(/text-\[(10|12)px\]|\btext-(xs|sm)\b/);
+    if (site.size === 'sentence') {
+      expect(text).toMatch(/\btext-small\b/);
+      expect(text).not.toMatch(/text-\[\d+px\]|\btext-(xs|sm)\b/);
     }
-    if (site.size === 'sentence') expect(text).toMatch(/\btext-xs\b.*leading-\[18px\]/);
     if (site.size === 'inherit') expect(text).not.toMatch(/\btext-(\[\d+px\]|xs|label|sm)\b/);
   });
 

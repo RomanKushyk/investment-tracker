@@ -67,8 +67,8 @@ export function RunLog({
       <div className="flex gap-2.5 pt-[18px] pb-1 text-muted">
         <Clock size={16} aria-hidden className="mt-px shrink-0" />
         <div>
-          <div className="text-[13px] font-semibold text-ink">{r.empty}</div>
-          <div className="mt-0.5 text-xs leading-[18px]">{r.emptyLead}</div>
+          <div className="text-body font-semibold text-ink">{r.empty}</div>
+          <div className="mt-0.5 text-small">{r.emptyLead}</div>
         </div>
       </div>
     );
@@ -80,8 +80,8 @@ export function RunLog({
   return (
     <Card radius={24} className={`p-[22px] ${className}`} aria-busy={log.loading || undefined}>
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
-        <div className="text-[10px] tracking-[.12em] text-muted uppercase">{r.title}</div>
-        <span className="text-[11px] leading-[16.5px] text-muted">{r.order}</span>
+        <div className="text-label-caps text-muted uppercase">{r.title}</div>
+        <span className="text-label text-muted">{r.order}</span>
       </div>
       {log.stale && log.failure !== undefined && <Stale failure={log.failure} at={log.failedAt} />}
       {body}
@@ -99,10 +99,7 @@ export function RunLog({
             {r.more}
           </Button>
           {log.moreFailed && log.failure !== undefined && (
-            <span
-              role="alert"
-              className="inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink"
-            >
+            <span role="alert" className="inline-flex items-center gap-[5px] text-small text-ink">
               <TriangleAlert
                 size={12}
                 strokeWidth={2.25}
@@ -128,7 +125,7 @@ function Table({ rows, me }: { rows: Row[]; me: string }) {
   // (*Scrolling*).
   return (
     <Scroller orientation="horizontal">
-      <table className={`${TABLE} min-w-[902px] table-fixed text-[12.5px] leading-[18.75px]`}>
+      <table className={`${TABLE} min-w-[902px] table-fixed text-table`}>
         <colgroup>
           <col className="w-[128px]" />
           <col className="w-[200px]" />
@@ -161,7 +158,7 @@ function Table({ rows, me }: { rows: Row[]; me: string }) {
               <td className={CELL}>
                 <Started row={row} />
                 {row.kind === 'run' && row.run.state === 'running' && (
-                  <div className="text-[11.5px] leading-[17px] text-muted">
+                  <div className="text-small text-muted">
                     {t.archive.runs.until(kyivTimeHm(new Date(row.run.deadlineAt)))}
                   </div>
                 )}
@@ -186,12 +183,12 @@ const CELL = `${TD} py-[9px]`;
 function Stack({ rows, me }: { rows: Row[]; me: string }) {
   const t = useT();
   return (
-    <ul className={`${RECORD_ROWS} list-none p-0 font-mono text-[12.5px] leading-[18.75px]`}>
+    <ul className={`${RECORD_ROWS} list-none p-0 font-mono text-table`}>
       {rows.map((row) => (
         <li key={keyOf(row)} data-run className={`${RECORD} animate-in duration-200 fade-in`}>
           <div className="mb-2 flex items-center justify-between gap-2.5">
             <Status state={stateOf(row)} />
-            <span className="text-[11px] text-muted">
+            <span className="text-label text-muted">
               <Started row={row} />
             </span>
           </div>
@@ -199,7 +196,7 @@ function Stack({ rows, me }: { rows: Row[]; me: string }) {
           <div className="mt-2">
             <Result row={row} />
           </div>
-          <div className="mt-2 text-[11px] text-muted">
+          <div className="mt-2 text-label text-muted">
             {t.archive.runs.by} <StartedBy row={row} me={me} />
             {row.kind === 'run' &&
               row.run.state === 'running' &&
@@ -228,7 +225,7 @@ function Status({ state }: { state: State }) {
   return (
     <span
       key={state}
-      className="inline-flex h-[22px] animate-in items-center gap-1.5 text-[11px] leading-[16.5px] font-semibold whitespace-nowrap text-ink duration-200 fade-in"
+      className="inline-flex h-[22px] animate-in items-center gap-1.5 text-label font-semibold whitespace-nowrap text-ink duration-200 fade-in"
     >
       <Glyph
         size={14}
@@ -252,7 +249,7 @@ function Operation({ row }: { row: Row }) {
         <div className="font-bold">
           {t.archive.runs.observe(t.archive.repairs.observe.sources[source])}
         </div>
-        <div className="text-[11.5px] leading-[17px] text-muted">
+        <div className="text-small text-muted">
           {dayOr(f.date, p.from)} – {dayOr(f.date, p.to)}
         </div>
       </>
@@ -261,7 +258,7 @@ function Operation({ row }: { row: Row }) {
   return (
     <>
       <div className="font-bold">{t.archive.runs.import}</div>
-      <div className="text-[11.5px] leading-[17px] text-muted">
+      <div className="text-small text-muted">
         <span className="font-mono">{Array.isArray(p.refs) ? p.refs.join(', ') : '—'}</span>
       </div>
     </>
@@ -305,9 +302,7 @@ function Result({ row }: { row: Row }) {
               : reason}
         </div>
         {run.error?.message && (
-          <div className="font-mono text-[11px] leading-[16.5px] break-all text-muted">
-            {run.error.message}
-          </div>
+          <div className="font-mono text-small break-all text-muted">{run.error.message}</div>
         )}
       </div>
     );
@@ -356,7 +351,7 @@ function Stale({ failure, at }: { failure: ReadFailure; at: number }) {
   const t = useT();
   const hm = kyivTimeHm(new Date(at));
   return (
-    <div className="-mt-1 mb-2.5 inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink">
+    <div className="-mt-1 mb-2.5 inline-flex items-center gap-[5px] text-small text-ink">
       <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
       {failure.kind === 'status'
         ? t.archive.runs.staleStatus(hm, failure.status)
@@ -373,10 +368,8 @@ function FirstFailed({ failure, retry }: { failure: ReadFailure; retry: () => vo
     <div className="flex gap-2.5">
       <TriangleAlert size={16} aria-hidden className="mt-0.5 shrink-0 text-warn" />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-semibold">{t.archive.runs.failed}</div>
-        <div className="mt-[3px] text-xs leading-[18px] text-muted">
-          {t.archive.runs.failedLead(cause)}
-        </div>
+        <div className="text-body font-semibold">{t.archive.runs.failed}</div>
+        <div className="mt-[3px] text-small text-muted">{t.archive.runs.failedLead(cause)}</div>
         <div className="mt-3">
           <Button variant="outline" size="sm" onClick={retry}>
             <RefreshCw size={14} aria-hidden />

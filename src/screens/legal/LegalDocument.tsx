@@ -122,18 +122,18 @@ export function LegalDocument({
     >
       {/* `index.css` scrolls the root smoothly while this is mounted, instantly under reduced
           motion. */}
-      <div data-document className="flex flex-col">
+      <div data-document className="flex flex-col text-body">
         <div className="mb-3">
           <Link
             to="/"
-            className={`inline-flex items-center gap-1 text-[12px] leading-[18px] text-muted transition-control-colors hover:text-ink ${TAP_44}`}
+            className={`inline-flex items-center gap-1 text-small text-muted transition-control-colors hover:text-ink ${TAP_44}`}
           >
             <ChevronLeft aria-hidden className="size-3.5 flex-none" strokeWidth={2} />
             {t.privacy.back}
           </Link>
         </div>
         <Title>{title}</Title>
-        <p className="text-[12px] leading-[18px] text-muted">{dated(f.date(updated))}</p>
+        <p className="text-small text-muted">{dated(f.date(updated))}</p>
         {intro.map((paragraph, i) => (
           <p key={i} className={i === 0 ? 'mt-3' : 'mt-2'}>
             {paragraph}
@@ -146,10 +146,10 @@ export function LegalDocument({
           aria-label={t.privacy.contents}
           className="mt-5 scroll-mt-4"
         >
-          <div aria-hidden className="mb-2 text-[10px] tracking-[.12em] text-muted uppercase">
+          <div aria-hidden className="mb-2 text-label-caps text-muted uppercase">
             {t.privacy.contents}
           </div>
-          <ol className="flex list-decimal flex-col gap-1 pl-5 leading-[21px] text-muted">
+          <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-muted">
             {entries.map(([id, section]) => (
               <li key={id}>
                 <a href={`#${id}`} className={LINK}>
@@ -162,10 +162,7 @@ export function LegalDocument({
 
         {entries.map(([id, section], i) => (
           <section key={id} id={id} aria-labelledby={`${id}-title`} className="mt-7 scroll-mt-4">
-            <h2
-              id={`${id}-title`}
-              className="font-display text-[15px] leading-[22.5px] font-semibold text-ink"
-            >
+            <h2 id={`${id}-title`} className="font-display text-sub text-ink">
               {i + 1}. {section.title}
             </h2>
             <Body blocks={section.body} />

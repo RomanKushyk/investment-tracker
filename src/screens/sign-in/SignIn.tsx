@@ -437,9 +437,7 @@ export function SignIn() {
           <>
             {note && <SignedOutNote held={note === 'held'}>{noteText}</SignedOutNote>}
             <Title>{t.auth.signIn.title}</Title>
-            <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">
-              {t.auth.signIn.lead}
-            </p>
+            <p className="mb-[22px] text-body text-muted">{t.auth.signIn.lead}</p>
             <form noValidate onSubmit={submitAddress} className="flex flex-col">
               <Field label={t.auth.email} error={fieldError && sentence(t, fieldError.reason)}>
                 {(id, describedBy) => (
@@ -491,7 +489,7 @@ export function SignIn() {
             <AddressRow email={step.email} busy={verifying} onChange={change} />
             {/* The status is present and silent since the step appeared, so only «Входимо…» is
                 announced; the lead held beneath keeps the line's height under the pointer. */}
-            <p className="mb-[22px] grid text-[13px] leading-[19.5px] text-muted">
+            <p className="mb-[22px] grid text-body text-muted">
               <span
                 aria-hidden={verifying || undefined}
                 className={`col-start-1 row-start-1 ${verifying ? 'invisible' : ''}`}
@@ -527,7 +525,7 @@ export function SignIn() {
                     <BotCheck {...retryCheck.props} action="sign-in" />
                   </div>
                 )}
-                <p className="mt-4 animate-in text-[13px] leading-[19.5px] duration-200 fade-in">
+                <p className="mt-4 animate-in text-body duration-200 fade-in">
                   <button type="button" className={LINK} onClick={() => retryPasskey(step.email)}>
                     {t.auth.retry}
                   </button>
@@ -588,9 +586,7 @@ export function SignIn() {
         {step.name === 'newPassword' && (
           <>
             <Title>{t.auth.setPassword.title}</Title>
-            <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">
-              {t.auth.setPassword.lead}
-            </p>
+            <p className="mb-[22px] text-body text-muted">{t.auth.setPassword.lead}</p>
             <form
               noValidate
               onSubmit={(event) => void submitNewPassword(event, step.email, step.held)}
@@ -634,9 +630,7 @@ export function SignIn() {
         {step.name === 'offer' && (
           <>
             <FocusedTitle>{t.auth.addPasskey.title}</FocusedTitle>
-            <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">
-              {t.auth.addPasskey.lead}
-            </p>
+            <p className="mb-[22px] text-body text-muted">{t.auth.addPasskey.lead}</p>
             <div className="flex flex-col gap-[10px]">
               <Button
                 className="w-full"
@@ -660,9 +654,7 @@ export function SignIn() {
           <>
             <CircleCheck aria-hidden className="mb-4 size-6 flex-none text-muted" strokeWidth={2} />
             <FocusedTitle>{t.auth.addPasskey.createdTitle}</FocusedTitle>
-            <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">
-              {t.auth.addPasskey.createdLead}
-            </p>
+            <p className="mb-[22px] text-body text-muted">{t.auth.addPasskey.createdLead}</p>
             <Button className="w-full" onClick={toTheApp}>
               {t.auth.addPasskey.continue}
             </Button>
@@ -684,7 +676,7 @@ function AddressRow({
 }) {
   const t = useT();
   return (
-    <div className="mb-[22px] flex items-baseline gap-3 text-[13px] leading-[19.5px]">
+    <div className="mb-[22px] flex items-baseline gap-3 text-body">
       <span className="min-w-0 flex-1 truncate text-ink">{email}</span>
       <button
         type="button"

@@ -29,12 +29,14 @@ Every pick together (R2, S3, L3, K2) with wave 17's controls and wave 15's light
 - *Wave 25 adds to the table: the display row gains hero 36 and header capital 18, the collapsed header's capital ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
 - *Overturned by wave 32: the display row's capital size now sets /overview's hero figure, the net return, and its «Отриманий дохід» size leaves /overview, whose income becomes a tile at the tile size ([overview-hero.md](overview-hero.md#signed)).*
 - *Overturned by wave 31: the tiles' 30 (360: 22) is where they start. A value that will not fit steps the four down to `kpi` 22, then `h3` 17, together ([kpi-figure-fit.md](kpi-figure-fit.md#signed)).*
+- *Amended by the owner's ruling on Google's button: its 14 / 20 is not folded into body, and stays off the table ([below](#googles-button)).*
 - **Faces (R2).**
   - Manrope, with `tnum` from `body`'s `tabular-nums`, for headings, prose, subtitles, labels, nav, buttons, footnotes, dialog text, KPI and display figures.
   - JetBrains Mono for data: tables, figures inside rows (amounts, percentages, row dates), fields, chart ticks and IDs.
   - `--font-mono` becomes JetBrains Mono, so the uses of `font-mono` stop falling back to the system monospace.
 - **Floor: 11 px** (Apple's iOS minimum; M3 Label S). Nothing renders smaller.
   - Fields stay 16 below md, the iOS zoom fix.
+  - *Google's button is the one other size off the table ([below](#googles-button)).*
   - The 360 dock's «Дохідність» truncates at 11 px. The implementation must fit it, for example with −.01em on the dock label or a wider tab. No new size.
 - **Line heights** are the role's own px values above, never a fixed box height, so WCAG 1.4.12's overrides (1.5 line, 0.12 letter, 0.16 word) only grow the box.
 - **Labels (L3).**
@@ -81,6 +83,15 @@ Every pick together (R2, S3, L3, K2) with wave 17's controls and wave 15's light
 - `tabular-nums` on `body`.
 - Line heights as a ratio per role, surviving WCAG 1.4.12's overrides.
 - The number grammar, held.
+
+## Google's button
+
+The owner ruled that Google's button keeps Google Sans Medium at 14 / 20, off the role table. The census names it, with its count, beside the fields' 16.
+
+- **The standard.** Google's Sign in with Google branding guidelines (developers.google.com/identity/branding-guidelines) give "The button font is Google Sans Medium" and, for the light, dark and neutral themes, "Google Sans Medium | 14/20". An app "must follow these guidelines to complete the app verification process". They permit scaling the whole button with its aspect ratio kept, and say nothing of a size set apart from it.
+- **What ships.** Google's own button stylesheet sets `font-size: .875rem` (14 px) and no line height, so the 20 is the guideline's. FirebaseUI (`text-sm`, 14 / 20), Auth0 Lock (`font-size 14px`) and Supabase Auth UI (`baseButtonSize: '14px'` beside a `baseBodySize` of 13 px) keep it at 14 beside a smaller body.
+- **The contrast.** Apple's Human Interface Guidelines let the host change the title font and size of Sign in with Apple; Google's give no such permission.
+- **So** the button stays 14 / 20 beside the 13 / 18 body, and the «або» rule above it is `label`.
 
 ## Left open
 

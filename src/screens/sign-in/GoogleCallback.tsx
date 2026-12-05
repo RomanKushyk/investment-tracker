@@ -55,7 +55,7 @@ function Confirming() {
       {/* One root, as every signed-out screen has, so the entry raises its blocks. */}
       <div className="flex flex-col">
         <FocusedTitle>{t.auth.signIn.checking}</FocusedTitle>
-        <p className="text-[13px] leading-[19.5px] text-muted">{t.reauth.google.completing}</p>
+        <p className="text-body text-muted">{t.reauth.google.completing}</p>
       </div>
     </SignedOutShell>
   );
@@ -70,7 +70,7 @@ function SigningIn() {
     <SignedOutShell>
       <div className="flex flex-col">
         <FocusedTitle>{t.auth.signingIn}</FocusedTitle>
-        <p className="text-[13px] leading-[19.5px] text-muted">{t.auth.google.completing}</p>
+        <p className="text-body text-muted">{t.auth.google.completing}</p>
       </div>
     </SignedOutShell>
   );

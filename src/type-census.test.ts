@@ -21,33 +21,13 @@ import { REPO, skipped } from './repo-root';
 // code, not evasion. It cannot see a value imported from another module, a parameter's default,
 // a recipe that holds on one ternary branch or breakpoint only, or a weight in a cva variant.
 //
-// THE ALLOW-LIST IS PER FILE, KEYED BY THE OFFENDING CLASS AND COUNTED, and compared exactly: a new
-// offence fails, a size swapped for another fails, and so does an entry that no longer needs its
-// count, so the list can only shrink. #741 empties it.
+// THE EXCEPTIONS ARE PER FILE, KEYED BY THE OFFENDING CLASS AND COUNTED, and compared exactly:
+// the fields' iOS 16 and Google's button, each beside its why. A new offence fails, a size swapped
+// for another fails, and so does an exception that no longer needs its count.
 
 const ROOT = 'src';
 const MODULE = /\.tsx?$/;
 const TEST = /\.test\.tsx?$/;
-const SWEPT = [
-  'src/app/',
-  'src/components/',
-  'src/screens/Allocation.tsx',
-  'src/screens/Balances.tsx',
-  'src/screens/DailyQuotes.tsx',
-  'src/screens/Overview.tsx',
-  'src/screens/Payouts.tsx',
-  'src/screens/Portfolio.tsx',
-  'src/screens/Profile.tsx',
-  'src/screens/Seasonality.tsx',
-  'src/screens/Settings.tsx',
-  'src/screens/TransactionPanel.tsx',
-  'src/screens/Yield.tsx',
-  'src/screens/placeholders.tsx',
-  'src/screens/daily-quotes/',
-  'src/screens/portfolio/',
-  'src/screens/profile/',
-  'src/screens/settings/',
-];
 
 /** `type.md` § Signed, as the theme declares it (prettier writes the leading zero). */
 const ROLES: Record<string, { size: string; line: string; tracking?: string; weight?: string }> = {
@@ -99,119 +79,10 @@ const FIELDS: Record<string, Record<string, number>> = {
   'src/components/ui/Select.tsx': { 'max-md:text-base': 1 },
 };
 
-/** What still carries a pre-role size, and which slice sweeps it. */
-const ALLOWED: Record<string, Record<string, number>> = {
-  // #741: sign-in, legal and the super-admin pages.
-  'src/screens/AdminUsers.tsx': {
-    'leading-[16.5px]': 2,
-    'text-[10px]': 1,
-    'text-[11px]': 3,
-    'text-[12.5px]': 2,
-    'text-[13px]': 2,
-    'text-[15px]': 1,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/ArchiveAdmin.tsx': {
-    'leading-normal': 1,
-    'text-[11px]': 3,
-    'text-[13px]': 1,
-    'text-xs': 1,
-  },
-  'src/screens/admin-users/ConfirmRuling.tsx': {
-    'leading-6': 1,
-    'leading-[16.5px]': 1,
-    'leading-[18px]': 2,
-    'max-md:text-[16px]': 1,
-    'text-[11px]': 1,
-    'text-[13px]': 1,
-    'text-lg': 1,
-    'text-xs': 2,
-  },
-  'src/screens/archive/Coverage.tsx': {
-    'leading-[14px]': 1,
-    'leading-[15px]': 1,
-    'leading-[18px]': 2,
-    'text-[10px]': 3,
-    'text-[11px]': 3,
-    'text-xs': 2,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/archive/Repairs.tsx': {
-    'leading-6': 1,
-    'leading-[16.5px]': 2,
-    'leading-[18.75px]': 2,
-    'leading-[18px]': 7,
-    'text-[10px]': 1,
-    'text-[11px]': 2,
-    'text-[12.5px]': 2,
-    'text-[13px]': 1,
-    'text-lg': 1,
-    'text-xs': 7,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/archive/RunLog.tsx': {
-    'leading-[16.5px]': 5,
-    'leading-[17px]': 3,
-    'leading-[18.75px]': 2,
-    'leading-[18px]': 2,
-    'text-[10px]': 1,
-    'text-[11.5px]': 3,
-    'text-[11px]': 7,
-    'text-[12.5px]': 2,
-    'text-[13px]': 2,
-    'text-xs': 2,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/archive/SpotCheck.tsx': {
-    'leading-[18.75px]': 2,
-    'text-[10px]': 1,
-    'text-[11px]': 1,
-    'text-[12.5px]': 2,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/legal/LegalDocument.tsx': {
-    'leading-[18px]': 2,
-    'leading-[21px]': 1,
-    'leading-[22.5px]': 1,
-    'text-[10px]': 1,
-    'text-[12px]': 2,
-    'text-[15px]': 1,
-    'tracking-[.12em]': 1,
-    'uppercase without the caps recipe': 1,
-  },
-  'src/screens/sign-in/Answer.tsx': {
-    'leading-[18px]': 2,
-    'leading-[19.5px]': 2,
-    'text-[12px]': 2,
-    'text-[13px]': 2,
-  },
-  'src/screens/sign-in/Apply.tsx': {
-    'leading-[18px]': 2,
-    'leading-[19.5px]': 2,
-    'text-[12px]': 2,
-    'text-[13px]': 2,
-  },
-  'src/screens/sign-in/GoogleButton.tsx': {
-    'leading-5': 1,
-    'leading-[16.5px]': 1,
-    'text-[11px]': 1,
-    'text-[14px]': 1,
-  },
-  'src/screens/sign-in/GoogleCallback.tsx': { 'leading-[19.5px]': 2, 'text-[13px]': 2 },
-  'src/screens/sign-in/SignIn.tsx': { 'leading-[19.5px]': 7, 'text-[13px]': 7 },
-  'src/screens/sign-in/parts.tsx': {
-    'leading-[16.5px]': 3,
-    'leading-[19.5px]': 2,
-    'leading-[39px]': 2,
-    'text-[11px]': 3,
-    'text-[13px]': 3,
-    'text-[26px]': 2,
-  },
+/** Google's button keeps Google Sans Medium 14/20: its branding guidelines fix the size, not only
+ *  the face (developers.google.com/identity/branding-guidelines). */
+const GOOGLE: Record<string, Record<string, number>> = {
+  'src/screens/sign-in/GoogleButton.tsx': { 'text-[14px]': 1, 'leading-5': 1 },
 };
 
 const scriptKind = (name: string) => (/x$/.test(name) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
@@ -512,18 +383,12 @@ describe('the type census', () => {
     ]);
   });
 
-  it('reads the app, and the allow-list names files that exist and none it has swept', () => {
+  it('reads the app, and the exceptions name files that exist', () => {
     // VACUITY ANCHOR: an empty walk would pass every assertion below.
     expect(SOURCES.length).toBeGreaterThan(150);
     const present = new Set(SOURCES.map((s) => s.rel));
-    for (const rel of [...Object.keys(ALLOWED), ...Object.keys(FIELDS)]) {
+    for (const rel of [...Object.keys(FIELDS), ...Object.keys(GOOGLE)]) {
       expect(present, rel).toContain(rel);
-    }
-    for (const rel of Object.keys(ALLOWED)) {
-      expect(
-        SWEPT.some((dir) => rel.startsWith(dir)),
-        `${rel} is swept`,
-      ).toBe(false);
     }
   });
 
@@ -539,8 +404,8 @@ describe('the type census', () => {
     expect(textTokens(CSS)).toHaveLength(want.length);
   });
 
-  // The size alone until #741: a px line height inherits as a length, and an allowed file's bare
-  // `text-[26px]` would take an 18 px line box.
+  // The size alone: a px line height inherits as a length, so a bare larger size would take an 18 px
+  // line box (MDN `line-height`: unitless is the preferred way).
   it("sets body's size from the body role", () => {
     const body = ruleBody(ruleBody(CSS, '@layer base'), 'body');
     expect(body).toMatch(/font-size:\s*var\(--text-body\);/);
@@ -561,8 +426,8 @@ describe('the type census', () => {
     expect(hits(DS, [{ rel: 'src/index.css', sf: control }])).toEqual([]);
   });
 
-  it('finds no size, line height or tracking outside the roles beyond the allow-list', () => {
-    expect(hits(DS, SOURCES)).toEqual([...expected(ALLOWED), ...expected(FIELDS)].sort());
+  it('finds no size, line height or tracking outside the roles beyond the exceptions', () => {
+    expect(hits(DS, SOURCES)).toEqual([...expected(FIELDS), ...expected(GOOGLE)].sort());
   });
 
   // The controls are inline and split at the needle, so this file reads as no class string.

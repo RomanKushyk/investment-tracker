@@ -104,7 +104,7 @@ export function Apply() {
       {recorded === undefined ? (
         <StepBox key="form" className={STEP}>
           <Title>{t.auth.apply.title}</Title>
-          <p className="mb-[22px] text-[13px] leading-[19.5px] text-muted">{t.auth.apply.lead}</p>
+          <p className="mb-[22px] text-body text-muted">{t.auth.apply.lead}</p>
           <form noValidate onSubmit={submit} className="flex flex-col">
             <Field label={t.auth.email} error={fieldError && sentence(t, fieldError.reason)}>
               {(id, describedBy) => (
@@ -125,18 +125,14 @@ export function Apply() {
             {botCheck}
             {/* Acceptance by pressing the button it names (Civil Code Art. 205 ч. 2), directly above
                 it, apart from the privacy notice's first layer under it (WP260 ¶8). */}
-            <p className="mt-3 text-[12px] leading-[18px] text-muted">
-              {rich(t.terms.accept, newTab)}
-            </p>
+            <p className="mt-3 text-small text-muted">{rich(t.terms.accept, newTab)}</p>
             <Button type="submit" className="mt-2 w-full" disabled={busy} disabledTone="busy">
               {busy ? t.auth.apply.busy : t.auth.apply.submit}
             </Button>
             {stepError && <StepAlert n={stepError.n}>{sentence(t, stepError.reason)}</StepAlert>}
             {/* The notice's first layer, at collection (WP260 ¶36), asking for no agreement. Its
                 link opens a new tab, as the widget's own do, so what was typed here stays. */}
-            <p className="mt-3 text-[12px] leading-[18px] text-muted">
-              {rich(t.privacy.firstLayer, newTab)}
-            </p>
+            <p className="mt-3 text-small text-muted">{rich(t.privacy.firstLayer, newTab)}</p>
           </form>
           <Foot prompt={t.auth.apply.signInPrompt} to="/sign-in">
             {t.auth.apply.signInLink}
@@ -145,7 +141,7 @@ export function Apply() {
       ) : (
         <StepBox key="recorded" className={STEP}>
           <FocusedTitle>{t.auth.apply.recordedTitle}</FocusedTitle>
-          <p className="mb-[22px] text-[13px] leading-[19.5px] break-words text-muted">
+          <p className="mb-[22px] text-body break-words text-muted">
             {t.auth.apply.recordedLead(recorded)}
           </p>
           <Button variant="outline" className="w-full" onClick={() => void navigate('/sign-in')}>

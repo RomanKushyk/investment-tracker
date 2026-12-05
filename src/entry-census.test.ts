@@ -142,7 +142,7 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/sign-in/SignIn.tsx', fragment: 'mt-4 animate-in', why: 'retry link' },
   { file: 'screens/sign-in/parts.tsx', fragment: 'key={error}', why: 'error' },
   { file: 'screens/sign-in/parts.tsx', fragment: 'flex animate-in gap-1 text-neg', why: 'error' },
-  { file: 'screens/sign-in/parts.tsx', fragment: 'mt-3 animate-in text-[11px]', why: 'error' },
+  { file: 'screens/sign-in/parts.tsx', fragment: 'mt-3 animate-in text-small', why: 'error' },
   { file: 'screens/sign-in/parts.tsx', fragment: 'flex animate-in items-start gap-2', why: 'note' },
   // the super-admin's
   { file: 'screens/AdminUsers.tsx', fragment: 'key={row.id}', why: 'row' },
@@ -156,7 +156,7 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
     fragment: 'mt-3 flex animate-in gap-2.5',
     why: 'notice',
   },
-  { file: 'screens/archive/Repairs.tsx', fragment: 'mt-3 animate-in text-xs', why: 'error' },
+  { file: 'screens/archive/Repairs.tsx', fragment: 'mt-3 animate-in text-small', why: 'error' },
   { file: 'screens/archive/RunLog.tsx', fragment: 'align-top', why: 'run log row' },
   { file: 'screens/archive/RunLog.tsx', fragment: 'data-run', why: 'run log record' },
   { file: 'screens/archive/RunLog.tsx', fragment: 'h-[22px]', why: 'run log chip' },

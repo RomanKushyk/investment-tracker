@@ -687,8 +687,9 @@ it serves none; tables stay in ₴, and dates are `dd.MM.yyyy`. Faces: Manrope
 JetBrains Mono (`--font-mono`) for data: tables, figures in rows, fields, chart text and IDs; `td`,
 row headers and native fields take it by element; the rest, Select and DatePicker among them, by
 `font-mono`. `body` sets
-`font-variant-numeric: tabular-nums`. Google's button alone takes Google Sans Medium, the face
-Google's guidelines fix for it; its Cyrillic subset carries the Ukrainian label (*Auth model*).
+`font-variant-numeric: tabular-nums`. Google's button alone takes Google Sans Medium at 14/20, the
+face and the size Google's guidelines fix for it (`type.md`); its Cyrillic subset carries the
+Ukrainian label (*Auth model*).
 Every size is a ROLE, a `--text-<role>` token carrying its own px line height: label 11/14, small
 12/16, body 13/18, table 13/18, sub 15/20, h3 17/22, kpi 22/26 (600, −.01em) and title 26/32, plus
 the display row, all 600 −.01em: the collapsed-header capital 18/23, the «Атрибути» hero 36/44, and
@@ -704,9 +705,9 @@ digits at the role in their sign colour, the ₴ or $ at 70 % (`--text-unit`), 5
 from them. `makeFormat` hands the figure back in parts that join to the one string, and
 `src/components/ui/Amount.tsx` draws them, keeping the Ukrainian NBSP in the text and narrowing it to
 .18em with `word-spacing`. Tables, the sidebar's one-line capital and inline amounts keep one
-string. Nothing outside the census allow-list renders under 11 px; fields stay 16 below md.
-`src/type-census.test.ts` refuses any other size, line height or tracking, and its allow-list of
-files not yet on the roles may only shrink. A field holding an unsaved number STORES A LANGUAGE-FREE
+string. Nothing renders under 11 px; fields stay 16 below md. `src/type-census.test.ts` reads every
+file of `src` and refuses any size, line height or tracking off the roles, the fields' 16 and
+Google's button aside. A field holding an unsaved number STORES A LANGUAGE-FREE
 SPELLING and derives what it shows. A mark the typist PRESSES is read as this language's own; a mark
 that ARRIVES BY PASTE is read by the grammar, the only way to keep refusing a European `1234,567`
 under English.

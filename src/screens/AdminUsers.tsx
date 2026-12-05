@@ -96,10 +96,8 @@ function Page({ me }: { me: string }) {
   const panel = (
     <>
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
-        <div className="text-[10px] tracking-[.12em] text-muted uppercase">
-          {t.users.filter[filter]}
-        </div>
-        <span className="text-[11px] leading-[16.5px] text-muted">{t.users.order}</span>
+        <div className="text-label-caps text-muted uppercase">{t.users.filter[filter]}</div>
+        <span className="text-label text-muted">{t.users.order}</span>
       </div>
       {list.stale && list.failure !== undefined && (
         <div className="-mt-1 mb-2.5">
@@ -205,7 +203,7 @@ function Stamp({ at }: { at: string | null }) {
 function You() {
   const t = useT();
   return (
-    <span className="ml-2 inline-flex h-5 flex-none items-center rounded-[5px] bg-accent-tint px-1.5 align-middle font-sans text-[11px] font-semibold text-ink">
+    <span className="ml-2 inline-flex h-5 flex-none items-center rounded-[5px] bg-accent-tint px-1.5 align-middle font-sans text-label font-semibold text-ink">
       {t.users.you}
     </span>
   );
@@ -243,7 +241,7 @@ function Table({ rows, filter, me, pick }: ListProps) {
   const decided = filter !== 'pending';
   return (
     <TableBox>
-      <table className={`${TABLE} table-fixed text-[13px]`}>
+      <table className={`${TABLE} table-fixed text-table`}>
         <colgroup>
           <col />
           <col className="w-[150px]" />
@@ -275,11 +273,11 @@ function Table({ rows, filter, me, pick }: ListProps) {
                   {row.id === me && <You />}
                 </div>
               </th>
-              <td className={`${TD} text-[12.5px] text-muted`}>
+              <td className={`${TD} text-table text-muted`}>
                 <Stamp at={row.appliedAt} />
               </td>
               {decided && (
-                <td className={`${TD} text-[12.5px] text-muted`}>
+                <td className={`${TD} text-table text-muted`}>
                   <Stamp at={row.decidedAt} />
                 </td>
               )}
@@ -312,7 +310,7 @@ function Stack({ rows, filter, me, pick }: ListProps) {
         <RecordCard
           key={row.id}
           index={i}
-          title={<span className="text-[15px]">{row.email}</span>}
+          title={<span className="text-sub">{row.email}</span>}
           tag={row.id === me ? <You /> : undefined}
           footer={
             row.id === me ? undefined : (
@@ -344,7 +342,7 @@ function Empty({ filter }: { filter: Filter }) {
   return (
     <div className="flex gap-2.5 pt-[18px] pb-1 text-muted">
       <Inbox size={16} aria-hidden className="mt-px shrink-0" />
-      <div className="text-[13px] font-semibold text-ink">
+      <div className="text-body font-semibold text-ink">
         {filter === 'active' ? '' : t.users.empty[filter]}
       </div>
     </div>
@@ -369,7 +367,7 @@ function FailureSentence({ failure }: { failure: ReadFailure<UsersReadKey> }) {
 function ReadLine({ failure, at }: { failure: ReadFailure<UsersReadKey>; at: number }) {
   const t = useT();
   return (
-    <span className="inline-flex items-center gap-[5px] text-[11px] leading-[16.5px] text-ink">
+    <span className="inline-flex items-center gap-[5px] text-small text-ink">
       <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
       <span>
         {t.users.stale(kyivTimeHm(new Date(at)))}{' '}

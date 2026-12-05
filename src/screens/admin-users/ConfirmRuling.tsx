@@ -95,10 +95,10 @@ export function ConfirmRuling({
     >
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg leading-6 font-semibold">{u.confirm[ruling].title}</h3>
+          <h3 className="m-0 text-h3">{u.confirm[ruling].title}</h3>
         </AlertDialogTitle>
         <AlertDialogDescription asChild>
-          <p className="m-0 mt-1 text-xs leading-[18px] [overflow-wrap:anywhere] text-muted">
+          <p className="m-0 mt-1 text-small [overflow-wrap:anywhere] text-muted">
             {before}
             <span className="font-semibold text-ink">{row.email}</span>
             {after}
@@ -109,7 +109,7 @@ export function ConfirmRuling({
         <DialogBody>
           <label
             htmlFor={fieldId}
-            className="mt-4 mb-1 block text-[11px] leading-[16.5px] [overflow-wrap:anywhere] text-muted"
+            className="mt-4 mb-1 block text-small [overflow-wrap:anywhere] text-muted"
           >
             {t.danger.typeToConfirm(row.email)}
           </label>
@@ -121,7 +121,7 @@ export function ConfirmRuling({
             autoComplete="off"
             spellCheck={false}
             className={fieldVariants({
-              className: 'block w-full px-3 text-[13px] text-ink max-md:text-[16px]',
+              className: 'block w-full px-3 text-body text-ink',
             })}
           />
         </DialogBody>
@@ -193,7 +193,7 @@ function RefusalLine({ ruling, refused }: { ruling: Ruling; refused: Refused }) 
   return (
     <div
       role="alert"
-      className="mb-3 animate-in text-xs leading-[18px] [overflow-wrap:anywhere] text-neg duration-200 fade-in"
+      className="mb-3 animate-in text-small [overflow-wrap:anywhere] text-neg duration-200 fade-in"
     >
       {sentence}
       {key !== undefined && (

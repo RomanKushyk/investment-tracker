@@ -41,7 +41,7 @@ export function CoverageCard({
   const t = useT();
   const f = useFormat();
   const title = (
-    <div className="text-[10px] tracking-[.12em] text-muted uppercase">
+    <div className="text-label-caps text-muted uppercase">
       {t.archive.coverage.title(t.archive.source[source])}
     </div>
   );
@@ -63,7 +63,7 @@ export function CoverageCard({
         <div>
           {title}
           {axis && (
-            <div className="mt-1 text-[11px] text-muted">
+            <div className="mt-1 text-label text-muted">
               {t.archive.coverage.span(f.date(axis.from), groups.length)}
             </div>
           )}
@@ -82,7 +82,7 @@ function Legend({ imported }: { imported: boolean }) {
   const t = useT();
   const c = t.archive.coverage;
   return (
-    <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-[11px] text-muted">
+    <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-label text-muted">
       <Key swatch="size-2.5 rounded-[3px] bg-muted">{c.captured}</Key>
       {imported && <Key swatch="h-1.5 w-2.5 rounded-[2px] bg-info">{c.imported}</Key>}
       <Key swatch={`h-3 w-0.5 rounded-[1px] bg-warn ${KEYLINE}`}>{c.empty}</Key>
@@ -115,10 +115,7 @@ function Ticks({ axis }: { axis: Axis }) {
   return (
     <div className="mb-2.5 md:mb-2 md:grid md:grid-cols-[210px_minmax(0,1fr)_92px] md:gap-x-4">
       <span className="max-md:hidden" />
-      <div
-        aria-hidden
-        className="relative h-[15px] font-mono text-[10px] leading-[15px] text-muted"
-      >
+      <div aria-hidden className="relative h-3.5 font-mono text-label text-muted">
         {ticksOf(axis).map((tick) => (
           <span
             key={tick.left}
@@ -144,13 +141,13 @@ function GroupRow({ group, strip }: { group: ArchiveGroup; strip: Strip | undefi
   return (
     <div className={`${ROW} border-t border-hairline py-2.5 md:py-[9px]`}>
       <div className="flex min-w-0 items-center gap-2">
-        <span className="truncate font-mono text-xs leading-[18px]">{group.instrument_ref}</span>
+        <span className="truncate font-mono text-small">{group.instrument_ref}</span>
         <Basis>{group.basis}</Basis>
       </div>
       <div className="max-md:order-last max-md:col-span-2">
         <Track strip={strip} />
         {strip?.cut && (
-          <div className="mt-1 text-[11px] text-muted">
+          <div className="mt-1 text-small text-muted">
             {t.archive.coverage.cut(
               strip.cut.count,
               f.numWhole(strip.cut.count),
@@ -159,7 +156,7 @@ function GroupRow({ group, strip }: { group: ArchiveGroup; strip: Strip | undefi
           </div>
         )}
       </div>
-      <div className="text-right font-mono text-xs leading-[18px]">
+      <div className="text-right font-mono text-small">
         {empty === null ? (
           <span className="text-muted">{t.archive.coverage.notMeasured}</span>
         ) : empty > 0 ? (
@@ -216,7 +213,7 @@ function Track({ strip }: { strip: Strip | undefined }) {
 
 export function Basis({ children }: { children: string }) {
   return (
-    <span className="inline-block rounded-[4px] border border-hairline px-[5px] text-[10px] leading-[14px] text-muted">
+    <span className="inline-block rounded-[4px] border border-hairline px-[5px] text-label text-muted">
       {children}
     </span>
   );
@@ -229,7 +226,7 @@ export function HeldRows() {
       {[0, 1, 2].map((i) => (
         <div
           key={i}
-          className="grid grid-cols-[minmax(0,1fr)_92px] items-center gap-x-4 border-t border-hairline py-3 md:grid-cols-[210px_minmax(0,1fr)_92px]"
+          className="grid grid-cols-[minmax(0,1fr)_92px] items-center gap-x-4 border-t border-hairline py-3 md:grid-cols-[210px_minmax(0,1fr)_92px] md:py-[11px]"
         >
           <Bar w="70%" />
           <Bar w="100%" className="max-md:hidden" />

@@ -173,20 +173,12 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
       <StepBox key={held.answer} className="flex flex-col">
         <Glyph aria-hidden className="mb-4 size-6 flex-none text-muted" strokeWidth={2} />
         <FocusedTitle>{copy.title}</FocusedTitle>
-        <p className={`${email ? 'mb-4' : 'mb-[22px]'} text-[13px] leading-[19.5px] text-muted`}>
-          {lead}
-        </p>
+        <p className={`${email ? 'mb-4' : 'mb-[22px]'} text-body text-muted`}>{lead}</p>
         {email && (
-          <p className="mb-[22px] text-[13px] leading-[19.5px] break-words text-muted">
-            {t.auth.signedInAs(email)}
-          </p>
+          <p className="mb-[22px] text-body break-words text-muted">{t.auth.signedInAs(email)}</p>
         )}
         {/* Acceptance by pressing the button it names, directly above it (*Legal documents*). */}
-        {terms && (
-          <p className="mb-2 text-[12px] leading-[18px] text-muted">
-            {rich(t.terms.step.accept, newTab)}
-          </p>
-        )}
+        {terms && <p className="mb-2 text-small text-muted">{rich(t.terms.step.accept, newTab)}</p>}
         <div className="flex flex-col gap-[10px]">
           {terms && (
             <Button
@@ -232,9 +224,7 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
         {cancelFailed > 0 && <StepAlert n={cancelFailed}>{t.auth.scheduled.failed}</StepAlert>}
         {/* The privacy first layer, a paragraph of its own apart from the terms' line (WP260 ¶8). */}
         {terms && (
-          <p className="mt-3 text-[12px] leading-[18px] text-muted">
-            {rich(t.terms.step.firstLayer, newTab)}
-          </p>
+          <p className="mt-3 text-small text-muted">{rich(t.terms.step.firstLayer, newTab)}</p>
         )}
       </StepBox>
     </SignedOutShell>

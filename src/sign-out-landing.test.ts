@@ -119,7 +119,7 @@ describe('the line', () => {
   });
 
   it('keeps its line when held, and its words leave the accessibility tree', () => {
-    expect(note(), 'the box does not keep its line').toMatch(/min-h-\[19\.5px\]/);
+    expect(note(), 'the box does not keep its line').toMatch(/min-h-\[18px\]/);
     expect(note(), 'held words stay in the tree').toMatch(/held \? 'invisible opacity-0'/);
   });
 });

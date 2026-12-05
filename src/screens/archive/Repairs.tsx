@@ -31,9 +31,7 @@ export function Repairs({ start, className }: { start: Start; className: string 
   const t = useT();
   return (
     <Card radius={24} className={`p-[22px] ${className}`}>
-      <div className="mb-3.5 text-[10px] tracking-[.12em] text-muted uppercase">
-        {t.archive.repairs.title}
-      </div>
+      <div className="mb-3.5 text-label-caps text-muted uppercase">{t.archive.repairs.title}</div>
       <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-x-[22px]">
         <ObserveForm start={start} />
         <hr className="my-4 border-hairline md:hidden" />
@@ -115,7 +113,7 @@ function ObserveForm({ start }: { start: Start }) {
   return (
     <div role="group" aria-labelledby={`${id}-title`}>
       <FormHead id={`${id}-title`} title={o.title} helper={o.helper} />
-      <div id={`${id}-source`} className="mt-3.5 mb-1.5 text-xs leading-[18px] text-muted">
+      <div id={`${id}-source`} className="mt-3.5 mb-1.5 text-small text-muted">
         {o.source}
       </div>
       <SourceControl value={source} onChange={setSource} labelledBy={`${id}-source`} />
@@ -128,10 +126,7 @@ function ObserveForm({ start }: { start: Start }) {
           ] as const
         ).map(([field, label, value, onChange]) => (
           <div key={field} className="md:w-[130px]">
-            <label
-              htmlFor={`${id}-${field}`}
-              className="mb-1.5 block text-xs leading-[18px] text-muted"
-            >
+            <label htmlFor={`${id}-${field}`} className="mb-1.5 block text-small text-muted">
               {label}
             </label>
             <DatePicker
@@ -189,12 +184,12 @@ function ImportForm({ start, className }: { start: Start; className: string }) {
   return (
     <div role="group" aria-labelledby={`${id}-title`} className={className}>
       <FormHead id={`${id}-title`} title={i.title} helper={i.helper} />
-      <div className="mt-3.5 mb-1.5 text-xs leading-[18px] text-muted">{i.funds}</div>
+      <div className="mt-3.5 mb-1.5 text-small text-muted">{i.funds}</div>
       {FUND_REFS.map((ref) => (
         <div key={ref} className="flex items-center justify-between gap-3 py-1.5">
           <div className="min-w-0">
-            <div className="font-mono text-[12.5px] leading-[18.75px]">{ref}</div>
-            <div className="text-[11px] leading-[16.5px] text-muted">{i.names[ref]}</div>
+            <div className="font-mono text-table">{ref}</div>
+            <div className="text-small text-muted">{i.names[ref]}</div>
           </div>
           <Switch
             checked={refs.includes(ref)}
@@ -233,10 +228,10 @@ function ImportForm({ start, className }: { start: Start; className: string }) {
 function FormHead({ id, title, helper }: { id: string; title: string; helper: string }) {
   return (
     <>
-      <div id={id} className="text-[13px] font-semibold">
+      <div id={id} className="text-body font-semibold">
         {title}
       </div>
-      <div className="mt-[3px] text-xs leading-[18px] text-muted">{helper}</div>
+      <div className="mt-[3px] text-small text-muted">{helper}</div>
     </>
   );
 }
@@ -256,7 +251,7 @@ function StartButton({ onPress }: { onPress: () => void }) {
 function FieldError({ text }: { text: string | undefined }) {
   if (text === undefined) return null;
   return (
-    <div role="alert" className="mt-1.5 text-[11px] leading-[16.5px] text-neg">
+    <div role="alert" className="mt-1.5 text-small text-neg">
       {text}
     </div>
   );
@@ -270,7 +265,7 @@ function FormRefusal({ refused, lines }: { refused: Refused; lines: string[] }) 
     return (
       <div
         role="status"
-        className="mt-3 flex animate-in gap-2.5 text-xs leading-[18px] text-ink duration-200 fade-in"
+        className="mt-3 flex animate-in gap-2.5 text-small text-ink duration-200 fade-in"
       >
         <Info size={16} strokeWidth={2.25} aria-hidden className="mt-px shrink-0 text-info" />
         <span>{t.archive.repairs.refused.prodOnly}</span>
@@ -279,10 +274,7 @@ function FormRefusal({ refused, lines }: { refused: Refused; lines: string[] }) 
   }
   if (lines.length === 0) return null;
   return (
-    <div
-      role="alert"
-      className="mt-3 animate-in text-xs leading-[18px] text-neg duration-200 fade-in"
-    >
+    <div role="alert" className="mt-3 animate-in text-small text-neg duration-200 fade-in">
       {lines.map((line) => (
         <div key={line}>{line}</div>
       ))}
@@ -335,14 +327,14 @@ function ConfirmStart({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <DialogHeader>
         <AlertDialogTitle asChild>
-          <h3 className="m-0 text-lg leading-6 font-semibold">{title}</h3>
+          <h3 className="m-0 text-h3">{title}</h3>
         </AlertDialogTitle>
         <AlertDialogDescription asChild>
-          <p className="m-0 mt-1 text-xs leading-[18px] text-muted">{c.body}</p>
+          <p className="m-0 mt-1 text-small text-muted">{c.body}</p>
         </AlertDialogDescription>
       </DialogHeader>
       <DialogBody>
-        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-[12px] bg-page px-3.5 py-3 text-[12.5px] leading-[18.75px]">
+        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-[12px] bg-page px-3.5 py-3 text-table">
           {echo.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted">{label}</dt>

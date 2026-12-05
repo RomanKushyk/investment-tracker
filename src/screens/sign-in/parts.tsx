@@ -8,16 +8,13 @@ import { useT } from '../../i18n/useT';
 
 // The signed-out card's parts. Every field it draws is drawn here, because `field-border.test.ts`
 // reads a field's classes only in the file that calls the recipe (#125).
-const INPUT = 'block w-full px-3 text-[13px] text-ink';
+const INPUT = 'block w-full px-3 text-body text-ink';
 
 export const LINK = `text-accent underline underline-offset-2 ${TAP_44}`;
 
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <h1
-      tabIndex={-1}
-      className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink focus-ring-none"
-    >
+    <h1 tabIndex={-1} className="mb-1 font-display text-title text-ink focus-ring-none">
       {children}
     </h1>
   );
@@ -28,11 +25,7 @@ export function FocusedTitle({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <h1
-      ref={ref}
-      tabIndex={-1}
-      className="mb-1 font-display text-[26px] leading-[39px] font-semibold text-ink focus-ring-none"
-    >
+    <h1 ref={ref} tabIndex={-1} className="mb-1 font-display text-title text-ink focus-ring-none">
       {children}
     </h1>
   );
@@ -51,11 +44,11 @@ export function Field({
   const id = useId();
   const messageId = `${id}-message`;
   return (
-    <div className="flex flex-col gap-1 text-[11px] leading-[16.5px] text-muted">
+    <div className="flex flex-col gap-1 text-small text-muted">
       <label htmlFor={id}>{label}</label>
       {children(id, error ? messageId : undefined)}
       {/* Polite, so a sentence is read even when focus was already in the field. */}
-      <span id={messageId} aria-live="polite" className="min-h-[16.5px] text-neg">
+      <span id={messageId} aria-live="polite" className="min-h-4 text-neg">
         {error && (
           <span key={error} className="animate-in duration-200 fade-in">
             {error}
@@ -83,18 +76,18 @@ export function RuleField({
   const id = useId();
   const ruleId = `${id}-rule`;
   return (
-    <div className="flex flex-col gap-1 text-[11px] leading-[16.5px] text-muted">
+    <div className="flex flex-col gap-1 text-small text-muted">
       <label htmlFor={id}>{label}</label>
       {children(id, ruleId)}
       {refusal === undefined ? (
-        <span id={ruleId} className="min-h-[16.5px]">
+        <span id={ruleId} className="min-h-4">
           {rule}
         </span>
       ) : (
         // The rule stays under the sentence, hidden, so the line keeps its height and the button
         // below it does not move (`docs/superpowers/specs/2026-11-05-layout-refresh/signed-out.md`
         // § Signed).
-        <span className="grid min-h-[16.5px]">
+        <span className="grid min-h-4">
           <span aria-hidden="true" className="invisible col-start-1 row-start-1">
             {rule}
           </span>
@@ -251,7 +244,7 @@ export function Foot({
   children: ReactNode;
 }) {
   return (
-    <p className="mt-[22px] text-[13px] leading-[19.5px] text-muted">
+    <p className="mt-[22px] text-body text-muted">
       {prompt}{' '}
       <Link to={to} className="text-accent underline underline-offset-2">
         {children}
@@ -280,11 +273,7 @@ export function NewTabLink({ label, href }: { label: string; href: string }) {
  *  announced again. */
 export function StepAlert({ n, children }: { n: number; children: ReactNode }) {
   return (
-    <div
-      key={n}
-      role="alert"
-      className="mt-3 animate-in text-[11px] leading-[16.5px] text-neg duration-200 fade-in"
-    >
+    <div key={n} role="alert" className="mt-3 animate-in text-small text-neg duration-200 fade-in">
       {children}
     </div>
   );
@@ -303,18 +292,14 @@ export function SignedOutNote({ held, children }: { held: boolean; children: Rea
     return () => clearTimeout(wait);
   }, []);
   return (
-    <div role="status" className="mb-4 min-h-[19.5px] text-[13px] leading-[19.5px] text-ink">
+    <div role="status" className="mb-4 min-h-[18px] text-body text-ink">
       {told && (
         <p
           className={`flex animate-in items-start gap-2 transition-[opacity,visibility] duration-200 ease-soft fade-in ${
             held ? 'invisible opacity-0' : ''
           }`}
         >
-          <CircleCheck
-            aria-hidden
-            className="mt-[1.75px] size-4 flex-none text-info"
-            strokeWidth={2}
-          />
+          <CircleCheck aria-hidden className="mt-px size-4 flex-none text-info" strokeWidth={2} />
           {children}
         </p>
       )}

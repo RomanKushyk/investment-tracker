@@ -143,17 +143,17 @@ function Slot({
   return (
     <>
       {fetching ? (
-        <span className="text-[11px] text-muted">
+        <span className="text-label text-muted">
           {data === undefined ? r.reading : r.refreshingAt(stamp)}
         </span>
       ) : failure !== undefined ? (
-        <span className="inline-flex items-center gap-[5px] text-[11px] text-ink">
+        <span className="inline-flex items-center gap-[5px] text-small text-ink">
           <TriangleAlert size={12} strokeWidth={2.25} aria-hidden className="shrink-0 text-warn" />
           {r.refreshFailed(stamp)}
           <FailureCode failure={failure} />
         </span>
       ) : (
-        <span className="text-[11px] text-muted">{r.stamp(stamp)}</span>
+        <span className="text-label text-muted">{r.stamp(stamp)}</span>
       )}
       {/* `aria-disabled`, never `disabled`, while it reads: disabling would drop the focus a
           press just took there. */}
@@ -218,8 +218,8 @@ export function ReadCard({
       <div className="flex items-start gap-2.5">
         <span className="mt-0.5 flex text-muted">{glyph}</span>
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold">{title}</div>
-          <div className="mt-[3px] text-xs leading-normal text-muted">{lead}</div>
+          <div className="text-body font-semibold">{title}</div>
+          <div className="mt-[3px] text-small text-muted">{lead}</div>
           <div className="mt-3.5">
             <Button ref={button} variant="outline" size="md" onClick={onAction}>
               {actionGlyph}

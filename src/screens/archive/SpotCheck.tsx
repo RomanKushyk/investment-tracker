@@ -33,9 +33,9 @@ export function SpotCheck({
 
   const head = (
     <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
-      <div className="text-[10px] tracking-[.12em] text-muted uppercase">{s.title}</div>
+      <div className="text-label-caps text-muted uppercase">{s.title}</div>
       {answer && (
-        <span className="text-[11px] text-muted">
+        <span className="text-label text-muted">
           {s.total(
             f.numWhole(Number(answer.size.rows)),
             megabytes(Number(answer.size.total_bytes)),
@@ -59,7 +59,7 @@ export function SpotCheck({
       {desktop ? (
         // No box of its own: it sits mid-page, and the page scrolls it (*Scrolling*).
         <Scroller orientation="horizontal">
-          <table className={`${TABLE} text-[12.5px] leading-[18.75px]`}>
+          <table className={`${TABLE} text-table`}>
             <thead>
               <tr>
                 <th scope="col" className={TH}>
@@ -103,7 +103,7 @@ export function SpotCheck({
           {rows.map((r) => (
             <div
               key={`${r.as_of} ${r.instrument_ref} ${r.basis}`}
-              className={`${RECORD} text-[12.5px] leading-[18.75px]`}
+              className={`${RECORD} text-table`}
             >
               <div className="flex justify-between gap-2">
                 <span className="flex items-center gap-2">
