@@ -24,19 +24,25 @@ import { RouterProvider } from 'react-router/dom';
 import { AppToaster } from './app/AppToaster';
 import { publishKeyboardInset } from './app/keyboard-inset';
 import { listenForSwipes } from './app/route-exit';
-import { forgetScrollPlaces } from './app/scroll-store';
+import { holdReloadedPlace, keepShellPlaces, keyThisEntry } from './app/scroll-store';
 import { queryClient } from './lib/api';
 import { routes } from './routes';
 
 // Before the router, so a swipe's popstate is read ahead of its commit (`route-exit.ts`).
 listenForSwipes();
+// Before the router, which keys every entry without one `default`: each fresh load would share it.
+keyThisEntry();
 const router = createBrowserRouter(routes);
+// Before the first render: `RouterProvider` subscribes as it mounts, and a Back's commit can flush
+// inside the router's listener, so a later subscriber would read the page it came to.
+keepShellPlaces(router);
 
 // Before the first render, and outside it: `--keyboard-inset` is read by CSS on
 // three surfaces and written by nothing else (app/keyboard-inset.ts).
 publishKeyboardInset();
-// Before the first render, as the shell's `ScrollRestoration` reads its places as it mounts.
-forgetScrollPlaces();
+// Before the first render, as the shell's `ScrollRestoration` reads its places as it mounts, and
+// after the entry is keyed, which the reloaded place is held under.
+holdReloadedPlace();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

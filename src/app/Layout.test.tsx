@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stripCss } from '../__fixtures__/palette';
 import { RouterProvider } from '../__fixtures__/router';
 import { useEditMode } from '../hooks/useEditMode';
+import { holdReloadedPlace, keepShellPlaces, keyThisEntry, SCROLL_STORE } from './scroll-store';
 
 vi.mock('sonner', () => ({
   Toaster: () => null,
@@ -137,6 +138,8 @@ let back: ReturnType<typeof vi.spyOn>;
 // Over jsdom's own history, as `main.tsx` mounts it: the router's entries and the marker share one stack.
 // Under `Root`'s owner of route changes, with `/outside` a signed-out page beside the shell.
 function mount(page = <p>screen</p>, { strict = false } = {}) {
+  // `main.tsx`'s order: the entry keyed before the router reads it, the places kept before a render.
+  keyThisEntry();
   const router = createBrowserRouter([
     {
       element: (
@@ -150,6 +153,7 @@ function mount(page = <p>screen</p>, { strict = false } = {}) {
       ],
     },
   ]);
+  keepShellPlaces(router);
   // `main.tsx` mounts under StrictMode, whose simulated unmount runs every effect's cleanup once.
   const tree = <RouterProvider router={router} />;
   render(strict ? <StrictMode>{tree}</StrictMode> : tree);
@@ -862,7 +866,6 @@ describe('a route change', () => {
     expect(document.activeElement, 'the shell arrived with focus on body').toBe(title());
   });
 
-  // The place is not kept across the shell's edge: Back lands at the top (a known gap, its own issue).
   it('focuses the title on Back from a page outside the shell', async () => {
     const router = mount(<Titled />);
     await act(() => router.navigate('/outside'));
@@ -951,6 +954,103 @@ describe('a route change', () => {
     await settle();
     expect(title().textContent).toBe('/yield');
     expect(document.activeElement, 'focus went back to «Ще»').toBe(title());
+  });
+
+  // The router's own places end with the `Layout` that held them, and a reload restores before the
+  // screen has drawn: both are brought back once it has, never onto its blank or its placeholder.
+  describe("the shell's place across its edge and a reload", () => {
+    // A screen behind its read: the placeholder's busy root, then another node, the screen's.
+    function Held() {
+      const { pathname } = useLocation();
+      return useAnswered() ? (
+        <div key="screen">
+          <h1 tabIndex={-1}>{pathname}</h1>
+        </div>
+      ) : (
+        <div key="placeholder" aria-busy="true">
+          {pathname}
+        </div>
+      );
+    }
+    // Where the page was asked to scroll, by either form of `scrollTo`.
+    const askedFor = () =>
+      (vi.mocked(window.scrollTo).mock.calls as [number | ScrollToOptions, number?][]).map(
+        ([x, y]) => (typeof x === 'object' ? x.top : y),
+      );
+    // A reloaded entry, as `main.tsx` boots it: the key stays with the entry across the reload.
+    const reloaded = (key: string) => {
+      history.replaceState({ usr: null, key, idx: 0 }, '', '/transactions');
+      sessionStorage.setItem(SCROLL_STORE, JSON.stringify({ [key]: 300, other: 500 }));
+      keyThisEntry();
+      holdReloadedPlace();
+    };
+
+    afterEach(() => sessionStorage.clear());
+
+    it('brings the place back on Back from a signed-out page, and a push still opens at the top', async () => {
+      const router = mount(<Titled />);
+      await scrolled(300);
+      await act(() => router.navigate('/outside'));
+      // The signed-out page is shorter.
+      await scrolled(0);
+      await act(() => history.back());
+      await settle();
+      expect(title().textContent).toBe('/allocation');
+      expect(window.scrollY, 'Back into the shell lost the place').toBe(300);
+      await act(() => router.navigate('/outside'));
+      await scrolled(150);
+      await act(() => router.navigate('/balances'));
+      expect(window.scrollY, 'a push into the shell kept a place').toBe(0);
+    });
+
+    it('waits for a screen behind its read, and brings the place back when it draws', async () => {
+      const router = mount(<Held />);
+      await answer();
+      await scrolled(300);
+      await act(() => router.navigate('/outside'));
+      await scrolled(0);
+      vi.mocked(window.scrollTo).mockClear();
+      await act(() => history.back());
+      await settle();
+      expect(window.scrollY, 'the placeholder was scrolled to the place').toBe(0);
+      expect(askedFor(), 'the place was asked for before the screen drew').not.toContain(300);
+      await answer();
+      expect(window.scrollY, 'the screen drew and the place stayed away').toBe(300);
+    });
+
+    it.each([
+      ['a blank', Late],
+      ['a placeholder', Held],
+    ])("brings a reloaded entry's place back once the screen replaces %s", async (name, Screen) => {
+      reloaded(`reloaded-${name}`);
+      mount(<Screen />);
+      expect(window.scrollY, 'the reload restored onto the blank').toBe(0);
+      expect(askedFor(), 'the place was asked for before the screen drew').not.toContain(300);
+      await answer();
+      expect(window.scrollY, 'the reload lost the place').toBe(300);
+      expect(sessionStorage.getItem(SCROLL_STORE), 'the router can still restore early').toBeNull();
+    });
+
+    it('leaves a reloaded entry that the person left before its screen drew at the top', async () => {
+      reloaded('reloaded-left');
+      const router = mount(<Late />);
+      await act(() => router.navigate('/balances'));
+      await answer();
+      expect(window.scrollY, 'the reloaded place followed a push').toBe(0);
+    });
+
+    it('opens a fresh load at the top, under a key of its own', async () => {
+      history.replaceState(null, '', '/transactions');
+      sessionStorage.setItem(SCROLL_STORE, JSON.stringify({ default: 800 }));
+      keyThisEntry();
+      holdReloadedPlace();
+      const router = mount(<Late />);
+      await answer();
+      expect(router.state.location.key, 'the load shares the key every fresh load has').not.toBe(
+        'default',
+      );
+      expect(window.scrollY, 'a fresh load took a place').toBe(0);
+    });
   });
 });
 

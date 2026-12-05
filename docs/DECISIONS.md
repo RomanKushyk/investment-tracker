@@ -3061,9 +3061,11 @@ or in place of the placeholder's, takes focus when it lands, until the person mo
 presses; one closed with the «Ще» sheet takes it once the sheet lets go. INSIDE THE SHELL the
 window's scroll goes to the top on a push, the route on screen re-tapped included, and is restored
 on Back and Forward (`ScrollRestoration` in `Layout`); in the sheet a tap on the route on screen
-keeps the place. Its saved places live for one document, so a reload or a fresh load opens at the
-top, and Back from a signed-out page into the shell does too: both are open, on an issue of their
-own. `RouteChanges.tsx`, `route-focus.ts` and `panel-link.tsx` hold it, `Layout.test.tsx` pins it.
+keeps the place. Back or Forward into the shell from a signed-out page, and a reload, bring the
+place back once the screen has drawn, never onto its blank or placeholder; a fresh load, which the
+boot gives an entry key of its own, opens at the top, as Back after a reload into an entry before it
+does, since the other places live for one document. `RouteChanges.tsx`, `route-focus.ts`,
+`panel-link.tsx` and `scroll-store.ts` hold it, `Layout.test.tsx` and `scroll-store.test.ts` pin it.
 A SCREEN'S BLOCKS ENTER ONCE, the one motion that owns entry: on a route change, and when its
 content replaces the blank or the placeholder after a load, the screen's top-level blocks rise and
 fade in, in reading order, as wave 19 signs E2 (`motion.md`); content held on a read of its own,
@@ -3104,12 +3106,15 @@ the viewport with no event (HTML, focus fixup), which the APG calls "a loss of f
 ([Keyboard interface](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)), so a late
 title is watched for; no router waits for one, so the watch ends with the person's first move.
 For a push or a replace the Navigation API "resets the scroll position to the top", and for a
-traverse "restores the scroll position" ([HTML](https://html.spec.whatwg.org/multipage/nav-history-apis.html));
-Material's bottom navigation sends a tap on the active item "to the top of the view". The sheet's
-tap on its own route writes an entry that a Back then spends, and that Back restores the place, so
-a reset there would only jump to the top and back. The load ends at the person's first press or key
-in this document, so sign-in's replace into the shell is a route change; not the HTML standard's
-sticky activation, which Chrome reports set on a fresh load.
+traverse "restores the scroll position" ([HTML](https://html.spec.whatwg.org/multipage/nav-history-apis.html)),
+which it delays for a traverse or a reload "until any handlers' returned promises settle", here the
+screen's draw; Material's bottom navigation sends a tap on the active item "to the top of the view".
+React Router keys every entry without a state `default`, which every fresh load in a tab would
+share, so the boot keys the entry as the router's own framework script does before it restores. The
+sheet's tap on its own route writes an entry that a Back then spends, and that Back restores the
+place, so a reset there would only jump to the top and back. The load ends at the person's first
+press or key in this document, so sign-in's replace into the shell is a route change; not the HTML
+standard's sticky activation, which Chrome reports set on a fresh load.
 The entry is played from script once per screen, as Motion staggers children when their parent
 enters a variant ([stagger](https://motion.dev/docs/stagger)), not on each mount, which is where a
 CSS animation starts (CSS Animations 1); its fill is backwards because a transform left on a block
@@ -3129,6 +3134,8 @@ and Material reset it.
 One `ScrollRestoration` in `Root`, as React Router asks ("Apps should only render one of these"): the
 legal pages' own anchors and arrival then fought the router, a plain `#id` entry read as a Back to
 the key every such entry shares, and a reload restored before the data, clamped.
+The router's restore at the shell's mount: it runs before the screen draws, so a reload clamps to
+the placeholder.
 A hand on every pressable, as Bootstrap 5.3's reboot, MUI's and Primer's `ButtonBase` and the GOV.UK
 button draw it: it spends the one cursor that says "link" on controls that are not links.
 The `page` highlight with the veil laid over it on hover: in dark the veil lifts `page` back to

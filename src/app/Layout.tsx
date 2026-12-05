@@ -20,7 +20,7 @@ import { Dock } from './Dock';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
 import { useRouteFocus } from './route-focus';
 import { ScreenEntry } from './ScreenEntry';
-import { SCROLL_STORE } from './scroll-store';
+import { SCROLL_STORE, useHeldPlace } from './scroll-store';
 import { useSheetDrag } from './sheet-drag';
 import { MoreSheet, Sidebar } from './Sidebar';
 import { SidebarRail } from './SidebarRail';
@@ -83,6 +83,7 @@ export function Layout() {
     setSheetOpen(false);
   }
   const main = useRef<HTMLElement>(null);
+  useHeldPlace(main);
   const armTitle = useRouteFocus(main, pathname, titleAfterSheet);
 
   // CROSSING THE BREAKPOINT IS THE OTHER CASE, and it cannot fold into the line above:
@@ -198,7 +199,8 @@ export function Layout() {
     <RadixDialog.Root open={sheetOpen} onOpenChange={toggleSheet}>
       {/* Outside every screen, so it is not under a busy root; mounted empty, so its text is a change. */}
       <LoadingStatus />
-      {/* The window's scroll inside the shell: top on a push, restored on Back and Forward. */}
+      {/* The window's scroll inside the shell: top on a push, restored on Back and Forward;
+          `useHeldPlace` restores the edge and a reload. */}
       <ScrollRestoration storageKey={SCROLL_STORE} />
       <Backdrop />
       {/* `dvh`, not `vh`: `100vh` is the height with the toolbars RETRACTED, so a
