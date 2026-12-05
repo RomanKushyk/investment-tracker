@@ -39,7 +39,7 @@ const { repo } = await import('../lib/api');
 const queries = await import('./queries');
 const {
   toastWriteFailure,
-  useBalancesPage,
+  useBalancesPages,
   useDayQuotes,
   useDeleteTransaction,
   useSeries,
@@ -246,7 +246,7 @@ describe('a wide read that fails', () => {
   const today = dayQuotes([], { user: [], archive: [] }, '2026-07-28');
   const reads: [string, Mock, () => unknown][] = [
     ['the curve of a period', vi.mocked(repo.readSeries), () => useSeries('3m')],
-    ['a page of the table', vi.mocked(repo.readBalances), () => useBalancesPage(0)],
+    ['a page of the table', vi.mocked(repo.readBalances), () => useBalancesPages()],
     [
       'a day other than the caller’s',
       vi.mocked(repo.readDay),

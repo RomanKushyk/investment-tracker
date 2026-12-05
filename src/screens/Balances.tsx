@@ -1,8 +1,6 @@
 import { Wallet } from 'lucide-react';
-import { useState } from 'react';
 
 import { BalancesArea } from '../components/charts/BalancesArea';
-import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
@@ -10,14 +8,15 @@ import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { pageHasNotHeldQuote } from '@quirenote/core/view/balances';
 import { useEnterOnArrival } from '../app/screen-entry';
 import { useHold } from '../hooks/loading';
-import { useBalancesPage, useView } from '../hooks/queries';
+import { useBalancesPages, useView } from '../hooks/queries';
 import { selectBalances } from '../hooks/slices';
 import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
 import { TableBox } from '../components/ui/TableBox';
 import { TABLE, TD, TH, THEAD, TH_NUM, TR } from '../components/ui/table-anatomy';
 import { useIsDesktop } from '../hooks/useIsDesktop';
-import { BalancesTablePlaceholder } from './placeholders';
+import { useNearEnd } from '../hooks/useNearEnd';
+import { BalancesMoreRecord, BalancesMoreRows, BalancesTablePlaceholder } from './placeholders';
 
 // One source for the glyph: the cell that wears it and the legend that explains it must never disagree.
 const NOT_HELD_MARK = '*';
@@ -27,23 +26,19 @@ export function Balances() {
   const t = useT();
   const desktop = useIsDesktop();
   const { chart: chartData, earliest, assets } = useView(selectBalances);
-  const [page, setPage] = useState(0);
 
-  // The table is one row per snapshot, read a page at a time (#189).
-  const body = useBalancesPage(page);
+  // The table is one row per snapshot, read a page at a time, the next as the reader nears the end
+  // (#189, #743).
+  const { body, loadingMore, more } = useBalancesPages();
   // The table is a read of its own: its rows are held once the read has been out for a while, and
   // until then the same box is laid out unseen, so nothing moves when they are drawn.
   const held = useHold(body === undefined);
   const waiting = held || body === undefined;
   const table = useEnterOnArrival(waiting);
   const rows = body?.rows ?? [];
-  const next = body?.next ?? null;
+  const nearEnd = useNearEnd(more, rows.length);
   // A page not read yet states no emptiness and no count: those are for a page that was read.
   const empty = body !== undefined && rows.length === 0;
-  // A page the dataset no longer reaches (another tab erased or replaced it) starts over, set while
-  // rendering as React allows for state of this component. The
-  // page on its way is the one before's rows, so only a page that landed empty starts it over.
-  if (empty && page > 0) setPage(0);
   // The cells line up with the assets the page names, so the heads are named from that list.
   const columns = (body?.assets ?? []).map((id) => ({
     id,
@@ -53,9 +48,10 @@ export function Balances() {
   // a marked cell before either form has drawn one.
   const hasNotHeldQuote = pageHasNotHeldQuote(rows);
 
-  const pager = (
-    <div className="flex flex-wrap items-center justify-between gap-3 text-small text-muted">
-      <span>
+  // A polite live region: a page that lands is announced as the count it changes, never row by row.
+  const count = (
+    <div className="text-small text-muted">
+      <span role="status">
         {body &&
           t.analytics.prose.showingSnapshots(
             rows.length,
@@ -63,27 +59,6 @@ export function Balances() {
             earliest ? f.date(earliest) : '—',
           )}
       </span>
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          className="px-3.5 py-1.5 text-small"
-          onClick={() => setPage((p) => Math.max(0, p - 1))}
-          disabled={page === 0}
-        >
-          {t.analytics.prev}
-        </Button>
-        <Button
-          variant="outline"
-          className="px-3.5 py-1.5 text-small"
-          onClick={() => setPage(page + 1)}
-          // The page shown while the next is out is the one before's, and its `next` is the page
-          // already asked for: a step from it would ask for one past the end. Two presses before
-          // the screen has drawn the first both step from the page it drew.
-          disabled={next === null || body?.page !== page}
-        >
-          {t.analytics.next}
-        </Button>
-      </div>
     </div>
   );
 
@@ -126,7 +101,10 @@ export function Balances() {
               sets no overflow: a rounded card clipping its own content is where the square
               platform track came from. */}
           <TableBox>
-            <table className={`${TABLE} min-w-[640px] text-table`}>
+            <table
+              aria-busy={loadingMore || undefined}
+              className={`${TABLE} min-w-[640px] text-table`}
+            >
               <thead className={THEAD}>
                 <tr>
                   <th scope="col" className={TH}>
@@ -184,22 +162,24 @@ export function Balances() {
                     </td>
                   </tr>
                 ))}
+                {loadingMore && <BalancesMoreRows columns={columns.length + 3} />}
               </tbody>
             </table>
+            <div ref={nearEnd} aria-hidden="true" className="h-px" />
           </TableBox>
           {/* Under the box, not in a row: a cell spans the table's min-width, so it would centre
               off the visible box and take the rows' hover band. */}
           {empty && <EmptyState message={t.analytics.empty.table} icon={Wallet} height={104} />}
 
           {note && <div className="mt-2.5">{note}</div>}
-          <div className="mt-2.5">{pager}</div>
+          <div className="mt-2.5">{count}</div>
         </Card>
       ) : (
         /* THIS IS THE SCREEN THE CARD FORM EXISTS FOR. Balances is `3 + N assets`
          columns, so its width GROWS with the portfolio and a fixed horizontal scroll is
          a different number next year. One `dt` per asset makes the record grow in
          HEIGHT instead, which the page already scrolls. */
-        <div ref={table} className="flex flex-col gap-2.5">
+        <div ref={table} aria-busy={loadingMore || undefined} className="flex flex-col gap-2.5">
           {empty && (
             <Card radius={24} className="p-[22px]">
               <EmptyState message={t.analytics.empty.table} icon={Wallet} height={104} />
@@ -242,9 +222,12 @@ export function Balances() {
                 </Fact>
               </RecordCard>
             ))}
+            {loadingMore && <BalancesMoreRecord />}
           </RecordList>
+          {/* Takes no room of its own: the gap above it is given back, and its 1 px below. */}
+          <div ref={nearEnd} aria-hidden="true" className="-mt-2.5 -mb-px h-px" />
           {note && <div className="px-1">{note}</div>}
-          <div className="px-1">{pager}</div>
+          <div className="px-1">{count}</div>
         </div>
       )}
     </div>

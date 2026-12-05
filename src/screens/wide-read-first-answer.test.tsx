@@ -160,7 +160,11 @@ describe.each([true, false])('on the desktop shell: %s', (onDesktop) => {
     await release();
     await waitFor(() =>
       expect(container.textContent).toContain(
-        uk.analytics.prose.showingSnapshots(6, seed.snapshots.length, since),
+        uk.analytics.prose.showingSnapshots(
+          balancesOf(TABLES, 0, seed.today).rows.length,
+          seed.snapshots.length,
+          since,
+        ),
       ),
     );
     expect(container.textContent).not.toContain(uk.analytics.empty.table);

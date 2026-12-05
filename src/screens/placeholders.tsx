@@ -19,6 +19,7 @@ import { KpiCard } from '../components/ui/KpiCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { Section } from '../components/ui/Section';
 import { contentInset, LEDGER_RADIUS } from '../components/ui/scroller-geometry';
+import { TD, TR } from '../components/ui/table-anatomy';
 import { useFormat } from '../hooks/useFormat';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useToday } from '../hooks/useToday';
@@ -69,24 +70,46 @@ function TableRows({ columns }: { columns: number }) {
   );
 }
 
+/** One record held under the list's last while its next page is out. */
+export function BalancesMoreRecord() {
+  return (
+    <div data-placeholder-record className="rounded-[18px] p-4 even:bg-ink/3">
+      <div className="flex items-center gap-3">
+        <Block kind="avatar" className="size-9 rounded-full" />
+        <Bar w="40%" />
+      </div>
+      <div className="mt-3 flex flex-col gap-2">
+        <Row className="h-4" />
+        <Row className="h-4" />
+      </div>
+    </div>
+  );
+}
+
 /** The narrow shell's records: one glass card of three nested records, as `RecordList` draws
  *  them, each held with two lines of text in it. */
 function RecordSlots() {
   return (
     <Card radius={24} className="flex flex-col p-1.5">
       {[0, 1, 2].map((i) => (
-        <div key={i} data-placeholder-record className="rounded-[18px] p-4 even:bg-ink/3">
-          <div className="flex items-center gap-3">
-            <Block kind="avatar" className="size-9 rounded-full" />
-            <Bar w="40%" />
-          </div>
-          <div className="mt-3 flex flex-col gap-2">
-            <Row className="h-4" />
-            <Row className="h-4" />
-          </div>
-        </div>
+        <BalancesMoreRecord key={i} />
       ))}
     </Card>
+  );
+}
+
+/** Three rows under the table's last while its next page is out, at the rows' own 36 px. */
+export function BalancesMoreRows({ columns }: { columns: number }) {
+  return (
+    <>
+      {[0, 1, 2].map((i) => (
+        <tr key={i} data-placeholder-more aria-hidden="true" className={TR}>
+          <td colSpan={columns} className={TD}>
+            <Row />
+          </td>
+        </tr>
+      ))}
+    </>
   );
 }
 
@@ -414,7 +437,7 @@ export function BalancesPlaceholder() {
   );
 }
 
-/** The table of snapshots while `/view/balances` is out: three rows and the pager's slot. The
+/** The table of snapshots while `/view/balances` is out: three rows and the count line. The
  *  screen shows it itself once the view is in hand and the page is not. */
 export function BalancesTablePlaceholder({
   desktop,
@@ -429,9 +452,8 @@ export function BalancesTablePlaceholder({
         <Header labels={headers} />
         <TableRows columns={headers.length} />
       </table>
-      <div className="mt-2.5 flex h-8 items-center justify-between gap-3">
+      <div className="mt-2.5 flex h-4 items-center">
         <Bar w="30%" />
-        <Block className="h-8 w-[132px] rounded-[10px]" />
       </div>
     </Card>
   ) : (

@@ -66,7 +66,8 @@ describe('a placeholder block', () => {
   });
 });
 
-// BalancesTablePlaceholder takes props and is reached through BalancesPlaceholder.
+// BalancesTablePlaceholder takes props and is reached through BalancesPlaceholder; the two Balances
+// "more" pieces through Balances.
 const SCREENS = [
   'OverviewPlaceholder',
   'QuoteRowsPlaceholder',
@@ -82,7 +83,9 @@ const SCREENS = [
 ] as const;
 
 it('sweeps every placeholder the module exports', () => {
-  expect(Object.keys(P).sort()).toEqual([...SCREENS, 'BalancesTablePlaceholder'].sort());
+  expect(Object.keys(P).sort()).toEqual(
+    [...SCREENS, 'BalancesTablePlaceholder', 'BalancesMoreRows', 'BalancesMoreRecord'].sort(),
+  );
 });
 
 describe.each([true, false])('wide %s', (isWide) => {

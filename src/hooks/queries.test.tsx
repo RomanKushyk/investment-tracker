@@ -44,7 +44,7 @@ vi.mock('../lib/api', () => {
 const { repo } = await import('../lib/api');
 const {
   useAddAsset,
-  useBalancesPage,
+  useBalancesPages,
   useClearAll,
   useDayQuotes,
   useDeleteAsset,
@@ -260,9 +260,12 @@ describe('a read by period or by day', () => {
     vi.mocked(readSeries).mockImplementationOnce(() => curve.promise);
     vi.mocked(readBalances).mockReset();
     vi.mocked(readBalances).mockImplementationOnce(() => page.promise);
-    const { result } = renderHook(() => ({ curve: useSeries('all'), page: useBalancesPage(0) }), {
-      wrapper: providerOf(clientOf()),
-    });
+    const { result } = renderHook(
+      () => ({ curve: useSeries('all'), page: useBalancesPages().body }),
+      {
+        wrapper: providerOf(clientOf()),
+      },
+    );
     await waitFor(() => expect(readSeries).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(readBalances).toHaveBeenCalledTimes(1));
     expect(result.current.curve).toBeUndefined();
@@ -273,7 +276,12 @@ describe('a read by period or by day', () => {
       page.resolve(balancesOf(seed, 0, TODAY));
     });
     await waitFor(() => expect(result.current.curve).toEqual(seriesOf(seed, 'all', TODAY)));
-    expect(result.current.page).toEqual(balancesOf(seed, 0, TODAY));
+    const first = balancesOf(seed, 0, TODAY);
+    expect(result.current.page).toEqual({
+      assets: first.assets,
+      rows: first.rows,
+      total: first.total,
+    });
   });
 
   it("is the view's own for the caller's day, and reads no day for it", async () => {

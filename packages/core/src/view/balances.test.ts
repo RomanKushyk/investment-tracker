@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { assetStart } from '../derive';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '../seed';
@@ -15,6 +15,9 @@ import {
 } from './balances';
 import { buildView } from './build';
 import { TEST_LEDGERS } from './test-ledgers';
+
+// The cases below are written for a page of 6; the live size is pinned elsewhere.
+vi.mock('./balances-page', () => ({ BALANCES_PAGE_SIZE: 6 }));
 
 const snaps = buildSeedSnapshots();
 

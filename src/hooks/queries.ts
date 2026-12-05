@@ -1,4 +1,5 @@
 import {
+  infiniteQueryOptions,
   keepPreviousData,
   queryOptions,
   useInfiniteQuery,
@@ -90,13 +91,21 @@ export const seriesQuery = (period: PeriodOption) =>
     ...FRESH,
   });
 
-export const balancesQuery = (page: number) =>
-  queryOptions({
-    queryKey: [...viewKey, 'balances', page] as const,
-    queryFn: ({ client, queryKey }) =>
-      repo.readBalances(page, client.getQueryData<BalancesData>(queryKey)),
-    ...FRESH,
-  });
+/** The table's pages, one read each. A refetch reads them again from the first (query-core walks
+ *  `getNextPageParam` until it names none), each with the validator its page held. */
+export const balancesQuery = infiniteQueryOptions({
+  queryKey: [...viewKey, 'balances'] as const,
+  queryFn: ({ client, queryKey, pageParam }) =>
+    repo.readBalances(
+      pageParam,
+      client
+        .getQueryData<InfiniteData<BalancesData, number>>(queryKey)
+        ?.pages.find((p) => p.page === pageParam),
+    ),
+  initialPageParam: 0,
+  getNextPageParam: (last) => last.next,
+  ...FRESH,
+});
 
 /** The caller and its settings, read by the shell on every load before the view (`useAccountRead`):
  *  outside the view's key, so reading the view again asks nothing of it, and held for the view's
@@ -228,16 +237,38 @@ export function useSeries(period: PeriodOption): SeriesBody | undefined {
   return data;
 }
 
-/** One page of the Balances table, nothing until the first read answers, and the page it had until
- *  the next lands. A body names its own `page`, which tells the one shown from the one asked for. */
-export function useBalancesPage(page: number): BalancesBody | undefined {
-  const { data, error } = useQuery({
-    ...balancesQuery(page),
-    placeholderData: keepPreviousData,
-    enabled: useViewAllowed(),
-  });
+/** The Balances table's pages read so far, nothing until the first answers; `more` asks for the next
+ *  while one exists, nothing is out and the last read of one did not fail. */
+export function useBalancesPages(): {
+  body: Pick<BalancesBody, 'assets' | 'rows' | 'total'> | undefined;
+  loadingMore: boolean;
+  more: (() => void) | undefined;
+} {
+  const {
+    data,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isFetching,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useInfiniteQuery({ ...balancesQuery, enabled: useViewAllowed() });
   throwFailedFirstRead(data, error);
-  return data;
+  const next = useCallback(() => void fetchNextPage({ cancelRefetch: false }), [fetchNextPage]);
+  return {
+    body:
+      data === undefined
+        ? undefined
+        : {
+            assets: data.pages[0].assets,
+            rows: data.pages.flatMap((p) => p.rows),
+            total: data.pages[data.pages.length - 1].total,
+          },
+    loadingMore: isFetchingNextPage,
+    // Not while anything is out, nor after a next page failed: a fresh observer reports the end in
+    // view at once, and the read would be made again without end.
+    more: hasNextPage && !isFetching && !isFetchNextPageError ? next : undefined,
+  };
 }
 
 /** The caller, nothing until the read answers; one whose first read fails is thrown to the screen's

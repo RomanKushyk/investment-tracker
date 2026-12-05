@@ -19,8 +19,8 @@ whose config therefore compiles JSX. Mail's copy cannot sit in `core`, which ret
 `src/`, which `infra/` never imports. EVERY SCREEN
 TAKES ITS FIGURES FROM `/view`'S BODY through ONE SELECTOR, bound at module level in
 `src/hooks/slices.ts` and handed to `useView`, but for the two figures too wide for it, Yield's curve
-of a period and a page of Balances' table, which `useSeries` and `useBalancesPage` read from
-`/view/series` and `/view/balances` by the screen's period and page; the component formats, tweens
+of a period and the pages of Balances' table, which `useSeries` and `useBalancesPages` read from
+`/view/series` and `/view/balances` by the screen's period and the pages scrolled to; the component formats, tweens
 and converts what it gets, and a source test holds each reader to one call with a selector so
 bound, which lint holds as well. The figures are `view/`'s composers, each a function of the ledger
 and of whichever of the period option, the caller's `today` and the Inzhur feed it reads.
@@ -1550,11 +1550,13 @@ caller nobody has signed in asks for nothing and sees neither the portfolio nor 
 transport sending nothing without a token (*Auth model*). The curve of a period, a page of the
 table and a day other than the caller's are reads of their own, nothing until their first answer
 lands, so Yield's chart, Balances' table and the quotes screen's rows hold their own boxes by the
-same rule while theirs is out, and keep the one they had until the next lands (the curve and the
-page) or are an empty day (the day), the table's Next control waiting for the page it stepped to
-and Save waiting for the day it would write over. A first read of one of them that fails throws to
-the failed-screen state as the view's does, a period or page whose read failed included, since the
-curve kept in the meantime is the last one's; a caller nobody has signed in fails nothing. A READ IS FRESH FOR A BOUNDED WHILE,
+same rule while theirs is out, and keep the one they had until the next lands (the curve), add the
+next page under the rows shown as the reader nears the box's end, one page out at a time (the table, a
+TanStack infinite query whose refetch reads every page again from the first), or are an empty day
+(the day), Save waiting for the day it would write over. A first read of one of them that fails throws to
+the failed-screen state as the view's does, a period whose read failed included, since the curve
+kept in the meantime is the last one's, while a next page of the table that fails leaves the rows
+shown; a caller nobody has signed in fails nothing. A READ IS FRESH FOR A BOUNDED WHILE,
 `VIEW_STALE_MS`, and revalidated after it: TanStack's refetch on mount and on focus takes every read
 that has gone stale, a curve, a page or a day cached off screen included, so moving between
 screens within the window sends nothing, and a screen opened after it costs a request that is
