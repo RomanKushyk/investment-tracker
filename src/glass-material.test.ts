@@ -337,6 +337,7 @@ describe('only the surfaces whose issue has landed wear the glass', () => {
       'app/Sidebar.tsx',
       'app/SignedOutShell.tsx',
       'components/charts/ChartTooltip.tsx',
+      'components/forms/ColorField.tsx',
       'components/ui/Card.tsx',
       'components/ui/DatePicker.tsx',
       'components/ui/Dialog.tsx',

@@ -3157,7 +3157,9 @@ top of the core rule (tailwindcss discussion #16997), so it wins only by sort or
 column when it collapses, `/transactions` mirrored so the ledger leads. Inside a grid track the
 track is the bound, so a card carries no width cap; the form's cap survives only in the stacked
 column. The asset form derives more than it asks, and a deposit is a portfolio-level row that names
-no asset. A transaction names no source of funds and nothing replaced it — the type and the asset
+no asset. The asset dialog does ask for the colour: a «Колір» field opens the eight swatches on
+create and edit, while the default is still derived, the cycled slot, and the quick-create asks
+nothing. A transaction names no source of funds and nothing replaced it — the type and the asset
 carry that fact in every row. The ОВДП code takes four letters or digits, suggested from the ref or
 the name until the user types. Naming a bond from the provider list fills its maturity, next coupon,
 cadence and rate: facts about the instrument, so overwriting them is right where overwriting a typed

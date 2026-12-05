@@ -92,8 +92,9 @@ const STYLE_VALUE: Record<string, RegExp> = {
  *  display row's px. */
 const FONT_SIZES = new Set([11, 12, 13, 15, 17, 18, 22, 24, 26, 30, 32, 36, 46]);
 
-/** The fields' iOS 16 below md (`index.css`): the one size off the table, at its two sites. */
+/** The fields' iOS 16 below md (`index.css`): the one size off the table, at its three sites. */
 const FIELDS: Record<string, Record<string, number>> = {
+  'src/components/forms/ColorField.tsx': { 'max-md:text-base': 1 },
   'src/components/ui/DatePicker.tsx': { 'max-md:text-base': 1 },
   'src/components/ui/Select.tsx': { 'max-md:text-base': 1 },
 };

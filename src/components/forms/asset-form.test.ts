@@ -8,7 +8,9 @@ import { uk } from '../../i18n/messages';
 
 import { parseAssetsFeed } from '@quirenote/core/inzhur/parse';
 import fixture from '@quirenote/core/inzhur/__fixtures__/assets-sample.json';
+import { assetFromForm, assetPatchFromForm } from '@quirenote/core/asset-builder';
 import { assetFormSchema } from '@quirenote/core/schemas';
+import type { Asset } from '@quirenote/core/types';
 import { assetFormDefaults, inzhurRefOptions } from './asset-form';
 
 // The formatter is a parameter now (Contract 0), so these fixtures bind it
@@ -152,5 +154,75 @@ describe('assetFormDefaults round-trips through the schema in BOTH languages', (
     expect(defaults.targetPct).toBe('7,25');
     const parsed = assetFormSchema('edit', 'uk').safeParse(defaults);
     expect(parsed.success && parsed.data.targetPct).toBe(7.25);
+  });
+});
+
+// The asset dialog asks for the colour («Колір»), while the default stays derived: the cycled
+// slot. A quick-create asks nothing, so its form holds no key and the builder cycles at submit.
+describe('the colour', () => {
+  const stored: Asset = {
+    id: 'a1',
+    name: 'Gold bond',
+    code: 'GB',
+    colorKey: 'c6',
+    yieldType: 'capitalization',
+    expectedPct: 14,
+    targetPct: 40,
+    payoutSchedule: 'monthly',
+    firstPurchase: '2026-02-03',
+    createdAt: '2026-02-03T10:00:00.000Z',
+  };
+  const filled = { name: 'Gold bond', code: 'gb', expectedPct: '14', targetPct: '40' };
+  const parse = (input: ReturnType<typeof assetFormDefaults>, mode: 'create' | 'edit') => {
+    const parsed = assetFormSchema(mode, 'uk').safeParse(input);
+    if (!parsed.success) throw new Error(JSON.stringify(parsed.error.issues));
+    return parsed.data;
+  };
+
+  it('starts a new asset on the slot the cycle gives the next one', () => {
+    expect(assetFormDefaults(f, undefined, 4).colorKey).toBe('c5');
+    expect(assetFormDefaults(f, undefined, 9).colorKey).toBe('c2');
+  });
+
+  it('leaves the key out of a form that is not told a count, so the builder cycles', () => {
+    const defaults = assetFormDefaults(f);
+    expect(defaults.colorKey).toBeUndefined();
+    const created = assetFromForm(parse({ ...defaults, ...filled }, 'create'), '2026-08-01', 5);
+    expect(created.colorKey).toBe('c6');
+  });
+
+  it('saves a new asset with the colour the field holds, not the cycled one', () => {
+    const defaults = assetFormDefaults(f, undefined, 4);
+    const created = assetFromForm(
+      parse({ ...defaults, ...filled, colorKey: 'c7' }, 'create'),
+      '2026-08-01',
+      4,
+    );
+    expect(created.colorKey).toBe('c7');
+    expect(
+      assetFromForm(parse({ ...defaults, ...filled }, 'create'), '2026-08-01', 4).colorKey,
+    ).toBe('c5');
+  });
+
+  it('opens an edit on the stored colour, and an untouched save keeps it', () => {
+    const defaults = assetFormDefaults(f, stored);
+    expect(defaults.colorKey).toBe('c6');
+    expect(assetPatchFromForm(parse(defaults, 'edit'), stored).colorKey).toBe('c6');
+  });
+
+  it('patches the colour the field holds', () => {
+    const values = parse({ ...assetFormDefaults(f, stored), colorKey: 'c7' }, 'edit');
+    expect(assetPatchFromForm(values, stored).colorKey).toBe('c7');
+  });
+
+  // An explicit `undefined` is sent as `null`, which deletes a key the store requires.
+  it('never puts an absent colour into the patch', () => {
+    const values = parse({ ...assetFormDefaults(f, stored), colorKey: undefined }, 'edit');
+    expect('colorKey' in assetPatchFromForm(values, stored)).toBe(false);
+  });
+
+  it('refuses a key outside the eight', () => {
+    const bad = { ...assetFormDefaults(f, stored), colorKey: 'c9' };
+    expect(assetFormSchema('edit', 'uk').safeParse(bad).success).toBe(false);
   });
 });

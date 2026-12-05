@@ -407,3 +407,24 @@ describe('the two controls #136 adds obey the panel\u2019s own rules', () => {
     );
   });
 });
+
+// The quick-create takes the cycled default and shows no «Колір» field (palette.md § Signed, D2):
+// its fields are the inline layout, and its defaults carry no count, so the form holds no colour
+// and `assetFromForm(…, assets.length)` cycles at submit.
+describe('the quick-create asks for no colour', () => {
+  it('opens the inline field set', () => {
+    expect(CODE).toMatch(/<AssetFormFields\s[^>]*?layout="inline"/);
+  });
+
+  it('builds its defaults without a count', () => {
+    const calls = [...CODE.matchAll(/assetFormDefaults\(([^)]*)\)/g)].map((m) => m[1].trim());
+    expect(calls.length, 'the quick-create no longer builds its defaults').toBeGreaterThan(0);
+    expect(calls, 'a count makes the form hold a colour the field never shows').toEqual(
+      calls.map(() => 'f'),
+    );
+  });
+
+  it('cycles by the number of assets at submit', () => {
+    expect(CODE).toMatch(/assetFromForm\(assetValues, values\.date, assets\.length\)/);
+  });
+});

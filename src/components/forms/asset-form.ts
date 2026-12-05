@@ -1,5 +1,6 @@
 // Non-component companions of AssetForm.tsx, split out so the .tsx file exports only
 // components for react-refresh. The message vocabulary is the dictionary's.
+import { COLOR_KEYS } from '@quirenote/core/colors';
 import { sameInstrument } from '@quirenote/core/inzhur/ref';
 import { todayIso } from '@quirenote/core/dates';
 import type { InzhurQuote } from '@quirenote/core/inzhur/parse';
@@ -72,11 +73,22 @@ export function deriveCode(name: string): string {
 // the formatter's own grammar, so a prefill only survives an untouched Save if the
 // schema reads it back under that same language. No signature enforces it, and the
 // percent fields are where it costs a 1000x.
-export function assetFormDefaults(f: Format, asset?: Asset): AssetFormInput {
+//
+// `existingAssetCount` is the dialog's: its form shows the colour the asset will take. Absent,
+// the form holds none and `assetFromForm` cycles at submit, as the quick-create needs.
+export function assetFormDefaults(
+  f: Format,
+  asset?: Asset,
+  existingAssetCount?: number,
+): AssetFormInput {
   if (!asset) {
     return {
       name: '',
       code: '',
+      colorKey:
+        existingAssetCount === undefined
+          ? undefined
+          : COLOR_KEYS[existingAssetCount % COLOR_KEYS.length],
       yieldType: 'fixed_coupon',
       expectedPct: '',
       targetPct: '',
@@ -96,6 +108,7 @@ export function assetFormDefaults(f: Format, asset?: Asset): AssetFormInput {
   return {
     name: asset.name,
     code: asset.code,
+    colorKey: asset.colorKey,
     yieldType: asset.yieldType,
     // `f.input`, NOT `String` — Contract 0 separates formatting per language with no
     // exceptions, and raw JS renders a Ukrainian 17,5 as "17.5" beside fields that are

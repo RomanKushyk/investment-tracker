@@ -217,6 +217,9 @@ function assetFormObjectFor(groupsWithComma: boolean) {
     // pays scales with the holding, so the amount is derived rather than asked for.
     couponRatePct: optionalPercentFor(groupsWithComma),
     nextCoupon: optionalDate,
+    // The dialog's «Колір». Optional because the quick-create never sets one and takes the cycled
+    // slot. The tuple is spelled out: `COLOR_KEYS` is a `ColorKey[]`, which `z.enum` cannot take.
+    colorKey: z.enum(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']).optional(),
     inzhur: inzhurGroupSchema.optional(),
   });
 }

@@ -936,6 +936,8 @@ describe('only the asset paint sites read an asset colour', () => {
     'src/components/charts/AssetLine.tsx',
     'src/components/charts/YieldLines.tsx',
     'src/components/charts/YieldPanels.tsx',
+    // The selector's swatches and dot (palette.md § Signed, D2).
+    'src/components/forms/ColorField.tsx',
     'src/components/ui/AssetAvatar.tsx',
     'src/components/ui/ColorDot.tsx',
     'src/components/ui/ShareBar.tsx',

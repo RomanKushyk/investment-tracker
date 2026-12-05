@@ -325,10 +325,11 @@ describe('the floating surfaces point at the token', () => {
   });
 
   // P2: the Select list and the md-and-up date popover are the glass, on the field edge; so is
-  // the dialog (D2), on its own fill.
-  it('puts the Select list, the date popover and the dialog on the glass', () => {
+  // the dialog (D2), on its own fill, and the colour palette (palette.md § Signed, D2).
+  it('puts the Select list, the date popover, the colour palette and the dialog on the glass', () => {
     const glass = POPOVERS.filter((p) => GLASS.test(p.line)).map((p) => p.file);
     expect(glass.sort()).toEqual([
+      'components/forms/ColorField.tsx',
       'components/ui/DatePicker.tsx',
       'components/ui/Dialog.tsx',
       'components/ui/Select.tsx',

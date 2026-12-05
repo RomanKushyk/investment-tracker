@@ -69,6 +69,8 @@ export function assetFromForm(
   return {
     ...base,
     code: values.code,
+    // Absent, the cycled key `buildNewAsset` gave stands.
+    ...(values.colorKey ? { colorKey: values.colorKey } : {}),
     ...(bond ?? {}),
     ...(values.inzhur ? { inzhur: values.inzhur } : {}),
   };
@@ -96,6 +98,9 @@ export function assetPatchFromForm(
     targetPct: values.targetPct,
     payoutSchedule: values.payoutSchedule,
     firstPurchase: values.firstPurchase,
+    // Conditional, never an explicit `undefined`: that is sent as `null`, which would delete a
+    // key the store requires.
+    ...(values.colorKey ? { colorKey: values.colorKey } : {}),
     ...(bond ?? {}),
     // The legacy count is carried across, ONLY WHILE THE LINK ITSELF IS UNCHANGED:
     // a count was counted for one instrument, so re-pointing the link and carrying

@@ -15,6 +15,7 @@ import { sameRef, scheduleFacts } from '@quirenote/core/inzhur/parse';
 import { normalizeRef } from '@quirenote/core/inzhur/ref';
 import type { Asset, ColorKey } from '@quirenote/core/types';
 import { useInzhurAssets } from '../../hooks/useInzhurAssets';
+import { ColorField } from './ColorField';
 import { AssetAvatar } from '../ui/AssetAvatar';
 import { Button } from '../ui/Button';
 import { DatePicker } from '../ui/DatePicker';
@@ -362,6 +363,8 @@ export function AssetFormFields({
   const yieldType = useWatch({ control: form.control, name: 'yieldType' });
   const inzhur = useWatch({ control: form.control, name: 'inzhur' });
   const code = useWatch({ control: form.control, name: 'code' });
+  // The avatar repaints on a pick before the form is saved; the quick-create holds none.
+  const colorKey = useWatch({ control: form.control, name: 'colorKey' });
   const linked = inzhur !== undefined;
   const isBond = yieldType === 'fixed_coupon';
 
@@ -439,6 +442,26 @@ export function AssetFormFields({
     </Field>
   );
 
+  const codeField = (
+    <Field label={t.asset.field.code} error={!!errors.code && MSG.code}>
+      <div className="flex items-center gap-2.5">
+        <AssetAvatar code={(code || 'GB').toUpperCase()} colorKey={colorKey ?? avatarColorKey} />
+        <input
+          className={fieldVariants({
+            edge: errors.code ? 'invalid' : 'rest',
+            className: `${INPUT} w-20`,
+          })}
+          // The one uppercase that is not a label, so it is set in a style, not as a role.
+          style={{ textTransform: 'uppercase' }}
+          aria-invalid={!!errors.code || undefined}
+          placeholder="GB"
+          maxLength={2}
+          {...form.register('code')}
+        />
+      </div>
+    </Field>
+  );
+
   const firstPurchaseField = (
     <Field label={t.asset.field.firstPurchase} error={!!errors.firstPurchase && MSG.firstPurchase}>
       <Controller
@@ -479,23 +502,27 @@ export function AssetFormFields({
         />
       </Field>
 
-      <Field label={t.asset.field.code} error={!!errors.code && MSG.code}>
-        <div className="flex items-center gap-2.5">
-          <AssetAvatar code={(code || 'GB').toUpperCase()} colorKey={avatarColorKey} />
-          <input
-            className={fieldVariants({
-              edge: errors.code ? 'invalid' : 'rest',
-              className: `${INPUT} w-20`,
-            })}
-            // The one uppercase that is not a label, so it is set in a style, not as a role.
-            style={{ textTransform: 'uppercase' }}
-            aria-invalid={!!errors.code || undefined}
-            placeholder="GB"
-            maxLength={2}
-            {...form.register('code')}
-          />
+      {layout === 'dialog' ? (
+        // One column below md, two from it. The quick-create asks for no colour.
+        <div className="grid gap-2.5 md:grid-cols-2">
+          {codeField}
+          <Field label={t.asset.field.color}>
+            <Controller
+              control={form.control}
+              name="colorKey"
+              render={({ field }) => (
+                <ColorField
+                  value={field.value ?? avatarColorKey}
+                  onChange={field.onChange}
+                  label={t.asset.field.color}
+                />
+              )}
+            />
+          </Field>
         </div>
-      </Field>
+      ) : (
+        codeField
+      )}
 
       {layout === 'dialog' && mode === 'edit' ? (
         <>
@@ -635,7 +662,7 @@ export function AssetForm({
   const schema = useMemo(() => assetFormSchema(mode, language), [mode, language]);
   const form = useForm<AssetFormInput, unknown, AssetFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: assetFormDefaults(f, asset),
+    defaultValues: assetFormDefaults(f, asset, existingAssetCount),
   });
   const avatarColorKey =
     mode === 'edit' && asset ? asset.colorKey : COLOR_KEYS[existingAssetCount % COLOR_KEYS.length];

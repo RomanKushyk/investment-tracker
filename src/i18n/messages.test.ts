@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { COLOR_KEYS } from '@quirenote/core/colors';
 import { en, uk } from './messages';
 
 // `Dict = typeof en` already makes a missing or extra key a COMPILE error, so
@@ -388,5 +389,37 @@ describe('the rows-ahead chip', () => {
     expect(uk.transaction.ahead).toBe('Ще не враховано');
     expect(en.transaction.aheadTitle('12 Oct 2026')).toBe('Counts from 12 Oct 2026.');
     expect(uk.transaction.aheadTitle('12.10.2026')).toBe('Враховується з 12.10.2026.');
+  });
+});
+
+// The asset dialog's «Колір» field and the eight names it lists, in slot order
+// (asset-palette-parchment.md § Signed, N3).
+describe('the asset colour copy', () => {
+  it('names the field in both languages', () => {
+    expect(uk.asset.field.color).toBe('Колір');
+    expect(en.asset.field.color).toBe('Colour');
+  });
+
+  it('names the eight colours in slot order, in both languages', () => {
+    expect(COLOR_KEYS.map((k) => uk.asset.colorName[k])).toEqual([
+      'Мідний',
+      'Бронзовий',
+      'Сланцевий',
+      'Лавандовий',
+      'Оливковий',
+      'Трояндовий',
+      'Патиновий',
+      'Моховий',
+    ]);
+    expect(COLOR_KEYS.map((k) => en.asset.colorName[k])).toEqual([
+      'Copper',
+      'Bronze',
+      'Slate',
+      'Lavender',
+      'Olive',
+      'Rose',
+      'Patina',
+      'Moss',
+    ]);
   });
 });
