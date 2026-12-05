@@ -1,11 +1,12 @@
-THE PARCHMENT MIGRATION'S POSITIVE CONTROL — the record `palette-mirror.test.ts`
+THE RETIRED PALETTE VALUES' POSITIVE CONTROL — the record `palette-mirror.test.ts`
 proves its needles against.
 
 A `.txt` on purpose. The guard sweeps `src/index.css`, `src/app/theme.ts` and
-`index.html` for the 64 values the parchment palette replaced, and every one of
-them is gone from all three: an absence guard over a clean tree asserts nothing
-by itself. Holding the record in a swept file would instead make it the guard's
-first offender, and exempting it would blind the guard to itself.
+`index.html` for 75 values: the 64 the parchment palette replaced and the 11 the
+sidebar's wall tokens and the switch's track held. Every one of them is gone from
+all three: an absence guard over a clean tree asserts nothing by itself. Holding
+the record in a swept file would instead make it the guard's first offender, and
+exempting it would blind the guard to itself.
 
 Each line is the LINE the value was retired from, quoted from `a1032fd~1` — the
 commit before "re-value every theme token from the parchment palette, in both
@@ -79,3 +80,21 @@ answers.
   src/index.css:248     --color-warn-tint: #f0e6cb;
   src/index.css:112     --color-page: #f6f5f3;
   src/index.css:119     --color-card: #ffffff;
+
+THE TOKENS THE LAYOUT REFRESH LEFT UNPAINTED (#745). Each line below is the
+declaration of a colour that only the sidebar's wall tokens and the switch's
+track held, quoted from `src/index.css` at `eda0ff38`, the commit before the
+tokens left the theme. The light switch track held `#efeae2`, which `page` still
+holds, so that value is absent.
+
+  src/index.css:328     --color-sb-bg: #e8e1d6;
+  src/index.css:329     --color-sb-border: #d6cdbf;
+  src/index.css:330     --color-sb-divider: #dcd3c5;
+  src/index.css:331     --color-sb-field: #f3eee6;
+  src/index.css:353     --color-sb-footer-bg: #e1d9cc;
+  src/index.css:491     --color-switch-track: #4a4650;
+  src/index.css:581     --color-sb-bg: #0d0d0c;
+  src/index.css:582     --color-sb-border: #26232a;
+  src/index.css:583     --color-sb-divider: #1c1a1c;
+  src/index.css:584     --color-sb-field: #161515;
+  src/index.css:597     --color-sb-footer-bg: #131312;

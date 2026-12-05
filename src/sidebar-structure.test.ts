@@ -92,20 +92,14 @@ const linesWith = (re: RegExp) => SIDEBAR.split('\n').filter((l) => re.test(l));
 // (rail-and-account-foot.md § Signed, A2, and its renders; the owner's ruling on #719). A
 // hairline says where the account begins, and another where «Ввід» ends.
 describe('the panel is one surface, ruled by two hairlines', () => {
-  it('paints no footer band and no capital strip', () => {
-    expect(SIDEBAR, 'a footer band is still painted').not.toMatch(/\bbg-sb-footer-bg\b/);
-    expect(SIDEBAR, 'a capital strip is still painted').not.toMatch(/\bbg-sb-field\b/);
-  });
-
   // SPENT TWICE AND NO MORE: one rule between the two nav groups, one between Settings and the
-  // account. `sb-divider` retires for `hairline` (rail-and-account-foot.md § Signed). The collapsed
-  // rail's right edge is the shell's, a side and not a rule, and `sidebar-rail.test.ts` holds it.
-  it('spends `hairline` exactly twice, and `sb-divider` not at all', () => {
+  // account. The collapsed rail's right edge is the shell's, a side and not a rule, and
+  // `sidebar-rail.test.ts` holds it.
+  it('spends `hairline` exactly twice', () => {
     expect(
       linesWith(/\bborder-t border-hairline\b/).length,
       '`hairline` moved off its two sites',
     ).toBe(2);
-    expect(SIDEBAR, '`sb-divider` is still drawn').not.toMatch(/\bborder-sb-divider\b/);
   });
 
   // Inside the account's fold, so it is held with the rows and closed with them on a host with
@@ -184,9 +178,6 @@ describe('the foot carries two segmented controls on one row', () => {
     // accent (rail-and-account-foot.md § Signed) and the last suite of this file holds.
     const chips = linesWith(/\bbg-accent(?![-\w])/).filter((l) => !/\bmin-w-5\b/.test(l));
     expect(chips, 'the accent chip is still drawn').toEqual([]);
-    expect(SIDEBAR, 'a track still paints the route tint').not.toMatch(
-      /rounded-\[8px\] bg-sb-item-active-bg/,
-    );
     expect(SIDEBAR, 'a thumb of the sidebar’s own is left').not.toMatch(/data-owns-motion/);
   });
 

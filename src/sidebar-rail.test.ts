@@ -297,7 +297,7 @@ describe('the rail, as drawn', () => {
       /isActive\s*\?\s*'bg-accent-tint shadow-\[inset_2px_0_0_var\(--color-sb-indicator\)\]'/,
     );
     expect(box, 'the active glyph is not `accent`').toMatch(/isActive \? 'text-accent' :/);
-    expect(box, 'the old wall tint is back').not.toMatch(/sb-item-active-bg|sb-icon-active/);
+    expect(box, 'the old wall glyph is back').not.toMatch(/sb-icon-active/);
   });
 
   // A 40px COLUMN CANNOT RESERVE THE BAR. Every other Scroller pushes content off it; here

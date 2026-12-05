@@ -30,7 +30,7 @@ import {
 //
 // WHAT DELIBERATELY TAKES NO FLOOR HERE: `sb-label`, a shortfall the owner ruled on and
 // `palette-mirror.test.ts` records AT its value — a floor here would be this file quietly
-// overruling it. Same for `sb-border`, `sb-badge` and `sb-badge-bg`, declared with nothing
+// overruling it. Same for `sb-badge` and `sb-badge-bg`, declared with nothing
 // in this app drawing them.
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel: string) => readFileSync(join(here, rel), 'utf8');
@@ -82,39 +82,6 @@ const CSS = stripCss(read('index.css'), 'index.css');
 
 const BLOCKS = themeBlocks(CSS);
 const THEMES = ['light', 'dark'] as const;
-
-// The active and hover grounds are translucent, so every reading composites them first: the
-// bare wall would flatter the label.
-
-describe('the wall carries its own foreground, in whichever theme is on', () => {
-  it.each(THEMES)('%s: an idle route clears 4.5 : 1 on the wall', (theme) => {
-    expect(
-      ratio(resolve(BLOCKS, theme, 'sb-item'), resolve(BLOCKS, theme, 'sb-bg')),
-      'an idle route name is unreadable on the wall it is drawn straight onto — the ' +
-        'most-read text on the plane, and 1.4.3 binds it',
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it.each(THEMES)('%s: the 2px indicator clears 3 : 1 on the wall', (theme) => {
-    expect(
-      ratio(resolve(BLOCKS, theme, 'sb-indicator'), resolve(BLOCKS, theme, 'sb-bg')),
-      'the indicator is unreadable on the wall, and it is the half that survives a ' +
-        "colour-blind reading — read against the WALL, where the tint's own ground stops",
-    ).toBeGreaterThanOrEqual(3);
-  });
-
-  // Hover is a GROUND and the state is the text lifting to `sb-item-hover`, so the pair is
-  // read composited or the reading is of a colour nothing paints.
-  it.each(THEMES)('%s: a hovered route clears 4.5 : 1 on its own ground', (theme) => {
-    const wall = resolve(BLOCKS, theme, 'sb-bg');
-    expect(
-      ratio(
-        resolve(BLOCKS, theme, 'sb-item-hover'),
-        composite(veilOf(BLOCKS, theme, 'sb-item-hover-bg'), wall),
-      ),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
-});
 
 // THE ROWS STAND ON TWO GROUNDS: the floating panel's glass, read at its opaque fallback `card`
 // (glass.md § Signed: the default is built to pass on its own), and the «Ще» sheet's dialog glass

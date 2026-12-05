@@ -36,10 +36,10 @@ import { TD } from './components/ui/table-anatomy';
 // So the assertion is not "CHROME holds these hexes" but "CHROME holds whatever `index.css`
 // holds", which survives the next re-valuing without an edit here.
 //
-// The second half is a MIGRATION GUARD AND ITS LIST IS CLOSED — a record of one migration,
-// not a register to append to. The way a re-valuing goes wrong is not a missing name, which
-// `floating-edges.test.ts` catches, but a value left behind in a declaration or in a
-// sentence about one.
+// The second half is a MIGRATION GUARD AND ITS LIST IS CLOSED — a record of the parchment
+// migration and of the #745 retirement, not a register to append to. The way a re-valuing goes
+// wrong is not a missing name, which `floating-edges.test.ts` catches, but a value left behind
+// in a declaration or in a sentence about one.
 //
 // The colour maths and token readers are the shared `__fixtures__/palette.ts`; the TypeScript
 // reader below is a copy, held to one text by `ts-reader-census.test.ts`.
@@ -158,15 +158,21 @@ describe('the browser chrome mirrors `--color-page`, in both themes', () => {
 
 // EVERY VALUE THE PARCHMENT PALETTE REPLACED: the whole of the previous palette as it was
 // declared, plus the two chrome mirrors of the old `page`. Two hexes came through unchanged
-// and are therefore absent.
+// and are therefore absent. It also holds the eleven values only the sidebar's wall tokens and
+// the switch's track held, which left the theme with those tokens (#745).
 const RETIRED = [
+  '#0d0d0c',
   '#0f0f11',
+  '#131312',
   '#141416',
+  '#161515',
+  '#1c1a1c',
   '#1c1c1f',
   '#1c1c20',
   '#20272d',
   '#22301f',
   '#232327',
+  '#26232a',
   '#26262a',
   '#2a2a2e',
   '#33261d',
@@ -175,6 +181,7 @@ const RETIRED = [
   '#33333a',
   '#3a211b',
   '#3d3d42',
+  '#4a4650',
   '#4a4a55',
   '#4c5a48',
   '#525c64',
@@ -209,19 +216,24 @@ const RETIRED = [
   '#c4c3c0',
   '#cfcecb',
   '#d1a55f',
+  '#d6cdbf',
   '#d8b394',
   '#d9907e',
   '#dcbb80',
+  '#dcd3c5',
   '#dedcd8',
   '#e0bfa4',
+  '#e1d9cc',
   '#e3eadf',
   '#e4e8eb',
   '#e5a996',
+  '#e8e1d6',
   '#e8e7e4',
   '#e9e8e6',
   '#efe4e0',
   '#f0cec7',
   '#f0e6cb',
+  '#f3eee6',
   '#f6f5f3',
   '#ffffff',
 ] as const;
@@ -429,14 +441,6 @@ describe('the recorded readings still read as recorded', () => {
     // and not repaired — a second grey for one caption is the re-mint the palette forbids.
     ['sb-label on the panel card — the version, light', 'light', 'sb-label', 'card', 3.689],
     ['sb-label on the panel card — the version, dark', 'dark', 'sb-label', 'card', 3.936],
-    // Two more recorded at their values.
-    [
-      "the switch's OFF edge on its own track, dark",
-      'dark',
-      'switch-border',
-      'switch-track',
-      2.046,
-    ],
     // The asset mains under 3 : 1 on `card`, under the relief rule: every place an asset colour
     // appears also names the asset (`asset-palette-parchment.md` § Signed).
     ['c6 on card — rose, light', 'light', 'c6', 'card', 2.032],
@@ -446,14 +450,13 @@ describe('the recorded readings still read as recorded', () => {
     ['c6 on card — rose, dark', 'dark', 'c6', 'card', 2.621],
   ];
 
-  // The nine the sheet prints beside the tokens; the set is frozen rather than derived, so a
+  // The eight the sheet prints beside the tokens; the set is frozen rather than derived, so a
   // figure added to or removed from the stylesheet has to move this list with it.
   const STATED_IN_THE_SHEET = [
     'accent on panel, under 4.5 — its usage rule makes it every link in light',
     'warn from accent — a caution and the brand are one colour',
     'sb-label on the panel card — the version, light',
     'sb-label on the panel card — the version, dark',
-    "the switch's OFF edge on its own track, dark",
     'c6 on card — rose, light',
     'c8 on card — moss, light',
     'c2 on card — bronze, dark',
@@ -484,7 +487,7 @@ describe('the recorded readings still read as recorded', () => {
   // recomputes what the sheet states, but never checked the sheet still states it. The
   // stylesheet prints these to two decimals, so a reading is "stated" when its own rounding
   // appears IN A COMMENT — the declarations carry decimals of their own and would match by
-  // accident. All nine are stated; the set is frozen, so deleting one or reverting
+  // accident. All eight are stated; the set is frozen, so deleting one or reverting
   // one to an older figure moves it and reddens here.
   it('index.css still states the readings it records, beside the tokens', () => {
     const stated = RECORDED.filter(([, , , , expected]) =>
@@ -503,10 +506,8 @@ describe('the recorded readings still read as recorded', () => {
   });
 
   // THE LOGO'S EDGES, a floor rather than readings: WCAG 1.4.11 asks 3 : 1 of a graphic that
-  // identifies — the plate on the sidebar's wall and on the signed-out page, the «q» on the plate.
+  // identifies — the plate on the signed-out page, the «q» on the plate.
   it.each([
-    ['logo-outline', 'sb-bg', 'light'],
-    ['logo-outline', 'sb-bg', 'dark'],
     ['logo-outline', 'page', 'light'],
     ['logo-outline', 'page', 'dark'],
     ['card', 'logo-outline', 'light'],
@@ -701,6 +702,25 @@ function sources(dir: string): string[] {
   });
 }
 
+// Every Tailwind colour utility, the sided borders and the ring's offset included. A bare `-c1`
+// would take any name that ends so, a colour or not.
+const UTILITY =
+  '(?:bg|text|border(?:-[trblxyse])?|fill|stroke|ring(?:-offset)?|outline|from|via|to|decoration|shadow|divide|accent|caret|placeholder)';
+
+/** A utility or a custom property that names the token. The lookahead keeps `warn-tint` out of
+ *  `warn-tint-text`; a modifier or an opacity (`hover:bg-x`, `bg-x/50`) still matches. */
+const readsToken = (name: string) =>
+  new RegExp(`\\b${UTILITY}-${name}(?![\\w-])|--color-${name}(?![\\w-])`);
+
+const root = join(here, '..');
+/** The code of every source under `src/` and `packages/core/src`, comments cut, each file by its
+ *  path from the repository root. */
+const code = () =>
+  [...sources(here), ...sources(join(root, 'packages/core/src'))].map((file) => ({
+    file: file.slice(root.length + 1).replace(/\\/g, '/'),
+    text: stripTs(readFileSync(file, 'utf8'), file),
+  }));
+
 // THE LOGO IS A PLATE AND A «q» (*Brand*), two tokens per theme, so the pill tokens are gone. Their
 // hexes cannot join `RETIRED`: `c1` and `accent-pressed` still hold them.
 describe('the logo’s retired pill tokens are gone', () => {
@@ -714,6 +734,152 @@ describe('the logo’s retired pill tokens are gone', () => {
       files.filter((file) => stripTs(readFileSync(file, 'utf8'), file).includes('logo-pill')),
     ).toEqual([]);
     expect(FILES['src/index.css']).not.toContain('logo-pill');
+  });
+});
+
+// THE TOKENS THE LAYOUT REFRESH STOPPED PAINTING LEAVE THE THEME, once nothing reads them (#745):
+// the rail's wall and its furniture (rail-and-account-foot.md § Signed), the switch's track and
+// edge (controls.md § Signed, S2 and F2; controls-and-overlays.md § Signed › Tokens). Their hexes
+// joined `RETIRED`, which keeps them from coming back as a literal.
+const RETIRED_TOKENS = [
+  'sb-bg',
+  'sb-field',
+  'sb-footer-bg',
+  'sb-divider',
+  'sb-border',
+  'sb-item-active-bg',
+  'switch-track',
+  'switch-border',
+] as const;
+
+describe('the tokens the layout refresh stopped painting are gone (#745)', () => {
+  // `CSS` is stripped, so a comment that names one is not a reader.
+  it.each(RETIRED_TOKENS)(
+    '`%s` is declared in neither theme block, nor read by the sheet',
+    (name) => {
+      expect(declaredIn(BLOCKS.light, name), 'declared in @theme').toBeUndefined();
+      expect(declaredIn(BLOCKS.dark, name), 'declared in the dark block').toBeUndefined();
+      expect(CSS).not.toMatch(readsToken(name));
+    },
+  );
+
+  it('no source under src/ reads one', () => {
+    const files = code();
+    expect(files.length, 'the sweep found nothing to read').toBeGreaterThan(100);
+    expect(
+      files
+        .filter(({ text }) => RETIRED_TOKENS.some((name) => readsToken(name).test(text)))
+        .map(({ file }) => file),
+    ).toEqual([]);
+  });
+
+  // The `ink` track's override went with the `ink` tracks (controls.md § Signed, F2).
+  it('leaves no `[data-filled-track]` rule or attribute', () => {
+    expect(CSS).not.toContain('data-filled-track');
+    expect(
+      code()
+        .filter(({ text }) => text.includes('data-filled-track'))
+        .map(({ file }) => file),
+    ).toEqual([]);
+  });
+});
+
+// A TOKEN STAYS DECLARED ONLY WHILE A SIGNED CONSUMER REMAINS. The spec retires `warn-tint`,
+// `warn-tint-text` and `panel-border` from named sites and has the implementation confirm each is
+// unused before the token goes (controls-and-overlays.md § Signed › Tokens), and other signed
+// lines still read them, so this list is closed and runs both ways, as the asset `SITES` does: a
+// new reader fails, and so does a listed file that stops reading one. A token whose list empties
+// leaves the theme in the same branch.
+const CONSUMERS: Record<'warn-tint' | 'warn-tint-text' | 'panel-border', string[]> = {
+  'warn-tint': [
+    // The strip leaves its tint in #96.
+    'src/components/ui/ReminderStrip.tsx',
+    // The warnings block (notices-and-toasts.md § Signed, «Blocks that stay tinted»).
+    'src/screens/settings/ImportDialog.tsx',
+  ],
+  'warn-tint-text': [
+    // The window line once the period is clamped (loading-and-compositions.md § Signed).
+    'src/components/ui/PeriodControl.tsx',
+    'src/components/ui/ReminderStrip.tsx',
+    // The coverage count (navigation-map.md, /archive).
+    'src/screens/archive/Coverage.tsx',
+    // K2's empty-day figure (super-admin.md § Signed).
+    'src/screens/archive/Figures.tsx',
+    'src/screens/settings/ImportDialog.tsx',
+  ],
+  'panel-border': [
+    // The total's rule as a card, below md (tables.md § Signed, Rows).
+    'src/components/ui/RecordCard.tsx',
+    // The total's rule (tables.md § Signed, Rows).
+    'src/screens/Portfolio.tsx',
+  ],
+};
+const CONSUMED = Object.keys(CONSUMERS) as (keyof typeof CONSUMERS)[];
+
+describe('`warn-tint`, `warn-tint-text` and `panel-border` are read only by their listed consumers', () => {
+  it.each(CONSUMED)('`%s` is read in exactly its listed files', (name) => {
+    const readers = code()
+      .filter(({ text }) => readsToken(name).test(text))
+      .map(({ file }) => file);
+    expect(readers.sort()).toEqual(CONSUMERS[name]);
+  });
+
+  it.each(CONSUMED)('`%s` stays declared only while a consumer remains', (name) => {
+    const declares = CONSUMERS[name].length > 0;
+    expect(declaredIn(BLOCKS.light, name) !== undefined, '@theme').toBe(declares);
+    expect(declaredIn(BLOCKS.dark, name) !== undefined, 'the dark block').toBe(declares);
+  });
+
+  // The sites the spec names read none of the three: the coupon pill, the stale lines, the
+  // checkbox and its done state.
+  const NAMED_SITES = [
+    'src/screens/daily-quotes/CouponDueCard.tsx',
+    'src/screens/daily-quotes/QuoteRow.tsx',
+    'src/screens/AdminUsers.tsx',
+    'src/components/ui/Checkbox.tsx',
+  ];
+
+  it('the named sites read none of them', () => {
+    const files = code();
+    expect(
+      NAMED_SITES.filter((site) => !files.some(({ file }) => file === site)),
+      'a named site is gone or moved',
+    ).toEqual([]);
+    expect(
+      files
+        .filter(({ file }) => NAMED_SITES.includes(file))
+        .filter(({ text }) => CONSUMED.some((name) => readsToken(name).test(text)))
+        .map(({ file }) => file),
+    ).toEqual([]);
+  });
+
+  // The toast's edge is the glass's, and `field-border` left it. The close button's own edge is
+  // not the toast's, so only the `toast:` class is read.
+  it('the toast’s own class carries no `field-border`', () => {
+    const toast = stripTs(read('app/AppToaster.tsx'), 'app/AppToaster.tsx').match(
+      /toast: `([^`]*)`/,
+    )?.[1];
+    expect(toast, 'AppToaster no longer sets a `toast:` class').toBeDefined();
+    expect(toast!.split(/\s+/).filter((cls) => /field-border/.test(cls))).toEqual([]);
+  });
+});
+
+// IS THE GUARD ACTUALLY LOOKING? Every sweep above passes on a tree with nothing left to find.
+// The plants are held OUTSIDE the swept set, in a `.txt` like `retired-palette-prose.txt`: one
+// line per needle, so a needle that stops matching reddens here.
+describe('the retired-token guard finds a planted name', () => {
+  const PLANTS = read('__fixtures__/retired-token-plants.txt');
+
+  it('every needle finds its plant', () => {
+    for (const name of [...RETIRED_TOKENS, ...CONSUMED])
+      expect(readsToken(name).test(PLANTS), name).toBe(true);
+    expect(PLANTS).toContain('data-filled-track');
+  });
+
+  it('a needle does not cross into a longer name', () => {
+    expect(readsToken('warn-tint').test('text-warn-tint-text')).toBe(false);
+    expect(readsToken('sb-item-active-bg').test('text-sb-item-active')).toBe(false);
+    expect(readsToken('sb-bg').test('bg-sb-bgx')).toBe(false);
   });
 });
 
@@ -743,18 +909,13 @@ describe('the focus ring is the accent, and clears 1.4.11 on every plane', () =>
     ).toBe(resolve(BLOCKS, block, 'accent'));
   });
 
-  // `sb-bg` is the rail's and the drawer's wall, the plane their controls sit on with the BASE
-  // rule's ring; the floating panel's is `card`. This is the half that keeps that true after a
-  // re-valuing.
   it.each([
     ['page', 'light'],
     ['card', 'light'],
     ['panel', 'light'],
-    ['sb-bg', 'light'],
     ['page', 'dark'],
     ['card', 'dark'],
     ['panel', 'dark'],
-    ['sb-bg', 'dark'],
   ] as [string, keyof typeof BLOCKS][])('reads on `%s` in %s', (plane, block) => {
     expect(
       ratio(resolve(BLOCKS, block, 'focus'), resolve(BLOCKS, block, plane)),
@@ -764,11 +925,11 @@ describe('the focus ring is the accent, and clears 1.4.11 on every plane', () =>
   // #114: the sidebar's segments sit 2 apart, inside the ring's 4 px reach, so a ring can land on
   // its neighbour. The `card` halo fills the offset, so the ring's inner edge always reads on
   // `card`. Its outer edge reads on the well, the neighbour's knob, or, beside an end segment
-  // whose padding is 3, 1 px of the ground: the floating panel's `card` fallback or the drawer's
-  // `sb-bg`; never on an accent fill.
+  // whose padding is 3, 1 px of the ground: the floating panel's `card` fallback; never on an
+  // accent fill.
   it.each(
     (['light', 'dark'] as const).flatMap((block) =>
-      (['card', 'sb-bg'] as const).map((ground) => [block, ground] as const),
+      (['card'] as const).map((ground) => [block, ground] as const),
     ),
   )(
     'reads on the halo, the well, the knob and the ground of a sidebar segment in %s on %s',
@@ -922,10 +1083,6 @@ describe('the app keeps the parchment, under its own names', () => {
 // where an asset is painted, so this list is closed: a new reader is a palette decision.
 describe('only the asset paint sites read an asset colour', () => {
   const SLOT = 'c[1-8]';
-  // Every Tailwind colour utility, the sided borders and the ring's offset included. A bare
-  // `-c1` would take any name that ends so, a colour or not.
-  const UTILITY =
-    '(?:bg|text|border(?:-[trblxyse])?|fill|stroke|ring(?:-offset)?|outline|from|via|to|decoration|shadow|divide|accent|caret|placeholder)';
   const READS = new RegExp(
     `\\b${UTILITY}-${SLOT}(?:-tint(?:-text)?|-label)?\\b` +
       `|--color-(?:chart-)?${SLOT}\\b|\\bSERIES\\b`,
@@ -944,12 +1101,6 @@ describe('only the asset paint sites read an asset colour', () => {
     'src/screens/Allocation.tsx',
     'src/screens/Attributes.tsx',
   ];
-  const root = join(here, '..');
-  const code = () =>
-    [...sources(here), ...sources(join(root, 'packages/core/src'))].map((file) => ({
-      file: file.slice(root.length + 1).replace(/\\/g, '/'),
-      text: stripTs(readFileSync(file, 'utf8'), file),
-    }));
 
   it('matches every colour utility a slot can be written in', () => {
     for (const cls of ['bg-c6-tint', 'border-l-c6', 'ring-offset-c7', 'accent-c5', 'caret-c1'])

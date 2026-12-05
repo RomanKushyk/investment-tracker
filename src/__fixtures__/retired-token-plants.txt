@@ -1,0 +1,24 @@
+THE RETIRED-TOKEN GUARD'S POSITIVE CONTROL — the plants `palette-mirror.test.ts`
+proves its needles against.
+
+A `.txt` on purpose, for the reason `retired-palette-prose.txt` gives. The guard
+sweeps `src/` and the stylesheet for the names of tokens that have left the theme,
+and every one of them is gone: an absence guard over a clean tree asserts nothing
+by itself. Holding the plants in a swept file would make them the guard's first
+offenders, and exempting the file would blind the guard to itself.
+
+One line per needle, each the way the name is written in code. Delete a line and
+the needle it served goes red.
+
+className="bg-sb-bg hover:text-sb-item-active-bg/50"
+border-sb-border
+bg-sb-field
+bg-sb-footer-bg
+border-sb-divider
+--color-switch-track: #000000;
+border-switch-border
+[data-filled-track] { }
+<span data-filled-track />
+bg-warn-tint
+text-warn-tint-text
+bg-panel-border

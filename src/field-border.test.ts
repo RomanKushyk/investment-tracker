@@ -138,9 +138,9 @@ const FIELD_LINE = (line: string) => /rounded-\[9px\]/.test(line) && /\bh-9\b/.t
 /** The palette's other border colours — one in a field's colour arm is the defect this
  *  file exists to catch, so any token spellable `border-*` that is not a field state
  *  belongs here. Hand-kept, because the palette gives no way to tell a border rank from a
- *  text one by name; the order is the four greys, then the control edge that is not a
- *  field's, then the floating-surface edge, so the next one added has an obvious place. */
-const OTHER_EDGE = /\bborder-(hairline|faint|panel-border|muted|switch-border|drawer-edge)\b/;
+ *  text one by name; the order is the four greys, then the floating-surface edge, so the
+ *  next one added has an obvious place. */
+const OTHER_EDGE = /\bborder-(hairline|faint|panel-border|muted|drawer-edge)\b/;
 
 /** The edges a field may wear, every one a state. `ink` is absent deliberately: it is the
  *  HOVER destination, never a rest. */

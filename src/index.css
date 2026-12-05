@@ -176,17 +176,6 @@
   --color-hairline: #ddd5c8;
   --color-panel: #e7e0d5;
   --color-panel-border: #c6bbab;
-  /* THE SWITCH'S OFF STATE: a lighter grey track, and the knob STAYS `card` —
-     a knob that changes colour with the state makes one control look like two.
-     Light is FROZEN at a literal rather than `var(--color-page)`, because the
-     value was chosen against the OFF↔ON gap `switch-border.test.ts` pins at
-     7 : 1 and must not follow `page` wherever a later session takes it. */
-  --color-switch-track: #efeae2;
-  /* THE OFF STATE'S EDGE. A NAME, NOT A VALUE: a switch's boundary is the
-     control-boundary rank, so it reads `field-border` rather than minting a
-     fourth grey — and it is its own name because the switch's reason has to live
-     beside the switch's value. `switch-border.test.ts` holds the ratios. */
-  --color-switch-border: var(--color-field-border);
   /* `--color-label` RETIRED INTO `muted` rather than re-derived beside it: two
      tokens that must hold the same value to be legible are one step drawn twice.
      Do not re-mint. `--color-popover-edge`, `--color-toast-edge` and
@@ -318,26 +307,16 @@
      both through Tailwind, and public/favicon.svg and scripts/build-touch-icon.mjs
      hold them as literals. */
   --color-logo-outline: var(--color-parchment-bronze);
-  /* THE WALL AND ITS FURNITURE, and the wall follows the theme: a step deeper
-     than the canvas rather than a dark plane inside a light app. `sb-badge-bg`
-     is the tint under the nav's count, whose figure is `ink`, since `sb-badge`
-     on that tint fails SC 1.4.3. Two names have no
-     consumer and are kept rather than trimmed: `sb-badge` for that reason, and
-     `sb-border` for furniture on a wall whose boundary is the control-boundary
-     rank. */
-  --color-sb-bg: #e8e1d6;
-  --color-sb-border: #d6cdbf;
-  --color-sb-divider: #dcd3c5;
-  --color-sb-field: #f3eee6;
+  /* THE RAIL'S FURNITURE. `sb-badge-bg` was the tint under a nav count whose figure
+     was `ink`, since `sb-badge` on that tint fails SC 1.4.3; the count is solid
+     `accent` now (rail-and-account-foot.md § Signed, C1). Neither name has a
+     consumer; both are kept rather than trimmed, for that reason. */
   --color-sb-item: #5e5955;
   --color-sb-item-hover: #1c1a19;
   --color-sb-item-hover-bg: rgba(28, 26, 25, 0.05);
   /* No label reads `sb-item-active` any more: the panel's active row is `ink` 700 on
-     `accent-tint` (shell.md § Signed, G1). The rail's active box still wears
-     `sb-item-active-bg` until its own slice; both leave the theme with the other
-     retired `sb-*` tokens. */
+     `accent-tint` (shell.md § Signed, G1). */
   --color-sb-item-active: var(--color-parchment-bronze);
-  --color-sb-item-active-bg: rgba(138, 90, 58, 0.12);
   /* The half of the active state that survives a colour-blind reading — 1.4.1
      asks for more than colour, and the 2px inset edge is the more. */
   --color-sb-indicator: var(--color-parchment-bronze);
@@ -350,7 +329,6 @@
   --color-sb-label: #847e77;
   --color-sb-badge: var(--color-parchment-bronze);
   --color-sb-badge-bg: rgba(138, 90, 58, 0.12);
-  --color-sb-footer-bg: #e1d9cc;
   /* GOOGLE'S OWN, at the values its branding guidelines fix for the Light and Dark buttons, which
      a site must follow "to complete the app verification process"
      (`docs/superpowers/specs/2026-11-05-layout-refresh/signed-out.md` § Signed). */
@@ -483,19 +461,6 @@
   --color-hairline: #2a282c;
   --color-panel: #201f22;
   --color-panel-border: #3a373c;
-  /* A real mid-grey rather than a `hairline`, so the control has a visible shape
-     and not just a visible knob. Chosen against a third constraint the brighter
-     candidates lose: OFF must stay clearly distinct from ON, and
-     `switch-border.test.ts` pins that gap at 7 : 1. The knob stays `card` in both
-     states — a knob that changes colour with the state looks like two controls. */
-  --color-switch-track: #4a4650;
-  /* THE ONE REFUSED SHORTFALL, RECORDED AT THE VALUE. Against its OWN track this
-     edge reads 2.05 : 1. Clearing 3 : 1 there needs a track darker than `card`,
-     which would flatten the OFF fill and stop the two states being
-     distinguishable — refused on that trade rather than overlooked. What
-     identifies the component is the boundary against the surfaces behind it, and
-     that clears the bar on all three. `switch-border.test.ts` holds the ratios. */
-  --color-switch-border: var(--color-field-border);
 
   /* The veil only dims: an `ink`-based scrim would be a grey wash here, `ink` inverting to
      near-white in dark. */
@@ -578,23 +543,16 @@
   --color-info-tint: var(--color-parchment-slate-tint);
   --color-info-tint-text: var(--color-parchment-slate);
   --color-logo-outline: var(--color-parchment-bronze);
-  --color-sb-bg: #0d0d0c;
-  --color-sb-border: #26232a;
-  --color-sb-divider: #1c1a1c;
-  --color-sb-field: #161515;
   --color-sb-item: #a3a19e;
   --color-sb-item-hover: #eceae7;
   --color-sb-item-hover-bg: rgba(236, 234, 231, 0.05);
   --color-sb-item-active: var(--color-parchment-bronze);
-  --color-sb-item-active-bg: rgba(216, 180, 148, 0.12);
   --color-sb-indicator: var(--color-parchment-bronze);
   --color-sb-icon: #8a8886;
   --color-sb-icon-active: var(--color-parchment-bronze);
   --color-sb-label: #7a7674;
   --color-sb-badge: var(--color-parchment-bronze);
-  /* 0.14, NOT 0.12: dark at 0.12 would collapse this onto `sb-item-active-bg`. */
   --color-sb-badge-bg: rgba(216, 180, 148, 0.14);
-  --color-sb-footer-bg: #131312;
   --color-google-btn-bg: #131314;
   --color-google-btn-border: #8e918f;
   --color-google-btn-text: #e3e3e3;

@@ -242,7 +242,6 @@ describe('a floating surface clears 3 : 1 on every plane it is drawn on', () => 
       'info',
       'info-tint-text',
       'logo-outline',
-      'sb-bg',
       'sb-item-active',
       'sb-indicator',
       'sb-label',
