@@ -350,7 +350,10 @@ purpose · A cut inside each composer: every composer would make it, and one tha
 ## Metric families and windows
 **Decision.** Two metric families, both permanent and never conflated: capital gain and total
 return. The annualized column divides every row by ONE span, the selected window's, and a row whose
-holding falls well short of it renders muted; per-asset XIRR is the money-weighted column, and its
+holding falls well short of it renders muted; the «Атрибути» item's dashed expected reference alone
+takes the item's own span, the stored expected return a year counted linearly from 0 % on its line's
+first day, a total-return rate drawn beside a capital-gain line with the gap named (wave 35's
+`attributes-chart.md`); per-asset XIRR is the money-weighted column, and its
 annualization mark tests the WINDOW's length, not the asset's. A window's opening position is valued
 the day BEFORE it opens; on the rebuilt series that day, when it values anything, and the closing
 day are grid days, carried where nothing was observed on them, so the opening position is read off

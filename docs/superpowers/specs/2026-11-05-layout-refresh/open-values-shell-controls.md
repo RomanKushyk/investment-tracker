@@ -57,6 +57,7 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
   - A fund whose actual return is negative: no bar; the hero prints it in `neg`, and the caption is held.
   - A fund with no actual return yet: no bar; the hero reads «—», and the caption «Фактична (річна) ще не рахується · очікувана {expected} %».
   - A bond with no stored maturity: no bar; one `muted` 12 px line, «дата погашення не вказана».
+  - *Overturned by wave 35: the bar is gone; a negative return draws its line; a missing one leaves the hero's «—», its caption losing «· очікувана {expected} %»; and a missing maturity reads «—» as a fact ([attributes-chart.md](attributes-chart.md#signed)).*
 - **The first look's steps (step 3, B; item 11).** The three steps are signed as drawn in wave 12's frames: a number, the screen's nav glyph, a title and a line, zebra at `ink` 3 %.
   - «Додайте актив» — «Облігацію ОВДП чи фонд Inzhur, на екрані «Портфель».» → /portfolio.
   - «Запишіть купівлю» — «Скільки одиниць і за якою ціною, на екрані «Транзакції».» → /transactions.
@@ -68,6 +69,7 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
 - **The fetch flash's copy (step 4, A; item 15).** «Оновлено 13:05» / "Updated 13:05", in `ink`, as wave 22 signed.
 - **The super-admin's 360 records (step 4, A; item 16).** R2 for the users and for RunLog: one r24 glass card with 6 px padding, records at r18 with 16 px padding, zebra at `ink` 3 %.
 - **New copy.** «Фактична (річна) ще не рахується»; «дата погашення не вказана»; "Updated {time}".
+  - *Overturned by wave 35: «дата погашення не вказана» retires with the bar ([attributes-chart.md](attributes-chart.md#signed)).*
 
 ## Rejected
 
@@ -118,6 +120,7 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
   - *Overturned by wave 32: the hero draws its own served series from the eve, and the XIRR leaves the tiles for the hero ([overview-hero.md](overview-hero.md#signed)).*
 - #733: the asset rows read the series #731 adds to `GET /view`.
 - #696: no bar without a value and a range; the two captions join the catalogue.
+  - *Overturned by wave 35: the bar is gone; «дата погашення не вказана» retires, and «Фактична (річна) ще не рахується» stays without «· очікувана {expected} %» ([attributes-chart.md](attributes-chart.md#signed)).*
 - #734: the first look's steps are links, each to its screen.
 - #688: KpiCard loses `tint` and `wall`; /payouts' «Найближчі» card loses its `pos-tint`.
 - #705: the passkey `<li>` takes the `hairline` edge, not `panel`.

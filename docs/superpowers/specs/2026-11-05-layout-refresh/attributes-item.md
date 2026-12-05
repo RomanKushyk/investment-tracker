@@ -37,18 +37,24 @@ The edge states, one per card:
   - *Left open by wave 18: 36 / 600 fits no role in its table ([type.md](type.md#left-open)).*
   - *Answered by wave 25: hero 36 joins the display row ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
   - Fund: the actual annual return, coloured as today (`pos` / `neg`, `muted` on a short basis), with the caption «Фактична (річна) · очікувана {expected} %», the asset's stored expected return.
+    - *Overturned by wave 35: the caption is «Фактична (річна)» alone, and the expected return is a fact ([attributes-chart.md](attributes-chart.md#signed)).*
   - Bond: the YTM at purchase, with the caption «YTM на купівлі». When the YTM is derived, the app's `ytmDerived` line sits under the caption.
 - **Progress bar (V1).** One visual between the hero and the facts. 8 px at r2 on an `ink` 8 % track, the fill in the asset hue (identity, not gain or loss), and a 2 px `ink` tick, 16 px tall, for the reference.
+  - *Overturned by wave 35: the asset's yield chart takes the bar's place, and its facts move into the chart and the facts ([attributes-chart.md](attributes-chart.md#signed)).*
   - *Answered by wave 26: with no value or no range (a negative or missing fund return, a bond with no maturity) no bar is drawn ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
   - Bond: first purchase → maturity with today ticked, the two dates at the ends, and «ще N днів до погашення» under it. A matured bond shows a full bar, no tick, and «погашено {date}».
   - Fund: the actual return against the expected tick, on a scale of max(actual, expected) × 1.25, with «фактична … / очікувана …» at the ends.
   - The captions are new copy. «днів» must follow Ukrainian plural rules (1 день, 2–4 дні).
 - **Facts (F1).** A 2-column label/value grid (10.5 px uppercase `muted` over 12.5 px bold), in a fixed order. A fact the hero or the bar already shows is not repeated.
   - *Overturned by wave 18: the labels take the label role (11 / 14), and 12.5 px maps to 13 ([type.md](type.md#signed)).*
+  - *Amended by wave 35: the chart takes the bar's part in this rule; its period row counts as showing the first purchase, and its axis labels count as showing nothing ([attributes-chart.md](attributes-chart.md#signed)).*
   - Fund: Графік виплат, Цільова частка, Перша купівля.
   - Bond: Купон, Цільова частка, Наступний купон.
+  - *Overturned by wave 35: a fund's «Перша купівля» gives way to «Очікувана», and a bond adds «Погашення» ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Contrast.** The tick and the fills aim at 3 : 1 against the track; the bar's values are always printed in its caption, so the fill is never the only carrier, which covers a hue that falls short.
+  - *Overturned by wave 35: the bar is gone ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Loading placeholder** follows the new geometry: the avatar circle, two text bars, one 36 px hero block and one 8 px bar.
+  - *Overturned by wave 35: a period row and a 120 px chart block take the bar's place ([attributes-chart.md](attributes-chart.md#signed)).*
 
 ## Rejected
 
@@ -71,6 +77,7 @@ The edge states, one per card:
 - **No risk scale:** the app stores no risk class, so the PRIIPs 1–7 strip is out.
 - **The "what is it" line** follows PRIIPs Art. 2: "What is this product?", with the maturity "or an indication that there is no maturity date".
 - **The progress bar** follows PRIIPs Art. 2 (maturity is a key fact) and NN/g (length is read before text).
+  - *Overturned by wave 35: maturity stays a written fact, and the chart's own line carries the length ([attributes-chart.md](attributes-chart.md#settled-by-research)).*
 - **The facts grid** follows GOV.UK Summary list, "a list of key facts", and the app's record anatomy.
 
 ## Implementation checks
@@ -79,6 +86,7 @@ The edge states, one per card:
 - The derived YTM reuses the app's `ytmDerived` line and keeps its copy.
 - Tests an implementation re-points:
   - `attributes-next-coupon.test.ts`: the Next coupon fact stays, now in the 3-fact grid;
+    - *Overturned by wave 35: a bond's grid holds four facts ([attributes-chart.md](attributes-chart.md#signed)).*
   - `attributes-ytm.test.tsx`: the YTM text moves into the hero; the derived line keeps its copy;
   - the golden seed > attributes, if the view gains fields;
   - `placeholders.test.tsx`.

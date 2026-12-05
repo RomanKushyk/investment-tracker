@@ -54,15 +54,18 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 
 - **Grid.** Horizontal only, at ~5 clean ticks (1-2-2.5-5 steps), 1 px hairline, solid. No vertical grid, no y axis line, no tick marks. The x baseline is a 1 px hairline.
   - *Overturned by wave 25: steps of 1, 2 or 5 × 10ⁿ in at most five intervals; the 2.5 step retires ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+  - *Amended by wave 35: the «Атрибути» item's chart draws two or three gridlines ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Tick labels.** 11 px JetBrains Mono `muted`, horizontal. y: ₴Nk / signed whole %. x: dd.MM, 7 evenly spaced on wide plots, first/middle/last when narrow.
   - *Wave 23 adds: a 12-month axis keeps twelve labels at 360 ([loading-and-compositions.md](loading-and-compositions.md#settled-by-the-brief)).*
   - *Overturned by wave 25: a y label carries its step's decimals, and zero is «0 %» unsigned ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+  - *Amended by wave 35: the «Атрибути» item's chart prints three dates at every width ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Lines.** 2 px, round join and cap, no dots on daily data. The end marker is r4 in the series colour on an r6 disc in `card` (the 2 px ring).
 - **Area.** A gradient of the series colour from 32 % to 0, under the line. The capital area keeps today's cropped domain (data min − 5 000 … max + 2 000) with the fill, by the owner's ruling against Carbon's from-zero rule.
   - *Amended by wave 32: /overview's hero no longer draws the capital area. Its two-layer chart's range always includes 0; /balances keeps the cropped capital area ([overview-hero.md](overview-hero.md#signed)).*
 - **0 % line.** On cumulative-return charts, a 1 px `field-border` line at 0.
 - **Crosshair.** On hover anywhere on the plot (≥ 768) or on tap (below), as `useTooltipTrigger` does today. A full-height 1 px `field-border` line, plus ringed markers on each series at that x.
   - *Overturned by wave 25 for bar charts: the hovered category takes a `hairline` band, and /seasonality tap-pins like the others ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+  - *Amended by wave 35: on the «Атрибути» item's chart nothing is read past the line's last point ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Tooltip.** Glass (the signed material, r12), padding 9/12, 12 px. The date in `muted` 11 px, then one row per series: a 12×2 colour key, the name, the value in 700, sorted by value. It sits right of the crosshair, left of it past mid-plot, and inside the plot's left edge on plots under 500 px wide (wrapping), so it never leaves the card.
   - *Answered by wave 27 for /seasonality: each series row lists its assets under it, five at most ([open-values-charts-type.md](open-values-charts-type.md#wave-27-a-day-several-assets-pay-the-expected-bar-and-the-tooltip)).*
 - **Motion.** Entry and update 400 ms on `ease-soft`. Recharts' `isAnimationActive: 'auto'` keeps honouring reduced motion.

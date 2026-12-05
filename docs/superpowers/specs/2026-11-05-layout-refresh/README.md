@@ -22,9 +22,10 @@ This folder is the only design reference (*Design pipeline* in `docs/DECISIONS.m
 - Wave 32 adds each of its eight rounds' sheets beside the four frames of its «Final».
 - Wave 33 adds each round's sheets beside the two frames of its «Final», one per theme.
 - Wave 34 adds each round's sheets beside the four frames of its «Final».
+- Wave 35 adds each round's sheets beside the seven frames of its «Final»: four on the seed, one in English and two of the edge states.
 
 A third private review page, [part 3](https://claude.ai/artifact/TgGrhxuQGwSY1MBWxdz1os), holds wave 25, with every round's variants.
-Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1), with wave 32 above it. Wave 33 is on a sixth, [part 6](https://claude.ai/artifact/BvhE5tFHdAU8DU8FMbWZm2), with every round's variants, and wave 34 above it.
+Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1), with wave 32 above it. Wave 33 is on a sixth, [part 6](https://claude.ai/artifact/BvhE5tFHdAU8DU8FMbWZm2), with every round's variants, wave 34 above it, and wave 35 above both.
 
 ## Waves
 
@@ -66,5 +67,6 @@ Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is o
 | 33 | The asset palette in the parchment families: eight colours apart from every other, their tints and names | [asset-palette-parchment.md](asset-palette-parchment.md) | [eight assets, light](renders/w33f-light.jpeg) |
 | 33, amended | The asset keys are ordinal and a backup from before is refused, the owner's ruling on #865 | [asset-palette-parchment.md](asset-palette-parchment.md#the-keys-are-ordinal-the-owners-ruling-on-865) | none: a ruling on keys, no colour moves |
 | 34 | /portfolio: a colour dot marks the asset, and the yield-type tag goes neutral | [portfolio-asset-mark.md](portfolio-asset-mark.md) | [/portfolio, 1440, light](renders/w34f-1440-light.jpeg) |
+| 35 | /attributes: each item draws its yield chart where the bar was, its line running on to a bond's expected end | [attributes-chart.md](attributes-chart.md) | [/attributes, 1440, dark](renders/w35f-1440-dark.jpeg) |
 
 Each file shows all of its wave's frames.

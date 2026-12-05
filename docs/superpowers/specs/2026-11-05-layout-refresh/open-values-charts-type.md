@@ -32,6 +32,7 @@ The rounds draw assets in today's hues, except the «Колір» swatches, whic
 
 - **/yield's y ticks (step 1, A; item 2).**
   - The step is 1, 2 or 5 × 10ⁿ: the smallest that spans the shared domain in at most five intervals. The 2.5 step retires: it needs a second decimal.
+    - *Amended by wave 35: the «Атрибути» item's chart takes at most three gridlines, and its range hugs every value the item draws instead of being spanned by the ticks ([attributes-chart.md](attributes-chart.md#signed)).*
   - Every label but zero carries the step's decimals («+0,2 %», «+1,0 %»), so no two labels on an axis print the same and the signed labels share one precision.
   - Zero is «0 %», unsigned and with no decimals; every other label is signed.
 - **A panel with no line in the window (step 1, A; item 3).**
