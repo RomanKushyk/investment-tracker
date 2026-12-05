@@ -102,7 +102,8 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   // the ledger
   { file: 'screens/TransactionPanel.tsx', fragment: 'slide-in-from-top-2', why: 'reveal' },
   { file: 'screens/TransactionPanel.tsx', fragment: 'text-small text-neg', why: 'error' },
-  { file: 'screens/TransactionPanel.tsx', fragment: 'group animate-in', why: 'ledger row' },
+  { file: 'screens/TransactionPanel.tsx', fragment: '${TBODY} animate-in', why: 'ledger record' },
+  { file: 'screens/TransactionPanel.tsx', fragment: 'animate-in rounded-[9px]', why: 'ledger row' },
   // analytics
   { file: 'screens/Allocation.tsx', fragment: 'text-right text-small text-neg', why: 'error' },
   { file: 'screens/Allocation.tsx', fragment: 'inline-flex animate-in items-center', why: 'chip' },

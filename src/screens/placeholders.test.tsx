@@ -284,6 +284,23 @@ describe('what a placeholder keeps of its screen', () => {
     expect(rows.className).not.toMatch(/\bpx-|max-md:px-/);
   });
 
+  // The ledger below md is two-line rows (tables.md «Ledger at 360»), so the skeleton holds each as
+  // two bars on two lines at that row's height, and the read's answer moves nothing.
+  it('Transactions holds its ledger rows as two-line rows below md, with no row line', () => {
+    const rows = [...mount('transactions').querySelectorAll<HTMLElement>('[data-placeholder-row]')];
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      const classes = row.className.split(/\s+/);
+      for (const c of ['max-md:flex-col', 'max-md:items-start', 'max-md:h-[60px]']) {
+        expect(classes, c).toContain(c);
+      }
+      expect(row.querySelectorAll('[data-placeholder="bar"]')).toHaveLength(2);
+      expect(classes).not.toContain('border-t');
+      expect(classes).not.toContain('first:border-t-0');
+      expect(classes).not.toContain('border-hairline');
+    }
+  });
+
   // The table skeletons pad by the card's 22, and `TableBox` reaches the card's edge and scrolls
   // at the card's radius: they line up only while that Scroller's content inset is the same 22.
   it('the table skeletons’ card padding is the table Scroller’s content inset', () => {

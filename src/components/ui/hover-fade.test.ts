@@ -31,7 +31,7 @@ const ALLOWED: Record<string, { classes: string[]; why: string }> = {
   },
   // A row's hover shows its hidden delete: an appearance, not the control fading.
   'src/screens/TransactionPanel.tsx': {
-    classes: ['group-hover:opacity-100'],
+    classes: ['group-hover/row:opacity-100'],
     why: 'a ledger row reveals its delete (ledger-delete.test.ts)',
   },
 };

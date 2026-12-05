@@ -779,6 +779,9 @@ Every table scrolls in its own box on both axes (`TableBox`), with the header st
 its bottom, `max(200px, 100dvh − top − 80px)`, its top measured off the layout (`useDocumentTop`).
 It reaches its card's edge, so the fixed gutter takes the card's padding's place. The header band
 and the zebra are painted per cell, rounded at the row's ends, under one sticky `thead`.
+The ledger takes the same band and zebra at md and up in its own box, and a record that runs over
+more than one row is a `tbody` of its own, its zebra counted by type; below md it is a list of
+two-line rows.
 The archive panel's run log and spot check take the band and the zebra but no box: they sit
 mid-page, and the page scrolls them (the owner's ruling).
 **Why.** A square-cornered platform track cuts a rounded panel's corner, and takes layout width on
@@ -821,7 +824,12 @@ dated NBU rate, which a 64px shell cannot hold, and for the super-admin the role
 bar takes the same form, scrolling away with the page: the lockup, then the capital alone or the
 role. 44 × 44
 is HIT AREA, never geometry: a transparent centred overlay grows the pressable region and leaves
-every radius where the shape system put it. The sidebar's rows and the rail's items, its menu
+every radius where the shape system put it. That is the narrow shell's rule: at md and up the
+ledger's ✕ keeps its 20 px drawn box and its hit area fills its own cell, which runs down every row
+of the record beside its lines: the record's full height and 44 wide, never past its record,
+because a 44 overlay at the rows' pitch would hand the next record's top to this ✕ (WCAG 2.2
+SC 2.5.8 leaves overlapping targets out of the measure; Carbon's data table sizes a row action to
+its row). The sidebar's rows and the rail's items, its menu
 included, are drawn 44 because the signed design draws them so, at their own r12: a geometry, not a
 hit area grown into one. The menu is an item like its neighbours, as Material's rail header and
 WinUI's pane toggle are, so no control in the rail lacks their hover. Exactly one

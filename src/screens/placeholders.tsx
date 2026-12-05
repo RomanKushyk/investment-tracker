@@ -336,7 +336,7 @@ export function TransactionsPlaceholder() {
           <div style={{ paddingLeft: LEDGER_INSET, paddingRight: LEDGER_INSET }}>
             <Rows
               className="flex flex-col"
-              rowClassName="h-9 border-t border-hairline first:border-t-0 max-md:h-[60px]"
+              rowClassName="h-9 max-md:h-[60px] max-md:flex-col max-md:items-start max-md:justify-center max-md:gap-1.5"
             />
           </div>
         </Card>

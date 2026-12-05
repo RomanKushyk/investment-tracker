@@ -15,6 +15,16 @@ import { LEDGER_RADIUS } from '../components/ui/scroller-geometry';
 import { DatePicker } from '../components/ui/DatePicker';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Select } from '../components/ui/Select';
+import {
+  TABLE,
+  TBODY,
+  TD_LINE,
+  TD_UNDER,
+  TD_UNDER_BESIDE,
+  TH,
+  THEAD,
+  TH_NUM,
+} from '../components/ui/table-anatomy';
 import { TAP_44_BOX } from '../components/ui/tap-target';
 import {
   toastWriteFailure,
@@ -53,6 +63,7 @@ import { useFormat } from '../hooks/useFormat';
 import { rowAhead, useRowsAhead } from '../hooks/useRowsAhead';
 import { useT } from '../i18n/useT';
 import { useDocumentTop } from '../hooks/useDocumentTop';
+import { useIsDesktop } from '../hooks/useIsDesktop';
 
 // ORDER is a design decision and stays here; the LABELS are looked up, because
 // they are language-dependent and the order is not.
@@ -92,6 +103,7 @@ const NOTE_ERROR_ID = 'tx-note-error';
 
 export function TransactionPanel() {
   const ledgerRef = useDocumentTop('--ledger-top');
+  const desktop = useIsDesktop();
   const f = useFormat();
   const t = useT();
   const language = useSettings((state) => state.language);
@@ -387,6 +399,221 @@ export function TransactionPanel() {
   // list scrolls inside its own box.
   const ledger = [...transactions].reverse();
   const assetById = new Map(assets.map((a) => [a.id, a]));
+
+  // A RECORD IS BUILT ONCE AND SET IN THE SHELL THAT IS MOUNTED, so every rule below — the ask,
+  // the ✕, the chip line, the withholding, the note — is written in one place for both widths.
+  const records = ledger.map((tx) => {
+    // THE TYPE DECIDES, NOT THE ID. Three doors stopped WRITING a borrowed asset
+    // onto a portfolio-level row; none of them touches a row already in the store
+    // and nothing migrates it, so an older deposit still names whichever asset the
+    // picker happened to be showing. Asking the type makes the display right for
+    // what is stored as well as for what is written from now on.
+    //
+    // `removeTransaction`'s lookup is deliberately left alone: `rollbackNextCoupon`
+    // refuses anything but an `interest_payout` on its own asset.
+    const asset = targetsAsset(tx.type) ? assetById.get(tx.assetId) : undefined;
+    const asking = confirmingId === tx.id;
+    const ahead = rowAhead(tx.date, rows.mark, rows.today);
+    const label = `${
+      tx.type === 'interest_payout' ? t.transaction.recentCoupon : t.transaction.types[tx.type]
+    } · ${asset ? shortLabel(asset) : t.transaction.portfolioRow}`;
+    // THE COUNT, AND ONLY WHERE ONE IS POSSIBLE. The fetch reports which assets it
+    // had to value from a stale stored total, and this is where that report is
+    // acted on. `movesPosition` GATES IT, because absence has to mean something: on
+    // a deposit or a payout there is no count to miss, and a blank there would read
+    // the same as the gap being hunted.
+    const units = movesPosition(tx.type)
+      ? tx.quantity === undefined
+        ? '—'
+        : f.units(tx.quantity)
+      : undefined;
+    // Bold once the row counts, as a scheduled row turns bold on its date in
+    // YNAB's register; the chip is the second cue.
+    const amount = (text: string) => (
+      <strong
+        className={`font-mono whitespace-nowrap text-ink ${ahead.narrow === 'in' ? 'max-xl:font-normal' : ''} ${ahead.wide === 'in' ? 'xl:font-normal' : ''}`}
+      >
+        {text}
+      </strong>
+    );
+    // HOVER REVEALS IT ON A POINTER, because always-on glyphs on every row are
+    // noise on a desktop and a hover-only control does not exist on a phone.
+    // `focus-visible` keeps it reachable.
+    //
+    // ITS HIT AREA IS THE SHELL'S OWN. Below `md` a real 44 × 44 box. From `md` the drawn box
+    // stays 20 px and an overlay fills its cell, which runs down the whole record, 44 wide: a 44
+    // overlay at the rows' pitch would hand the next record's top to this ✕ (WCAG 2.2 SC 2.5.8).
+    // *Two shells, one breakpoint*
+    const glyph = (
+      <button
+        type="button"
+        aria-label={t.transaction.delete.aria}
+        data-delete-row={tx.id}
+        onClick={() => setConfirmingId(tx.id)}
+        className={`${TAP_44_BOX} p-1 text-faint opacity-0 transition-control group-hover/row:opacity-100 hover:text-neg focus-visible:opacity-100 active:scale-[.97] max-md:opacity-100 md:block md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:w-11 md:after:content-[""]`}
+      >
+        <X size={12} strokeWidth={2.75} />
+      </button>
+    );
+    // THE ROW ITSELF ASKS, and the question REPLACES the row — so the label, amount
+    // and date it stood on are gone at the moment of confirming something
+    // unrecoverable, where two coupons of one amount were indistinguishable. A
+    // question, not an error: `ink`, with the glyph carrying the caution.
+    const question = (
+      <>
+        <TriangleAlert aria-hidden size={13} strokeWidth={2.25} className="flex-none text-warn" />
+        <span role="alert" className="min-w-0 flex-1 truncate text-ink">
+          {t.transaction.delete.ask(f.money(tx.amount), f.dateShort(tx.date))}
+        </span>
+        {/* The variants' dense size, whose base carries `TAP_44`, not the squared
+            `TAP_44_BOX`: «Видалити» has no wrap opportunity and would spill out of a
+            44 × 44 box. `autoFocus` keeps the keyboard on the question it just asked —
+            the ✕ unmounts in the same commit. */}
+        <Button
+          variant="outlineDanger"
+          size="xs"
+          autoFocus
+          onClick={() => removeTransaction(tx)}
+          disabled={deleteTransaction.isPending}
+        >
+          {t.transaction.delete.confirm}
+        </Button>
+        <Button variant="ghost" size="xs" onClick={() => setConfirmingId(undefined)}>
+          {t.transaction.delete.cancel}
+        </Button>
+      </>
+    );
+    // WHAT THE RECORD SAYS BENEATH ITS FIGURES, inside its tint: the table's second row and the
+    // list row's tail.
+    const subLines = (
+      <>
+        {/* The chip's own line below `xl`, on every row so it folds as the sidebar's
+            groups do; its innermost box holds the height a held line keeps once empty. */}
+        {!asking && (
+          <div
+            className={`grid transition-[grid-template-rows] ease-soft xl:hidden ${ahead.open ? 'grid-rows-[1fr] duration-300' : 'grid-rows-[0fr] duration-220'}`}
+          >
+            <div inert={!ahead.open || undefined} className="min-h-0 overflow-hidden">
+              <div className="flex min-h-[21px] items-start pt-0.5">
+                {ahead.narrow && <AheadChip state={ahead.narrow} date={tx.date} />}
+              </div>
+            </div>
+          </div>
+        )}
+        {/* THE WITHHOLDING, READ BACK. It was stored on the row and derived into three
+            totals with no screen showing it as itself, so a figure small enough to pass
+            `tax_withheld < amount` understated the tax and lifted the asset's XIRR with
+            nothing to check it against a statement.
+
+            A LINE OF ITS OWN, ABOVE THE NOTE, AND THAT IS THE CAP'S DOING: the note's
+            character bound is a DRAWN number that `transaction_note_ck` enforces in SQL,
+            derived from how it wraps at the row's width. Sharing the note's line would
+            narrow it and re-derive that number.
+
+            THE MINUS RATHER THAN THE WORD, measured rather than preferred: spelling
+            «утримано» out overruns the row on a four-figure dividend, a sum this
+            portfolio's REIT position reaches. `signedMoney` carries the U+2212 the app
+            pins in one place. */}
+        {!asking && tx.taxWithheld !== undefined && (
+          <div className="mt-0.5 font-mono text-small text-muted">
+            {t.transaction.withheldAndNet(
+              f.signedMoney(-tx.taxWithheld),
+              f.money(tx.amount - tx.taxWithheld),
+            )}
+          </div>
+        )}
+        {/* THE NOTE, AND NOTHING WHERE THERE IS NONE: the unannotated row is the normal
+            one, and drawing a gap for it would cost every row to annotate a few.
+
+            IT RUNS THE RECORD'S FULL WIDTH below `md`, and from `md` the width less the ✕
+            column, whose cell runs down beside it so the ✕'s hit area is the whole
+            record. Below `md` the ✕ is not reserved: that costs a fourth line at the
+            narrow shell, which would move the cap — the width and the character bound
+            are one decision. It wraps rather than truncating, because a note the row
+            hides is a note nobody reads. */}
+        {!asking && tx.note !== undefined && (
+          <div className="mt-0.5 text-small [overflow-wrap:anywhere] text-muted">{tx.note}</div>
+        )}
+      </>
+    );
+    return desktop ? (
+      <tbody key={tx.id} className={`${TBODY} animate-in duration-300 fade-in slide-in-from-top-1`}>
+        <tr>
+          {asking ? (
+            <td colSpan={5} className={TD_LINE}>
+              <div className="flex items-center gap-2.5">{question}</div>
+            </td>
+          ) : (
+            <>
+              {/* From `xl` the chip follows the label's text on the line; below, the line under
+                  the row carries it, for the row is too narrow for both. */}
+              <td data-ledger-label className={`${TD_LINE} whitespace-nowrap`}>
+                <span className="flex items-center gap-2.5">
+                  {label}
+                  {ahead.wide && (
+                    <AheadChip
+                      state={ahead.wide}
+                      date={tx.date}
+                      className="hidden flex-none xl:inline-flex"
+                    />
+                  )}
+                </span>
+              </td>
+              <td className={`${TD_LINE} w-px text-right font-mono whitespace-nowrap text-muted`}>
+                {units ?? ''}
+              </td>
+              <td className={`${TD_LINE} w-px text-right`}>{amount(f.num(tx.amount))}</td>
+              <td className={`${TD_LINE} w-px text-right font-mono whitespace-nowrap text-muted`}>
+                {f.dateShort(tx.date)}
+              </td>
+              {/* The ✕'s cell runs down the record's rows, so its hit area is the whole record
+                  however many lines sit under the row, and they run beside it. */}
+              <td rowSpan={2} className={`${TD_LINE} relative w-px rounded-br-[9px] align-top`}>
+                {glyph}
+              </td>
+            </>
+          )}
+        </tr>
+        <tr>
+          <td colSpan={asking ? 5 : 4} className={asking ? TD_UNDER : TD_UNDER_BESIDE}>
+            {subLines}
+          </td>
+        </tr>
+      </tbody>
+    ) : (
+      <div
+        key={tx.id}
+        data-ledger-row
+        className="animate-in rounded-[9px] px-3 py-2 duration-300 fade-in slide-in-from-top-1 even:bg-ink/3"
+      >
+        {asking ? (
+          <div className="flex items-center gap-2">{question}</div>
+        ) : (
+          // Line 1 is the label and the ✕, line 2 the figures, and the ✕ is one 44 box across both.
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2">
+            <span data-ledger-label className="col-start-1 row-start-1 [overflow-wrap:anywhere]">
+              {label}
+            </span>
+            <span className="col-start-2 row-span-2 row-start-1 self-center">{glyph}</span>
+            <div data-ledger-line2 className="col-start-1 row-start-2 font-mono text-muted">
+              {units !== undefined && (
+                <>
+                  <span className="whitespace-nowrap" title={t.transaction.quantity}>
+                    {units}
+                  </span>
+                  <span aria-hidden="true"> · </span>
+                </>
+              )}
+              {amount(f.money(tx.amount))}
+              <span aria-hidden="true"> · </span>
+              <span className="whitespace-nowrap">{f.dateShort(tx.date)}</span>
+            </div>
+          </div>
+        )}
+        {subLines}
+      </div>
+    );
+  });
 
   return (
     <>
@@ -875,187 +1102,44 @@ export function TransactionPanel() {
       >
         <Scroller
           radius={LEDGER_RADIUS}
-          className="max-h-[420px] transition-[max-height] duration-[260ms] ease-soft lg:max-h-[max(200px,calc(100dvh-var(--ledger-top,197px)-80px))]"
+          orientation={desktop ? 'both' : 'vertical'}
+          className="max-h-[420px] transition-[max-height] duration-[260ms] ease-soft md:scroll-pt-9 lg:max-h-[max(200px,calc(100dvh-var(--ledger-top,197px)-80px))]"
         >
-          {/* `w-0 min-w-full` IS THE WHOLE REASON THE ELLIPSIS WORKS. Radix wraps a
-              viewport's children in its own `min-width:100%; display:table` box, and a
-              table box is shrink-to-fit — so a row whose label is `truncate` makes
-              min-content equal max-content, the box grows past the viewport, and
-              `orientation="vertical"` clips the excess with NO rail to say so. `w-0` puts
-              the child's preferred width at zero so the table box collapses back onto its
-              own `min-width:100%`, and `min-w-full` fills it.
-
-              The hairline between rows is what makes a ledger read as a ledger, and it is
-              the line `/payouts`' own table draws. `divide-y` was the obvious spelling and
-              produced NO rule in this build, so the row carries its own border. */}
-          <div className="flex w-0 min-w-full flex-col text-table">
-            {ledger.length === 0 && <span className="text-muted">{t.transaction.recentEmpty}</span>}
-            {ledger.map((tx) => {
-              // THE TYPE DECIDES, NOT THE ID. Three doors stopped WRITING a borrowed asset
-              // onto a portfolio-level row; none of them touches a row already in the store
-              // and nothing migrates it, so an older deposit still names whichever asset the
-              // picker happened to be showing. Asking the type makes the display right for
-              // what is stored as well as for what is written from now on.
-              //
-              // `removeTransaction`'s lookup is deliberately left alone: `rollbackNextCoupon`
-              // refuses anything but an `interest_payout` on its own asset.
-              const asset = targetsAsset(tx.type) ? assetById.get(tx.assetId) : undefined;
-              const asking = confirmingId === tx.id;
-              const ahead = rowAhead(tx.date, rows.mark, rows.today);
-              return (
-                // THE ROW IS TWO LINES NOW, and the boundary moved out with it: the hairline,
-                // the padding and the `first:` exception belong to the WHOLE record, or a noted
-                // row would draw its rule between its own two halves.
-                <div
-                  key={tx.id}
-                  className="group animate-in border-t border-hairline py-2 duration-300 fade-in slide-in-from-top-1 first:border-t-0"
-                >
-                  <div className="flex items-center justify-between gap-2.5 max-md:gap-2">
-                    {asking ? (
-                      <>
-                        {/* THE ROW ITSELF ASKS, and the question REPLACES the row — so the label, amount
-                            and date it stood on are gone at the moment of confirming something
-                            unrecoverable, where two coupons of one amount were indistinguishable. A
-                            question, not an error: `ink`, with the glyph carrying the caution. */}
-                        <TriangleAlert
-                          aria-hidden
-                          size={13}
-                          strokeWidth={2.25}
-                          className="flex-none text-warn"
-                        />
-                        <span role="alert" className="min-w-0 flex-1 truncate text-ink">
-                          {t.transaction.delete.ask(f.money(tx.amount), f.dateShort(tx.date))}
-                        </span>
-                        {/* The variants' dense size, whose base carries `TAP_44`, not the squared
-                            `TAP_44_BOX`: «Видалити» has no wrap opportunity and would spill out of a
-                            44 × 44 box. `autoFocus` keeps the keyboard on the question it just asked —
-                            the ✕ unmounts in the same commit. */}
-                        <Button
-                          variant="outlineDanger"
-                          size="xs"
-                          autoFocus
-                          onClick={() => removeTransaction(tx)}
-                          disabled={deleteTransaction.isPending}
-                        >
-                          {t.transaction.delete.confirm}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          onClick={() => setConfirmingId(undefined)}
-                        >
-                          {t.transaction.delete.cancel}
-                        </Button>
-                      </>
-                    ) : (
-                      <>
-                        {/* From `xl` the chip follows the label's text, which shrinks and keeps its
-                            ellipsis; below, line 1 is too narrow for both. */}
-                        <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                          <span className="min-w-0 truncate">
-                            {tx.type === 'interest_payout'
-                              ? t.transaction.recentCoupon
-                              : t.transaction.types[tx.type]}{' '}
-                            · {asset ? shortLabel(asset) : t.transaction.portfolioRow}
-                          </span>
-                          {ahead.wide && (
-                            <AheadChip
-                              state={ahead.wide}
-                              date={tx.date}
-                              className="hidden flex-none xl:inline-flex"
-                            />
-                          )}
-                        </span>
-                        {/* THE COUNT, AND ONLY WHERE ONE IS POSSIBLE. The fetch reports which assets it
-                            had to value from a stale stored total, and this is where that report is
-                            acted on. `movesPosition` GATES IT, because absence has to mean something: on
-                            a deposit or a payout there is no count to miss, and a blank there would read
-                            the same as the gap being hunted. */}
-                        {movesPosition(tx.type) && (
-                          <span
-                            className="font-mono whitespace-nowrap text-muted"
-                            title={t.transaction.quantity}
-                          >
-                            {tx.quantity === undefined ? '—' : f.units(tx.quantity)}
-                          </span>
-                        )}
-                        {/* Bold once the row counts, as a scheduled row turns bold on its date in
-                            YNAB's register; the chip is the second cue. */}
-                        <strong
-                          className={`font-mono whitespace-nowrap ${ahead.narrow === 'in' ? 'max-xl:font-normal' : ''} ${ahead.wide === 'in' ? 'xl:font-normal' : ''}`}
-                        >
-                          {f.money(tx.amount)}
-                        </strong>
-                        <span className="font-mono whitespace-nowrap text-muted">
-                          {f.dateShort(tx.date)}
-                        </span>
-                        {/* HOVER REVEALS IT ON A POINTER, because always-on glyphs on every row are
-                            noise on a desktop and a hover-only control does not exist on a phone.
-                            `focus-visible` keeps it reachable. */}
-                        <button
-                          type="button"
-                          aria-label={t.transaction.delete.aria}
-                          data-delete-row={tx.id}
-                          onClick={() => setConfirmingId(tx.id)}
-                          className={`${TAP_44_BOX} flex-none p-1 text-faint opacity-0 transition-control group-hover:opacity-100 hover:text-neg focus-visible:opacity-100 active:scale-[.97] max-md:opacity-100`}
-                        >
-                          <X size={12} strokeWidth={2.75} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                  {/* The chip's own line below `xl`, on every row so it folds as the sidebar's
-                      groups do; its innermost box holds the height a held line keeps once empty. */}
-                  {!asking && (
-                    <div
-                      className={`grid transition-[grid-template-rows] ease-soft xl:hidden ${ahead.open ? 'grid-rows-[1fr] duration-300' : 'grid-rows-[0fr] duration-220'}`}
-                    >
-                      <div inert={!ahead.open || undefined} className="min-h-0 overflow-hidden">
-                        <div className="flex min-h-[21px] items-start pt-0.5">
-                          {ahead.narrow && <AheadChip state={ahead.narrow} date={tx.date} />}
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                  {/* THE WITHHOLDING, READ BACK. It was stored on the row and derived into three
-                      totals with no screen showing it as itself, so a figure small enough to pass
-                      `tax_withheld < amount` understated the tax and lifted the asset's XIRR with
-                      nothing to check it against a statement.
-
-                      A LINE OF ITS OWN, ABOVE THE NOTE, AND THAT IS THE CAP'S DOING: the note's
-                      character bound is a DRAWN number that `transaction_note_ck` enforces in SQL,
-                      derived from how it wraps at the row's width. Sharing the note's line would
-                      narrow it and re-derive that number.
-
-                      THE MINUS RATHER THAN THE WORD, measured rather than preferred: spelling
-                      «утримано» out overruns the row on a four-figure dividend, a sum this
-                      portfolio's REIT position reaches. `signedMoney` carries the U+2212 the app
-                      pins in one place. */}
-                  {!asking && tx.taxWithheld !== undefined && (
-                    <div className="mt-0.5 font-mono text-small text-muted">
-                      {t.transaction.withheldAndNet(
-                        f.signedMoney(-tx.taxWithheld),
-                        f.money(tx.amount - tx.taxWithheld),
-                      )}
-                    </div>
-                  )}
-                  {/* THE NOTE, AND NOTHING WHERE THERE IS NONE: the unannotated row is the normal
-                      one, and drawing a gap for it would cost every row to annotate a few.
-
-                      IT RUNS THE ROW'S FULL WIDTH and does not reserve the ✕ column, which is a
-                      child of the line above. Reserving it costs a fourth line at the narrow
-                      shell, which would move the cap — the width and the character bound are one
-                      decision. It wraps rather than truncating, because a note the row hides is a
-                      note nobody reads. */}
-                  {!asking && tx.note !== undefined && (
-                    <div className="mt-0.5 text-small [overflow-wrap:anywhere] text-muted">
-                      {tx.note}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          {/* ONE LIST, TWO SHELLS, and `useIsDesktop` mounts one of them: a table under the band the
+              other four wear from `md`, and below it two-line rows whose label wraps, never ends in an
+              ellipsis. `md:scroll-pt-9` scrolls a ✕ focused under the 36 px band clear of it. */}
+          {ledger.length === 0 ? (
+            <span className="text-muted">{t.transaction.recentEmpty}</span>
+          ) : desktop ? (
+            <table className={`${TABLE} text-table`}>
+              <thead className={THEAD}>
+                <tr>
+                  <th scope="col" className={TH}>
+                    {t.transaction.type} · {t.transaction.asset}
+                  </th>
+                  {/* Beside the label, which takes what they leave: each shrinks to its widest cell. */}
+                  <th scope="col" className={`${TH_NUM} w-px`}>
+                    {t.transaction.quantity}
+                  </th>
+                  <th scope="col" className={`${TH_NUM} w-px`}>
+                    {t.transaction.amount}
+                  </th>
+                  <th scope="col" className={`${TH_NUM} w-px`}>
+                    {t.transaction.date}
+                  </th>
+                  <th scope="col" className={`${TH} w-px`}>
+                    <span className="sr-only">{t.transaction.delete.aria}</span>
+                  </th>
+                </tr>
+              </thead>
+              {records}
+            </table>
+          ) : (
+            // `w-0 min-w-full`: Radix wraps a viewport's children in a shrink-to-fit
+            // `display:table` box, and a row that cannot wrap would widen it past the viewport,
+            // where `vertical` clips the excess with no rail to say so.
+            <div className="flex w-0 min-w-full flex-col text-table">{records}</div>
+          )}
         </Scroller>
       </Card>
     </>

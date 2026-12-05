@@ -106,9 +106,9 @@ describe('deleting a ledger row', () => {
     expect(question, 'the question lost its alert').not.toBeNull();
     expect(question![1]).toContain('text-ink');
     expect(question![1]).not.toContain('text-neg');
-    // From where the asking branch opens: the glyph stands before the question.
+    // From where the question is built, once for both widths: the glyph stands before it.
     const asking = CODE.slice(
-      CODE.indexOf('{asking ? ('),
+      CODE.indexOf('const question ='),
       CODE.indexOf('</Button>', CODE.indexOf('delete.cancel')),
     );
     expect(asking).toMatch(/<TriangleAlert[^>]*className="[^"]*text-warn/);
@@ -141,22 +141,11 @@ describe('deleting a ledger row', () => {
     expect(onError).not.toMatch(/setConfirmingId/);
   });
 
-  it('draws a separator between RECORDS, and none above the first', () => {
-    // `divide-y` was the obvious spelling and produced no rule in this build, so the row
-    // carries its own hairline — which is what `/payouts`' table does too.
-    //
-    // THE BOUNDARY BELONGS TO THE WRAPPER, and the wrapper is the element that is NOT a flex
-    // row: an anchor on `className="group flex…"` still matches the inner line textually, so
-    // a rule drawn between a record's own two halves would pass.
-    const record = CODE.match(/className="group animate-in[^"]*"/);
-    expect(record).not.toBeNull();
-    expect(record![0]).toContain('border-t border-hairline');
-    expect(record![0]).toContain('first:border-t-0');
-    expect(record![0]).not.toContain('flex');
-    // And the line inside it carries neither, or the note would sit under a rule.
-    const line = CODE.match(/className="flex items-center justify-between[^"]*"/);
-    expect(line).not.toBeNull();
-    expect(line![0]).not.toContain('border-t');
+  it('draws no row line: the records are told apart by the zebra', () => {
+    // The four tables beside it draw none either (tables.md § Signed, wave 6), so a record is a
+    // tinted shape and a rule between two records, or inside one, is a second way to say it.
+    expect(CODE).not.toContain('border-hairline');
+    expect(CODE).not.toContain('first:border-t-0');
     expect(CODE).not.toContain('divide-y');
   });
 
@@ -167,8 +156,8 @@ describe('deleting a ledger row', () => {
     expect(CODE).toMatch(/\{!asking && tx\.note !== undefined && \(/);
     expect(CODE).not.toMatch(/tx\.note \?\?/);
     expect(CODE).not.toMatch(/tx\.note \|\|/);
-    // It wraps rather than truncating and runs the full width — no reserved column for the ✕,
-    // which sits on the line above.
+    // It wraps rather than truncating and holds no padding of its own for the ✕: from md the ✕'s
+    // cell runs down beside it, below md the ✕ sits on the line above.
     //
     // ANCHORED ON THE ELEMENT THAT RENDERS `{tx.note}`, which is what makes the match
     // structural rather than positional: the withholding line above it opens with the very
@@ -187,12 +176,14 @@ describe('deleting a ledger row', () => {
     const glyph = CODE.match(/aria-label=\{t\.transaction\.delete\.aria\}[\s\S]*?\/>/)![0];
     for (const part of [
       'opacity-0',
-      'group-hover:opacity-100',
+      'group-hover/row:opacity-100',
       'focus-visible:opacity-100',
       'max-md:opacity-100',
     ]) {
       expect(glyph, `the glyph lost \`${part}\``).toContain(part);
     }
-    expect(CODE).toMatch(/className="group animate-in/); // the hover group it belongs to
+    // The hover group it belongs to is the record's own body, named: a bare `group` further up
+    // would reveal every ✕ at once.
+    expect(CODE).toMatch(/className=\{`\$\{TBODY\} animate-in/);
   });
 });

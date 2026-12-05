@@ -81,6 +81,15 @@ describe('the withholding on the ledger row', () => {
     );
   });
 
+  it('draws it inside the lines under the row, which both widths share', () => {
+    // One `subLines` for the table's second row and the list row's tail, so the line is written
+    // once and neither width can lose it.
+    const lines = PANEL.indexOf('const subLines');
+    expect(lines, 'the lines under a row are no longer built once').toBeGreaterThan(-1);
+    expect(PANEL.indexOf('withheldAndNet')).toBeGreaterThan(lines);
+    expect(PANEL.match(/withheldAndNet\(/g)).toHaveLength(1);
+  });
+
   it('signs the withholding through the app’s one signing helper', () => {
     // `signed()` pins U+2212 in exactly ONE place (*Core is pure*). The line reads as a
     // deduction from the amount above it, so the glyph is load-bearing, and an ASCII hyphen

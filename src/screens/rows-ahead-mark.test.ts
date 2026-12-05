@@ -124,14 +124,14 @@ describe('the rows-ahead mark on the ledger', () => {
       expect(classes(wideClass![1])).toContain(c);
     expect(PANEL).toMatch(/\{ahead\.wide && \(?\s*<AheadChip/);
 
-    // Label and chip share the flexible box; the label shrinks and keeps its ellipsis.
-    const box = PANEL.indexOf('<span className="flex min-w-0 flex-1 items-center gap-2.5">');
-    expect(box, 'the label box is gone').toBeGreaterThan(0);
-    const label = PANEL.indexOf('<span className="min-w-0 truncate">', box);
-    const wideAt = PANEL.indexOf(wide!, box);
-    expect(label).toBeGreaterThan(box);
+    // The label cell holds the label and then the chip, and the units cell comes after both.
+    const cell = PANEL.indexOf('data-ledger-label');
+    expect(cell, 'the label cell is gone').toBeGreaterThan(0);
+    const label = PANEL.indexOf('{label}', cell);
+    const wideAt = PANEL.indexOf(wide!, cell);
+    expect(label).toBeGreaterThan(cell);
     expect(wideAt).toBeGreaterThan(label);
-    expect(wideAt).toBeLessThan(PANEL.indexOf('movesPosition(tx.type) &&', box));
+    expect(wideAt).toBeLessThan(PANEL.indexOf('{units ?? ', cell));
 
     const narrow = chips.find((c) => c.includes('state={ahead.narrow}'));
     expect(narrow, 'no chip has a line of its own').toBeDefined();
