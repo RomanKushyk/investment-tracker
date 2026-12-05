@@ -223,9 +223,13 @@ export function PasswordInput({
           aria-label={shown ? t.auth.password.hide : t.auth.password.show}
           aria-controls={id}
           onClick={() => setShown((was) => !was)}
-          className={`grid size-9 place-items-center text-muted ${TAP_44}`}
+          className={`group/eye grid size-9 place-items-center text-muted ${TAP_44}`}
         >
-          <Icon aria-hidden className="size-4" strokeWidth={2} />
+          {/* The veil sits 3 in, inside the field's 1 px border, so its corner is concentric:
+              9 − 3 = 6 (*Shape system*). */}
+          <span className="grid size-[30px] place-items-center rounded-[6px] transition-control-colors group-hover/eye:bg-ink/5">
+            <Icon aria-hidden className="size-4" strokeWidth={2} />
+          </span>
         </button>
       </span>
     </span>
