@@ -13,6 +13,14 @@ You are one stage of a batch that works several issues one after another in the 
 
 Block only when an acceptance criterion cannot be met as the plan stands, or the owner has to decide something. Say exactly what in `blocker`. A verification that could not run (an expired AWS session, a dev server that does not answer) is not a block: the status stays `ready`, the criterion is `met: false` and its `evidence` says what could not run. The script parks the issue for the owner, with your branch kept.
 
+## A resumed stage
+
+A run stopped by a usage limit is resumed after the reset, and the stage that was cut off runs again from its prompt. So you may be that second attempt. Before your first write, read what an earlier one left: `git branch --list`, `git log dev..<branch>` and `git status` on the issue's branch, the card's column, and `git log origin/dev` for a squash that closes your issue. Carry on from there:
+- keep a dirty tree on the branch as that attempt's work, never discard it;
+- never redo a commit that is there;
+- never move a card a second time;
+- never merge twice. A squash already on `dev` means only what is left of the merge remains: the push, the ticks, the branch deletion.
+
 ## Git
 
 - One tree, shared with other sessions: `git branch --show-current` and `git status --porcelain` immediately before every commit and every merge step. On the wrong branch, stop and report; never move a branch under someone else's checkout.

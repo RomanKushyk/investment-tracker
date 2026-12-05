@@ -46,22 +46,32 @@ Save the issue body to \`${scratch}/${it.n}.md\` and write the plan, in the form
 
 The repository is read-only for you: no edits, no git writes, no board or issue writes. Other planners are reading it at the same time.`
 
+// Files two plans both change. The lanes run in order, so this is not a conflict; it tells the owner which later plan was written against code an earlier one will have moved.
+function overlapsOf(plans) {
+  const overlaps = []
+  for (let a = 0; a < plans.length; a++)
+    for (let b = a + 1; b < plans.length; b++) {
+      const shared = plans[a].files.filter(f => plans[b].files.includes(f))
+      if (shared.length) overlaps.push({ first: plans[a].n, then: plans[b].n, files: shared })
+    }
+  return overlaps
+}
+
 phase('Plan')
 const plans = []
 // Two at a time: planning is read-heavy and safe to overlap, but five Opus explorers at once is the burst the batch exists to avoid.
 for (let i = 0; i < issues.length; i += 2) {
   const pair = issues.slice(i, i + 2)
   const out = await parallel(pair.map(it => () => agent(prompt(it), { label: `plan #${it.n}`, phase: 'Plan', model: 'opus', schema: PLAN })))
-  pair.forEach((it, k) => plans.push({ ...it, plan: `${scratch}/plan-${it.n}.md`, ...(out[k] ?? { ready: false, readinessFailure: 'the planner did not return', summary: '', files: [], ui: false, needsAws: false, questions: [] }) }))
+  pair.forEach((it, k) => out[k] && plans.push({ ...it, plan: `${scratch}/plan-${it.n}.md`, ...out[k] }))
+  // A planner that did not return died on an API error, most often a usage limit: no verdict on its issue.
+  // Stop, so a resume after the reset plans it and the rest, the finished planners coming back from cache.
+  const lost = pair.filter((_, k) => !out[k]).map(it => it.n)
+  if (lost.length) {
+    log(`stopped: the planner of ${lost.map(n => `#${n}`).join(', ')} did not return`)
+    return { plans, overlaps: overlapsOf(plans), stopped: { lost, notStarted: issues.slice(i + 2).map(it => it.n) } }
+  }
   log(`${plans.length}/${issues.length} planned`)
 }
 
-// Files two plans both change. The lanes run in order, so this is not a conflict; it tells the owner which later plan was written against code an earlier one will have moved.
-const overlaps = []
-for (let a = 0; a < plans.length; a++)
-  for (let b = a + 1; b < plans.length; b++) {
-    const shared = plans[a].files.filter(f => plans[b].files.includes(f))
-    if (shared.length) overlaps.push({ first: plans[a].n, then: plans[b].n, files: shared })
-  }
-
-return { plans, overlaps }
+return { plans, overlaps: overlapsOf(plans) }

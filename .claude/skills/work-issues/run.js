@@ -88,7 +88,7 @@ const implementPrompt = (it, prev) => `${RULES}
 
 You are the implementer. ${head(it)}
 
-1. \`In progress\` must be empty before you claim${prev ? ` (a card for #${prev}, merged a moment ago, is the board catching up: read again after a short wait, it is not a holder)` : ''}. Anything else there: return \`blocked\` naming it, having written nothing.
+1. \`In progress\` must be empty before you claim${prev ? ` (a card for #${prev}, merged a moment ago, is the board catching up: read again after a short wait, it is not a holder)` : ''}. #${it.n} itself there is an earlier attempt of this stage that was cut off: see "A resumed stage" in the rules. Anything else there: return \`blocked\` naming it, having written nothing.
 2. Claim: move the card to \`In progress\`, then \`git checkout dev && git pull --ff-only && git checkout -b <type>/<kebab-title>\`. The plan was written before earlier issues of this batch merged: re-read the files it names as they are now.
 3. Steps 6 and 7 of \`.claude/skills/work-issue/SKILL.md\`: the failing test committed alone with its red output, then the change, then the gates and the browser checks the plan names.
 4. Commit everything to the branch. Do not merge, push or tick the issue.
@@ -126,15 +126,24 @@ Issue #${it.n} ("${it.title}") cannot be merged in this batch and is handed back
 2. Comment on the issue: the reason above, word for word, and the branch that holds the work.
 3. If the card is in \`In progress\`, move it back to \`Ready\`, so the next issue of the batch can be claimed.`
 
+// A stage that did not return died on an API error, most often a usage limit the run could not wait out,
+// or was stopped by the owner. Neither is the issue's fault: stop the batch with everything left as it is,
+// so a resume after the reset re-runs that stage (a failed agent is not cached) and goes on.
+const stopped = (it, stage, branch) => {
+  log(`#${it.n} stopped at ${stage}: the stage did not return`)
+  return { n: it.n, status: 'stopped', stage, branch: branch ?? null }
+}
+
 async function park(it, branch, why) {
   log(`#${it.n} parked: ${why}`)
   const p = await agent(parkPrompt(it, branch, why), { label: `park #${it.n}`, phase: 'Park', model: 'sonnet', effort: 'low', schema: PARKED })
-  return { n: it.n, status: 'parked', why, branch: branch ?? null, cardMoved: p?.cardMoved ?? false, commented: p?.commented ?? false }
+  if (!p) return { ...stopped(it, 'park', branch), why }
+  return { n: it.n, status: 'parked', why, branch: branch ?? null, cardMoved: p.cardMoved, commented: p.commented }
 }
 
 async function lane(it, prev) {
   const impl = await agent(implementPrompt(it, prev), { label: `implement #${it.n}`, phase: 'Implement', model: 'sonnet', schema: IMPLEMENTED })
-  if (!impl) return park(it, null, 'the implementer did not return; the tree may hold its work')
+  if (!impl) return stopped(it, 'implement', null)
   if (impl.status === 'blocked') return park(it, impl.branch, `blocked: ${impl.blocker ?? 'no reason given'}`)
   const unmet = impl.criteria.filter(c => !c.met)
   if (unmet.length) return park(it, impl.branch, `criteria not shown met: ${unmet.map(c => `${c.text} (${c.evidence})`).join('; ')}`)
@@ -145,10 +154,10 @@ async function lane(it, prev) {
   for (;;) {
     rounds++
     const rev = await agent(reviewPrompt(it, impl.branch, rounds, declined), { label: `review #${it.n} r${rounds}`, phase: 'Review', model: 'opus', schema: REVIEWED })
-    if (!rev) return park(it, impl.branch, `review round ${rounds} did not return`)
+    if (!rev) return stopped(it, `review r${rounds}`, impl.branch)
     if (rev.findings.length === 0) break
     const fix = await agent(fixPrompt(it, impl.branch, rev.findings), { label: `fix #${it.n} r${rounds}`, phase: 'Fix', model: 'sonnet', schema: FIXED })
-    if (!fix) return park(it, impl.branch, `the fixer of round ${rounds} did not return`)
+    if (!fix) return stopped(it, `fix r${rounds}`, impl.branch)
     if (fix.status === 'blocked') return park(it, impl.branch, `blocked in the fix: ${fix.blocker ?? 'no reason given'}`)
     if (red(fix.gates).length) return park(it, impl.branch, `gates red after the fix: ${red(fix.gates).join(', ')}`)
     declined.push(...fix.declined)
@@ -157,7 +166,8 @@ async function lane(it, prev) {
   }
 
   const m = await agent(mergePrompt(it, impl.branch, declined), { label: `merge #${it.n}`, phase: 'Merge', model: 'sonnet', effort: 'low', schema: MERGED })
-  if (!m?.merged) return park(it, impl.branch, `not merged: ${m?.reason ?? 'the merger did not return'}`)
+  if (!m) return stopped(it, 'merge', impl.branch)
+  if (!m.merged) return park(it, impl.branch, `not merged: ${m.reason ?? 'no reason given'}`)
   log(`#${it.n} merged as ${m.sha} after ${rounds} review round${rounds > 1 ? 's' : ''}`)
   return { n: it.n, status: 'merged', sha: m.sha, rounds, claimed: impl.claimed, declined }
 }
@@ -174,6 +184,11 @@ for (const it of issues) {
   }
   const r = await lane(it, prev)
   results.push(r)
+  if (r.status === 'stopped') {
+    // Starting the next issue would claim a second card while this one holds In progress.
+    for (const rest of issues.slice(results.length)) results.push({ n: rest.n, status: 'not started', why: `the batch stopped at #${r.n}, ${r.stage}` })
+    break
+  }
   if (r.status === 'merged') { failures = 0; prev = it.n } else failures++
 }
 return results
