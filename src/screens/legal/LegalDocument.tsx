@@ -5,8 +5,10 @@ import { Link, useLocation, useNavigationType } from 'react-router';
 import { SignedOutShell } from '../../app/SignedOutShell';
 import { session, useSessionStatus } from '../../auth/app';
 import { TAP_44 } from '../../components/ui/tap-target';
+import { Tooltip, TooltipProvider } from '../../components/ui/Tooltip';
 import { useSettingsCopy } from '../../hooks/queries';
 import { useFormat } from '../../hooks/useFormat';
+import { useIsDesktop } from '../../hooks/useIsDesktop';
 import type { Block } from '../../i18n/messages';
 import { rich } from '../../i18n/rich';
 import { useT } from '../../i18n/useT';
@@ -86,12 +88,16 @@ export function LegalDocument({
     else if (arrival.by !== 'POP') window.scrollTo({ top: 0, behavior: 'instant' });
   }, [arrival]);
 
-  // The link back to the list is pinned only once the list has left the top of the window.
+  // The arrow back to the list shows once the list is wholly above the window, in either scroll
+  // direction, and never hides while it holds focus (legal.md § Wave 37).
   const contents = useRef<HTMLElement>(null);
   const [away, setAway] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const shown = away || focused;
+  const desktop = useIsDesktop();
   useEffect(() => {
     const list = contents.current;
-    // Feature-detected: without it the inline list is the way back.
+    // Feature-detected: without it the arrow never shows, and the list is reached by scrolling.
     if (!list || typeof IntersectionObserver === 'undefined') return;
     const seen = new IntersectionObserver((entries) => {
       const entry = entries.at(-1);
@@ -105,20 +111,37 @@ export function LegalDocument({
     <SignedOutShell
       wide
       home
-      // The glass is a box round the link, which takes the focus: the glass's own shadow has no halo.
       pinned={
-        <div
-          inert={!away || undefined}
-          className={`pointer-events-auto rounded-[9px] glass transition-control ${away ? 'opacity-100' : 'opacity-0'}`}
-        >
-          <a
-            href="#contents"
-            className="flex items-center gap-1 rounded-[9px] px-3 py-2 text-body font-semibold text-ink"
+        <TooltipProvider>
+          {/* The trigger is the hit area, so the offset is the spec's gap to the face less the
+              face's inset in it (legal.md § Wave 37). */}
+          <Tooltip
+            label={t.privacy.contents}
+            side={desktop ? 'top' : 'bottom'}
+            sideOffset={4}
+            collisionPadding={16}
           >
-            <ArrowUp aria-hidden className="size-3.5 flex-none" strokeWidth={2} />
-            {t.privacy.contents}
-          </a>
-        </div>
+            {/* From md up the window's lower-right corner, below md the top slot's right end
+                (legal.md § Wave 37). Hidden, it slides out the way it came. */}
+            <a
+              href="#contents"
+              aria-label={t.privacy.contents}
+              inert={!shown || undefined}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onClick={() => contents.current?.focus({ preventScroll: true })}
+              className={`group fixed z-10 grid size-11 place-items-center transition-control duration-300 ease-soft focus-ring-none active:scale-[.97] max-md:top-[calc(6px+env(safe-area-inset-top))] max-md:right-2 md:right-5 md:bottom-[calc(20px+env(safe-area-inset-bottom))] ${shown ? 'opacity-100' : 'pointer-events-none opacity-0 max-md:-translate-y-[calc(100%+6px+env(safe-area-inset-top))] md:translate-y-2'}`}
+            >
+              {/* The base ring goes round the face, not the hit area, on a box of its own that
+                  takes the halo: glass's shadow has no room for it. */}
+              <span className="rounded-[9px] shadow-(--focus-halo) group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-focus group-focus-visible:outline-solid group-focus-visible:[--focus-halo:0_0_0_2px_var(--color-card)]">
+                <span className="grid size-9 place-items-center rounded-[9px] glass">
+                  <ArrowUp aria-hidden className="size-4 text-ink" strokeWidth={2} />
+                </span>
+              </span>
+            </a>
+          </Tooltip>
+        </TooltipProvider>
       }
     >
       {/* `index.css` scrolls the root smoothly while this is mounted, instantly under reduced
@@ -144,8 +167,10 @@ export function LegalDocument({
         <nav
           ref={contents}
           id="contents"
+          // The arrow moves focus here, as a route change moves it to its heading: no ring.
+          tabIndex={-1}
           aria-label={t.privacy.contents}
-          className="mt-5 scroll-mt-4"
+          className="mt-5 scroll-mt-4 focus-ring-none"
         >
           <div aria-hidden className="mb-2 text-label-caps text-muted uppercase">
             {t.privacy.contents}
@@ -168,13 +193,6 @@ export function LegalDocument({
             </h2>
             <Body blocks={section.body} />
             {after?.(id)}
-            <a
-              href="#contents"
-              className={`mt-3 flex w-fit items-center gap-1 text-small text-muted underline underline-offset-2 transition-control-colors hover:text-ink md:hidden ${TAP_44}`}
-            >
-              <ArrowUp aria-hidden className="size-3 flex-none" strokeWidth={2} />
-              {t.privacy.contents}
-            </a>
           </section>
         ))}
       </div>

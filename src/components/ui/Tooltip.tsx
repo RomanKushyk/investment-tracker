@@ -25,17 +25,30 @@ import type { ReactElement, ReactNode } from 'react';
  * line wearing `shadow-(--shadow-popover)` and then asserts `border-field-border`
  * on that same line and no `${…}` anywhere in it.
  */
-export function Tooltip({ label, children }: { label: string; children: ReactElement }) {
+export function Tooltip({
+  label,
+  side = 'right',
+  sideOffset = 16,
+  collisionPadding,
+  children,
+}: {
+  label: string;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  sideOffset?: number;
+  collisionPadding?: number;
+  children: ReactElement;
+}) {
   return (
     <RadixTooltip.Root>
       <RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
       <RadixTooltip.Portal>
         <RadixTooltip.Content
-          // 16 from the item, which lands the tooltip clear of the shell's own edge
+          // The rail's offset lands the tooltip clear of the shell's own edge
           // (`docs/superpowers/specs/2026-11-05-layout-refresh/rail-and-account-foot.md`
           // § Settled by the brief).
-          side="right"
-          sideOffset={16}
+          side={side}
+          sideOffset={sideOffset}
+          collisionPadding={collisionPadding}
           className="z-50 animate-in rounded-[8px] border border-field-border bg-card px-2.5 py-1.5 text-small font-medium whitespace-nowrap text-ink shadow-(--shadow-popover) duration-150 zoom-in-95 fade-in"
         >
           <span aria-hidden>{label}</span>

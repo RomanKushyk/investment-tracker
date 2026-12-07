@@ -463,35 +463,36 @@ The privacy notice, whole (*Legal documents*). A page with no portfolio behind i
 At 1280, in either theme (every colour a token):
 - The bar's lockup is one link to `/`, named «quirenote», the plate `aria-hidden`: a 44-tall box padded 8 / 10 and pulled back by the same, so the plate and the wordmark stand where `/sign-in`'s do; hover lays `ink` 5 % on it at r11 over 220 ms, focus takes the base ring. No other signed-out page links its lockup.
 - The card 64 below the bar, padding 28, radius 24. «До Quirenote» / "Back to Quirenote" (a 14px `ChevronLeft`, 12/16 `muted`, `ink` on hover) → `/`, 12 above the title "Privacy policy" (Manrope 26/32, 600); "Last updated: dd.MM.yyyy" (12/16 `muted`); two intro paragraphs (13/18 `ink`).
-- «Зміст» / "Contents" (11/14 caps +.12em 500, `muted`), 20 under the intro, over a numbered list of the nine sections' links (`accent`, underlined, 18px lines 6 apart). The list is `#contents`, and a jump to it lands its top 16 below the viewport's top. At md and up, once it has scrolled above the window, «↑ Зміст» / "↑ Contents" shows 24 above the window's foot with its right edge 16 off the card's left: glass at radius 9, 34 tall (padding 8 / 12, a 14px arrow-up glyph, 13/18 semibold `ink`), fading in and out; at the top of the page it is invisible and out of the tab order. Below md it is not drawn, and each section ends with «↑ Зміст» instead (12/16 `muted`, underlined, a 12px glyph, 12 below the section's text, a hit area 44 tall).
-- The card is 680 wide from md up to where the window leaves the pinned link its margin: below that it is the window's width less 266 (133 each side, the widest «↑ Зміст» and 16 either side of it), so the link never lies over the card and the page never scrolls sideways.
+- «Зміст» / "Contents" (11/14 caps +.12em 500, `muted`), 20 under the intro, over a numbered list of the nine sections' links (`accent`, underlined, 18px lines 6 apart). The list is `#contents`, and a jump to it lands its top 16 below the viewport's top.
+- The contents arrow, once the list is wholly above the window, whichever way the page scrolled; hidden again when any of the list is back in view, and never while it holds focus. A 36 glass square at radius 9 with a 16px arrow-up glyph in `ink`, no visible text, in a 44 × 44 hit area named «Зміст» / "Contents". Its face stands 24 from the window's right edge (the scrollbar excluded) and 24 above its foot. It rises 8 as it fades in, over 300 ms. Hidden, it is invisible, `inert` and takes no pointer. Hover (after 300 ms) or keyboard focus opens the tooltip «Зміст» 8 above the face; Escape or a press closes it. Focus draws the ring round the face; a press scales it to .97.
+- The card is 680 wide from md up to where the window leaves the arrow its margin. Below that it is the window's width less 152 (76 each side: the arrow's 24 from the window, its 36 and 16 to the card), so the arrow never stands over the card and the page never scrolls sideways.
 - Nine numbered sections 28 apart, ids `controller`, `data`, `purposes`, `recipients`, `transfers`, `retention`, `rights`, `cookies`, `changes`: a title (Manrope 15/20, 600), paragraphs and bulleted lists (13/18, bullets 6 apart). "Cookies and browser storage" ends in nine zebra rows of radius 11, padded 10 / 12, even rows on `ink` 3 %, pulled 12 into the card's padding so each name (12/16 semibold, `ink`) over its use and duration (12/16 `muted`) keeps the column's edge; no box and no hairlines, stacked at every width.
 - The privacy link under the card names the page (`aria-current="page"`), «Умови» beside it.
 
-At 360: the card 336 wide, 16 below the bar, padding 22; nothing passes the viewport's width.
+At 360: the card 336 wide, 16 below the bar, padding 22; nothing passes the viewport's width. No section ends in a link back to the list. The contents arrow takes the top slot's right end: its face spans 10 to 46 below the safe area, its right edge 12 from the window, and it slides down from above the window as it fades in. Its tooltip opens 8 below the face.
 
 Interactions to verify:
 1. A contents link scrolls to its section smoothly, its title 16 below the viewport's top, and the address gains its `#id`; with reduced motion the jump is instant.
 2. «До Quirenote» and the bar's lockup → `/`. Signed in and signed out the page is the same; it sends no data request. Signed in, a language chosen here is sent as `PATCH /me/settings`, as in the portfolio shell.
 3. Switching the language swaps the whole text; the Ukrainian prevails, and the English has the same sections.
-4. «↑ Зміст», pinned (md and up) or closing a section (below md), scrolls back to the list smoothly, its top 16 below the viewport's top, and the address gains `#contents`; with reduced motion the jump is instant.
+4. The contents arrow scrolls back to the list smoothly, its top 16 below the viewport's top, moves focus to the list (no ring), and the address gains `#contents`; the arrow then hides. With reduced motion the arrow appears and hides without motion and the jump is instant.
 
 ## `/terms` — Terms of use
 
 The terms of use, whole (*Legal documents*), in `/privacy`'s frame: the same page for every reader, signed in or not, with no data request and nothing waiting on the session. Reached from «Умови» under every signed-out card (an answer's in a new tab), the links line in the panel and the «Ще» sheet, the profile's «Ваші дані», `/apply`'s acceptance line and the terms step's (each in a new tab), or by its URL. The intro names both «Подати заявку» and «Прийняти умови».
 
 At 1280, in either theme (every colour a token):
-- `/privacy`'s bar, its lockup a link to `/`, and `/privacy`'s card, 680 wide, 2271 tall in Ukrainian: «До Quirenote», the title "Terms of use" («Умови користування»), "Last updated: dd.MM.yyyy" — the date is the version an application records — two intro paragraphs, «Зміст» over a numbered list of the twelve sections' links, with `/privacy`'s «↑ Зміст» pinned at md and up and closing each section below it, and the same card width rule from md up.
+- `/privacy`'s bar, its lockup a link to `/`, and `/privacy`'s card, 680 wide, 2271 tall in Ukrainian: «До Quirenote», the title "Terms of use" («Умови користування»), "Last updated: dd.MM.yyyy" — the date is the version an application records — two intro paragraphs, «Зміст» over a numbered list of the twelve sections' links, with `/privacy`'s contents arrow at every width, and the same card width rule from md up.
 - Twelve numbered sections 28 apart, ids `operator`, `service`, `advice`, `sources`, `account`, `data`, `use`, `availability`, `liability`, `termination`, `changes`, `law`; bulleted lists in `sources`, `account`, `data` and `use`. The data section's link opens `/privacy` in the app.
 - «Умови» under the card names the page (`aria-current="page"`).
 
-At 360: the card 336 wide, 3585 tall in Ukrainian and 3351 in English; nothing passes the viewport's width.
+At 360: the card 336 wide, 3249 tall in Ukrainian and 3015 in English; nothing passes the viewport's width.
 
 Interactions to verify:
 1. A contents link scrolls to its section smoothly, its title 16 below the viewport's top; with reduced motion the jump is instant.
 2. Signed in and signed out the page is the same; it sends no data request.
 3. Switching the language swaps the whole text; the Ukrainian prevails, and the English has the same sections.
-4. «↑ Зміст» scrolls back to the list as on `/privacy`, and the address gains `#contents`.
+4. The contents arrow scrolls back to the list as on `/privacy`, and the address gains `#contents`.
 
 ## The six answers — a refused caller
 

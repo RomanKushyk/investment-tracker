@@ -8,7 +8,6 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 
 import { RouterProvider } from '../__fixtures__/router';
 import { fakeApi, ME_EMAIL, ME_USER_ID, type FakeApi } from '../__fixtures__/fake-api';
-import { TAP_44 } from '../components/ui/tap-target';
 import { en, uk } from '../i18n/messages';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID } from './nav-ids';
 
@@ -165,120 +164,160 @@ describe('the page', () => {
 
 const classesOf = (el: Element) => [...el.classList];
 
-// THE WAY BACK TO THE LIST (legal.md § Signed, «Зміст»): pinned beside the card at md and up once
-// the list has left the window, and closing each section below md.
-describe('«↑ Зміст»', () => {
-  const backLinks = (root: ParentNode) => [...root.querySelectorAll('a[href="#contents"]')];
-  const pinnedOf = (root: ParentNode) => backLinks(root).find((a) => !a.closest('section'));
-  const hiddenBelowMd = (el: Element) => el.closest('[class~="max-md:hidden"]') !== null;
+// THE WAY BACK TO THE LIST (legal.md § Wave 37): one arrow at every width, pinned once the list is
+// wholly above the window, in either scroll direction; no section carries a link of its own.
+describe('the contents arrow', () => {
+  const arrows = (root: ParentNode) => [...root.querySelectorAll('a[href="#contents"]')];
 
   it.each([
     ['uk', uk],
     ['en', en],
   ] as const)(
-    'reads %s from the contents copy on every link, its glyph hidden',
+    'is one arrow named %s from the contents copy, with no visible text',
     async (language, t) => {
       useSettings.setState({ language });
       const { page } = await open('/privacy');
-      const links = backLinks(page);
-      // One closes each section, and one is pinned.
-      expect(links).toHaveLength(SECTIONS.length + 1);
-      for (const link of links) {
-        expect(link.textContent).toBe(t.privacy.contents);
-        expect(link.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-      }
+      const [arrow, ...more] = arrows(page);
+      expect(more, 'more than one link back to the list').toEqual([]);
+      expect(arrow?.getAttribute('aria-label')).toBe(t.privacy.contents);
+      expect(arrow?.textContent).toBe('');
+      expect(arrow?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
       expect(page.querySelector('#contents')?.tagName).toBe('NAV');
     },
   );
 
-  it('closes each section with a static link that has a 44 × 44 hit area below md', async () => {
+  it('closes no section with a link, and keeps a real 44 × 44 box at every width', async () => {
     const { page } = await open('/privacy');
-    expect(page.querySelectorAll('section > a[href="#contents"]')).toHaveLength(SECTIONS.length);
-    for (const id of SECTIONS) {
-      const last = page.querySelector(`#${id}`)?.lastElementChild;
-      expect(last?.getAttribute('href'), `#${id} does not end on the link`).toBe('#contents');
-      for (const token of [
-        'md:hidden',
-        'text-small',
-        'text-muted',
-        'underline',
-        ...TAP_44.split(' '),
-      ]) {
-        expect(classesOf(last!), `#${id}'s link lacks ${token}`).toContain(token);
-      }
-    }
+    expect(page.querySelectorAll('section a[href="#contents"]')).toHaveLength(0);
+    const [arrow] = arrows(page);
+    expect(arrow!.closest('[class*="max-md:hidden"], [class~="md:hidden"]')).toBeNull();
+    // A real box, not `TAP_44`'s overlay, which grows the area below md only.
+    expect(classesOf(arrow!)).toContain('size-11');
+    // The 36 glass face at r9 inside it.
+    const face = arrow!.querySelector('.glass')!;
+    expect(classesOf(face)).toEqual(expect.arrayContaining(['size-9', 'rounded-[9px]']));
   });
 
-  it('leaves the pinned link its margin, so the card narrows and the link stands as wide as it', async () => {
+  it('leaves the arrow its margin from md up: R is its 24 from the window, its 36 and 16 to the card', async () => {
+    expect(WIDE_MARGIN).toBe(24 + 36 + 16);
     const { page } = await open('/privacy');
     const card = page.querySelector('[data-document]')!.closest('.glass')!;
     expect(classesOf(card)).toContain('md:max-w-(--wide-card)');
-    // The one number the card's width and the link's place both read.
     expect(page.querySelector('main')!.style.getPropertyValue('--wide-card')).toContain(
       `${2 * WIDE_MARGIN}px`,
     );
-    const stand = pinnedOf(page)?.closest('[class~="md:max-w-(--wide-card)"]') ?? null;
-    expect(stand, 'the pinned link stands on no box as wide as the card').not.toBeNull();
-    expect(stand).not.toBe(card);
+    // The arrow is no longer stood beside the card: it is outside it.
+    expect(card.contains(arrows(page)[0]!)).toBe(false);
   });
 
   // jsdom has no `IntersectionObserver`, and the page feature-detects it; this one is driven by hand.
-  it('shows the pinned link only once the list has scrolled above the window', async () => {
-    const live = new Set<{ notify: IntersectionObserverCallback; watched: Element[] }>();
-    class Watcher {
-      watched: Element[] = [];
-      constructor(public notify: IntersectionObserverCallback) {
-        live.add(this);
+  describe.each([
+    ['from md up', true],
+    ['below md', false],
+  ])('%s', (_, desktop) => {
+    let live: Set<{ notify: IntersectionObserverCallback; watched: Element[] }>;
+    beforeEach(() => {
+      breakpoint.desktop = desktop;
+      live = new Set();
+      class Watcher {
+        watched: Element[] = [];
+        constructor(public notify: IntersectionObserverCallback) {
+          live.add(this);
+        }
+        observe(el: Element) {
+          this.watched.push(el);
+        }
+        unobserve() {}
+        disconnect() {
+          live.delete(this);
+        }
       }
-      observe(el: Element) {
-        this.watched.push(el);
-      }
-      unobserve() {}
-      disconnect() {
-        live.delete(this);
-      }
-    }
+      Object.defineProperty(globalThis, 'IntersectionObserver', {
+        value: Watcher,
+        configurable: true,
+      });
+    });
+    afterEach(() => {
+      delete (globalThis as Partial<typeof globalThis>).IntersectionObserver;
+    });
     const entry = (isIntersecting: boolean, top: number) =>
       ({ isIntersecting, boundingClientRect: { top } }) as IntersectionObserverEntry;
-    Object.defineProperty(globalThis, 'IntersectionObserver', {
-      value: Watcher,
-      configurable: true,
-    });
-    try {
+
+    async function arrived() {
       const { page } = await open('/privacy');
-      const link = pinnedOf(page)!;
-      expect(link, 'the page pins no «↑ Зміст»').toBeDefined();
-      expect(hiddenBelowMd(link), 'the pinned link shows below md').toBe(true);
+      const arrow = arrows(page)[0] as HTMLAnchorElement;
       const [watcher] = live;
       expect(watcher?.watched).toEqual([page.querySelector('#contents')]);
       const see = (isIntersecting: boolean, top: number) =>
         act(() =>
           watcher!.notify([entry(isIntersecting, top)], watcher as unknown as IntersectionObserver),
         );
+      // Hidden is three things at once: out of the tab order, no pointer, invisible.
+      const hidden = () => {
+        const states = [
+          arrow.closest('[inert]') !== null,
+          arrow.classList.contains('pointer-events-none'),
+          arrow.classList.contains('opacity-0'),
+        ];
+        expect(new Set(states).size, `inert, pointer and opacity disagree: ${states}`).toBe(1);
+        return states[0];
+      };
+      return { page, arrow, see, hidden };
+    }
 
-      // The glass is a box round the link, which takes the focus; the box fades and goes inert.
-      const box = link.parentElement!;
-      expect(classesOf(box)).toContain('glass');
-      expect(classesOf(link)).not.toContain('glass');
-
+    it('shows the arrow once the list is above the window, and hides it when the list is back', async () => {
+      const { see, hidden } = await arrived();
       // At the top, the list is in view.
-      expect(box.hasAttribute('inert')).toBe(true);
-      expect(classesOf(box)).toContain('opacity-0');
-      // Scrolled past it.
+      expect(hidden()).toBe(true);
+      // Scrolled down past it.
       await see(false, -10);
-      expect(box.hasAttribute('inert')).toBe(false);
-      expect(classesOf(box)).toContain('opacity-100');
-      expect(classesOf(box)).not.toContain('opacity-0');
+      expect(hidden()).toBe(false);
+      // Scrolled up until it shows again.
+      await see(true, 40);
+      expect(hidden()).toBe(true);
+      // Scrolled down past it, then up without reaching it: still above the window, still shown.
+      await see(false, -10);
+      await see(false, -400);
+      expect(hidden()).toBe(false);
       // Not reached yet: the list is below the fold.
       await see(false, 900);
-      expect(box.hasAttribute('inert')).toBe(true);
+      expect(hidden()).toBe(true);
+    });
+
+    it('does not hide while it holds focus', async () => {
+      const { arrow, see, hidden } = await arrived();
       await see(false, -10);
-      // Back in view.
+      act(() => arrow.focus());
       await see(true, 40);
-      expect(box.hasAttribute('inert')).toBe(true);
-    } finally {
-      delete (globalThis as Partial<typeof globalThis>).IntersectionObserver;
-    }
+      expect(hidden()).toBe(false);
+      act(() => arrow.blur());
+      expect(hidden()).toBe(true);
+    });
+
+    it('names itself in a tooltip on keyboard focus', async () => {
+      const { arrow, see } = await arrived();
+      await see(false, -10);
+      act(() => arrow.focus());
+      const tip = await waitFor(() => {
+        const found = document.body.querySelector('[role="tooltip"]');
+        expect(found).not.toBeNull();
+        return found!;
+      });
+      expect(tip.textContent).toBe(uk.privacy.contents);
+      // Above the face in the window's corner, below it in the top slot.
+      const placed = document.body.querySelector('[data-radix-popper-content-wrapper] [data-side]');
+      expect(placed?.getAttribute('data-side')).toBe(desktop ? 'top' : 'bottom');
+    });
+
+    it('moves focus to the list on a press, which draws no ring', async () => {
+      const { page, arrow, see } = await arrived();
+      await see(false, -10);
+      await act(async () => void fireEvent.click(arrow));
+      const list = page.querySelector('#contents')!;
+      expect(document.activeElement).toBe(list);
+      expect(list.getAttribute('tabindex')).toBe('-1');
+      expect(classesOf(list)).toContain('focus-ring-none');
+    });
   });
 });
 

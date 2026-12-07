@@ -123,7 +123,7 @@ describe('a control with a shadow of its own', () => {
     'last:shadow-none': ['the table head, a th', 1],
     'shadow-[inset_2px_0_0_var(--color-sb-indicator)]': ['the rail span inside its link', 1],
     glass: [
-      'Card and KpiCard, divs; the Select, DatePicker and colour palette lists, the same fallback; the chart tooltip, a div; the dialog surfaces, the date sheet and the «Ще» sheet below md, focused only when nothing in them is; the floating sidebar panel, a div; the dock, a nav; the quotes keyboard bar, a div; the pinned «↑ Зміст» of the legal pages, a div round the link',
+      'Card and KpiCard, divs; the Select, DatePicker and colour palette lists, the same fallback; the chart tooltip, a div; the dialog surfaces, the date sheet and the «Ще» sheet below md, focused only when nothing in them is; the floating sidebar panel, a div; the dock, a nav; the quotes keyboard bar, a div; the contents arrow of the legal pages, a span inside its link',
       12,
     ],
     '!glass': ["the toast, an li sonner's own CSS draws with no ring, the shadow aside", 1],
