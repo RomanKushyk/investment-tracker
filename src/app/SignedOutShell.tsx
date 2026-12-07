@@ -14,9 +14,9 @@ import { Mark } from './Sidebar';
  *  widest «↑ Зміст» and 16 either side of it, is never over text and never off the window. */
 export const WIDE_MARGIN = 133;
 
-/** A page with no portfolio behind it (*Two shells, one breakpoint*): the mark and the language
- *  control over one card, top-anchored so a change in its height moves no button, and the privacy
- *  notice's and the terms' links under it (*Legal documents*). `wide` is the documents' own
+/** A page with no portfolio behind it (*Two shells, one breakpoint*): a dissolved bar with the
+ *  mark and the language control over one card, top-anchored so a change in its height moves no
+ *  button, and the privacy notice's and the terms' links under it (*Legal documents*). `wide` is the documents' own
  *  measure; `notice="tab"` opens the links beside a page that must stay. `screen` names what the
  *  card shows when it is no route's, as the held answer, which stays one screen across routes.
  *  `pinned` stands outside the card, whose glass would hold a fixed box to itself: from md up, in
@@ -40,12 +40,16 @@ export function SignedOutShell({
     // `isolate`, so the glow's -1 layer paints over this `bg-page` and under the content.
     <div className="isolate min-h-dvh bg-page text-ink">
       <Backdrop />
-      <header className="flex h-[57px] items-center justify-between border-b border-hairline glass-band px-9 max-md:px-3">
-        <div className="flex items-center gap-2.5">
-          <Mark size={28} />
-          <span className="font-display text-sub text-ink">quirenote</span>
+      {/* Dissolved into the page as the signed-in bar is: no fill, no edge, not sticky, its row
+          under the notch (signed-out.md § Implementation amendment: the dissolved bar). */}
+      <header className="pt-[env(safe-area-inset-top)]">
+        <div className="flex h-14 items-center justify-between px-9 max-md:px-3">
+          <div className="flex items-center gap-2.5">
+            <Mark size={28} />
+            <span className="font-display text-sub text-ink">quirenote</span>
+          </div>
+          <LanguageControl onBare />
         </div>
-        <LanguageControl />
       </header>
       <main
         className="flex flex-col items-center px-3 pt-16 pb-12 max-md:pt-4 max-md:pb-4"

@@ -78,6 +78,7 @@ At 360, light: the same five states.
   - Over the calm glow the card reads as a tint more than glass (wave 4's finding).
 - **Bar (B2).** 57 px, the wave-4/5 glass (`card` 80 % with `blur(30px) saturate(180%)`) with its hairline bottom, the same material as the portfolio's 360 bar. Its contents are held: the mark 22, «quirenote», the language control; no theme control. Only the fill and the edge change.
   - *Overturned in light by wave 15: the light fill is `card` 70 % ([glass-light.md](glass-light.md#signed)). By wave 24: the mark is a 28 plate at r7 with the «q» at 15 ([brand.md](brand.md#signed)).*
+  - *Overturned by the owner on #885: the bar is dissolved into the page, as the signed-in bar is ([Implementation amendment](#implementation-amendment-the-dissolved-bar-885)).*
 - **Contents.** Unchanged: every step, sentence and slot as the record has them. Fields already take the page fill (wave 8's F2).
 
 ## Rejected
@@ -88,12 +89,14 @@ At 360, light: the same five states.
 - **C3, bevel and sheen on an opaque card** (no backdrop filter): a third material, glass-looking but not glass.
 - **B1, today's solid bar with a hairline** (the page fill): over the glow it reads as a dark band, a solid band across the top of a glass page.
 - **B3, a bare bar** (the mark and the language control on the glow, no fill, no hairline): if the page scrolls (a long apply page at 360), the card slides under bare controls.
+  - *Overturned by the owner on #885: the bar is not sticky and scrolls away with the page, so nothing slides under it ([Implementation amendment](#implementation-amendment-the-dissolved-bar-885)).*
 
 ## Settled by research
 
 - **A finance app may put everything behind sign-in.** NN/g: "highly personal (such as email or banking apps) are justified in raising login walls".
 - **Centred card or split page** is a style choice: no source takes a position on it, and at 360 it is one column either way.
 - **The glass bar** follows wave 5 (B2 + B3 for the 360 bar); **the glass card** follows waves 2/4/8; **the glow** is the signed wave-1 backdrop.
+  - *Overturned for the bar by #885: the 360 bar it followed is dissolved (#722), and this bar follows it there ([Implementation amendment](#implementation-amendment-the-dissolved-bar-885)).*
 
 ## Implementation checks
 
@@ -110,6 +113,21 @@ The same shell serves these, not drawn here:
 - the app-failure page;
 - /auth/callback;
 - privacy and terms when signed out.
+
+## Implementation amendment: the dissolved bar (#885)
+
+The owner's ruling on #885: "unify page header. For example sign-out page hase glass header while the rest of the app has it disolved". One answer was given in its implementation.
+
+- **The form.** The bar takes the signed-in bar's form, wave 29's J2 as #722 drew it below md ([mobile-bar-and-sheet.md](mobile-bar-and-sheet.md#implementation-amendment-the-dissolved-bar-722)): no fill, no blur, no edge and not sticky. It is a 56 px row under the top safe area, padded 0 36 from md and 0 12 below, on every page this shell serves. B2's reason, "the same material as the portfolio's 360 bar", now points here. NN/g's *Consistency and standards* asks for "the same patterns everywhere inside the system".
+- **What holds.** The 28 plate lockup on the left, the language control on the right, no theme control. The card stays 64 below the bar from md and 16 below it, so with the hairline gone it rises 1 px.
+- **Why B3's rejection does not apply.** It described a bar that stays put while the card slides under it. This bar is in the page's flow and scrolls away with it, as the signed-in bar does.
+- **The language control's unselected label is `ink`, in this bar alone.** `muted` on the well falls under 4.5 : 1 over a light glow peak, where the band had held it above. An unselected option is operable, and WCAG 1.4.3 exempts only components "not currently operable". So the label takes `ink`, as Material 3 labels an unselected segment `onSurface`. Elsewhere the control keeps D2's `muted`, which clears on glass and on cards ([controls.md](controls.md#signed)). The knob and the 700 weight still mark the selection.
+- **Contrast.** On the bare page and every glow peak, `signed-out-shell.test.ts` pins these readings, light and dark:
+  - the wordmark at 4.5 : 1;
+  - the plate at 3 : 1;
+  - the unselected segment on its well at 4.5 : 1;
+  - the selected segment on its knob at 4.5 : 1.
+- **Retired.** `glass-band`, whose only wearer was this bar ([rail-and-account-foot.md](rail-and-account-foot.md#wave-29-the-floating-rail) foresaw it).
 
 ## Перенесено
 

@@ -439,8 +439,7 @@ describe('the rail, as drawn', () => {
   });
 });
 
-// The rail wears the panel's glass and the header wears nothing (§ Wave 29); the band is the
-// signed-out bar's.
+// The rail wears the panel's glass and the header wears nothing (§ Wave 29).
 describe('the rail and the header wear no glass band', () => {
   it('names neither the band nor an override of the glass’s edge', () => {
     for (const src of [RAIL, SIDEBAR, HEADER]) {

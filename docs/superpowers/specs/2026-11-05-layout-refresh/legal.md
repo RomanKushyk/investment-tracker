@@ -2,6 +2,8 @@
 
 /privacy and /terms share one frame for every reader: the signed-out shell's wide card (680, about 80 characters a line, WCAG 1.4.8). Wave 9 already signed that shell (glow, glass card, glass bar), so the pages inherit it. Two parts of the document were still solid-card: «Зміст», an inline list, and Privacy §8's storage list, one `panel` box, the fill wave 12 found all but vanishes on dark glass. This wave settles both.
 
+*Overturned for the bar by #885: the shell's bar is dissolved into the page ([signed-out.md](signed-out.md#implementation-amendment-the-dissolved-bar-885)).*
+
 ## Renders
 
 The live pages in wave 9's frame, signed out; the page is the same signed in. Nothing scrolls sideways in any frame.
@@ -20,6 +22,7 @@ The live pages in wave 9's frame, signed out; the page is the same signed in. No
   - 680 at md and up (about 80 characters, WCAG 1.4.8) and 336 at 360, r24, padding 28 / 22, top-anchored 64 / 16;
   - the order: «До Quirenote», the title, «Останнє оновлення», the intro, «Зміст», the numbered sections;
   - the type, the 16 px landing, and the links under the card.
+  - *Overturned for the bar by #885: it is dissolved into the page, 56 with no hairline ([signed-out.md](signed-out.md#implementation-amendment-the-dissolved-bar-885)).*
 - **«Зміст» (T2).** The inline numbered list stays where the record has it.
   - At md and up: once that list has scrolled out of view, a «↑ Зміст» link pins to the window's foot, 24 up, in the margin left of the card, with its right edge 16 off it. It is wave-4 glass at r9 (round(34 × 0.26)), padding 8 / 12, a 14 px arrow-up glyph and «Зміст» 13 / 600 in `ink`. It jumps to the list smoothly, and instantly under reduced motion.
     - *Refined for the md band by [The md band](#the-md-band): the card narrows so the margin always holds the link.*

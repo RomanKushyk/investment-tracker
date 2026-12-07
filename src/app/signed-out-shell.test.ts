@@ -7,13 +7,12 @@ import { MemoryRouter } from 'react-router';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import {
+  barePlanes,
   composite,
-  glassPlanes,
   knobTintOf,
   mixOf,
   ratio,
   resolve,
-  ruleBody,
   stripCss,
   themeBlocks,
   type Theme,
@@ -27,8 +26,8 @@ afterAll(() => vi.unstubAllGlobals());
 const { SignedOutShell } = await import('./SignedOutShell');
 const { uk } = await import('../i18n/messages');
 
-// THE SIGNED-OUT SHELL ON THE GLOW (signed-out.md § Signed): the glow behind a glass bar and one
-// glass card, on every page that has no portfolio behind it.
+// THE SIGNED-OUT SHELL ON THE GLOW (signed-out.md § Signed): the glow behind a dissolved bar and
+// one glass card, on every page that has no portfolio behind it.
 const html = renderToStaticMarkup(
   createElement(
     MemoryRouter,
@@ -59,27 +58,30 @@ describe('the glow sits behind the shell', () => {
   });
 });
 
-describe('the bar is a glass band', () => {
+// The signed-in bar's form (mobile-bar-and-sheet.md § Implementation amendment: the dissolved bar),
+// on every signed-out page (signed-out.md § Implementation amendment: the dissolved bar).
+describe('the bar is dissolved into the page', () => {
   const bar = classesOf(tagAt(HEADER_AT));
+  const ROW_AT = html.indexOf('<div', HEADER_AT);
+  const row = classesOf(tagAt(ROW_AT));
 
-  it('wears the band, with one hairline toward the content and the signed height', () => {
-    for (const token of ['glass-band', 'border-b', 'border-hairline', 'h-[57px]'])
-      expect(bar, `the bar lost \`${token}\``).toContain(token);
+  // The header and its row both: a surface on either puts the band back.
+  it.each([
+    ['header', bar],
+    ['row', row],
+  ])('the %s has no fill, no glass, no blur, no edge, and scrolls with the page', (_, classes) => {
+    expect(
+      classes.filter((c) =>
+        /^(?:[\w-]+:)?(?:bg-|glass|backdrop-|border|shadow|ring|sticky$|fixed$|absolute$)/.test(c),
+      ),
+      'the bar wears a surface, an edge or a pin',
+    ).toEqual([]);
   });
 
-  it('paints no fill of its own, is square, and takes none of the card’s ring, bevel or shadow', () => {
-    expect(
-      bar.filter((c) => /^(?:[\w-]+:)?bg-/.test(c)),
-      'a fill fights the band’s',
-    ).toEqual([]);
-    expect(
-      bar.filter((c) => /^(?:[\w-]+:)?rounded/.test(c)),
-      'a full-bleed bar is square',
-    ).toEqual([]);
-    expect(
-      bar.filter((c) => /^(?:[\w-]+:)?glass$/.test(c)),
-      'the card’s glass draws a ring along the viewport’s edges',
-    ).toEqual([]);
+  it('stands under the top safe area, a 56 row padded 36 from md and 12 below', () => {
+    expect(bar, 'the bar sits under the notch').toContain('pt-[env(safe-area-inset-top)]');
+    for (const token of ['h-14', 'px-9', 'max-md:px-3'])
+      expect(row, `the row lost \`${token}\``).toContain(token);
   });
 });
 
@@ -107,24 +109,29 @@ describe('the bar holds the plate, the wordmark and the language control', () =>
     expect(header).toContain(`aria-label="${uk.settings.language.ariaLabel}"`);
     expect(header, 'a theme control sits in the bar').not.toContain(uk.settings.theme.ariaLabel);
   });
+
+  // `muted` on the well falls under 4.5 : 1 over a light glow peak; an unselected segment is
+  // operable, so WCAG 1.4.3 holds it to 4.5 (signed-out.md § Implementation amendment).
+  it('labels the unselected language in `ink` on the bare page', () => {
+    const idle = [...header.matchAll(/<button[^>]*role="radio"[^>]*>/g)]
+      .map((m) => m[0])
+      .filter((tag) => tag.includes('aria-checked="false"'));
+    expect(idle, 'no unselected language segment').toHaveLength(1);
+    const classes = classesOf(idle[0]);
+    expect(classes).toContain('text-ink');
+    expect(classes).not.toContain('text-muted');
+  });
 });
 
-// The band's fill over the glow is the only plane the bar's text reads on, and F1's opaque card
-// is the one it falls back to (reduced transparency, or no `backdrop-filter`).
-describe('the bar’s text reads on the band and on its fallback', () => {
+// With no surface, the bar's text reads on the bare page and each glow peak, never a card, as the
+// signed-in bar's does (`sidebar-plane.test.ts`).
+describe('the bar’s text reads on the bare page', () => {
   const here = dirname(fileURLToPath(import.meta.url));
   const CSS = stripCss(readFileSync(join(here, '../index.css'), 'utf8'), 'index.css');
   const BLOCKS = themeBlocks(CSS);
   const THEMES: Theme[] = ['light', 'dark'];
 
-  // The planes are `glass-fill`'s, so a band on another fill would leave every reading vacuous.
-  it('takes the fill the planes are computed from', () => {
-    expect(ruleBody(CSS, '@utility glass-band')).toContain(
-      'background-color: var(--color-glass-fill);',
-    );
-  });
-
-  const planes = (theme: Theme) => [...glassPlanes(CSS, theme), resolve(BLOCKS, theme, 'card')];
+  const planes = (theme: Theme) => barePlanes(CSS, theme);
   const well = (theme: Theme) => (plane: string) =>
     composite(mixOf(BLOCKS, theme, 'glass-well'), plane);
 
@@ -135,9 +142,16 @@ describe('the bar’s text reads on the band and on its fallback', () => {
     );
   });
 
+  it.each(THEMES)('the plate clears 3 : 1 in %s', (theme) => {
+    const plate = resolve(BLOCKS, theme, 'logo-outline');
+    expect(Math.min(...planes(theme).map((plane) => ratio(plate, plane)))).toBeGreaterThanOrEqual(
+      3,
+    );
+  });
+
   it.each(THEMES)('the idle language segment clears 4.5 : 1 on its well in %s', (theme) => {
-    const muted = resolve(BLOCKS, theme, 'muted');
-    const least = Math.min(...planes(theme).map((plane) => ratio(muted, well(theme)(plane))));
+    const ink = resolve(BLOCKS, theme, 'ink');
+    const least = Math.min(...planes(theme).map((plane) => ratio(ink, well(theme)(plane))));
     expect(least).toBeGreaterThanOrEqual(4.5);
   });
 

@@ -46,6 +46,7 @@ export function SegmentedControl<T extends string>({
   options,
   size = 'md',
   className = '',
+  onBare = false,
   ...named
 }: {
   value: T;
@@ -54,6 +55,9 @@ export function SegmentedControl<T extends string>({
   options: readonly { value: T; label: ReactNode; title?: string }[];
   size?: keyof typeof SIZES;
   className?: string;
+  /** On the bare page and glow, `muted` on the well falls under 4.5 : 1 in light, so an
+   *  unselected label takes `ink`, as Material 3's unselected segment takes `onSurface`. */
+  onBare?: boolean;
   'aria-label'?: string;
   'aria-labelledby'?: string;
 }) {
@@ -96,7 +100,7 @@ export function SegmentedControl<T extends string>({
           className={`z-10 transition-control active:scale-[.97] ${segment} ${tap} ${
             o.value === value
               ? 'font-bold text-segment-label'
-              : 'font-semibold text-muted hover:bg-ink/5'
+              : `font-semibold ${onBare ? 'text-ink' : 'text-muted'} hover:bg-ink/5`
           }`}
         >
           {o.label}
