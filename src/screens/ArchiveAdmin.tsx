@@ -5,6 +5,7 @@ import { SOURCES } from '@quirenote/core/archive';
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
 import { NotFound } from '../app/Boundaries';
 import { useEnterOnArrival } from '../app/screen-entry';
+import { HeldBox } from '../app/ScreenEntry';
 import { useSessionStatus } from '../auth/app';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -66,6 +67,16 @@ function Panel({ me }: { me: string }) {
 
   if (failure?.kind === 'refused' || log.failure?.kind === 'refused') return <NotFound />;
   const day = data === undefined ? undefined : kyivDateIso(new Date(diagnosis.at));
+  // Dashes and bars in a held box until the read lands, which leaves as the answer's own box enters.
+  const figures = <Figures answer={data} className="" />;
+  const groups = (
+    <>
+      {SOURCES.map((source) => (
+        <CoverageCard key={source} source={source} answer={data} day={day} className="" />
+      ))}
+      <SpotCheck answer={data} className="" />
+    </>
+  );
 
   return (
     <div>
@@ -105,23 +116,39 @@ function Panel({ me }: { me: string }) {
             button={retry}
           />
         ) : (
-          <div ref={arrive}>
-            <Figures answer={data} className="" />
-          </div>
+          <Answer held={data === undefined} arrive={arrive}>
+            {figures}
+          </Answer>
         )}
         <Repairs start={log.start} className="" />
         <RunLog log={log} me={me} className="" />
-        {!unread && !firstFailed && (
-          <div ref={arrive} className="flex flex-col gap-3.5">
-            {SOURCES.map((source) => (
-              <CoverageCard key={source} source={source} answer={data} day={day} className="" />
-            ))}
-            <SpotCheck answer={data} className="" />
-          </div>
-        )}
+        {!unread &&
+          !firstFailed &&
+          (data === undefined ? (
+            <HeldBox className="flex flex-col gap-3.5">{groups}</HeldBox>
+          ) : (
+            <div ref={arrive} className="flex flex-col gap-3.5">
+              {groups}
+            </div>
+          ))}
       </div>
     </div>
   );
+}
+
+/** The figures' box: held until the read lands, then the answer's own, which enters. A component of
+ *  its own so that React removes the groups' held box below first: this one leaves the page's flow
+ *  before the exit reads where a box stood. */
+function Answer({
+  held,
+  arrive,
+  children,
+}: {
+  held: boolean;
+  arrive: (box: Element | null) => (() => void) | undefined;
+  children: ReactNode;
+}) {
+  return held ? <HeldBox>{children}</HeldBox> : <div ref={arrive}>{children}</div>;
 }
 
 /** The snapshot's time and the one button that reads again, busy while a read is out. */

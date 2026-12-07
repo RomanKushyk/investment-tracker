@@ -8,6 +8,7 @@ import { Card } from '../components/ui/Card';
 import { DatePicker } from '../components/ui/DatePicker';
 import { ParseSkips } from '../components/ui/ParseSkips';
 import { ReminderStrip } from '../components/ui/ReminderStrip';
+import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
 import {
   toastWriteFailure,
@@ -306,9 +307,9 @@ export function DailyQuotes() {
 
             {dayPending || dayHeld ? (
               // The same box is laid out unseen until the delay has passed, so nothing moves.
-              <div aria-busy="true" className={dayHeld ? undefined : 'invisible'}>
+              <HeldBox drawn={dayHeld}>
                 <QuoteRowsPlaceholder />
-              </div>
+              </HeldBox>
             ) : (
               assets.length > 0 && (
                 <Card ref={dayRows} radius={24} className="flex flex-col p-2">

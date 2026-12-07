@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 
+import { HeldBox } from '../../app/ScreenEntry';
+
 // THE PIECES OF THE FIRST-PAINT LOADING STATE. Every one is decoration: hidden from assistive
 // technology, interactive in nothing, and drawn in the tokens the real screen is. A block is `ink` at
 // 7 %, a tint of the text, so it reads on the glass in both themes. It is no component boundary, so
@@ -80,11 +82,14 @@ export function Rows({
 }
 
 /** The screen while its read is out. It is the busy element, since the live region that speaks is
- *  the layout's and sits outside it; it fades in over 220 ms, and the blocks inside it pulse. */
+ *  the layout's and sits outside it; it fades in over 220 ms, the blocks inside it pulse, and it
+ *  leaves through the exit when the content arrives. The fade-in is on a box inside the busy one:
+ *  the exit fades its copy from full opacity, and copies a box inside as it stands. Its duration is
+ *  the animation's alone: a transition's would slide the copy from the corner it is appended in. */
 export function PlaceholderScreen({ children }: { children: ReactNode }) {
   return (
-    <div aria-busy="true" className="animate-in duration-220 ease-soft fade-in">
-      {children}
-    </div>
+    <HeldBox>
+      <div className="animate-in ease-soft animation-duration-220 fade-in">{children}</div>
+    </HeldBox>
   );
 }

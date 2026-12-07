@@ -7,6 +7,7 @@ import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { pageHasNotHeldQuote } from '@quirenote/core/view/balances';
 import { useEnterOnArrival } from '../app/screen-entry';
+import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
 import { useBalancesPages, useView } from '../hooks/queries';
 import { selectBalances } from '../hooks/slices';
@@ -84,7 +85,7 @@ export function Balances() {
           min-width table on a phone, mounted a `ScrollArea` for it and ran the row
           derivation twice. `useIsDesktop` mounts one branch and only one. */}
       {waiting ? (
-        <div aria-busy="true" className={held ? undefined : 'invisible'}>
+        <HeldBox drawn={held}>
           <BalancesTablePlaceholder
             desktop={desktop}
             headers={[
@@ -94,7 +95,7 @@ export function Balances() {
               t.analytics.totalUah,
             ]}
           />
-        </div>
+        </HeldBox>
       ) : desktop ? (
         <Card ref={table} radius={24} className="px-[22px] py-2.5">
           {/* The table scrolls in a box of its own, so its header can stick (*Scrolling*). Card

@@ -12,6 +12,7 @@ import { Fact, RecordCard, RecordList } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useEnterOnArrival } from '../app/screen-entry';
+import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
 import { useSeries, useView } from '../hooks/queries';
 import { yieldOf } from '../hooks/slices';
@@ -86,7 +87,9 @@ export function Yield() {
         {curveHeld ? (
           // Only the first read is held (`useSeries` keeps a period's curve until the next lands),
           // and a card opens on «Окремо».
-          <YieldGridBlocks panels={assets.length} />
+          <HeldBox>
+            <YieldGridBlocks panels={assets.length} />
+          </HeldBox>
         ) : series === undefined ? (
           <div style={{ height: 280 }} />
         ) : series.length === 0 ? (

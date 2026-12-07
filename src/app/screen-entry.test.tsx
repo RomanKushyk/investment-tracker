@@ -27,6 +27,7 @@ const held: {
   page?: Promise<void>;
   day?: Promise<void>;
   series?: Promise<void>;
+  diagnosis?: Promise<void>;
 } = {};
 vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = input instanceof Request ? input.url : String(input);
@@ -35,6 +36,7 @@ vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
   if (path.endsWith('/view/balances')) await held.page;
   if (path.endsWith('/view/day')) await held.day;
   if (path.endsWith('/view/series')) await held.series;
+  if (path.endsWith('/admin/archive/diagnosis')) await held.diagnosis;
   return api.fetch(input, init);
 });
 const kept = new Map<string, string>();
@@ -122,6 +124,7 @@ afterEach(async () => {
   held.page = undefined;
   held.day = undefined;
   held.series = undefined;
+  held.diagnosis = undefined;
   useDraft.getState().setDate('');
   animate.mockClear();
 });
@@ -169,6 +172,17 @@ const calls = () =>
       at: (animate.mock.results[i].value as unknown as { at: number }).at,
     }))
     .filter(({ block }) => !block.hasAttribute('data-exit-copy'));
+
+/** Each exit played (`route-exit.ts`): the copy it faded, its keyframes and timing. */
+const exits = () =>
+  animate.mock.calls.flatMap((args, i) => {
+    const copy = animate.mock.contexts[i] as Element;
+    return copy.hasAttribute('data-exit-copy')
+      ? [{ copy, frames: args[0] as unknown, timing: args[1] as KeyframeAnimationOptions }]
+      : [];
+  });
+const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }];
+const EXIT_TIMING = { duration: 90, easing: 'cubic-bezier(0.4, 0, 1, 1)' };
 
 /** The entry, once on each block of the screen, in reading order at the signed steps. */
 function expectEntry() {
@@ -268,6 +282,15 @@ describe('on a route change', () => {
   });
 });
 
+/** Past the screen's steps, so an arrival's own delay is the only one left. */
+const pastTheEntry = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)));
+const atRest = { duration: 300, easing: EASE_SOFT, delay: 0, fill: 'backwards' };
+/** A held read's content: one call, on its box, as the screen's blocks enter. */
+const expectArrival = (box: Element | null | undefined) =>
+  expect(calls().map(({ block, frames, timing }) => ({ block, frames, timing }))).toEqual([
+    { block: box, frames: RISE, timing: atRest },
+  ]);
+
 describe('after a load', () => {
   it('raises the content as a route change does once a held view read answers, and not the placeholder', async () => {
     const view = hold();
@@ -285,15 +308,6 @@ describe('after a load', () => {
     expectEntry();
     expectNoOwnFade();
   });
-
-  /** Past the screen's steps, so an arrival's own delay is the only one left. */
-  const pastTheEntry = () => act(() => new Promise((resolve) => setTimeout(resolve, 200)));
-  const atRest = { duration: 300, easing: EASE_SOFT, delay: 0, fill: 'backwards' };
-  /** A held read's content: one call, on its box, as the screen's blocks enter. */
-  const expectArrival = (box: Element | null | undefined) =>
-    expect(calls().map(({ block, frames, timing }) => ({ block, frames, timing }))).toEqual([
-      { block: box, frames: RISE, timing: atRest },
-    ]);
 
   it('raises /balances’ table as one block when its own page read lands', async () => {
     const router = await open('/overview');
@@ -421,5 +435,217 @@ describe('after a load', () => {
       after.every((b, i) => b === before[i]),
       'the same nodes, none remounted',
     ).toBe(true);
+  });
+});
+
+// A drawn placeholder leaves as a step does (`motion.md` § Signed, A2): in place, over 90 ms, while
+// its content enters. One never drawn, a refetch and reduced motion leave none.
+describe('a placeholder that leaves', () => {
+  /** The view held until the placeholder is drawn on `/overview`; the read is not yet let go. */
+  async function openHeldOverview() {
+    const view = hold();
+    held.view = view.promise;
+    await open('/overview', { settle: false });
+    await waitFor(() => expect(main().querySelector('[aria-busy="true"]')).not.toBeNull(), {
+      timeout: 3_000,
+    });
+    return view;
+  }
+  /** `/balances` with its page held: the table's box, laid out unseen until the delay has passed. */
+  async function openHeldBalances() {
+    const router = await open('/overview');
+    const page = hold();
+    held.page = page.promise;
+    await act(() => router.navigate('/balances'));
+    await waitFor(() => expect(title()).toBe(uk.screen.balances.title));
+    return page;
+  }
+  const drawn = () =>
+    waitFor(
+      () => expect(main().querySelector('[aria-busy="true"]:not(.invisible)')).not.toBeNull(),
+      { timeout: 3_000 },
+    );
+
+  it('fades the screen’s placeholder out in place as the content enters, once the view read answers', async () => {
+    const view = await openHeldOverview();
+    view.release();
+    await waitFor(() => expect(title()).toBe(uk.screen.overview.title), { timeout: 3_000 });
+    await settled();
+    expect(exits(), 'one exit').toHaveLength(1);
+    const [only] = exits();
+    expect(only.frames).toEqual(FADE_OUT);
+    expect(only.timing).toMatchObject(EXIT_TIMING);
+    expect(only.copy.getAttribute('aria-busy')).toBe('true');
+    expect(only.copy.querySelector('[data-placeholder]')).not.toBeNull();
+    expect((only.copy as HTMLElement).style.position).toBe('fixed');
+    // A copy with a transition duration slides from the corner it is appended in to its place.
+    expect(only.copy.className).not.toMatch(/(^|\s)(duration|transition)/);
+    expectEntry();
+  });
+
+  it('fades in on a box inside the one that leaves, so the copy fades from where the placeholder stood', async () => {
+    const view = await openHeldOverview();
+    view.release();
+    await waitFor(() => expect(title()).toBe(uk.screen.overview.title), { timeout: 3_000 });
+    await settled();
+    const [only] = exits();
+    // The exit's keyframes start at full opacity and decide the copy's own, so a fade-in still
+    // running on its root is lost to them: the placeholder, half faded in, would flash to full.
+    expect(only.copy.className).not.toMatch(/(^|\s)animate-in/);
+    expect(only.copy.querySelector('.animate-in.fade-in [data-placeholder]')).not.toBeNull();
+  });
+
+  it('fades /balances’ table placeholder out as its page lands', async () => {
+    const page = await openHeldBalances();
+    await drawn();
+    animate.mockClear();
+    page.release();
+    await settled();
+    const table = () => blocks().find((b) => b.querySelector('table') && !b.closest('[aria-busy]'));
+    await waitFor(() => expect(table()).toBeDefined());
+    expect(exits(), 'one exit').toHaveLength(1);
+    const [only] = exits();
+    expect(only.copy.querySelector('table')).not.toBeNull();
+    expect(only.copy.querySelector('[data-placeholder]')).not.toBeNull();
+    expectArrival(table());
+  });
+
+  it('fades the quote rows’ placeholder out on / when another day’s read lands', async () => {
+    const router = await open('/overview');
+    const day = hold();
+    held.day = day.promise;
+    act(() => useDraft.getState().setDate('2026-07-20'));
+    await act(() => router.navigate('/'));
+    await waitFor(() => expect(title()).toBe(uk.screen.dailyQuotes.title));
+    await drawn();
+    animate.mockClear();
+    day.release();
+    await settled();
+    expect(exits(), 'one exit').toHaveLength(1);
+    const [only] = exits();
+    expect(only.copy.querySelector('[data-placeholder]')).not.toBeNull();
+    expect(calls(), 'the rows enter as one block').toHaveLength(1);
+  });
+
+  it('fades /yield’s curve placeholder out when its read lands', async () => {
+    const router = await open('/overview');
+    const series = hold();
+    held.series = series.promise;
+    await act(() => router.navigate('/yield'));
+    await waitFor(() => expect(title()).toBe(uk.screen.yield.title));
+    await waitFor(
+      () =>
+        expect(main().querySelector('[data-yield-card] [data-placeholder="chart"]')).not.toBeNull(),
+      { timeout: 3_000 },
+    );
+    animate.mockClear();
+    series.release();
+    await settled();
+    const card = main().querySelector('[data-yield-card]')!;
+    await waitFor(() => expect(card.querySelector('[role="radiogroup"]')).not.toBeNull());
+    expect(exits(), 'one exit').toHaveLength(1);
+    const [only] = exits();
+    expect(only.copy.querySelector('[data-placeholder="chart"]')).not.toBeNull();
+    expectArrival(card.firstElementChild);
+  });
+
+  it('fades the archive’s figures and groups placeholders out once a read lands', async () => {
+    api.role = 'super_admin';
+    const diagnosis = hold();
+    held.diagnosis = diagnosis.promise;
+    await open('/admin/archive');
+    await waitFor(() => expect(title()).toBe(uk.screen.archive.title));
+    await pastTheEntry();
+    animate.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: uk.archive.read.start }));
+    await waitFor(() => expect(main().querySelector('[data-dash]')).not.toBeNull());
+    diagnosis.release();
+    await settled();
+    await waitFor(() => expect(exits()).toHaveLength(2));
+    // The groups' box leaves first (the next test).
+    const copies = exits().map((e) => e.copy);
+    expect(copies.filter((c) => c.querySelector('[data-dash]'))).toHaveLength(1);
+    expect(copies.filter((c) => c.querySelector('[data-placeholder]'))).toHaveLength(1);
+  });
+
+  // The figures' box leaves the page's flow before the groups' is read; a box is placed where it
+  // stood, so the one below must be read first.
+  it('fades each archive placeholder out where it stood, though the one above it leaves too', async () => {
+    api.role = 'super_admin';
+    const diagnosis = hold();
+    held.diagnosis = diagnosis.promise;
+    await open('/admin/archive');
+    await waitFor(() => expect(title()).toBe(uk.screen.archive.title));
+    fireEvent.click(screen.getByRole('button', { name: uk.archive.read.start }));
+    await waitFor(() => expect(main().querySelector('[data-dash]')).not.toBeNull());
+    // jsdom lays nothing out: a box's top is 100 px for each sibling above it.
+    const top = (el: Element) =>
+      el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      const y = this.hasAttribute('data-exit-copy') ? 0 : top(this) * 100;
+      return { top: y, left: 0, width: 100, height: 100, bottom: y + 100, right: 100 } as DOMRect;
+    });
+    try {
+      const stood = [...main().querySelectorAll('[aria-busy="true"]')]
+        .filter((el) => el.parentElement?.classList.contains('flex-col'))
+        .map((el) => `${top(el) * 100}px`);
+      expect(stood, 'the figures’ box and the groups’').toHaveLength(2);
+      diagnosis.release();
+      await settled();
+      await waitFor(() => expect(exits()).toHaveLength(2));
+      const placed = exits().map((e) => (e.copy as HTMLElement).style.top);
+      expect(placed.sort()).toEqual(stood.sort());
+    } finally {
+      rect.mockRestore();
+    }
+  });
+
+  it('plays no exit when the view read answers before its placeholder is drawn', async () => {
+    const view = hold();
+    held.view = view.promise;
+    await open('/overview', { settle: false });
+    view.release();
+    await waitFor(() => expect(title()).toBe(uk.screen.overview.title), { timeout: 3_000 });
+    await settled();
+    expect(exits()).toEqual([]);
+  });
+
+  it('plays no exit when an own read answers before its placeholder is drawn', async () => {
+    const page = await openHeldBalances();
+    expect(main().querySelector('[aria-busy="true"]')?.className, 'laid out unseen').toBe(
+      'invisible',
+    );
+    animate.mockClear();
+    page.release();
+    await settled();
+    expect(exits()).toEqual([]);
+  });
+
+  it('plays no exit on a refetch after a write', async () => {
+    const router = await open('/');
+    animate.mockClear();
+    await act(() => client.invalidateQueries());
+    await settled();
+    expect(exits()).toEqual([]);
+    await act(() => router.navigate('/balances'));
+    await waitFor(() => expect(title()).toBe(uk.screen.balances.title));
+    await settled();
+    animate.mockClear();
+    await act(() => client.invalidateQueries());
+    await settled();
+    expect(exits()).toEqual([]);
+  });
+
+  it('lets the placeholder go at once under reduced motion', async () => {
+    media.reduced = true;
+    const view = await openHeldOverview();
+    view.release();
+    await waitFor(() => expect(title()).toBe(uk.screen.overview.title), { timeout: 3_000 });
+    await settled();
+    expect(exits()).toEqual([]);
+    expect(document.querySelector('[data-exit-copy]')).toBeNull();
+    expect(main().querySelector('[data-placeholder]')).toBeNull();
   });
 });

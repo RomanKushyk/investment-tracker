@@ -195,7 +195,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   },
   { file: 'components/forms/AssetForm.tsx', fragment: 'm-0 animate-in text-small', why: 'note' },
   { file: 'components/charts/YieldLines.tsx', fragment: 'LEAD_FADE', why: 'a series lead' },
-  { file: 'components/loading/Placeholder.tsx', fragment: 'aria-busy', why: 'placeholders (#723)' },
+  {
+    file: 'components/loading/Placeholder.tsx',
+    fragment: 'className="animate-in',
+    why: 'placeholders (#723)',
+  },
   // the shell, its overlays and the boundaries' card (#688)
   { file: 'app/AppHeader.tsx', fragment: 'md:slide-in-from-top-1', why: 'the bar' },
   { file: 'app/AppHeader.tsx', fragment: 'flex min-w-0 animate-in', why: 'the bar swaps' },

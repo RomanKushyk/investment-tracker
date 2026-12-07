@@ -3079,12 +3079,16 @@ it, `screen-entry.test.tsx` and `entry-census.test.ts` pin it.
 A SCREEN LEAVES IN PLACE: on every route change, push, replace, Back and Forward, the signed-out
 pages' included, and on every step swap of sign-in, the application and its answer, and
 re-authentication, an inert copy of the leaving screen or step stays where it stood and fades out
-over 90 ms on `cubic-bezier(.4,0,1,1)` while the new one enters under it (`motion.md`, E2). It never
+over 90 ms on `cubic-bezier(.4,0,1,1)` while the new one enters under it (`motion.md`, E2). A drawn
+placeholder leaves the same way when its content arrives, the screen's after the view read and each
+read's of its own (/balances' table, /yield's curve, the quote rows of another day, the archive's
+answer), as A2 signs. It never
 paints outside the box it stands in, a screen whose card left with it standing in the new screen's;
 the shell's overlays stack above it, a press goes through it, and nothing inside it plays again. A
 history move that keeps the route, a held navigation, a Back the browser animated itself, a step
-whose screen leaves with it, a hidden page and reduced motion play none. `route-exit.ts` and `ScreenEntry.tsx`
-hold it, `route-exit.test.tsx` and `signed-out-exit.test.tsx` pin it.
+whose screen leaves with it, a placeholder never drawn, a hidden page and reduced motion play none.
+`route-exit.ts` and `ScreenEntry.tsx` (`HeldBox` for a placeholder) hold it, `route-exit.test.tsx`,
+`screen-entry.test.tsx` and `signed-out-exit.test.tsx` pin it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight

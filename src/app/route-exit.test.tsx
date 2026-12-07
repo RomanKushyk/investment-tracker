@@ -15,9 +15,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stripCss } from '../__fixtures__/palette';
 import { RouterProvider } from '../__fixtures__/router';
+import { PlaceholderScreen } from '../components/loading/Placeholder';
 import { listenForSwipes } from './route-exit';
 import { LoadOver, useRouteFocus } from './route-focus';
-import { ScreenEntry, StepBox, StepEntry } from './ScreenEntry';
+import { HeldBox, ScreenEntry, StepBox, StepEntry } from './ScreenEntry';
 
 const media = { reduced: false };
 let visibility: DocumentVisibilityState = 'visible';
@@ -118,6 +119,17 @@ function mount(initial = '/a', strict = false) {
           { path: '/a', element: <Screen name="a" /> },
           { path: '/b', element: <Screen name="b" /> },
           { path: '/c', element: <Screen name="c" /> },
+          {
+            path: '/loading',
+            element: (
+              <PlaceholderScreen>
+                <h1>loading</h1>
+                <HeldBox>
+                  <p>rows</p>
+                </HeldBox>
+              </PlaceholderScreen>
+            ),
+          },
           {
             path: '/held',
             element: (
@@ -222,6 +234,13 @@ describe('a route change', () => {
     await act(() => router.navigate('/c'));
     expect(screen.getByRole('heading', { name: 'c' })).toBeTruthy();
     expect(played.map((p) => p.copy.textContent)).toEqual(['apress a', 'bpress b']);
+  });
+
+  // A placeholder's box is a step, which plays none when its screen leaves with it.
+  it('plays one exit, the route’s, over placeholders still showing', async () => {
+    const router = mount('/loading');
+    await act(() => router.navigate('/b'));
+    expect(played.map((p) => p.copy.textContent)).toEqual(['loadingrows']);
   });
 
   it('plays none on a history move that changes no route', async () => {
