@@ -98,6 +98,32 @@ describe('usePlaceholder', () => {
     expect(result.current).toBe(false);
   });
 
+  it('counts from when its read began, not from its mount', async () => {
+    const began = Date.now() - 250;
+    const { result } = renderHook(() => usePlaceholder(true, () => began));
+    await tick(PLACEHOLDER_AFTER_MS - 250 - 1);
+    expect(result.current).toBe(false);
+    await tick(1);
+    expect(result.current).toBe(true);
+  });
+
+  it('counts a read of no known start from when it began to wait, through a re-render', async () => {
+    const { result, rerender } = renderHook(() => usePlaceholder(true, () => undefined));
+    await tick(200);
+    rerender();
+    await tick(PLACEHOLDER_AFTER_MS - 200 - 1);
+    expect(result.current).toBe(false);
+    await tick(1);
+    expect(result.current).toBe(true);
+  });
+
+  it('appears at once for a read that has been out longer than 300 ms', async () => {
+    const began = Date.now() - PLACEHOLDER_AFTER_MS - 100;
+    const { result } = renderHook(() => usePlaceholder(true, () => began));
+    await tick(0);
+    expect(result.current).toBe(true);
+  });
+
   it('counts 300 ms again for the next read', async () => {
     const { result, rerender } = run(true);
     await tick(PLACEHOLDER_AFTER_MS + PLACEHOLDER_HOLD_MS);

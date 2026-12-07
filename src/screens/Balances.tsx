@@ -9,7 +9,7 @@ import { pageHasNotHeldQuote } from '@quirenote/core/view/balances';
 import { useEnterOnArrival } from '../app/screen-entry';
 import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
-import { useBalancesPages, useView } from '../hooks/queries';
+import { balancesQuery, useBalancesPages, useView } from '../hooks/queries';
 import { selectBalances } from '../hooks/slices';
 import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
@@ -33,7 +33,7 @@ export function Balances() {
   const { body, loadingMore, more } = useBalancesPages();
   // The table is a read of its own: its rows are held once the read has been out for a while, and
   // until then the same box is laid out unseen, so nothing moves when they are drawn.
-  const held = useHold(body === undefined);
+  const held = useHold(body === undefined, [balancesQuery.queryKey]);
   const waiting = held || body === undefined;
   const table = useEnterOnArrival(waiting);
   const rows = body?.rows ?? [];

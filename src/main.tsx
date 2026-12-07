@@ -25,6 +25,7 @@ import { AppToaster } from './app/AppToaster';
 import { publishKeyboardInset } from './app/keyboard-inset';
 import { listenForSwipes } from './app/route-exit';
 import { holdReloadedPlace, keepShellPlaces, keyThisEntry } from './app/scroll-store';
+import { timeReads } from './hooks/loading';
 import { queryClient } from './lib/api';
 import { routes } from './routes';
 
@@ -43,6 +44,8 @@ publishKeyboardInset();
 // Before the first render, as the shell's `ScrollRestoration` reads its places as it mounts, and
 // after the entry is keyed, which the reloaded place is held under.
 holdReloadedPlace();
+// Before the first render, so a screen that comes back to a read knows when it began.
+timeReads(queryClient.getQueryCache());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

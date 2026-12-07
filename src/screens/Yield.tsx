@@ -14,7 +14,7 @@ import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useEnterOnArrival } from '../app/screen-entry';
 import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
-import { useSeries, useView } from '../hooks/queries';
+import { seriesQuery, useSeries, useView } from '../hooks/queries';
 import { yieldOf } from '../hooks/slices';
 import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
@@ -49,7 +49,7 @@ export function Yield() {
   const series = useSeries(period)?.series;
   // The curve is a read of its own: its box is held, once the read has been out for a while, even
   // when the table beside it came with the view.
-  const curveHeld = useHold(series === undefined);
+  const curveHeld = useHold(series === undefined, [seriesQuery(period).queryKey]);
   const curve = useEnterOnArrival(curveHeld || series === undefined);
   // Read once: the «Разом» legend and the no-line message both turn on it.
   const hasLine = series !== undefined && withLine(series, assets).length > 0;

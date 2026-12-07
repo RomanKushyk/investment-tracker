@@ -321,6 +321,7 @@ const STORE_READERS: Record<string, string> = {
   'src/main.tsx': 'the query client provider',
   'src/hooks/useInzhurAssets.ts': 'the Inzhur feed, a query of its own',
   'src/hooks/usePasskeys.ts': 'the relay’s passkey list, a query of its own',
+  'src/hooks/loading.ts': 'when each read began, from the query cache’s own fetch events',
 };
 
 const { options: OPTIONS } = ts.convertCompilerOptionsFromJson(

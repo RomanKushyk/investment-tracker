@@ -18,7 +18,8 @@ import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { useHold } from '../hooks/loading';
 import { useFormat } from '../hooks/useFormat';
 import { useAccount, useMe } from '../hooks/queries';
-import { usePasskeys } from '../hooks/usePasskeys';
+import { passkeysKey, usePasskeys } from '../hooks/usePasskeys';
+import { accountKey, meKey } from '../lib/me-key';
 import { useT } from '../i18n/useT';
 import type { AccountData, MeData } from '../lib/repository';
 import { usedUp } from '../auth/signed-out';
@@ -146,7 +147,7 @@ function Account({
   });
   // Nothing new for 300 ms, then every box held, and held for a while once shown: a page that
   // flashes reads slower than it is.
-  const held = useHold(answered === undefined);
+  const held = useHold(answered === undefined, [meKey, accountKey]);
   if (answered === undefined && !held) return null;
   const me = held ? undefined : answered;
 
@@ -418,7 +419,7 @@ function Passkeys({ list, held }: { list: PasskeyList | undefined; held: boolean
   const t = useT();
   const f = useFormat();
   // Laid out unseen while a list that answers soon is out, so landing moves nothing it showed.
-  const shown = useHold(list === undefined) || held;
+  const shown = useHold(list === undefined, [passkeysKey]) || held;
   const note =
     list?.kind === 'google'
       ? t.profile.passkeys.google

@@ -11,6 +11,7 @@ import { ReminderStrip } from '../components/ui/ReminderStrip';
 import { HeldBox } from '../app/ScreenEntry';
 import { useHold } from '../hooks/loading';
 import {
+  dayQuery,
   toastWriteFailure,
   useDayQuotes,
   useSaveSnapshot,
@@ -93,7 +94,7 @@ export function DailyQuotes() {
   // What was recorded on the picked day and before it. The caller's day rides the view; another is
   // read, and is an empty day until it lands, with its rows held once that has taken a while.
   const { day, pending: dayPending } = useDayQuotes(selectedDate, opening);
-  const dayHeld = useHold(dayPending);
+  const dayHeld = useHold(dayPending, [dayQuery(selectedDate).queryKey]);
   const dayRows = useEnterOnArrival(dayPending || dayHeld);
   // The units the ledger says are held ON THE DRAFTED DATE, not today's: a quote
   // drafted for a past day must value the position that existed then, or a

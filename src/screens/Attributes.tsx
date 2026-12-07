@@ -7,7 +7,7 @@ import { Card } from '../components/ui/Card';
 import { Fact } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { useHold } from '../hooks/loading';
-import { useSeries, useView } from '../hooks/queries';
+import { seriesQuery, useSeries, useView } from '../hooks/queries';
 import { selectAttributes } from '../hooks/slices';
 import {
   derivedYtmPct,
@@ -32,7 +32,7 @@ export function Attributes() {
   const { cards: served, transactions } = useView(selectAttributes);
   // The curve /yield's «Від початку» reads, one read for every item; its cache is shared with /yield.
   const series = useSeries('all')?.series;
-  const held = useHold(series === undefined);
+  const held = useHold(series === undefined, [seriesQuery('all').queryKey]);
   // WHATEVER THE APP ALREADY HAS — `data` when a fetch has run this session,
   // otherwise the last-good cache. This screen deliberately does NOT trigger a
   // fetch: a reference table that quietly hits the provider on open is what the
