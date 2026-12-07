@@ -62,7 +62,7 @@ The nested container (S1): the quick-create inside «Транзакція», sta
 
 ## Settled by research
 
-- **Dashed borders.** The only documented use in the systems read is a file drop zone (Carbon's file uploader); none uses dashes for a suggestion or a sub-form. The import dialog's drop zone keeps its dash.
+- **Dashed borders.** The only documented use in the systems read is a file drop zone (Carbon's file uploader); none uses dashes for a suggestion or a sub-form. The import drop zone, in Settings' Data card, stays solid at `field-border`, as #88 set, and this research does not move it: its edge is a boundary 3 : 1 binds ([Перенесено](forms-and-dialogs.md#перенесено)).
 - **The checkbox.** Space toggles (WAI-ARIA APG); the box's edge and the check each hold 3:1 (WCAG 1.4.11); the box sits left of its label; the whole label is the hit area.
 - **The toast's action.** Carbon: "Actionable toast notifications can include a tertiary button at the end of their body content", and "Only one action is allowed for each notification".
 
