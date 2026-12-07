@@ -145,4 +145,29 @@ describe.each([
       }
     },
   );
+
+  // tables.md «Перенесено»: with no assets at all, Щоденні котирування has no rail. The last-saved
+  // line, the rail's foot in the wide shell, stays in the action row at every width.
+  it('/: no rail, and the last-saved line in the action row', async () => {
+    shell.desktop = desktop;
+    const router = createMemoryRouter(routes, { initialEntries: ['/'] });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    const main = await waitFor(
+      () => {
+        const found = document.querySelector('main');
+        expect(found?.querySelector('[aria-busy="true"]')).toBeNull();
+        expect(found?.querySelector('h1')?.textContent).toBe(uk.screen.dailyQuotes.title);
+        return found!;
+      },
+      { timeout: 3_000 },
+    );
+    expect(main.querySelector('aside')).toBeNull();
+    const saved = screen.getAllByText(uk.dailyQuotes.notSavedYet);
+    expect(saved).toHaveLength(1);
+    expect(saved[0].getAttribute('class')?.split(/\s+/)).not.toContain('lg:hidden');
+  });
 });

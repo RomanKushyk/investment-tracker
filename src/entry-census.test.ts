@@ -80,21 +80,19 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'text-small text-faint', why: 'status' },
   {
     file: 'screens/daily-quotes/QuoteRow.tsx',
-    fragment: 'text-label-caps text-faint',
-    why: 'tag',
+    fragment: "'animate-in fade-in duration-300'",
+    why: 'the ghost and its tag',
   },
-  { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'absolute right-3', why: 'field hint' },
   { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'w-[52px]', why: 'chip' },
   {
     file: 'screens/daily-quotes/QuoteRow.tsx',
     fragment: 'text-right text-small text-neg',
     why: 'error',
   },
-  { file: 'screens/daily-quotes/PendingChange.tsx', fragment: 'text-kpi', why: 'value change' },
   { file: 'screens/daily-quotes/FetchQuotesButton.tsx', fragment: 'key={state}', why: 'label' },
   {
     file: 'screens/daily-quotes/FetchQuotesButton.tsx',
-    fragment: 'animate-in text-small duration-200',
+    fragment: 'animate-in text-small duration-220',
     why: 'line',
   },
   { file: 'screens/daily-quotes/CouponDueCard.tsx', fragment: 'mt-1 animate-in', why: 'error' },
@@ -219,6 +217,7 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/settings/ImportDialog.tsx', fragment: 'index * 40', why: 'dialog step' },
   { file: 'components/charts/AllocationBar.tsx', fragment: 'GROW_MS', why: 'chart growth' },
   { file: 'components/ui/RecordCard.tsx', fragment: '(index % 4) * 60', why: 'row (#642)' },
+  { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'fillDelay(index)', why: 'fetch fill' },
 ];
 
 const MOTION = /\b(?:animate-in|STAGGER|animationDelay)\b/;

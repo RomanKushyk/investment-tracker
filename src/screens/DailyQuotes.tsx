@@ -242,6 +242,7 @@ export function DailyQuotes() {
     for (const d of due) out[d.date] ??= unitsByAsset(transactions, dayBefore(d.date));
     return out;
   }, [due, transactions]);
+  const rail = assets.length > 0;
 
   return (
     <>
@@ -314,13 +315,15 @@ export function DailyQuotes() {
             ) : (
               assets.length > 0 && (
                 <Card ref={dayRows} radius={24} className="flex flex-col p-2">
-                  {assets.map((a) => (
+                  {assets.map((a, i) => (
                     <QuoteRow
                       key={a.id}
                       asset={a}
+                      index={i}
                       raw={quotes[a.id]}
                       yesterday={yesterdayQuote(day.previous, a.id)}
                       chip={fetch.chipFor(a)}
+                      fill={fetch.fillFor(a)}
                       offer={fetch.offerFor(a)}
                       verdict={verdicts[a.id]}
                       suggestion={suggestionFor(a.id)}
@@ -366,7 +369,7 @@ export function DailyQuotes() {
                   open its bar has taken the two buttons. CSS cannot move a node between two
                   parents, so it is rendered in both places and each copy hidden where it does
                   not belong; `hidden` is display:none, so no reader meets it twice. */}
-              <span className="ml-auto text-small text-muted lg:hidden">
+              <span className={`ml-auto text-small text-muted ${rail ? 'lg:hidden' : ''}`}>
                 {lastSavedAt
                   ? t.dailyQuotes.lastSaved(f.savedAt(lastSavedAt))
                   : t.dailyQuotes.notSavedYet}
@@ -375,41 +378,44 @@ export function DailyQuotes() {
           </div>
 
           {/* WHAT THE DAY AMOUNTS TO stays below the rows when the grid collapses: an outcome
-              read before the work is noise. The coupon card goes above the rest, so order holds. */}
-          <aside className="flex min-w-0 flex-col gap-3.5">
-            {due.map((d) => {
-              const asset = assets.find((a) => a.id === d.assetId)!;
-              return (
-                <CouponDueCard
-                  key={couponReminderId(d.assetId, d.date)}
-                  asset={asset}
-                  due={d}
-                  // As of the COUPON's date, not the drafted quote's: the two differ whenever a
-                  // due coupon is confirmed from a day other than its own, and it is the holding
-                  // on the payment date that determines what was paid. MEMOISED per date, because
-                  // this sits in a render-time map on a screen that re-renders on every keystroke.
-                  prefill={couponPrefill(asset, d, fetch.feed, unitsOnCouponDate[d.date])}
-                  schedule={feedSchedule(asset, fetch.feed)}
-                  onSkip={() => dismissReminder(couponReminderId(d.assetId, d.date))}
-                />
-              );
-            })}
-            <PendingChange
-              assets={assets}
-              units={ledger.units}
-              drafts={quotes}
-              previous={day.previous}
-              selectedDate={selectedDate}
-            />
-            <YieldTeaser rows={yields} />
-            {/* The side column's copy of the same line — see the action row. `px-1` lines it
+              read before the work is noise. The coupon card goes above the rest, so order holds.
+              With no assets at all there is no rail, and the last-saved line stays in the action row. */}
+          {rail && (
+            <aside className="flex min-w-0 flex-col gap-3.5">
+              {due.map((d) => {
+                const asset = assets.find((a) => a.id === d.assetId)!;
+                return (
+                  <CouponDueCard
+                    key={couponReminderId(d.assetId, d.date)}
+                    asset={asset}
+                    due={d}
+                    // As of the COUPON's date, not the drafted quote's: the two differ whenever a
+                    // due coupon is confirmed from a day other than its own, and it is the holding
+                    // on the payment date that determines what was paid. MEMOISED per date, because
+                    // this sits in a render-time map on a screen that re-renders on every keystroke.
+                    prefill={couponPrefill(asset, d, fetch.feed, unitsOnCouponDate[d.date])}
+                    schedule={feedSchedule(asset, fetch.feed)}
+                    onSkip={() => dismissReminder(couponReminderId(d.assetId, d.date))}
+                  />
+                );
+              })}
+              <PendingChange
+                assets={assets}
+                units={ledger.units}
+                drafts={quotes}
+                previous={day.previous}
+                selectedDate={selectedDate}
+              />
+              <YieldTeaser rows={yields} />
+              {/* The side column's copy of the same line — see the action row. `px-1` lines it
                 up with the card text above it rather than with the card's edge. */}
-            <span className="hidden px-1 text-small text-muted lg:block">
-              {lastSavedAt
-                ? t.dailyQuotes.lastSaved(f.savedAt(lastSavedAt))
-                : t.dailyQuotes.notSavedYet}
-            </span>
-          </aside>
+              <span className="hidden px-1 text-small text-muted lg:block">
+                {lastSavedAt
+                  ? t.dailyQuotes.lastSaved(f.savedAt(lastSavedAt))
+                  : t.dailyQuotes.notSavedYet}
+              </span>
+            </aside>
+          )}
         </div>
       </div>
 

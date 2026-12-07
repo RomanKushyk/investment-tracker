@@ -6,7 +6,7 @@ const RISE: Keyframe[] = [
   { opacity: 0, transform: 'translateY(8px)' },
   { opacity: 1, transform: 'none' },
 ];
-const EASE_SOFT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+export const EASE_SOFT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const STEP_MS = 75;
 const LAST_STEP = 2;
 

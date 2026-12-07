@@ -47,7 +47,7 @@ export function YieldTeaser({ rows }: { rows: YieldTableRow[] }) {
           breakpoint the link grows a REAL box instead. */}
       <Link
         to="/yield"
-        className="mt-3 inline-flex items-center text-body text-ink max-md:min-h-11"
+        className="mt-3 inline-flex items-center text-body text-ink transition-control active:scale-[.97] max-md:min-h-11"
       >
         {t.dailyQuotes.yieldChartLink}
       </Link>

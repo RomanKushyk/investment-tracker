@@ -1,5 +1,7 @@
 import { Clock, Pencil, RefreshCw, X } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { EASE_SOFT } from '../../app/screen-entry';
 import { AssetAvatar } from '../../components/ui/AssetAvatar';
 import { fieldVariants } from '../../components/ui/field-variants';
 import { NumberField } from '../../components/ui/NumberField';
@@ -19,7 +21,21 @@ import { useT } from '../../i18n/useT';
 // own, which a fetch never overwrites) or `stale` (the last-good cache). Wave 11's C2: the glyph's
 // shape and tone carry it and the word stays `ink`; `auto` is `info`, since a fetch is no gain.
 
-function ProvenanceChipPill({ chip }: { chip: ProvenanceChip }) {
+/** The fill's stagger: each row 50 ms after the one above it (tables.md «Перенесено»). */
+const fillDelay = (index: number) => index * 50;
+
+/** The accrual ghost's fade-out on the first keystroke, as its `duration-150` draws it. */
+const GHOST_EXIT_MS = 150;
+
+function ProvenanceChipPill({
+  chip,
+  fill,
+  index,
+}: {
+  chip: ProvenanceChip;
+  fill: number | undefined;
+  index: number;
+}) {
   const f = useFormat();
   const t = useT();
   const [Glyph, tone] =
@@ -29,12 +45,19 @@ function ProvenanceChipPill({ chip }: { chip: ProvenanceChip }) {
         ? ([Clock, 'text-warn'] as const)
         : ([Pencil, 'text-muted'] as const);
   const accrual = chip.chip === 'auto' && chip.note === 'accrual';
+  // The fill's chip, not one the user's own value or an accepted accrual put there since.
+  const filled = fill !== undefined && chip.chip !== 'manual' && !accrual;
   return (
     <>
       <span
-        key={chip.chip}
+        // Keyed by the fill's number, so the next fill zooms it in again.
+        key={filled ? `fill-${fill}` : chip.chip}
         title={accrual ? t.dailyQuotes.provenance.accrual : t.dailyQuotes.provenance[chip.chip]}
-        className="inline-flex animate-in items-center gap-[5px] text-label font-semibold text-ink duration-150 zoom-in-95 fade-in"
+        // Reduced motion keeps the delay, so the chip waits visible instead of blank.
+        className={`inline-flex animate-in items-center gap-[5px] text-label font-semibold text-ink zoom-in-95 fade-in ${
+          filled ? 'duration-200 fill-mode-backwards motion-reduce:fill-mode-none' : 'duration-150'
+        }`}
+        style={filled ? { animationDelay: `${fillDelay(index)}ms` } : undefined}
       >
         <Glyph size={12} strokeWidth={2.25} aria-hidden className={`shrink-0 ${tone}`} />
         {chip.chip === 'stale'
@@ -189,9 +212,11 @@ function ModelNote({ verdict }: { verdict: QuoteVerdict }) {
 
 export function QuoteRow({
   asset,
+  index = 0,
   raw,
   yesterday,
   chip,
+  fill,
   offer,
   verdict,
   suggestion,
@@ -202,9 +227,13 @@ export function QuoteRow({
   onDismissSuggestion,
 }: {
   asset: Asset;
+  /** The row's place in the list, which staggers a fill. */
+  index?: number;
   raw: string | undefined; // undefined = untouched (not yet prefilled or typed)
   yesterday: number | undefined;
   chip: ProvenanceChip | undefined;
+  /** The number of the last fill that wrote this row; a new one plays the fill's motion. */
+  fill?: number;
   offer: QuoteOffer | undefined;
   /** Model reading of the provider's quote; undefined = no check possible. */
   verdict: QuoteVerdict | undefined;
@@ -228,6 +257,37 @@ export function QuoteRow({
   // saves.
   const ghost = raw === undefined || raw.trim() === '' ? suggestion : undefined;
   const ghostId = `quote-${asset.id}-suggested`;
+  // The ghost last shown, held while it fades out, so the keystroke that retires it does not cut it.
+  const [shownGhost, setShownGhost] = useState(ghost);
+  if (ghost !== undefined && !Object.is(ghost, shownGhost)) setShownGhost(ghost);
+  const ghostLeaving = ghost === undefined && shownGhost !== undefined;
+  const ghostMotion = ghostLeaving
+    ? 'animate-out fill-mode-forwards fade-out duration-150'
+    : 'animate-in fade-in duration-300';
+  // On a timer, not `animationend`, which never lands in a throttled tab (*Interaction rules*).
+  useEffect(() => {
+    if (!ghostLeaving) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setShownGhost(undefined), reduce ? 0 : GHOST_EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [ghostLeaving]);
+
+  // A fill fades the input's text in. The input is never remounted for it: it may hold focus.
+  // A row that mounts already filled was filled before this visit, so it plays nothing.
+  const input = useRef<HTMLInputElement>(null);
+  const playedFill = useRef(fill);
+  useLayoutEffect(() => {
+    if (fill === playedFill.current) return;
+    playedFill.current = fill;
+    if (fill === undefined || !input.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    input.current.animate([{ color: 'transparent' }, {}], {
+      duration: 200,
+      delay: fillDelay(index),
+      easing: EASE_SOFT,
+      fill: 'backwards',
+    });
+  }, [fill, index]);
   // A non-empty draft the schema refuses. Named here so the row says so, instead
   // of the value silently vanishing from the saved day. A blank is not one.
   const unreadable = raw !== undefined && raw.trim() !== '' && parsed?.success === false;
@@ -251,11 +311,11 @@ export function QuoteRow({
             <span className="font-mono">
               {yesterday !== undefined ? t.dailyQuotes.yesterdayValue(f.money(yesterday)) : '—'}
             </span>
-            {chip !== undefined && <ProvenanceChipPill chip={chip} />}
+            {chip !== undefined && <ProvenanceChipPill chip={chip} fill={fill} index={index} />}
           </div>
         </div>
-        {ghost !== undefined && (
-          <span className="flex-none animate-in text-label-caps text-faint uppercase duration-300 fade-in">
+        {shownGhost !== undefined && (
+          <span className={`flex-none text-label-caps text-faint uppercase ${ghostMotion}`}>
             {t.dailyQuotes.chip.suggested}
           </span>
         )}
@@ -264,6 +324,7 @@ export function QuoteRow({
             from yesterday's hint. */}
         <div className="relative flex max-w-[160px] min-w-[90px] flex-1 items-center max-md:max-w-none">
           <NumberField
+            ref={input}
             id={`quote-${asset.id}`}
             name={`quote-${asset.id}`}
             title={ghost !== undefined ? t.dailyQuotes.provenance.ghost : undefined}
@@ -283,19 +344,19 @@ export function QuoteRow({
             })}
             value={raw ?? ''}
             placeholder={
-              ghost === undefined && yesterday !== undefined ? f.num(yesterday) : undefined
+              shownGhost === undefined && yesterday !== undefined ? f.num(yesterday) : undefined
             }
             onChange={onChange}
             aria-label={`${asset.name} quote`}
             aria-invalid={unreadable || undefined}
             aria-describedby={unreadable ? errorId : ghost !== undefined ? ghostId : undefined}
           />
-          {ghost !== undefined && (
+          {shownGhost !== undefined && (
             <span
               id={ghostId}
-              className="pointer-events-none absolute right-3 animate-in font-mono text-body text-muted duration-300 fade-in"
+              className={`pointer-events-none absolute right-3 font-mono text-body text-muted ${ghostMotion}`}
             >
-              {f.num(ghost)}
+              {f.num(shownGhost)}
             </span>
           )}
         </div>

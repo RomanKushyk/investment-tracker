@@ -60,7 +60,7 @@ export function FetchQuotesButton({
         />
       )}
       {/* Re-keyed so every label change crossfades instead of swapping. */}
-      <span key={state} className="animate-in duration-200 fade-in">
+      <span key={state} className="animate-in duration-220 fade-in">
         {state === 'loading'
           ? t.dailyQuotes.fetch.loading
           : success
@@ -86,7 +86,7 @@ export function FetchQuotesButton({
       {freshness !== undefined && (
         <span
           key={freshness.state}
-          className={`animate-in text-small duration-200 fade-in ${
+          className={`animate-in text-small duration-220 fade-in ${
             freshness.state === 'stale' ? 'text-warn' : 'text-muted'
           }`}
         >

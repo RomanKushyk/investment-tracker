@@ -231,6 +231,31 @@ describe("the archive's own time", () => {
   });
 });
 
+// tables.md «Перенесено»: a fetch fill fades the text in and zooms the chip, so a row learns which
+// fill wrote it, a second press of the same answer included; an accepted offer is no fill.
+describe('the fill a row was written by', () => {
+  it('is numbered per press, the same answer pressed again included', async () => {
+    const { result } = await mount();
+    expect(result.current.fillFor(linked)).toBeUndefined();
+
+    await press(result.current.fetchQuotes);
+    expect(result.current.fillFor(linked)).toBe(1);
+
+    await press(result.current.fetchQuotes);
+    expect(result.current.fillFor(linked)).toBe(2);
+  });
+
+  it('is none for an accepted offer', async () => {
+    api.quotes = archive([], [{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11 }]);
+    const { result } = await mount();
+    await press(result.current.fetchQuotes);
+
+    act(() => result.current.acceptOffer('reit'));
+    expect(useDraft.getState().quotes.reit).toBe(filled(11));
+    expect(result.current.fillFor(linked)).toBeUndefined();
+  });
+});
+
 describe('a ref with no row for today', () => {
   it("fills nothing and is offered the archive's latest earlier quote, dated", async () => {
     api.quotes = archive([], [{ ref: 'inzhur-reit', asOf: '2026-11-28', price: 11 }]);

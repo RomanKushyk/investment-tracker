@@ -30,4 +30,23 @@ describe('the fetch flash', () => {
     expect(flash).toContain('lucide-check');
     expect(flash).not.toContain('lucide-refresh');
   });
+
+  // tables.md «Перенесено»: the label crossfades over 220 ms, and so does the microcopy's colour.
+  it('crossfades the label and the microcopy over 220 ms', () => {
+    const markup = renderToStaticMarkup(
+      <FetchQuotesButton
+        state="success"
+        freshness={{ state: 'stale', at: '2026-11-17T11:05:00.000Z' }}
+        flashAt="2026-11-18T11:05:00.000Z"
+        onFetch={() => undefined}
+      />,
+    );
+    const spans = [...markup.matchAll(/<span class="([^"]*)">([^<]*)</g)];
+    const label = spans.find(([, , text]) => text.startsWith('Оновлено'));
+    const microcopy = spans.find(([cls]) => cls.includes('text-warn'));
+    for (const span of [label, microcopy]) {
+      expect(span?.[1].split(' ')).toContain('duration-220');
+      expect(span?.[1].split(' ')).not.toContain('duration-200');
+    }
+  });
 });

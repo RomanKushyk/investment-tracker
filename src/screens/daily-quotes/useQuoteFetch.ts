@@ -61,6 +61,9 @@ export interface QuoteFetch {
   feedFetchedAt: string | undefined;
   fetchQuotes: () => void;
   chipFor: (asset: Asset) => ProvenanceChip | undefined;
+  /** The number of the last fill that wrote this row, which plays the fill's motion; an
+   *  accepted offer is no fill. */
+  fillFor: (asset: Asset) => number | undefined;
   offerFor: (asset: Asset) => QuoteOffer | undefined;
   acceptOffer: (assetId: string) => void;
   dismissOffer: (assetId: string) => void;
@@ -93,6 +96,8 @@ export function useQuoteFetch(
     byId: {},
   });
   const [flashAt, setFlashAt] = useState<string | undefined>(undefined);
+  // Numbered per fill, so a second press that refills the same value plays again.
+  const [fill, setFill] = useState<{ n: number; ids: readonly string[] }>({ n: 0, ids: [] });
   const offersHere = offers.day === today && !offToday(date, today);
 
   useEffect(() => {
@@ -136,6 +141,7 @@ export function useQuoteFetch(
           at: atOf.get(fill.assetId)!,
         });
       }
+      if (fills.length > 0) setFill(({ n }) => ({ n: n + 1, ids: fills.map((x) => x.assetId) }));
       // A ref with no row today fills nothing: its latest earlier sell is offered, dated. As a
       // feed entry with no schedule, it values the position and says nothing about the bond.
       const older = new Map<InzhurQuote, string>(
@@ -273,6 +279,11 @@ export function useQuoteFetch(
     [origins, quotes],
   );
 
+  const fillFor = useCallback(
+    (asset: Asset) => (fill.ids.includes(asset.id) ? fill.n : undefined),
+    [fill],
+  );
+
   const offerFor = useCallback(
     (asset: Asset) => {
       const offer = offersHere ? offers.byId[asset.id] : undefined;
@@ -320,6 +331,7 @@ export function useQuoteFetch(
     feedFetchedAt: latestFetchedAt(...observed),
     fetchQuotes,
     chipFor,
+    fillFor,
     offerFor,
     acceptOffer,
     dismissOffer,
