@@ -185,6 +185,17 @@ const FIGURE =
 const QUOTES = 'the `/` route, where quotes are entered: none of the eight';
 const each = (why: string, ...names: string[]) => Object.fromEntries(names.map((n) => [n, why]));
 const NOT_A_ROUTE: Record<string, Record<string, string>> = {
+  'src/components/charts/AttributeChart.tsx': each(
+    "the item's chart: a day on its time axis, written as the date it stands for, no portfolio figure",
+    'dates#addDays',
+  ),
+  'src/components/charts/attribute-chart.ts': {
+    'dates#daysBetween': "the item's time axis: days counted from the line's first",
+    'view/attributes#expectedReferencePct':
+      "the item's reference over its own span, which no served figure carries (attributes-chart.md)",
+    'view/attributes#lastHeldDate':
+      "where the item's reference stops for a position sold out, read off the ledger the view serves",
+  },
   'src/components/ui/PeriodControl.tsx': {
     'period#PERIOD_OPTIONS': 'the options it lists',
     'period#resolveWindow': "its hints; window.test.ts holds them equal to windowView's",

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Tap to pin on the four charts that carry a tooltip, below `md`
+// Tap to pin on the five charts that carry a tooltip, below `md`
 // (`docs/superpowers/specs/2026-11-05-layout-refresh/charts.md` § Перенесено; /seasonality by
 // wave 25, `open-values-charts-type.md` § Signed).
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
@@ -39,6 +39,7 @@ vi.mock('recharts', async (importOriginal) => ({
   }) => cloneElement(children, { width: 400, height: 200 }),
 }));
 
+const { AttributeChart } = await import('./AttributeChart');
 const { BalancesArea } = await import('./BalancesArea');
 const { PayoutsBars } = await import('./PayoutsBars');
 const { SeasonalityBars } = await import('./SeasonalityBars');
@@ -91,6 +92,25 @@ const CHARTS: [string, (n?: number) => ReactElement][] = [
     'Yield',
     (n = 5) => (
       <YieldLines data={DATES.slice(0, n).map((date, i) => ({ date, a1: i }))} assets={[ASSET]} />
+    ),
+  ],
+  [
+    'Attribute item',
+    (n = 5) => (
+      <AttributeChart
+        series={DATES.slice(0, n).map((date, i) => ({ date, a1: i }))}
+        asset={
+          {
+            ...ASSET,
+            yieldType: 'capitalization',
+            expectedPct: 10,
+            firstPurchase: DATES[0],
+          } as Asset
+        }
+        assets={[ASSET]}
+        transactions={[]}
+        toMaturity={undefined}
+      />
     ),
   ],
 ];
@@ -282,6 +302,37 @@ describe('Payouts with a repeated month name', () => {
     expect(container.querySelector('[data-tooltip-value]')?.textContent).toBe('103,00');
     tap(container, 300);
     expect(pinned(container)).toMatchObject({ shown: false, highlight: false });
+  });
+});
+
+// «Атрибути»'s bond runs on toward its maturity, and recharts reads the last point for a tap out
+// there: the chart reads nothing past the line, so that tap pins nothing.
+describe('the Attribute item, past the line’s last point', () => {
+  const bond = {
+    ...ASSET,
+    yieldType: 'fixed_coupon',
+    expectedPct: 16,
+    firstPurchase: DATES[0],
+    maturity: '2026-12-05',
+  } as Asset;
+  const chart = () => (
+    <AttributeChart
+      series={DATES.map((date, i) => ({ date, a1: i }))}
+      asset={bond}
+      assets={[bond]}
+      transactions={[]}
+      toMaturity={{ kind: 'running', daysLeft: 214, daysTotal: 334 }}
+    />
+  );
+
+  it('pins a tap on the line and a tap on the run-on pins nothing', () => {
+    const { container } = render(chart());
+    tap(container, 130);
+    expect(pinned(container)).toMatchObject({ shown: true, highlight: true });
+    tap(container, 300);
+    expect(pinned(container)).toMatchObject({ shown: false, highlight: false });
+    tap(container, 130);
+    expect(pinned(container)).toMatchObject({ shown: true, highlight: true });
   });
 });
 

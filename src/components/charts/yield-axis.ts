@@ -36,6 +36,31 @@ export function yieldAxis(lo: number, hi: number): YieldAxis {
   }
 }
 
+/** «Атрибути»'s item axis (`attributes-chart.md` § Signed, Anatomy): the domain hugs the values and
+ *  zero, and the gridlines sit on the multiples of the smallest step of 1, 2 or 5 × 10ⁿ of which two
+ *  or three fall inside it. Where only zero does, the domain widens to the multiples around it. */
+export function itemYieldAxis(lo: number, hi: number): YieldAxis {
+  const min = Math.min(lo, 0);
+  const max = Math.max(hi, 0);
+  if (max - min < FLAT) return { ticks: [0, 1], domain: [0, 1], step: 1, decimals: 0 };
+  const multiples = (from: number, to: number, step: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => r9((from + i) * step));
+  for (let e = FINEST; ; e++) {
+    for (const m of [1, 2, 5]) {
+      const step = r9(m * 10 ** e);
+      const from = Math.ceil(r9(min / step));
+      const to = Math.floor(r9(max / step));
+      const inside = to - from + 1;
+      if (inside > 3) continue;
+      const decimals = Math.max(0, -e);
+      if (inside >= 2)
+        return { ticks: multiples(from, to, step), domain: [min, max], step, decimals };
+      const ticks = multiples(Math.floor(r9(min / step)), Math.ceil(r9(max / step)), step);
+      return { ticks, domain: [ticks[0], ticks.at(-1)!], step, decimals };
+    }
+  }
+}
+
 /** Zero is «0 %», unsigned; every other tick signed, with the step's decimals. The values are
  *  already in percent, so `pctPlain` and never `pct`, which takes a fraction. */
 export function yieldTickLabel(f: Pick<Format, 'pctPlain'>, decimals: number) {

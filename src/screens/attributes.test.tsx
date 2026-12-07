@@ -1,27 +1,40 @@
 // @vitest-environment jsdom
-// /attributes draws each asset as wave 7's item (attributes-item.md § Signed): a header that says
-// what it is, one hero figure, one progress bar and three facts in a fixed order. With no value or
-// no range the bar is not drawn (open-values-shell-controls.md, the «Атрибути» bar's unsigned cases).
+// /attributes draws each asset as wave 7's item with wave 35's chart (attributes-chart.md §
+// Signed): a header that says what it is, one hero figure, the asset's yield chart where the bar
+// was, and its facts in a fixed order. The chart's own anatomy is held in `attribute-chart.test.tsx`;
+// what is held here is what the screen hands it and the facts the bar's values moved into.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render } from '@testing-library/react';
+import { cloneElement, type ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { SERIES } from '@quirenote/core/colors';
 import { makeFormat } from '@quirenote/core/money';
-import type { Asset, ColorKey } from '@quirenote/core/types';
+import type { Asset, ColorKey, Transaction } from '@quirenote/core/types';
 import type { AttributeCard, MarketCard } from '@quirenote/core/view/attributes';
-import type { ViewBody } from '@quirenote/core/view/serve';
+import type { SeriesBody, ViewBody } from '@quirenote/core/view/serve';
 import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
-import { viewKey } from '../hooks/queries';
+import { yieldValueLabel } from '../components/charts/yield-axis';
+import { seriesQuery, viewKey } from '../hooks/queries';
 import { uk } from '../i18n/messages';
 import { ASSET_SLOTS } from '../__fixtures__/palette';
-import { viewOf, type AllTables } from '../__fixtures__/stored-view';
+import { seriesOf, viewOf, type AllTables } from '../__fixtures__/stored-view';
 
 // No feed is held, so no bond solves a YTM: each shows its stored rate.
 vi.mock('../hooks/useInzhurAssets', () => ({
   useInzhurAssets: () => ({ data: undefined, lastGood: undefined }),
 }));
 vi.mock('../lib/api', () => ({ repo: {} }));
+// jsdom lays nothing out, so the container hands its chart a fixed size instead of measuring one.
+vi.mock('recharts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('recharts')>()),
+  ResponsiveContainer: ({
+    children,
+  }: {
+    children: ReactElement<{ width?: number; height?: number }>;
+  }) => cloneElement(children, { width: 300, height: 120 }),
+}));
 
 const seed = TEST_LEDGERS.find((l) => l.name === 'seed')!.input;
 const SEED: AllTables = {
@@ -33,6 +46,9 @@ const SEED: AllTables = {
 const TODAY = '2026-07-28';
 const f = makeFormat('uk');
 const a = uk.analytics.attributes;
+const pct = yieldValueLabel(f);
+// The app prints a no-break space before «%»; the figures below are written with a plain one.
+const plain = (s: string | null | undefined) => (s ?? '').replace(/\u00a0/g, ' ');
 
 beforeAll(() => {
   const kept = new Map<string, string>();
@@ -41,6 +57,24 @@ beforeAll(() => {
     setItem: (k: string, v: string) => void kept.set(k, v),
     removeItem: (k: string) => void kept.delete(k),
   });
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('min-width'),
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+    onchange: null,
+  }));
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 });
 afterEach(cleanup);
 
@@ -57,10 +91,12 @@ function withMarket(body: ViewBody, id: string, patch: Partial<MarketCard>): Vie
   return { ...body, view: { ...body.view, attributes: { cards } } };
 }
 
-async function mount(body: ViewBody) {
+/** The curve is a read of its own: a `null` series is one that has not answered yet. */
+async function mount(body: ViewBody, series: SeriesBody | null = seriesOf(SEED, 'all', TODAY)) {
   const { Attributes } = await import('./Attributes');
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(viewKey, body);
+  if (series !== null) client.setQueryData(seriesQuery('all').queryKey, series);
   const { container } = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
@@ -71,6 +107,10 @@ async function mount(body: ViewBody) {
   return container;
 }
 
+/** The screen over ledgers as a test composes them, the curve built from the same tables. */
+const mountTables = (tables: AllTables) =>
+  mount(viewOf(tables, TODAY), seriesOf(tables, 'all', TODAY));
+
 function item(root: HTMLElement, id: string) {
   const el = root.querySelector<HTMLElement>(`[data-asset="${id}"]`);
   if (!el) throw new Error(`no item for ${id}`);
@@ -78,17 +118,17 @@ function item(root: HTMLElement, id: string) {
     el,
     hero: el.querySelector<HTMLElement>('[data-hero]')!,
     caption: el.querySelector<HTMLElement>('[data-hero-caption]')!.textContent,
-    bar: el.querySelector<HTMLElement>('[data-bar]'),
-    fill: el.querySelector<HTMLElement>('[data-fill]'),
-    tick: el.querySelector<HTMLElement>('[data-tick]'),
+    chart: el.querySelector<HTMLElement>('[data-attr-chart]'),
+    value: el.querySelector('[data-attr-chart-value]')?.textContent,
+    /** The run-on toward maturity and a fund's path alike: the only dashed strokes the chart draws. */
+    dashes: el.querySelectorAll('[data-attr-chart] [stroke-dasharray="4 4"]').length,
+    note: el.querySelector('[data-fact-note]')?.textContent,
     facts: [...el.querySelectorAll('dt')].map((d) => d.textContent),
     fact: (label: string) =>
       [...el.querySelectorAll('dt')].find((d) => d.textContent === label)?.nextElementSibling
         ?.textContent,
   };
 }
-
-const pctOf = (style: string) => Number.parseFloat(style);
 
 describe('the header', () => {
   it('says what each asset is, with no tag, and keeps a long name whole in its title', async () => {
@@ -106,16 +146,17 @@ describe('the header', () => {
 });
 
 // The served return is a FRACTION, as `/yield` serves it; the expected return is in percent.
-describe("a fund's hero and bar", () => {
+describe("a fund's hero and chart", () => {
   const fund = (patch: Partial<MarketCard>) =>
     mount(withMarket(viewOf(SEED, TODAY), 'reit', patch)).then((r) => item(r, 'reit'));
 
-  it('leads with the actual annual return, in pos, captioned with the expected return', async () => {
+  it('leads with the actual annual return, in pos, captioned «Фактична (річна)» alone', async () => {
     const reit = await fund({ actualAnnualized: 0.093, shortBasis: false });
     expect(reit.hero.textContent).toContain(f.pct(0.093, 1));
     expect(reit.hero.textContent).toContain(uk.analytics.perYear);
     expect(reit.hero.querySelector('.text-pos')).not.toBeNull();
-    expect(reit.caption).toBe(a.actualCaption(f.pctPlain(14)));
+    expect(reit.caption).toBe(a.actualCaption);
+    expect(reit.caption).not.toContain(f.pctPlain(14));
   });
 
   it('greys the figure on a short basis', async () => {
@@ -124,37 +165,22 @@ describe("a fund's hero and bar", () => {
     expect(reit.hero.querySelector('.text-pos')).toBeNull();
   });
 
-  it('draws the actual against the expected tick on max(actual, expected) × 1.25', async () => {
-    const reit = await fund({ actualAnnualized: 0.093, shortBasis: false });
-    // Scale 17.5: the fill at 9.3 / 17.5, the tick at 14 / 17.5.
-    expect(pctOf(reit.fill!.style.width)).toBeCloseTo((9.3 / 17.5) * 100, 6);
-    expect(pctOf(reit.tick!.style.left)).toBeCloseTo(80, 6);
-    expect(reit.bar!.textContent).toContain(a.barActual(f.pct(0.093, 1)));
-    expect(reit.bar!.textContent).toContain(a.barExpected(f.pctPlain(14)));
-  });
-
-  it('puts the tick at the end when the actual outruns the expected', async () => {
-    const reit = await fund({ actualAnnualized: 0.2, shortBasis: false });
-    expect(pctOf(reit.fill!.style.width)).toBeCloseTo(80, 6);
-    expect(pctOf(reit.tick!.style.left)).toBeCloseTo(56, 6);
-  });
-
-  it('draws no bar for a negative return, prints it in neg and keeps the caption', async () => {
+  it('prints a negative return in neg and still draws its chart', async () => {
     const reit = await fund({ actualAnnualized: -0.021, shortBasis: false });
-    expect(reit.bar).toBeNull();
     expect(reit.hero.querySelector('.text-neg')?.textContent).toBe(f.pct(-0.021, 1));
-    expect(reit.caption).toBe(a.actualCaption(f.pctPlain(14)));
+    expect(reit.caption).toBe(a.actualCaption);
+    expect(reit.chart!.querySelector('.recharts-line')).not.toBeNull();
   });
 
-  it('reads «—» with no actual return yet, says so in the caption, and draws no bar', async () => {
+  it('reads «—» with no actual return yet and says so in the caption, the chart drawn all the same', async () => {
     const reit = await fund({ actualAnnualized: undefined, shortBasis: false });
-    expect(reit.bar).toBeNull();
     expect(reit.hero.textContent).toContain('—');
-    expect(reit.caption).toBe(a.actualNotYet(f.pctPlain(14)));
+    expect(reit.caption).toBe(a.actualNotYet);
+    expect(reit.chart!.querySelector('.recharts-line')).not.toBeNull();
   });
 });
 
-describe("a bond's hero and bar", () => {
+describe("a bond's hero and maturity", () => {
   it('leads with the YTM at purchase', async () => {
     const bond = item(await mount(viewOf(SEED, TODAY)), 'ovdp8976');
     expect(bond.hero.textContent).toContain(f.pctPlain(16.4));
@@ -162,90 +188,189 @@ describe("a bond's hero and bar", () => {
     expect(bond.caption).toBe(a.ytmAtPurchase);
   });
 
-  it('runs from the first purchase to maturity, today ticked, with the days to go', async () => {
+  it('puts the maturity beside the date with the days to go under it', async () => {
     const root = await mount(viewOf(SEED, TODAY));
-    // 05.02.2026 → 25.02.2027 is 385 days, 212 of them still to come.
+    // 28.07.2026 → 25.02.2027 is 212 days; → 27.05.2027, 303.
     const b8976 = item(root, 'ovdp8976');
-    expect(pctOf(b8976.fill!.style.width)).toBeCloseTo((173 / 385) * 100, 6);
-    expect(pctOf(b8976.tick!.style.left)).toBeCloseTo((173 / 385) * 100, 6);
-    expect(b8976.bar!.textContent).toContain(f.date('2026-02-05'));
-    expect(b8976.bar!.textContent).toContain(f.date('2027-02-25'));
-    expect(b8976.bar!.textContent).toContain(a.daysToMaturity(212));
-    // 02.06.2026 → 27.05.2027 is 359 days, 303 to come.
+    expect(b8976.fact(a.maturity)).toBe(f.date('2027-02-25') + a.daysLeft(212));
+    expect(b8976.note).toBe('ще 212 днів');
     const b6475 = item(root, 'ovdp6475');
-    expect(pctOf(b6475.fill!.style.width)).toBeCloseTo((56 / 359) * 100, 6);
-    expect(b6475.bar!.textContent).toContain(a.daysToMaturity(303));
+    expect(b6475.fact(a.maturity)).toBe(f.date('2027-05-27') + a.daysLeft(303));
+    expect(b6475.note).toBe('ще 303 дні');
   });
 
-  it('fills the bar with no tick once matured, and its coupon facts read «—»', async () => {
-    const root = await mount(viewOf(withAsset('ovdp6475', { maturity: '2026-07-01' }), TODAY));
+  it('runs the line on toward a running bond’s maturity', async () => {
+    const root = await mount(viewOf(SEED, TODAY));
+    expect(item(root, 'ovdp8976').dashes).toBe(1);
+    expect(item(root, 'ovdp6475').dashes).toBe(1);
+  });
+
+  it('reads «погашено» over the date once matured, its coupon facts «—», and runs nothing on', async () => {
+    const root = await mountTables(withAsset('ovdp6475', { maturity: '2026-07-01' }));
     const bond = item(root, 'ovdp6475');
-    expect(pctOf(bond.fill!.style.width)).toBe(100);
-    expect(bond.tick).toBeNull();
-    expect(bond.bar!.textContent).toContain(a.maturedOn(f.date('2026-07-01')));
+    expect(bond.fact(a.maturity)).toBe(f.date('2026-07-01') + a.matured);
+    expect(bond.note).toBe('погашено');
     expect(bond.fact(a.coupon)).toBe('—');
     expect(bond.fact(a.nextCoupon)).toBe('—');
+    expect(bond.dashes).toBe(0);
   });
 
-  it('draws no bar with no stored maturity, and says the date is not given', async () => {
-    const root = await mount(viewOf(withAsset('ovdp8976', { maturity: undefined }), TODAY));
-    const bond = item(root, 'ovdp8976');
-    expect(bond.bar).toBeNull();
-    expect(bond.el.textContent).toContain(a.noMaturity);
-  });
-
-  // The first purchase is a stored attribute, editable apart from the ledger.
-  it('draws no tick while today is before the first purchase, and still counts the days', async () => {
-    const root = await mount(viewOf(withAsset('ovdp8976', { firstPurchase: '2026-08-12' }), TODAY));
-    const bond = item(root, 'ovdp8976');
-    expect(pctOf(bond.fill!.style.width)).toBe(0);
-    expect(bond.tick).toBeNull();
-    expect(bond.bar!.textContent).toContain(a.daysToMaturity(212));
-  });
-
-  it('draws no bar when the first purchase falls on the maturity day', async () => {
-    const root = await mount(viewOf(withAsset('ovdp8976', { firstPurchase: '2027-02-25' }), TODAY));
-    const bond = item(root, 'ovdp8976');
-    expect(bond.bar).toBeNull();
-    expect(bond.el.textContent).toContain(a.daysToMaturity(212));
-  });
-
-  it('draws no bar for a matured bond whose first purchase is after maturity', async () => {
-    const root = await mount(
-      viewOf(withAsset('ovdp6475', { maturity: '2026-07-01', firstPurchase: '2026-07-10' }), TODAY),
+  it('reads «погашено» for a matured bond whose first purchase is after maturity, and runs nothing on', async () => {
+    const root = await mountTables(
+      withAsset('ovdp6475', { maturity: '2026-07-01', firstPurchase: '2026-07-10' }),
     );
     const bond = item(root, 'ovdp6475');
-    expect(bond.bar).toBeNull();
-    expect(bond.el.textContent).toContain(a.maturedOn(f.date('2026-07-01')));
+    expect(bond.note).toBe('погашено');
+    expect(bond.dashes).toBe(0);
   });
 
-  it('draws no bar with no range, and keeps the days to maturity', async () => {
-    const root = await mount(viewOf(withAsset('ovdp8976', { firstPurchase: '2027-03-01' }), TODAY));
+  it('keeps the days to go for a bond bought on or after its maturity, and runs nothing on', async () => {
+    for (const firstPurchase of ['2027-02-25', '2027-03-01']) {
+      const root = await mountTables(withAsset('ovdp8976', { firstPurchase }));
+      const bond = item(root, 'ovdp8976');
+      expect(bond.note, firstPurchase).toBe(a.daysLeft(212));
+      expect(bond.dashes, firstPurchase).toBe(0);
+      cleanup();
+    }
+  });
+
+  it('reads «—» for no stored maturity, runs nothing on, and says nothing of a date not given', async () => {
+    const root = await mountTables(withAsset('ovdp8976', { maturity: undefined }));
     const bond = item(root, 'ovdp8976');
-    expect(bond.bar).toBeNull();
-    expect(bond.el.textContent).toContain(a.daysToMaturity(212));
+    expect(bond.fact(a.maturity)).toBe('—');
+    expect(bond.note).toBeUndefined();
+    expect(bond.dashes).toBe(0);
+    expect(bond.el.textContent).not.toContain('не вказана');
+  });
+});
+
+describe('the item’s chart', () => {
+  it('draws a chart where the bar was, between the hero and the facts', async () => {
+    const root = await mount(viewOf(SEED, TODAY));
+    const { el, hero } = item(root, 'ovdp8976');
+    const chart = el.querySelector('[data-attr-chart]');
+    expect(chart, 'the item draws its chart').not.toBeNull();
+    expect(hero.parentElement!.compareDocumentPosition(chart!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(chart!.compareDocumentPosition(el.querySelector('dl')!)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(root.querySelector('[data-bar], [data-fill], [data-tick]')).toBeNull();
+  });
+
+  it('leaves no progress bar on the screen', async () => {
+    const root = await mount(viewOf(SEED, TODAY));
+    expect(root.querySelectorAll('[data-bar], [data-fill], [data-tick]')).toHaveLength(0);
+    const inkTracks = [...root.querySelectorAll('*')].filter((el) =>
+      (el.getAttribute('class') ?? '').includes('bg-ink/8'),
+    );
+    expect(inkTracks).toHaveLength(0);
+  });
+
+  it.each(ASSET_SLOTS)('draws the own line in slot %s’s colour', async (slot) => {
+    const key = slot as ColorKey;
+    const root = await mountTables(withAsset('ovdp8976', { colorKey: key }));
+    const strokes = [...item(root, 'ovdp8976').el.querySelectorAll('.recharts-line-curve')].map(
+      (c) => [c.getAttribute('stroke'), c.getAttribute('stroke-width')],
+    );
+    expect(strokes).toContainEqual([SERIES[key].main, '2']);
+  });
+});
+
+// The chart ends on the value /yield's «Від початку» table and «Окремо» end on, for the same asset.
+describe('the final figure', () => {
+  const rows = viewOf(SEED, TODAY).view.periods.all.yield.rows;
+
+  it.each([
+    ['reit', '+4,41 %'],
+    ['energy', '+1,48 %'],
+    ['ovdp8976', '+2,96 %'],
+    ['ovdp6475', '+5,20 %'],
+  ])('%s ends on /yield’s Δ: %s', async (id, printed) => {
+    const root = await mount(viewOf(SEED, TODAY));
+    const row = rows.find((r) => r.asset.id === id)!;
+    const delta = pct(row.deltaTotal! * 100);
+    expect(item(root, id).value).toBe(delta);
+    expect(plain(delta)).toBe(printed);
+
+    // «Окремо»'s panel for the same asset, over the same curve, ends on the same figure.
+    const { YieldPanels } = await import('../components/charts/YieldPanels');
+    const body = viewOf(SEED, TODAY);
+    const panels = render(
+      <YieldPanels data={seriesOf(SEED, 'all', TODAY).series} assets={body.assets} />,
+    );
+    const title = panels.container.querySelector(`[data-yield-panel="${id}"] [data-panel-title]`)!;
+    expect(title.lastElementChild!.textContent).toBe(delta);
+  });
+});
+
+describe('an asset no snapshot prices yet', () => {
+  // A new fund bought on 20.07.2026; no snapshot quotes it.
+  const FRESH: Asset = {
+    id: 'fresh',
+    name: 'Fresh fund',
+    code: 'FR',
+    colorKey: 'c2',
+    yieldType: 'capitalization',
+    expectedPct: 12,
+    targetPct: 0,
+    payoutSchedule: 'none',
+    firstPurchase: '2026-07-20',
+    createdAt: '2026-07-20T10:00:00',
+  };
+  const buy: Transaction = {
+    id: 'bf',
+    date: '2026-07-20',
+    type: 'buy',
+    assetId: 'fresh',
+    amount: 5000,
+    quantity: 500,
+  };
+
+  it('keeps its row with «—» and says when the line starts, with no chart drawn', async () => {
+    const root = await mountTables({
+      ...SEED,
+      assets: [...SEED.assets, FRESH],
+      transactions: [...SEED.transactions, buy],
+    });
+    const fresh = item(root, 'fresh');
+    const row = fresh.el.querySelector('[data-attr-chart-row]')!;
+    expect(row.firstElementChild!.textContent).toBe(a.since(f.date('2026-07-20')));
+    expect(fresh.value).toBe('—');
+    expect(fresh.el.querySelector('[data-attr-chart-empty]')!.textContent).toBe(a.lineNotYet);
+    expect(fresh.el.querySelector('.recharts-surface')).toBeNull();
+    // The others around it still draw theirs.
+    expect(item(root, 'reit').el.querySelector('.recharts-surface')).not.toBeNull();
+  });
+});
+
+describe('a curve that has not answered yet', () => {
+  it('draws no chart and keeps the item’s box, so nothing moves when it lands', async () => {
+    const root = await mount(viewOf(SEED, TODAY), null);
+    for (const id of ['reit', 'energy', 'ovdp8976', 'ovdp6475']) {
+      const { el, chart } = item(root, id);
+      expect(chart).toBeNull();
+      const hole = [...el.children].find((c) => (c as HTMLElement).style.height === '142px');
+      expect(hole, `the 142 px box of ${id}`).toBeDefined();
+    }
   });
 });
 
 describe('the facts', () => {
-  it('read in the signed order, and none repeats the hero or the bar', async () => {
+  it('read in the signed order, and none repeats the hero or the chart’s row', async () => {
     const root = await mount(viewOf(SEED, TODAY));
-    const fund = [a.payoutSchedule, a.targetShare, a.firstPurchase];
-    const bond = [a.coupon, a.targetShare, a.nextCoupon];
+    const fund = [a.payoutSchedule, a.targetShare, a.expected];
+    const bond = [a.coupon, a.targetShare, a.nextCoupon, a.maturity];
     expect(item(root, 'reit').facts).toEqual(fund);
     expect(item(root, 'energy').facts).toEqual(fund);
     expect(item(root, 'ovdp8976').facts).toEqual(bond);
     expect(item(root, 'ovdp6475').facts).toEqual(bond);
   });
-});
 
-describe('the bar’s fill takes every slot', () => {
-  it.each(ASSET_SLOTS)('fills the bar in slot %s', async (slot) => {
-    const key = slot as ColorKey;
-    const root = await mount(viewOf(withAsset('ovdp8976', { colorKey: key }), TODAY));
-    const { fill } = item(root, 'ovdp8976');
-    expect(fill, 'the seed bond draws a bar').not.toBeNull();
-    expect(fill!.className).toContain(`bg-${key}`);
-    expect(fill!.className).not.toContain('undefined');
+  it('prints a fund’s stored expected return', async () => {
+    const root = await mount(viewOf(SEED, TODAY));
+    expect(plain(item(root, 'reit').fact(a.expected))).toBe('14,0 %');
+    expect(plain(item(root, 'energy').fact(a.expected))).toBe('10,0 %');
   });
 });

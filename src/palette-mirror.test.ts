@@ -1091,6 +1091,7 @@ describe('only the asset paint sites read an asset colour', () => {
     'packages/core/src/colors.ts',
     'src/components/charts/AllocationBar.tsx',
     'src/components/charts/AssetLine.tsx',
+    'src/components/charts/AttributeChart.tsx',
     'src/components/charts/YieldLines.tsx',
     'src/components/charts/YieldPanels.tsx',
     // The selector's swatches and dot (palette.md § Signed, D2).
@@ -1099,7 +1100,6 @@ describe('only the asset paint sites read an asset colour', () => {
     'src/components/ui/ColorDot.tsx',
     'src/components/ui/ShareBar.tsx',
     'src/screens/Allocation.tsx',
-    'src/screens/Attributes.tsx',
   ];
 
   it('matches every colour utility a slot can be written in', () => {

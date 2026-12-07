@@ -539,7 +539,8 @@ export function AttributesPlaceholder() {
       <ScreenHeader title={t.screen.attributes.title} subtitle={t.screen.attributes.subtitle} />
       <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
         {[0, 1, 2].map((i) => (
-          // The item's geometry: the avatar, the name and its line, the hero, the bar.
+          // The item's geometry: the avatar, the name and its line, the hero, then the chart's period
+          // row and its plot (wave 35).
           <Card key={i} radius={24} className="p-[22px]">
             <div className="flex items-center gap-3">
               <Block kind="avatar" className="size-11 flex-none rounded-full" />
@@ -549,7 +550,10 @@ export function AttributesPlaceholder() {
               </div>
             </div>
             <Block kind="hero" className="mt-4 h-9 w-[40%] rounded-[9px]" />
-            <Block kind="track" className="mt-4 h-2 rounded-[2px]" />
+            <div className="mt-4 flex items-center" style={{ height: 22 }}>
+              <Bar w="30%" />
+            </div>
+            <Block kind="chart" className="h-[120px] rounded-[6px]" />
           </Card>
         ))}
       </div>

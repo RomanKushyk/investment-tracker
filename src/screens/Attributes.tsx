@@ -1,12 +1,14 @@
 import { useMemo, type ReactNode } from 'react';
 
+import { AttributeChart, ITEM_PLOT, ITEM_ROW } from '../components/charts/AttributeChart';
+import { Bar, Block } from '../components/loading/Placeholder';
 import { AssetAvatar } from '../components/ui/AssetAvatar';
 import { Card } from '../components/ui/Card';
 import { Fact } from '../components/ui/RecordCard';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
-import { useView } from '../hooks/queries';
+import { useHold } from '../hooks/loading';
+import { useSeries, useView } from '../hooks/queries';
 import { selectAttributes } from '../hooks/slices';
-import type { Asset, ColorKey } from '@quirenote/core/types';
 import {
   derivedYtmPct,
   type AttributeCard,
@@ -24,24 +26,13 @@ function payoutScheduleLabel(fact: PayoutScheduleFact, t: Dict): string {
   return fact.day ? `${base} · ~${t.dates.dayOfMonth(fact.day)}` : base;
 }
 
-// The asset's hue as a fill, held per component as the other four colour maps are.
-const HUE_BG: Record<ColorKey, string> = {
-  c1: 'bg-c1',
-  c2: 'bg-c2',
-  c3: 'bg-c3',
-  c4: 'bg-c4',
-  c5: 'bg-c5',
-  c6: 'bg-c6',
-  c7: 'bg-c7',
-  c8: 'bg-c8',
-};
-
-const share = (part: number, whole: number) => Math.min(100, Math.max(0, (part / whole) * 100));
-
 export function Attributes() {
   const f = useFormat();
   const t = useT();
   const { cards: served, transactions } = useView(selectAttributes);
+  // The curve /yield's «Від початку» reads, one read for every item; its cache is shared with /yield.
+  const series = useSeries('all')?.series;
+  const held = useHold(series === undefined);
   // WHATEVER THE APP ALREADY HAS — `data` when a fetch has run this session,
   // otherwise the last-good cache. This screen deliberately does NOT trigger a
   // fetch: a reference table that quietly hits the provider on open is what the
@@ -61,10 +52,12 @@ export function Attributes() {
     [served, transactions, feed],
   );
 
+  const assets = cards.map((card) => card.asset);
+
   return (
     <div>
       <ScreenHeader title={t.screen.attributes.title} subtitle={t.screen.attributes.subtitle} />
-      <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
+      <div aria-busy={held || undefined} className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
         {cards.map((card) => {
           const a = card.asset;
           return (
@@ -84,7 +77,22 @@ export function Attributes() {
                 </div>
               </div>
               {card.kind === 'bond' ? <BondBody card={card} /> : <MarketBody card={card} />}
-              {/* F1, in a fixed order; nothing the hero or the bar already shows. */}
+              {series === undefined ? (
+                held ? (
+                  <ChartHeld />
+                ) : (
+                  <div className="mt-4" style={{ height: ITEM_ROW + ITEM_PLOT }} />
+                )
+              ) : (
+                <AttributeChart
+                  series={series}
+                  asset={a}
+                  assets={assets}
+                  transactions={transactions}
+                  toMaturity={card.kind === 'bond' ? card.toMaturity : undefined}
+                />
+              )}
+              {/* F1, in a fixed order; nothing the hero or the chart's row already shows. */}
               <dl className="m-0 mt-4 grid grid-cols-2 gap-x-4.5 gap-y-2.5">
                 {card.kind === 'bond' ? (
                   <Fact label={t.analytics.attributes.coupon}>
@@ -108,8 +116,22 @@ export function Attributes() {
                     {card.nextCoupon ? f.date(card.nextCoupon) : '—'}
                   </Fact>
                 ) : (
-                  <Fact label={t.analytics.attributes.firstPurchase}>
-                    {f.date(a.firstPurchase)}
+                  <Fact label={t.analytics.attributes.expected}>{f.pctPlain(a.expectedPct)}</Fact>
+                )}
+                {card.kind === 'bond' && (
+                  <Fact label={t.analytics.attributes.maturity}>
+                    {a.maturity === undefined || card.toMaturity === undefined ? (
+                      '—'
+                    ) : (
+                      <>
+                        {f.date(a.maturity)}
+                        <div data-fact-note className="font-sans text-label font-normal text-muted">
+                          {card.toMaturity.kind === 'matured'
+                            ? t.analytics.attributes.matured
+                            : t.analytics.attributes.daysLeft(card.toMaturity.daysLeft)}
+                        </div>
+                      </>
+                    )}
                   </Fact>
                 )}
               </dl>
@@ -146,46 +168,16 @@ function Hero({
   );
 }
 
-/**
- * V1: an `ink` 8 % track, the fill in the asset's hue (identity, not gain or loss) and an `ink`
- * tick for the reference. Its values are printed at its ends, so the fill never carries one alone.
- */
-function ProgressBar({
-  hue,
-  fill,
-  tick,
-  start,
-  end,
-  caption,
-}: {
-  hue: ColorKey;
-  fill: number;
-  tick?: number;
-  start: ReactNode;
-  end: ReactNode;
-  caption?: ReactNode;
-}) {
+/** The chart's place while the curve is out: the period row's bar and the plot's block, at the
+ *  signed placeholder's geometry (wave 23's L2). */
+function ChartHeld() {
   return (
-    <div data-bar className="mt-4">
-      <div aria-hidden className="relative h-2 rounded-[2px] bg-ink/8">
-        <div
-          data-fill
-          className={`h-full rounded-[2px] transition-[width] duration-300 ease-soft ${HUE_BG[hue]}`}
-          style={{ width: `${fill}%` }}
-        />
-        {tick !== undefined && (
-          <div
-            data-tick
-            className="absolute top-1/2 h-4 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-[1px] bg-ink"
-            style={{ left: `${tick}%` }}
-          />
-        )}
+    <div className="mt-4" aria-hidden>
+      <div className="flex items-center" style={{ height: ITEM_ROW }}>
+        <Bar w="30%" />
       </div>
-      <div className="mt-1.5 flex justify-between gap-3 text-label text-muted">
-        <span>{start}</span>
-        <span>{end}</span>
-      </div>
-      {caption !== undefined && <div className="text-label text-muted">{caption}</div>}
+      {/* Literal, for Tailwind's scan: ITEM_PLOT's 120. */}
+      <Block kind="chart" className="h-[120px] rounded-[6px]" />
     </div>
   );
 }
@@ -194,41 +186,25 @@ function MarketBody({ card }: { card: MarketCard }) {
   const f = useFormat();
   const t = useT();
   const at = t.analytics.attributes;
-  const { asset: a, actualAnnualized: actual, shortBasis } = card;
-  const expected = f.pctPlain(a.expectedPct);
-  // Drawn only with a value and a range: a negative or missing return has neither. The return is
-  // served as a fraction and the expected one in percent, so the bar reads both in percent.
-  const scale =
-    actual === undefined || actual < 0 ? 0 : Math.max(actual * 100, a.expectedPct) * 1.25;
+  const { actualAnnualized: actual, shortBasis } = card;
   return (
-    <>
-      <Hero
-        figure={
-          actual === undefined ? (
-            <span className="font-display text-display-hero">—</span>
-          ) : (
-            // The mark is `/yield`'s (`shortBasisIn`): one figure greyed there and painted green
-            // here would be called trustworthy and untrustworthy at once, one tab apart.
-            <span
-              className={`font-display text-display-hero ${shortBasis ? 'text-muted' : actual < 0 ? 'text-neg' : 'text-pos'}`}
-              title={shortBasis ? t.analytics.prose.shortBasisNote : undefined}
-            >
-              {f.pct(actual, 1)}
-            </span>
-          )
-        }
-        caption={actual === undefined ? at.actualNotYet(expected) : at.actualCaption(expected)}
-      />
-      {actual !== undefined && scale > 0 && (
-        <ProgressBar
-          hue={a.colorKey}
-          fill={share(actual * 100, scale)}
-          tick={share(a.expectedPct, scale)}
-          start={at.barActual(f.pct(actual, 1))}
-          end={at.barExpected(expected)}
-        />
-      )}
-    </>
+    <Hero
+      figure={
+        actual === undefined ? (
+          <span className="font-display text-display-hero">—</span>
+        ) : (
+          // The mark is `/yield`'s (`shortBasisIn`): one figure greyed there and painted green
+          // here would be called trustworthy and untrustworthy at once, one tab apart.
+          <span
+            className={`font-display text-display-hero ${shortBasis ? 'text-muted' : actual < 0 ? 'text-neg' : 'text-pos'}`}
+            title={shortBasis ? t.analytics.prose.shortBasisNote : undefined}
+          >
+            {f.pct(actual, 1)}
+          </span>
+        )
+      }
+      caption={actual === undefined ? at.actualNotYet : at.actualCaption}
+    />
   );
 }
 
@@ -236,51 +212,21 @@ function BondBody({ card }: { card: BondCard }) {
   const f = useFormat();
   const t = useT();
   const at = t.analytics.attributes;
-  const { asset: a, toMaturity } = card;
+  const { asset: a } = card;
   // Disclosed as visible text when the printed figures differ: the rest of the app measures
   // against the stored `expectedPct`, and comparing strings keeps it from naming no difference.
   const shown = f.pctPlain(card.ytm ?? a.expectedPct);
   const differs = card.ytm !== undefined && shown !== f.pctPlain(a.expectedPct);
   return (
-    <>
-      <Hero
-        figure={<span className="font-display text-display-hero">{shown}</span>}
-        caption={at.ytmAtPurchase}
-      >
-        {differs && (
-          <div className="mt-1 text-label text-muted">
-            {t.analytics.prose.ytmDerived(f.pctPlain(a.expectedPct))}
-          </div>
-        )}
-      </Hero>
-      <BondBar asset={a} toMaturity={toMaturity} />
-    </>
-  );
-}
-
-/** First purchase → maturity. With no maturity, or no span between the two, one line instead. */
-function BondBar({ asset: a, toMaturity }: { asset: Asset; toMaturity: BondCard['toMaturity'] }) {
-  const f = useFormat();
-  const at = useT().analytics.attributes;
-  const line = (text: string) => <div className="mt-4 text-small text-muted">{text}</div>;
-  if (a.maturity === undefined || toMaturity === undefined) return line(at.noMaturity);
-  const matured = toMaturity.kind === 'matured';
-  const caption = matured
-    ? at.maturedOn(f.date(a.maturity))
-    : at.daysToMaturity(toMaturity.daysLeft);
-  const { daysTotal } = toMaturity;
-  if (daysTotal <= 0) return line(caption);
-  // Today's place from the served days, so the screen reads no clock of its own. Before the
-  // first purchase it lies off the bar, and nothing marks it; a matured bar is full, unmarked.
-  const elapsed = matured ? undefined : daysTotal - toMaturity.daysLeft;
-  return (
-    <ProgressBar
-      hue={a.colorKey}
-      fill={elapsed === undefined ? 100 : share(elapsed, daysTotal)}
-      tick={elapsed === undefined || elapsed < 0 ? undefined : share(elapsed, daysTotal)}
-      start={f.date(a.firstPurchase)}
-      end={f.date(a.maturity)}
-      caption={caption}
-    />
+    <Hero
+      figure={<span className="font-display text-display-hero">{shown}</span>}
+      caption={at.ytmAtPurchase}
+    >
+      {differs && (
+        <div className="mt-1 text-label text-muted">
+          {t.analytics.prose.ytmDerived(f.pctPlain(a.expectedPct))}
+        </div>
+      )}
+    </Hero>
   );
 }

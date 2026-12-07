@@ -11,9 +11,9 @@ import type { ParsedFeed } from '@quirenote/core/inzhur/parse';
 import { makeFormat } from '@quirenote/core/money';
 import { derivedYtmPct } from '@quirenote/core/view/attributes';
 import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
-import { viewKey } from '../hooks/queries';
+import { seriesQuery, viewKey } from '../hooks/queries';
 import { uk } from '../i18n/messages';
-import { viewOf } from '../__fixtures__/stored-view';
+import { seriesOf, viewOf } from '../__fixtures__/stored-view';
 
 const held = vi.hoisted(() => ({ feed: undefined as { feed: unknown } | undefined }));
 vi.mock('../hooks/useInzhurAssets', () => ({
@@ -43,13 +43,14 @@ async function screenOn(today: string) {
   const { Attributes } = await import('./Attributes');
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   // What the device derives from its rows, which hold no feed: its card carries no YTM of its own.
-  client.setQueryData(
-    viewKey,
-    viewOf(
-      { assets: linked.assets, snapshots: linked.snapshots, transactions: linked.transactions },
-      today,
-    ),
-  );
+  const tables = {
+    assets: linked.assets,
+    snapshots: linked.snapshots,
+    transactions: linked.transactions,
+  };
+  client.setQueryData(viewKey, viewOf(tables, today));
+  // The curve the item's chart reads, as /yield's cache holds it.
+  client.setQueryData(seriesQuery('all').queryKey, seriesOf(tables, 'all', today));
   const { container } = render(
     <QueryClientProvider client={client}>
       <MemoryRouter>

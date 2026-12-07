@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { daysBetween } from '../dates';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '../seed';
 import type { Asset, Transaction } from '../types';
 import { parseAssetsFeed } from '../inzhur/parse';
@@ -8,6 +9,8 @@ import {
   attributesView,
   derivedYtmPct,
   dividendDayOfMonth,
+  expectedReferencePct,
+  lastHeldDate,
   payoutScheduleFact,
 } from './attributes';
 import { OFF_LIST_INPUT, PUBLISHED_INPUT, TEST_LEDGERS } from './test-ledgers';
@@ -340,5 +343,66 @@ describe("attributesView — Actual is /yield's annualized return at the full hi
     };
     const card = attributesView(at).cards[0]!;
     expect(card.kind === 'market' && card.actualAnnualized).toBeUndefined();
+  });
+});
+
+describe('the «Атрибути» item’s expected reference', () => {
+  it('stands at 0 on the line’s first day', () => {
+    expect(expectedReferencePct(16.4, '2026-02-05', '2026-02-05')).toBe(0);
+  });
+
+  it('is the stored rate a year, taken linearly over the item’s own span', () => {
+    // 05.02.2026 → 25.02.2027 is 385 days.
+    expect(expectedReferencePct(16.4, '2026-02-05', '2027-02-25')).toBeCloseTo(17.2986, 4);
+    expect(expectedReferencePct(14, '2026-02-03', '2027-02-03')).toBeCloseTo(14, 9);
+    const day = expectedReferencePct(14, '2026-02-03', '2026-02-13');
+    expect(expectedReferencePct(14, '2026-02-03', '2026-02-23')).toBeCloseTo(day * 2, 9);
+  });
+
+  it('differs from /yield’s column for an asset bought after the window opens', () => {
+    // …6475 was bought on 02.06.2026; the «Від початку» window opens with the first purchase.
+    const input = TEST_LEDGERS.find((l) => l.name === 'seed')!.input;
+    const w = yieldView({ ...input, period: 'all' }).window!;
+    const ownSpan = expectedReferencePct(15.2, '2026-06-02', '2026-07-27');
+    const windowSpan = (15.2 * daysBetween(w.from, w.to)) / 365;
+    expect(w.from < '2026-06-02').toBe(true);
+    expect(ownSpan).not.toBe(windowSpan);
+    expect(ownSpan).toBeCloseTo((15.2 * 55) / 365, 9);
+  });
+});
+
+describe('lastHeldDate — the last day of a series the ledger held the asset', () => {
+  const dates = ['2026-05-29', '2026-05-31', '2026-06-01', '2026-06-02', '2026-06-03'];
+
+  it('is the last date while the position is still held', () => {
+    expect(lastHeldDate(SEED_TRANSACTIONS, 'reit', dates)).toBe('2026-06-03');
+  });
+
+  it('stops before a full sale: the sale day already holds none', () => {
+    const sale: Transaction = {
+      id: 's9',
+      date: '2026-06-01',
+      type: 'sell',
+      assetId: 'reit',
+      amount: 70_000,
+      quantity: 6164,
+    };
+    expect(lastHeldDate([...SEED_TRANSACTIONS, sale], 'reit', dates)).toBe('2026-05-31');
+  });
+
+  it('is nothing when no date of the series held it', () => {
+    expect(lastHeldDate(SEED_TRANSACTIONS, 'reit', ['2026-02-01', '2026-02-02'])).toBeUndefined();
+    expect(lastHeldDate(SEED_TRANSACTIONS, 'reit', [])).toBeUndefined();
+  });
+
+  it('counts a position the ledger cannot count as held', () => {
+    const uncounted: Transaction = {
+      id: 'u1',
+      date: '2026-05-01',
+      type: 'buy',
+      assetId: 'x',
+      amount: 100,
+    };
+    expect(lastHeldDate([uncounted], 'x', dates)).toBe('2026-06-03');
   });
 });

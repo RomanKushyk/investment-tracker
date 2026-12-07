@@ -340,8 +340,8 @@ describe('what a placeholder keeps of its screen', () => {
     }
   });
 
-  // attributes-item.md § Signed, the loading placeholder.
-  it('Attributes holds each item as its avatar circle, two text bars, the hero and the bar', () => {
+  // attributes-chart.md § Signed, the loading placeholder.
+  it('Attributes holds each item as its avatar circle, two text bars, the hero, the period row and the chart', () => {
     const root = mount('attributes');
     const items = [...root.querySelectorAll('[data-placeholder="avatar"]')].map((avatar) =>
       avatar.closest('.glass')!,
@@ -354,13 +354,18 @@ describe('what a placeholder keeps of its screen', () => {
         'bar',
         'bar',
         'hero',
-        'track',
+        'bar',
+        'chart',
       ]);
-      const [avatar, , , hero, track] = blocks;
+      const [avatar, , , hero, row, chart] = blocks;
       expect(avatar.className).toContain('size-11');
       expect(avatar.className).toContain('rounded-full');
       expect(hero.className).toContain('h-9');
-      expect(track.className).toContain('h-2');
+      expect(row.style.width).toBe('30%');
+      expect(row.parentElement!.style.height).toBe('22px');
+      expect(chart.className).toContain('h-[120px]');
+      expect(chart.className).toContain('rounded-[6px]');
+      expect(card.querySelector('[data-placeholder="track"]')).toBeNull();
     }
   });
 });

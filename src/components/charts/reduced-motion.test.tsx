@@ -45,6 +45,7 @@ vi.mock('recharts', async (importOriginal) => ({
 
 const { BalancesArea } = await import('./BalancesArea');
 const { AssetLine } = await import('./AssetLine');
+const { AttributeChart } = await import('./AttributeChart');
 const { CapitalArea } = await import('./CapitalArea');
 const { PayoutsBars } = await import('./PayoutsBars');
 const { SeasonalityBars } = await import('./SeasonalityBars');
@@ -119,6 +120,26 @@ const CHARTS: [string, (k: number) => ReactElement][] = [
   [
     'Yield',
     (k) => <YieldLines data={DATES.map((date, i) => ({ date, a1: i * k }))} assets={[ASSETS[0]]} />,
+  ],
+  // «Атрибути»'s item: one asset's line over the other as context, its expected path dashed.
+  [
+    'Attribute item',
+    (k) => (
+      <AttributeChart
+        series={DATES.map((date, i) => ({ date, a1: i * k, a2: -i * k }))}
+        asset={
+          {
+            ...ASSETS[0],
+            yieldType: 'capitalization',
+            expectedPct: 10,
+            firstPurchase: DATES[0],
+          } as Asset
+        }
+        assets={ASSETS}
+        transactions={[]}
+        toMaturity={undefined}
+      />
+    ),
   ],
   // One panel per asset, each with the other as a context line.
   [

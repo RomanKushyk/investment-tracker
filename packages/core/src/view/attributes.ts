@@ -3,7 +3,7 @@
 // component layer.
 import { couponPerPayment, nextUnsettledCouponDate } from '../accrual';
 import { daysBetween } from '../dates';
-import { purchaseUnitPrice, unitsByAsset } from '../derive';
+import { holdsNone, ledgerUnits, purchaseUnitPrice, unitsByAsset } from '../derive';
 import { impliedYield } from '../inzhur/dcf';
 import { matchAssets, NO_UNITS, type ParsedFeed } from '../inzhur/parse';
 import type { Asset, PayoutSchedule, Transaction } from '../types';
@@ -75,6 +75,29 @@ export function derivedYtmPct(
   // yield can produce, or a schedule already spent — but neither is a figure to
   // print, so both read the same way here.
   return solved.kind === 'solved' ? solved.yieldPct : undefined;
+}
+
+/**
+ * The item's reference, in percent: the stored expected return a year, taken linearly over the
+ * item's own span, 0 on `lineStart` (*Metric families and windows*). /yield's «проти очікуваної»
+ * column divides every row by the window's one span, so for an asset bought after the window opens
+ * the two differ. A total-return rate beside a capital-gain line: what an asset pays out is the gap.
+ */
+export function expectedReferencePct(expectedPct: number, lineStart: string, on: string): number {
+  return (expectedPct * daysBetween(lineStart, on)) / 365;
+}
+
+/** The last of `dates` (ascending) on which the ledger still held the asset, or none; a position
+ *  the ledger cannot count counts as held. The reference stops there, not on a sale's proceeds. */
+export function lastHeldDate(
+  transactions: Transaction[],
+  assetId: string,
+  dates: string[],
+): string | undefined {
+  for (let i = dates.length - 1; i >= 0; i--) {
+    if (!holdsNone(ledgerUnits(transactions, dates[i]).units[assetId])) return dates[i];
+  }
+  return undefined;
 }
 
 export interface BondCard {

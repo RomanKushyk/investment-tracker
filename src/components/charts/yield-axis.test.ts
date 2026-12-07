@@ -5,7 +5,13 @@ import { describe, expect, it } from 'vitest';
 
 import { makeFormat } from '@quirenote/core/money';
 import { MONO_ADVANCE, TICK } from './anatomy';
-import { yieldAxis, yieldAxisWidth, yieldTickLabel, yieldValueLabel } from './yield-axis';
+import {
+  itemYieldAxis,
+  yieldAxis,
+  yieldAxisWidth,
+  yieldTickLabel,
+  yieldValueLabel,
+} from './yield-axis';
 
 const uk = makeFormat('uk');
 const en = makeFormat('en');
@@ -146,6 +152,59 @@ describe('the width', () => {
       const labels = ticks.map(yieldTickLabel(uk, decimals));
       const widest = Math.max(...labels.map((l) => l.length)) * TICK.fontSize * MONO_ADVANCE;
       expect(yieldAxisWidth(labels)).toBeGreaterThanOrEqual(Math.ceil(widest) + 8);
+    }
+  });
+});
+
+// The «Атрибути» item's axis (`attributes-chart.md` § Signed, Anatomy): two or three gridlines, zero
+// one of them, the domain hugging every value.
+describe('the «Атрибути» item’s axis', () => {
+  it.each([
+    [0, 6.67, [0, 5], [0, 6.67]],
+    [0, 4.77, [0, 2, 4], [0, 4.77]],
+    [0, 17.3, [0, 10], [0, 17.3]],
+    [0, 14.95, [0, 5, 10], [0, 14.95]],
+    [-3, 0, [-2, 0], [-3, 0]],
+  ])('[%s, %s] reads %j over %j', (lo, hi, ticks, domain) => {
+    expect(itemYieldAxis(lo, hi)).toMatchObject({ ticks, domain });
+  });
+
+  it('widens to the multiples around zero when only zero falls inside', () => {
+    expect(itemYieldAxis(-0.4, 0.4)).toMatchObject({ ticks: [-0.5, 0, 0.5], domain: [-0.5, 0.5] });
+    expect(itemYieldAxis(0, 0.006)).toMatchObject({ ticks: [0, 0.01], domain: [0, 0.01] });
+  });
+
+  it('gives a range with no width zero and one step above it', () => {
+    expect(itemYieldAxis(0, 0)).toEqual({ ticks: [0, 1], domain: [0, 1], step: 1, decimals: 0 });
+  });
+
+  it('carries the step’s decimals', () => {
+    expect(itemYieldAxis(0, 0.4)).toMatchObject({ ticks: [0, 0.2, 0.4], decimals: 1 });
+    expect(itemYieldAxis(0, 6.67).decimals).toBe(0);
+  });
+
+  it('draws two or three gridlines with zero among them, inside the domain, on any range', () => {
+    // mulberry32, so a failure replays.
+    let seed = 819;
+    const next = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = 0; i < 500; i++) {
+      const lo = -30 * next();
+      const hi = 60 * next();
+      const { ticks, domain } = itemYieldAxis(lo, hi);
+      expect(ticks.length, `[${lo}, ${hi}]`).toBeGreaterThanOrEqual(2);
+      expect(ticks.length, `[${lo}, ${hi}]`).toBeLessThanOrEqual(3);
+      expect(ticks).toContain(0);
+      for (const t of ticks) {
+        expect(t).toBeGreaterThanOrEqual(domain[0]);
+        expect(t).toBeLessThanOrEqual(domain[1]);
+      }
+      expect(domain[0]).toBeLessThanOrEqual(Math.min(lo, 0));
+      expect(domain[1]).toBeGreaterThanOrEqual(Math.max(hi, 0));
     }
   });
 });

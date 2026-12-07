@@ -163,7 +163,7 @@ const READS: [string, { series: number; balances: number }][] = [
   ['/balances', { series: 0, balances: 1 }],
   ['/payouts', { series: 0, balances: 0 }],
   ['/yield', { series: 1, balances: 0 }],
-  ['/attributes', { series: 0, balances: 0 }],
+  ['/attributes', { series: 1, balances: 0 }],
   ['/seasonality', { series: 0, balances: 0 }],
   ['/portfolio', { series: 0, balances: 0 }],
   ['/allocation', { series: 0, balances: 0 }],
@@ -212,7 +212,8 @@ describe('moving between screens', () => {
   it('sends nothing more, and a screen’s own wide figure when it is opened', async () => {
     const { client, router } = await open('/overview');
     expect(asked().total).toBe(2);
-    for (const path of ['/payouts', '/yield', '/balances', '/portfolio', '/']) {
+    // «Атрибути» reads the curve /yield has, at the same period: the cache answers it.
+    for (const path of ['/payouts', '/yield', '/attributes', '/balances', '/portfolio', '/']) {
       await act(async () => {
         await router.navigate(path);
       });
@@ -226,7 +227,6 @@ describe('moving between screens', () => {
     for (const path of [
       '/transactions',
       '/payouts',
-      '/attributes',
       '/seasonality',
       '/portfolio',
       '/allocation',
