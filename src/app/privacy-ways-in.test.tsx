@@ -3,7 +3,7 @@
 // on the links line in the panel and the drawer, and in the profile's «Ваші дані».
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { createMemoryRouter } from 'react-router';
+import { createMemoryRouter, MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RouterProvider } from '../__fixtures__/router';
@@ -52,6 +52,7 @@ const { session, showAnswer } = await import('../auth/app');
 const { useSettings } = await import('../state/settings');
 const { settingsCopy } = await import('../lib/api');
 const { WIDE_MARGIN } = await import('./SignedOutShell');
+const { AppFailure } = await import('./Boundaries');
 
 const SECTIONS = [
   'controller',
@@ -429,5 +430,77 @@ describe('the profile’s «Ваші дані»', () => {
     expect(link.textContent).toBe(uk.profile.privacy.open);
     expect(page.querySelector('main')!.textContent).toContain(uk.profile.privacy.title);
     expect(await follow(link, router)).toBe('/privacy');
+  });
+});
+
+// THE WAY HOME (legal.md § Wave 37, L1): on the legal pages the bar's plate and «quirenote» are one
+// link to `/`, signed in and out; every other page in the shell keeps the lockup as it is.
+describe('the way home', () => {
+  const barLinks = (root: ParentNode) => [...root.querySelector('header')!.querySelectorAll('a')];
+
+  it.each([
+    ['/privacy', 'in'],
+    ['/privacy', 'out'],
+    ['/terms', 'in'],
+    ['/terms', 'out'],
+  ] as const)(
+    '%s, signed %s, is the bar’s lockup, a link to / named by its wordmark',
+    async (path, state) => {
+      if (state === 'out') await session.signOut();
+      const { page } = await open(path);
+      const links = barLinks(page);
+      expect(links).toHaveLength(1);
+      const home = links[0]!;
+      expect(home.getAttribute('href')).toBe('/');
+      // The plate is drawn inside it and stays out of the name, which is the wordmark alone.
+      expect(home.querySelector('[aria-hidden="true"] > svg')).not.toBeNull();
+      expect(home.hasAttribute('aria-label')).toBe(false);
+      expect(home.textContent).toBe('quirenote');
+    },
+  );
+
+  // `/` is the app signed in, and `/sign-in` signed out.
+  it.each([
+    ['in', '/'],
+    ['out', '/sign-in'],
+  ] as const)('signed %s, leads to %s', async (state, landing) => {
+    if (state === 'out') await session.signOut();
+    const { page, router } = await open('/terms');
+    expect(await follow(barLinks(page)[0]!, router)).toBe(landing);
+  });
+
+  it.each(['/sign-in', '/apply'])('%s keeps the lockup as no link', async (path) => {
+    await session.signOut();
+    const { page, router } = await open(path);
+    expect(router.state.location.pathname).toBe(path);
+    expect(barLinks(page)).toEqual([]);
+  });
+
+  it('an answer keeps the lockup as no link', async () => {
+    showAnswer({ answer: 'pending', email: ME_EMAIL });
+    const { page } = await open('/settings');
+    expect(heading(page)).toBe(uk.auth.pending.title);
+    expect(barLinks(page)).toEqual([]);
+  });
+
+  // Read on arrival, before the sign-in it completes moves it on.
+  it('/auth/callback keeps the lockup as no link', () => {
+    const router = createMemoryRouter(routes, { initialEntries: ['/auth/callback'] });
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>,
+    );
+    expect(router.state.location.pathname).toBe('/auth/callback');
+    expect(barLinks(container)).toEqual([]);
+  });
+
+  it('the app failure keeps the lockup as no link', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <AppFailure />
+      </MemoryRouter>,
+    );
+    expect(barLinks(container)).toEqual([]);
   });
 });

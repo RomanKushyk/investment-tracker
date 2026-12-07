@@ -1,5 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router';
+import { Link, NavLink, useLocation } from 'react-router';
 
 import { LanguageControl } from '../components/LanguageControl';
 import { Card } from '../components/ui/Card';
@@ -14,21 +14,26 @@ import { Mark } from './Sidebar';
  *  widest «↑ Зміст» and 16 either side of it, is never over text and never off the window. */
 export const WIDE_MARGIN = 133;
 
+const LOCKUP = 'flex items-center gap-2.5';
+
 /** A page with no portfolio behind it (*Two shells, one breakpoint*): a dissolved bar with the
  *  mark and the language control over one card, top-anchored so a change in its height moves no
  *  button, and the privacy notice's and the terms' links under it (*Legal documents*). `wide` is the documents' own
  *  measure; `notice="tab"` opens the links beside a page that must stay. `screen` names what the
  *  card shows when it is no route's, as the held answer, which stays one screen across routes.
  *  `pinned` stands outside the card, whose glass would hold a fixed box to itself: from md up, in
- *  the margin left of a `wide` card at the window's foot. */
+ *  the margin left of a `wide` card at the window's foot. `home` makes the lockup a link to `/`,
+ *  which only the legal pages ask for: elsewhere it would lead to itself or drop a sign-in. */
 export function SignedOutShell({
   wide = false,
+  home = false,
   notice = 'here',
   screen,
   pinned,
   children,
 }: {
   wide?: boolean;
+  home?: boolean;
   notice?: 'here' | 'tab';
   screen?: string;
   pinned?: ReactNode;
@@ -36,6 +41,12 @@ export function SignedOutShell({
 }) {
   const t = useT();
   const { pathname } = useLocation();
+  const lockup = (
+    <>
+      <Mark size={28} />
+      <span className="font-display text-sub text-ink">quirenote</span>
+    </>
+  );
   return (
     // `isolate`, so the glow's -1 layer paints over this `bg-page` and under the content.
     <div className="isolate min-h-dvh bg-page text-ink">
@@ -44,10 +55,17 @@ export function SignedOutShell({
           under the notch (signed-out.md § Implementation amendment: the dissolved bar). */}
       <header className="pt-[env(safe-area-inset-top)]">
         <div className="flex h-14 items-center justify-between px-9 max-md:px-3">
-          <div className="flex items-center gap-2.5">
-            <Mark size={28} />
-            <span className="font-display text-sub text-ink">quirenote</span>
-          </div>
+          {home ? (
+            // A box pulled back by its own padding, so the lockup does not move (legal.md § Wave 37).
+            <Link
+              to="/"
+              className={`${LOCKUP} -mx-2.5 -my-2 rounded-[11px] px-2.5 py-2 transition-control duration-220 ease-soft hover:bg-ink/5 active:scale-[.97]`}
+            >
+              {lockup}
+            </Link>
+          ) : (
+            <div className={LOCKUP}>{lockup}</div>
+          )}
           <LanguageControl onBare />
         </div>
       </header>

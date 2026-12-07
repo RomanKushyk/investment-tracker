@@ -2489,7 +2489,9 @@ TERMS OF USE LIVE WHOLE AT `/terms` AND ARE ACCEPTED BY PRESSING «ПОДАТИ 
 УМОВИ» ON THE STEP. `/privacy` is one
 public route in the signed-out shell for every reader, signed in or not, so it waits on no session,
 reads no data and swaps no shell; signed in, a language chosen there is the account's. «До
-Quirenote» leads back to `/`. Under `/apply`'s button stand three sentences naming Quirenote, the
+Quirenote» and the bar's lockup lead back to `/`, the lockup on the legal pages only: on `/sign-in`
+it would lead to itself, and on an answer or `/auth/callback` it would drop what is still
+finishing. Under `/apply`'s button stand three sentences naming Quirenote, the
 purpose, Cloudflare's check, and the page's language and the record of the accepted terms, each
 with its purpose, with the link;
 they ask no agreement to the processing and carry no checkbox, and the link opens a new tab, so what was typed stays. The link also stands under every

@@ -104,6 +104,7 @@ export function LegalDocument({
   return (
     <SignedOutShell
       wide
+      home
       // The glass is a box round the link, which takes the focus: the glass's own shadow has no halo.
       pinned={
         <div
