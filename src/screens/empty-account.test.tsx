@@ -73,7 +73,8 @@ function navGlyph(key: NavKey): string[] {
   return out;
 }
 
-const SCREENS: { path: string; lines: [string, NavKey][] }[] = [
+// `wide` is a line only the wide shell draws: below md the card it sits in is not drawn at all.
+const SCREENS: { path: string; lines: [string, NavKey][]; wide?: [string, NavKey][] }[] = [
   {
     path: '/payouts',
     lines: [
@@ -105,7 +106,11 @@ const SCREENS: { path: string; lines: [string, NavKey][] }[] = [
       [uk.analytics.empty.table, 'balances'],
     ],
   },
-  { path: '/yield', lines: [[uk.analytics.empty.chart, 'yield']] },
+  {
+    path: '/yield',
+    lines: [[uk.analytics.empty.chart, 'yield']],
+    wide: [[uk.assets.empty, 'yield']],
+  },
 ];
 
 describe.each([
@@ -114,7 +119,7 @@ describe.each([
 ])('a new account, %s', (_, desktop) => {
   it.each(SCREENS)(
     '$path: every empty card says why, under its subject’s glyph',
-    async ({ path, lines }) => {
+    async ({ path, lines, wide = [] }) => {
       shell.desktop = desktop;
       const router = createMemoryRouter(routes, { initialEntries: [path] });
       render(
@@ -129,7 +134,7 @@ describe.each([
         },
         { timeout: 3_000 },
       );
-      for (const [line, key] of lines) {
+      for (const [line, key] of desktop ? [...lines, ...wide] : lines) {
         const found = screen.getAllByText(line);
         expect(found, line).toHaveLength(1);
         const state = found[0].parentElement!;
@@ -142,6 +147,18 @@ describe.each([
           state.querySelector('button, a, [role="button"], [role="link"]'),
           `${line} carries an action`,
         ).toBeNull();
+      }
+      for (const [line] of wide) {
+        if (desktop) {
+          // The state is the table box's next sibling: under the box, so it centres on the card.
+          const state = screen.getByText(line).parentElement!;
+          expect(
+            state.previousElementSibling?.querySelector('table'),
+            `${line} sits under the table's box`,
+          ).not.toBeNull();
+        } else {
+          expect(screen.queryByText(line), `${line} below md`).toBeNull();
+        }
       }
     },
   );

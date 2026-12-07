@@ -217,6 +217,11 @@ export function Yield() {
               </tbody>
             </table>
           </TableBox>
+          {/* Under the box, not in a row: a cell spans the table's min-width, so it would centre
+              off the visible box and take the rows' hover band. */}
+          {rows.length === 0 && (
+            <EmptyState message={t.assets.empty} icon={ChartLine} height={104} />
+          )}
           {note && <div className="mt-2.5 text-small text-muted">{note}</div>}
         </Card>
       ) : (
