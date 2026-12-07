@@ -51,11 +51,12 @@ const calendarClassNames = {
   // the month rather than a child of the caption, so hiding this keeps both chevrons.
   month_caption: 'hidden',
   nav: 'flex items-center justify-between',
-  // rdp marks an arrow at the span's edge `aria-disabled`, not `disabled`, so it guards that.
+  // rdp marks an arrow at the span's edge `aria-disabled`, never `disabled`; the press guard names
+  // `active:` so it out-ranks the press rule on specificity rather than on emit order.
   button_previous:
-    'absolute left-1 top-1 grid size-7 place-items-center rounded-[7px] transition-control hover:bg-ink/5 aria-disabled:hover:bg-transparent active:scale-[.97] max-md:size-11',
+    'absolute left-1 top-1 grid size-7 place-items-center rounded-[7px] transition-control hover:bg-ink/5 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent active:scale-[.97] aria-disabled:active:scale-100 max-md:size-11',
   button_next:
-    'absolute right-1 top-1 grid size-7 place-items-center rounded-[7px] transition-control hover:bg-ink/5 aria-disabled:hover:bg-transparent active:scale-[.97] max-md:size-11',
+    'absolute right-1 top-1 grid size-7 place-items-center rounded-[7px] transition-control hover:bg-ink/5 aria-disabled:opacity-50 aria-disabled:hover:bg-transparent active:scale-[.97] aria-disabled:active:scale-100 max-md:size-11',
   month_grid: 'w-full border-collapse',
   weekdays: 'flex',
   // Matches the day column INCLUDING its gutter, or it drifts per column and the last
@@ -263,7 +264,7 @@ export function DatePicker({
         aria-label={t.dates.prevYears}
         disabled={years[0] === firstYear}
         onClick={() => stepPage(-1)}
-        className={`${calendarClassNames.button_previous} disabled:opacity-40 disabled:hover:bg-transparent`}
+        className={`${calendarClassNames.button_previous} disabled:opacity-50 disabled:hover:bg-transparent disabled:active:scale-100`}
       >
         <Chevron orientation="left" className={calendarClassNames.chevron} />
       </button>
@@ -272,7 +273,7 @@ export function DatePicker({
         aria-label={t.dates.nextYears}
         disabled={years[years.length - 1] === lastYear}
         onClick={() => stepPage(1)}
-        className={`${calendarClassNames.button_next} disabled:opacity-40 disabled:hover:bg-transparent`}
+        className={`${calendarClassNames.button_next} disabled:opacity-50 disabled:hover:bg-transparent disabled:active:scale-100`}
       >
         <Chevron orientation="right" className={calendarClassNames.chevron} />
       </button>

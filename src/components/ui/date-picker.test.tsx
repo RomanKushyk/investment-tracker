@@ -79,6 +79,46 @@ describe('the date picker above md', () => {
     expect(classes(edge)).toContain('aria-disabled:hover:bg-transparent');
   });
 
+  // The signed disabled is 50 % (controls.md); rdp marks the day-view edge arrow `aria-disabled`,
+  // never `disabled`, so the dimming and the press guard key on that attribute.
+  it.each([
+    ['2006-01-15', 0],
+    ['2200-12-15', 1],
+  ])(
+    'dims a day-view arrow at the span edge from %s to the signed 50 % and takes no press',
+    (value, side) => {
+      const { arrows } = openAt(value);
+      const edge = arrows()[side];
+      const other = arrows()[1 - side];
+      expect(edge.getAttribute('aria-disabled')).toBe('true');
+      expect((edge as HTMLButtonElement).disabled).toBe(false);
+      expect(classes(edge)).toContain('aria-disabled:opacity-50');
+      expect(classes(edge)).toContain('aria-disabled:active:scale-100');
+      expect(other.hasAttribute('aria-disabled')).toBe(false);
+      expect(classes(other)).toContain('active:scale-[.97]');
+    },
+  );
+
+  it.each([
+    ['2006-01-15', 0],
+    ['2200-12-15', 1],
+  ])(
+    'dims a year-view arrow at its edge from %s to 50 %, not 40 %, and takes no press',
+    (value, side) => {
+      const { captions, arrows } = openAt(value);
+      fireEvent.click(captions()[1]);
+      const [prev, next] = arrows();
+      const edge = side === 0 ? prev : next;
+      const other = side === 0 ? next : prev;
+      expect((edge as HTMLButtonElement).disabled).toBe(true);
+      expect((other as HTMLButtonElement).disabled).toBe(false);
+      expect(classes(edge)).toContain('disabled:opacity-50');
+      expect(classes(edge)).not.toContain('disabled:opacity-40');
+      expect(classes(edge)).toContain('disabled:active:scale-100');
+      expect(classes(other)).toContain('active:scale-[.97]');
+    },
+  );
+
   it.each([0, 1])(
     'veils the idle cells of caption %i, and its open caption and shown cell keep their marks',
     (i) => {
