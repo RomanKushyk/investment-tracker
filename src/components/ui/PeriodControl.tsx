@@ -83,22 +83,26 @@ export function PeriodControl({ from, to }: { from: string | undefined; to: stri
           here; clamped, it re-colours and gains a clause.
 
           `warn-tint-text`, not `warn`, which is under 4,5 : 1 on `page` and so
-          fails 1.4.3 at this body size. */}
-      <div
-        id={lineId}
-        className={`text-small transition-control-colors duration-150 ${
-          resolved.clamped ? 'text-warn-tint-text' : 'text-muted'
-        }`}
-      >
-        {/* FULL dates on the line, SHORT ones in the list, because the two do
-            different jobs: the line states the window once, so it takes the
-            app's `dd.MM.yyyy`, while a hint repeats per row and only has to be
-            comparable BETWEEN rows — which is what makes identical short hints
-            read as one window. */}
-        <span className="font-mono">
-          {f.date(resolved.from)} – {f.date(resolved.to)}
+          fails 1.4.3 at this body size. The words sit in a re-keyed span, so a
+          period or clamp change crossfades them and their colour over 220 ms;
+          reduced motion is the global kill-switch (`index.css`). */}
+      <div id={lineId} className="text-small">
+        <span
+          key={`${period}:${resolved.clamped}`}
+          className={`animate-in duration-220 fade-in ${
+            resolved.clamped ? 'text-warn-tint-text' : 'text-muted'
+          }`}
+        >
+          {/* FULL dates on the line, SHORT ones in the list, because the two do
+              different jobs: the line states the window once, so it takes the
+              app's `dd.MM.yyyy`, while a hint repeats per row and only has to be
+              comparable BETWEEN rows — which is what makes identical short hints
+              read as one window. */}
+          <span className="font-mono">
+            {f.date(resolved.from)} – {f.date(resolved.to)}
+          </span>
+          {resolved.clamped ? ` · ${t.period.clamped}` : ''}
         </span>
-        {resolved.clamped ? ` · ${t.period.clamped}` : ''}
       </div>
     </div>
   );

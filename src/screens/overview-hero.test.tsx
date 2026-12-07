@@ -157,7 +157,7 @@ describe('the hero', () => {
     await open(seedRows());
     const { change } = hero();
     expect(change.textContent).toBe(
-      `${f.signedMoney(o.net.uah)} · ${f.pct(o.net.pct)} від 03.02.2026`,
+      `${f.signedMoney(o.net.uah!)} · ${f.pct(o.net.pct!)} від 03.02.2026`,
     );
     const [figures, since] = [...change.children] as HTMLElement[];
     expect(figures.className).toContain('text-pos');
@@ -177,7 +177,7 @@ describe('the hero', () => {
     expect(o.net.uah).toBeLessThan(0);
     await open(rows);
     const [figures] = [...hero().change.children] as HTMLElement[];
-    expect(figures.textContent).toBe(`${f.signedMoney(o.net.uah)} · ${f.pct(o.net.pct)}`);
+    expect(figures.textContent).toBe(`${f.signedMoney(o.net.uah!)} · ${f.pct(o.net.pct!)}`);
     expect(figures.className).toContain('text-neg');
     expect(figures.className).not.toContain('text-pos');
   });
@@ -188,7 +188,7 @@ describe('the hero', () => {
     const { figure, change } = hero();
     expect(figure.textContent).toBe(f.money(o.total / 40, 'USD'));
     expect(change.firstElementChild!.textContent).toBe(
-      `${f.signedMoney(o.net.uah / 40, 'USD')} · ${f.pct(o.net.pct)}`,
+      `${f.signedMoney(o.net.uah! / 40, 'USD')} · ${f.pct(o.net.pct!)}`,
     );
   });
 
@@ -199,7 +199,7 @@ describe('the hero', () => {
     const amount = figures.firstElementChild as HTMLElement;
     expect(amount.textContent).toBe('—');
     expect(amount.className).toContain('text-muted');
-    expect(figures.textContent).toBe(`— · ${f.pct(o.net.pct)}`);
+    expect(figures.textContent).toBe(`— · ${f.pct(o.net.pct!)}`);
     expect(figures.className).toContain('text-pos');
   });
 
@@ -257,6 +257,40 @@ describe('the hero', () => {
     const text = hero().root.textContent!;
     expect(text).not.toMatch(/XIRR/);
     expect(text).not.toContain(uk.analytics.cashShort);
+  });
+});
+
+describe('a window with no baseline (loading-and-compositions.md § Перенесено)', () => {
+  // Held since February, first valued in June: a 3-month window opens against nothing valued.
+  const late = () => ({ ...seedRows(), prices: SEED.prices.filter((p) => p.asOf >= '2026-06-01') });
+
+  it('reads «—» in muted on both tiles, over «немає з чим порівняти в цьому періоді»', async () => {
+    await open(late(), 'UAH', true, '3m');
+    const [gain, totalReturn] = tiles();
+    for (const t of [gain, totalReturn]) {
+      expect(t.value.textContent, t.label!).toBe('—');
+      expect(t.value.className, t.label!).toContain('text-muted');
+      expect(t.sub.textContent!.startsWith(uk.period.noComparison), t.label!).toBe(true);
+      expect(t.sub.className, t.label!).toContain('text-muted');
+      expect(t.value.textContent! + t.sub.textContent!, t.label!).not.toContain('0,00');
+    }
+    expect(totalReturn.sub.textContent).not.toContain('XIRR');
+  });
+
+  it('reads «—» then the same words on the hero’s change row, with no figure and no %', async () => {
+    await open(late(), 'UAH', true, '3m');
+    const { change } = hero();
+    expect(change.textContent).toBe(`— ${uk.period.noComparison}`);
+    expect(change.textContent).not.toContain('0,00');
+    expect(change.textContent).not.toContain('%');
+    expect((change.firstElementChild as HTMLElement).className).toContain('text-muted');
+  });
+
+  it('keeps a signed figure at the full history, where nothing was held before it opens', async () => {
+    await open(late(), 'UAH', true, 'all');
+    const [gain] = tiles();
+    expect(gain.value.textContent).toMatch(/^[+−]/);
+    expect(hero().change.textContent).toMatch(/^[+−]/);
   });
 });
 

@@ -70,6 +70,14 @@ describe('the list', () => {
     expect(b.lastElementChild!.contains(check)).toBe(true);
   });
 
+  it('eases each row’s hover over 150 ms', () => {
+    open();
+    for (const option of screen.getAllByRole('option'))
+      expect(classes(option)).toEqual(
+        expect.arrayContaining(['transition-control', 'duration-150']),
+      );
+  });
+
   it('highlights a row with the `ink` 5 % veil, never the `page` fill', () => {
     open();
     for (const option of screen.getAllByRole('option')) {

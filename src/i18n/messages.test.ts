@@ -431,3 +431,32 @@ describe('the note’s refusal', () => {
     expect(en.transaction.noteTooLong).toBe('A note is at most 100 characters.');
   });
 });
+
+// loading-and-compositions.md § Перенесено: on the month axis the subtitle and the footnote name
+// months, not days; the day axis keeps its words.
+describe('«Сезонність» on the month axis', () => {
+  it('words the subtitle and the footnote by month, and the day axis is unchanged', () => {
+    expect(uk.screen.seasonality.subtitleByMonth).toBe(
+      'Коли гроші справді приходять — дохід за місяцями року',
+    );
+    expect(en.screen.seasonality.subtitleByMonth).toBe(
+      'When money actually arrives — income by month of the year',
+    );
+    expect(uk.analytics.prose.seasonalityNoteByMonth).toBe(
+      '* очікувано — місяці, у які актив платить за розкладом купонів і сам ще не платив. Сірі стовпчики = місяці без доходу У ВИБРАНОМУ ПЕРІОДІ.',
+    );
+    expect(en.analytics.prose.seasonalityNoteByMonth).toBe(
+      '* expected — months in which the asset pays on its coupon schedule and has not paid yet. Gray stubs = months with no income IN THE SELECTED PERIOD.',
+    );
+    expect(uk.analytics.prose.seasonalityNoteByMonth).toMatch(/місяц/);
+    expect(en.analytics.prose.seasonalityNoteByMonth).toMatch(/month/);
+    expect(uk.analytics.prose.seasonalityNoteByMonth).not.toMatch(/дн|день/i);
+    expect(en.analytics.prose.seasonalityNoteByMonth).not.toMatch(/\bdays?\b/i);
+    expect(uk.screen.seasonality.subtitle).toBe(
+      'Коли гроші справді приходять — дохід за днями місяця',
+    );
+    expect(en.screen.seasonality.subtitle).toBe(
+      'When money actually arrives — income by day of month',
+    );
+  });
+});

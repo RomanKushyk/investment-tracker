@@ -55,6 +55,7 @@ const MOUNTS = [
   'src/screens/quotes-save-busy.test.tsx',
   'src/screens/records-one-card.test.tsx',
   'src/screens/routes-read-the-view.test.tsx',
+  'src/screens/seasonality.test.tsx',
   'src/screens/segmented-sites.test.tsx',
   'src/screens/settings/lead-days-motion.test.tsx',
   'src/screens/sign-in/Apply.test.tsx',
@@ -64,6 +65,7 @@ const MOUNTS = [
   'src/screens/sign-in/self-xss-warning.test.tsx',
   'src/screens/stale-write-toast.test.tsx',
   'src/screens/table-anatomy.test.tsx',
+  'src/screens/yield-period-headers.test.tsx',
   'src/screens/yield-view.test.tsx',
   'src/super-admin-shell.test.tsx',
 ];

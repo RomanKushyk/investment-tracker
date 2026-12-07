@@ -380,7 +380,7 @@ describe('the windowed KPI (A40) — and the XIRR beside it (D-8)', () => {
     const without = totalReturnKpiIn(snaps, SEED_TRANSACTIONS, full);
     // Capital did not move, so fresh deposits must reduce the net return by exactly
     // that much.
-    expect(without.uah - withDep.uah).toBeCloseTo(10_000, 6);
+    expect(without.uah! - withDep.uah!).toBeCloseTo(10_000, 6);
   });
 });
 
@@ -391,7 +391,7 @@ describe('the windowed KPIs move — the half a reduction test cannot see', () =
 
   it('netResultIn reduces, and then actually changes under a window', () => {
     expect(netResultIn(snaps, SEED_TRANSACTIONS, full).uah).toBeCloseTo(4452.61, 2);
-    expect(netResultIn(snaps, SEED_TRANSACTIONS, full).pct * 100).toBeCloseTo(3.08, 2);
+    expect(netResultIn(snaps, SEED_TRANSACTIONS, full).pct! * 100).toBeCloseTo(3.08, 2);
     // The point of the test: a card on the full history with a sub-line pointing at the window's left end.
     expect(netResultIn(snaps, SEED_TRANSACTIONS, m3).uah).not.toBeCloseTo(4452.61, 2);
   });
@@ -421,6 +421,30 @@ describe('the windowed edge cases the seed cannot show (A40 review)', () => {
     // …but the FULL history opens against nothing HELD, which is not the same
     // thing: 0 is the right opening value there, and the figures must survive.
     expect(totalReturnKpiIn(snaps, SEED_TRANSACTIONS, undefined).roi).not.toBeNull();
+  });
+
+  it('a window with no baseline has no figure, not a zero', () => {
+    const lateSnaps = snaps.filter((s) => s.date >= '2026-06-01');
+    expect(totalReturnKpiIn(lateSnaps, SEED_TRANSACTIONS, m3)).toEqual({ uah: null, roi: null });
+    expect(netResultIn(lateSnaps, SEED_TRANSACTIONS, m3)).toEqual({ uah: null, pct: null });
+  });
+
+  it('the full history and a clamped window keep 0 as their opening value', () => {
+    const lateSnaps = snaps.filter((s) => s.date >= '2026-06-01');
+    // The seed's first transaction day: nothing is held on its eve, so 0 is the right opening.
+    const clamped = { from: '2026-02-03', to: '2026-07-27', clamped: true };
+    for (const w of [undefined, clamped]) {
+      for (const uah of [
+        totalReturnKpiIn(lateSnaps, SEED_TRANSACTIONS, w).uah,
+        netResultIn(lateSnaps, SEED_TRANSACTIONS, w).uah,
+      ]) {
+        expect(uah).not.toBeNull();
+        expect(Number.isFinite(uah)).toBe(true);
+      }
+    }
+    expect(totalReturnKpiIn(lateSnaps, SEED_TRANSACTIONS, clamped)).toEqual(
+      totalReturnKpiIn(lateSnaps, SEED_TRANSACTIONS, undefined),
+    );
   });
 
   it('a basis withdrawn down to dust renders "—", not a division by it', () => {
@@ -459,7 +483,7 @@ describe('the windowed edge cases the seed cannot show (A40 review)', () => {
     const without = netResultIn(snaps, SEED_TRANSACTIONS, m3);
     // Selling near market is close to return-neutral; a double count would add
     // the whole ~15 800 to the gain.
-    expect(Math.abs(withSell.uah - without.uah)).toBeLessThan(1_000);
+    expect(Math.abs(withSell.uah! - without.uah!)).toBeLessThan(1_000);
   });
 
   it('a window that ends before the last snapshot reads no snapshot after its end', () => {
@@ -486,7 +510,7 @@ describe('the windowed edge cases the seed cannot show (A40 review)', () => {
     }));
     const others = SEED_TRANSACTIONS.filter((t) => t.assetId !== 'ovdp8976');
     expect(netResultIn(snaps, [...SEED_TRANSACTIONS, sell], m3).uah).toBeCloseTo(
-      netResultIn(without8976, others, m3).uah,
+      netResultIn(without8976, others, m3).uah!,
       6,
     );
   });
@@ -501,7 +525,7 @@ describe('the windowed edge cases the seed cannot show (A40 review)', () => {
     };
     const withSell = netResultIn(snaps, [...SEED_TRANSACTIONS, sell], m3);
     const without = netResultIn(snaps, SEED_TRANSACTIONS, m3);
-    expect(withSell.uah - without.uah).toBeCloseTo(15_800, 6);
+    expect(withSell.uah! - without.uah!).toBeCloseTo(15_800, 6);
   });
 });
 

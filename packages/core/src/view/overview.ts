@@ -80,7 +80,7 @@ function hasBaseline(snapshots: Snapshot[], transactions: Transaction[], w: Peri
 }
 
 export interface TotalReturnKpi {
-  uah: number; // totalCapital − netDeposits
+  uah: number | null; // totalCapital − netDeposits; null: the window has no baseline, so no figure
   roi: number | null; // fraction; null renders an em dash
 }
 
@@ -101,7 +101,7 @@ export function totalReturnKpiIn(
 ): TotalReturnKpi {
   // A WINDOW THAT OPENS BEFORE THE FIRST SNAPSHOT HAS NO BASELINE, and 0 is not one:
   // the comparison is absent and the figure is an em dash, never zero.
-  if (w !== undefined && !hasBaseline(snapshots, transactions, w)) return { uah: 0, roi: null };
+  if (w !== undefined && !hasBaseline(snapshots, transactions, w)) return { uah: null, roi: null };
   const close = headlineTotalAsOf(snapshots, transactions, w?.to);
   const open = w === undefined ? 0 : headlineTotalAsOf(snapshots, transactions, dayBefore(w.from));
   const inside = w === undefined ? transactions : transactionsFrom(transactions, w.from);
@@ -126,9 +126,9 @@ export function netResultIn(
   snapshots: Snapshot[],
   transactions: Transaction[],
   w: PeriodWindow | undefined,
-): { uah: number; pct: number } {
+): { uah: number | null; pct: number | null } {
   const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
-  if (w !== undefined && !hasBaseline(snapshots, transactions, w)) return { uah: 0, pct: 0 };
+  if (w !== undefined && !hasBaseline(snapshots, transactions, w)) return { uah: null, pct: null };
   // Held positions only. The close prices to `w.to` but counts units to the ledger's last row,
   // where `inside` ends too: a sale entered since the last valuation takes its units with it.
   const valued = w === undefined ? snapshots : snapshots.filter((s) => s.date <= w.to);
@@ -278,7 +278,7 @@ export interface OverviewView {
   usable: boolean;
   deposited: number;
   reinvested: number;
-  net: { uah: number; pct: number };
+  net: { uah: number | null; pct: number | null };
   totalReturn: TotalReturnKpi;
   portfolioXirr: number | null;
   xirrExtrapolated: boolean;

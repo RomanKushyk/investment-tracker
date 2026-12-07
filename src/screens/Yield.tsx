@@ -54,6 +54,10 @@ export function Yield() {
   // Read once: the «Разом» legend and the no-line message both turn on it.
   const hasLine = series !== undefined && withLine(series, assets).length > 0;
   const xirrHeader = view.xirrExtrapolated ? t.analytics.yield.xirrAnn : t.analytics.yield.xirr;
+  // Only the full history's basis is what was put in: a window's opens at its start's value.
+  const windowed = period !== 'all';
+  const investedHeader = windowed ? t.analytics.periodBase : t.analytics.invested;
+  const deltaHeader = windowed ? t.analytics.deltaPeriod : t.analytics.deltaTotal;
 
   // The basis is DERIVED, so it can be absent, and a footnote naming no start is
   // worse than none — the table it annotates is empty too. It names the basis, so
@@ -153,13 +157,13 @@ export function Yield() {
                     {t.analytics.asset}
                   </th>
                   <th scope="col" className={TH_NUM}>
-                    {t.analytics.invested}
+                    {investedHeader}
                   </th>
                   <th scope="col" className={`${TH_NUM} ${BASIS_END}`}>
                     {t.analytics.valueNow}
                   </th>
                   <th scope="col" className={TH_NUM}>
-                    {t.analytics.deltaTotal}
+                    {deltaHeader}
                   </th>
                   <th scope="col" className={TH_NUM}>
                     {t.analytics.annualized}
@@ -235,13 +239,13 @@ export function Yield() {
                 avatar={<AssetAvatar code={r.asset.code} colorKey={r.asset.colorKey} />}
                 title={r.asset.name}
               >
-                <Fact label={t.analytics.invested}>
+                <Fact label={investedHeader}>
                   {r.invested === undefined ? '—' : f.num(r.invested)}
                 </Fact>
                 <Fact label={t.analytics.valueNow}>
                   {r.value === undefined ? '—' : f.num(r.value)}
                 </Fact>
-                <Fact label={t.analytics.deltaTotal}>
+                <Fact label={deltaHeader}>
                   <span className={signClass(r.deltaTotal)}>
                     {r.deltaTotal === undefined ? '—' : f.pct(r.deltaTotal)}
                   </span>

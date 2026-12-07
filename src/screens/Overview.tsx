@@ -50,6 +50,9 @@ export function Overview() {
   const { total, cash, cashShort, deposited, reinvested, net, totalReturn, income, incomeNet } =
     view;
   const win = view.window;
+  // A window with no baseline has no figure: a non-finite one renders «—» in `muted` (`paint`).
+  const netUah = net.uah ?? NaN;
+  const totalReturnUah = totalReturn.uah ?? NaN;
   // Only these headline cards convert; tables and every other card stay ₴.
   const capitalUsd = toUsd(total, rate);
   const tweenedCapital = useTweenedNumber(usd ? capitalUsd : total);
@@ -63,12 +66,12 @@ export function Overview() {
   const depositParts = (n: number) => (usd ? f.moneyParts(n, 'USD') : f.moneyWholeParts(n));
   const cashParts = (n: number) => (usd ? f.moneyParts(n, 'USD') : f.moneyParts(n));
 
-  const netTarget = usd ? toUsd(net.uah, rate) : net.uah;
+  const netTarget = usd ? toUsd(netUah, rate) : netUah;
   const tweenedNet = useTweenedNumber(netTarget);
   const netValue = signedParts(tweenedNet);
-  const netPaint = paint(tweenedNet, net.uah < 0 ? 'text-neg' : 'text-pos');
+  const netPaint = paint(tweenedNet, netUah < 0 ? 'text-neg' : 'text-pos');
 
-  const totalReturnTarget = usd ? toUsd(totalReturn.uah, rate) : totalReturn.uah;
+  const totalReturnTarget = usd ? toUsd(totalReturnUah, rate) : totalReturnUah;
   const tweenedTotalReturn = useTweenedNumber(totalReturnTarget);
   const totalReturnValue = signedParts(tweenedTotalReturn);
 
@@ -137,16 +140,25 @@ export function Overview() {
             </div>
             {win && (
               <div className="text-body">
-                {/* The % needs no rate and keeps its sign's paint; only an amount's «—» is muted. */}
-                <span
-                  className={`font-bold whitespace-nowrap ${net.uah < 0 ? 'text-neg' : 'text-pos'}`}
-                >
-                  <span className={paint(tweenedNet)}>
-                    {usd ? f.signedMoney(tweenedNet, 'USD') : f.signedMoney(tweenedNet)}
-                  </span>{' '}
-                  · {f.pct(net.pct)}
-                </span>{' '}
-                <span className="text-muted">{t.analytics.prose.since(f.date(win.from))}</span>
+                {net.pct === null ? (
+                  <>
+                    <span className="font-bold text-muted">—</span>{' '}
+                    <span className="text-muted">{t.period.noComparison}</span>
+                  </>
+                ) : (
+                  <>
+                    {/* The % needs no rate and keeps its sign's paint; only an amount's «—» is muted. */}
+                    <span
+                      className={`font-bold whitespace-nowrap ${netUah < 0 ? 'text-neg' : 'text-pos'}`}
+                    >
+                      <span className={paint(tweenedNet)}>
+                        {usd ? f.signedMoney(tweenedNet, 'USD') : f.signedMoney(tweenedNet)}
+                      </span>{' '}
+                      · {f.pct(net.pct)}
+                    </span>{' '}
+                    <span className="text-muted">{t.analytics.prose.since(f.date(win.from))}</span>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -174,20 +186,30 @@ export function Overview() {
             // moves on every press. `sinceDate` already names that end exactly, so it is fed
             // `win.from` and no copy is invented.
             sub={
-              win ? t.analytics.prose.sinceDate(f.pct(net.pct), f.dateShort(win.from)) : undefined
+              win
+                ? net.pct === null
+                  ? t.period.noComparison
+                  : t.analytics.prose.sinceDate(f.pct(net.pct), f.dateShort(win.from))
+                : undefined
             }
-            subClassName={`font-semibold ${net.pct < 0 ? 'text-neg' : 'text-pos'}`}
+            subClassName={
+              net.pct === null
+                ? 'text-muted'
+                : `font-semibold ${net.pct < 0 ? 'text-neg' : 'text-pos'}`
+            }
           />
           <KpiCard
             variant="tile"
             label={t.analytics.overview.totalReturnNet}
             value={<Amount parts={totalReturnValue} />}
-            valueClassName={`whitespace-nowrap ${paint(tweenedTotalReturn, totalReturn.uah < 0 ? 'text-neg' : 'text-pos')}`}
+            valueClassName={`whitespace-nowrap ${paint(tweenedTotalReturn, totalReturnUah < 0 ? 'text-neg' : 'text-pos')}`}
             sub={
               <>
-                {totalReturn.roi === null
-                  ? '—'
-                  : t.analytics.prose.onNetDeposits(f.pct(totalReturn.roi))}
+                {totalReturn.uah === null
+                  ? t.period.noComparison
+                  : totalReturn.roi === null
+                    ? '—'
+                    : t.analytics.prose.onNetDeposits(f.pct(totalReturn.roi))}
                 {/* The cards that MOVE point at the window's left end. This one carries its
                   denominator name already, so the date joins it rather than replacing it. */}
                 {totalReturn.roi !== null && win !== undefined && ` · ${f.dateShort(win.from)}`}

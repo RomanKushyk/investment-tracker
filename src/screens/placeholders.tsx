@@ -24,6 +24,7 @@ import { useFormat } from '../hooks/useFormat';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useToday } from '../hooks/useToday';
 import { useT } from '../i18n/useT';
+import { useSettings } from '../state/settings';
 
 /** The period control's slot: the select and the line that names its window. */
 function PeriodSlot() {
@@ -377,6 +378,8 @@ export function TransactionsPlaceholder() {
 export function YieldPlaceholder() {
   const t = useT();
   const desktop = useIsDesktop();
+  // The device's period, as the table reads it, so the header does not swap its words on arrival.
+  const windowed = useSettings((s) => s.period) !== 'all';
   const a = t.analytics;
   return (
     <PlaceholderScreen>
@@ -394,13 +397,18 @@ export function YieldPlaceholder() {
           <table className="w-full min-w-[780px] border-collapse text-table">
             <thead>
               <tr className="text-left text-muted">
-                {[a.asset, a.invested, a.valueNow, a.deltaTotal, a.annualized, a.totalReturn].map(
-                  (label, i) => (
-                    <th key={label} className={`py-2 font-normal ${i > 0 ? 'text-right' : ''}`}>
-                      {label}
-                    </th>
-                  ),
-                )}
+                {[
+                  a.asset,
+                  windowed ? a.periodBase : a.invested,
+                  a.valueNow,
+                  windowed ? a.deltaPeriod : a.deltaTotal,
+                  a.annualized,
+                  a.totalReturn,
+                ].map((label, i) => (
+                  <th key={label} className={`py-2 font-normal ${i > 0 ? 'text-right' : ''}`}>
+                    {label}
+                  </th>
+                ))}
                 <th className="py-2 text-right font-normal">
                   <Block className="ml-auto h-3 w-[72px] rounded-[3px]" />
                 </th>

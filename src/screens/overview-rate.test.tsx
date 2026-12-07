@@ -165,8 +165,8 @@ describe('the $ view with a rate served', () => {
     const capital = capitalSub();
     expect(card(t.totalCapital).value).toBe(f.money(o.total / 40, 'USD'));
     expect(capital.figure).toBe(f.money(o.total));
-    expect(card(t.capitalGain).value).toBe(f.signedMoney(o.net.uah / 40, 'USD'));
-    expect(card(t.totalReturnNet).value).toBe(f.signedMoney(o.totalReturn.uah / 40, 'USD'));
+    expect(card(t.capitalGain).value).toBe(f.signedMoney(o.net.uah! / 40, 'USD'));
+    expect(card(t.totalReturnNet).value).toBe(f.signedMoney(o.totalReturn.uah! / 40, 'USD'));
     expect(card(t.depositedReinvested)).toMatchObject({
       value: f.money(o.deposited / 40, 'USD'),
       sub: uk.analytics.prose.plusReinvested(f.money(o.reinvested / 40, 'USD')),
@@ -354,7 +354,7 @@ describe('the header bar of a collapsed rail, in the ₴ view', () => {
     expect(line.className).toContain('text-muted');
     // The change stands over it, by sign.
     const change = line.previousElementSibling!;
-    expect(change.textContent).toBe(f.pct(o.net.pct));
+    expect(change.textContent).toBe(f.pct(o.net.pct!));
     expect(change.className).toMatch(/\bfont-semibold\b/);
   });
 

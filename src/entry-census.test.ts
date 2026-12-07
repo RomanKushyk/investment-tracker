@@ -171,6 +171,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'components/ui/DatePicker.tsx', fragment: 'RadixDialog.Overlay', why: 'overlay' },
   { file: 'components/ui/DatePicker.tsx', fragment: 'rounded-2xl glass', why: 'popover' },
   { file: 'components/ui/Select.tsx', fragment: 'rounded-[14px] glass', why: 'popover' },
+  {
+    file: 'components/ui/PeriodControl.tsx',
+    fragment: 'animate-in duration-220 fade-in',
+    why: 'window line',
+  },
   { file: 'components/forms/ColorField.tsx', fragment: 'rounded-[14px] glass', why: 'popover' },
   { file: 'components/ui/Tooltip.tsx', fragment: 'rounded-[8px]', why: 'tooltip' },
   { file: 'components/ui/Reveal.tsx', fragment: 'slide-in-from-top', why: 'reveal (#643)' },

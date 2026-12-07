@@ -463,6 +463,7 @@ export const en = {
      * row with a label and a date.
      */
     clampedHint: 'all of it',
+    noComparison: 'no comparison in this period',
   },
   analytics: {
     // Column and field terms shared by several screens — one place, so the
@@ -471,6 +472,9 @@ export const en = {
     invested: 'Invested, ₴',
     valueNow: 'Value now, ₴',
     deltaTotal: 'Δ total',
+    // Under a window the basis column holds the value at the window's open plus what was bought inside.
+    periodBase: 'Period base, ₴',
+    deltaPeriod: 'Δ over period',
     annualized: 'Annualized',
     totalReturn: 'Total return',
     vsExpected: 'vs expected',
@@ -575,6 +579,10 @@ export const en = {
         `${count === 1 ? ' carries' : ' carry'} the big ${asset} coupons`,
       couponOther: (asset: string, when: string, month: string) =>
         `; ${asset} pays in ${when} ${month}`,
+      // The same words as `couponOther`, as a row of its own: without its leading «; ».
+      couponOtherRow: (asset: string, when: string, month: string) =>
+        `${asset} pays in ${when} ${month}`,
+      moreBonds: (hidden: number) => `+${hidden} more`,
       couponEmpty: 'No bond coupons yet.',
       quietDays: (from: number, to: number) => `Days ${from}–${to}`,
       quietRest: ' see almost no cash events — a good window for rebalancing buys.',
@@ -678,6 +686,9 @@ export const en = {
         // grey stub because the income fell outside, so the footnote has to name the
         // period or it misreads a windowed-out day as a quiet one.
         "* expected — projected from the asset's next coupon date. Gray stubs = days with no income IN THE SELECTED PERIOD.",
+      // The month bars' received series is windowed too, so this one names the period as well.
+      seasonalityNoteByMonth:
+        '* expected — months in which the asset pays on its coupon schedule and has not paid yet. Gray stubs = months with no income IN THE SELECTED PERIOD.',
       /**
        * WINDOW-AGNOSTIC: the date it names is the window's start, which at
        * `Від початку` IS the first purchase — so one sentence serves the widest
@@ -1784,6 +1795,7 @@ export const en = {
     seasonality: {
       title: 'Seasonality',
       subtitle: 'When money actually arrives — income by day of month',
+      subtitleByMonth: 'When money actually arrives — income by month of the year',
     },
     portfolio: {
       title: 'Portfolio',
@@ -2192,12 +2204,15 @@ export const uk: Dict = {
     ytd: 'Від початку року',
     clamped: 'Уся історія — коротша за обраний період.',
     clampedHint: 'уся історія',
+    noComparison: 'немає з чим порівняти в цьому періоді',
   },
   analytics: {
     asset: 'Актив',
     invested: 'Вкладено, ₴',
     valueNow: 'Вартість зараз, ₴',
     deltaTotal: 'Δ загалом',
+    periodBase: 'База періоду, ₴',
+    deltaPeriod: 'Δ за період',
     annualized: 'Річна',
     totalReturn: 'Загальна дохідність',
     vsExpected: 'проти очікуваної',
@@ -2292,6 +2307,9 @@ export const uk: Dict = {
         `${count === 1 ? ' несе' : ' несуть'} великі купони ${asset}`,
       couponOther: (asset: string, when: string, month: string) =>
         `; ${asset} платить ${when} ${month}`,
+      couponOtherRow: (asset: string, when: string, month: string) =>
+        `${asset} платить ${when} ${month}`,
+      moreBonds: (hidden: number) => `+${hidden} ще`,
       couponEmpty: 'Купонів по ОВДП ще немає.',
       quietDays: (from: number, to: number) => `Дні ${from}–${to}`,
       quietRest: ' майже без грошових подій — добре вікно для докупівель під ребаланс.',
@@ -2381,6 +2399,8 @@ export const uk: Dict = {
       netOfTax: (amount: string) => `після податку ${amount}`,
       seasonalityNote:
         '* очікувано — спрогнозовано за датою наступного купона активу. Сірі стовпчики — дні без доходу У ВИБРАНОМУ ПЕРІОДІ.',
+      seasonalityNoteByMonth:
+        '* очікувано — місяці, у які актив платить за розкладом купонів і сам ще не платив. Сірі стовпчики = місяці без доходу У ВИБРАНОМУ ПЕРІОДІ.',
       yieldNote: (start: string) =>
         `Річна = загальна Δ, приведена до 365 днів від ${start}. Купони враховуються в Δ за нарахуванням. Загальна дохідність — чиста від податків і включає виплати. XIRR зважений за грошима та річний — за історії менш ніж рік вважайте його екстраполяцією.`,
       shortBasisNote:
@@ -3378,6 +3398,7 @@ export const uk: Dict = {
     seasonality: {
       title: 'Сезонність',
       subtitle: 'Коли гроші справді приходять — дохід за днями місяця',
+      subtitleByMonth: 'Коли гроші справді приходять — дохід за місяцями року',
     },
     portfolio: {
       title: 'Портфель',

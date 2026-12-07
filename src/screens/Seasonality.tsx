@@ -7,6 +7,7 @@ import {
 } from '../components/charts/seasonality-labels';
 import { Card } from '../components/ui/Card';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
+import { REMINDER_STRIP_CAP } from '../components/ui/reminder-labels';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { useView } from '../hooks/queries';
 import { seasonalityOf } from '../hooks/slices';
@@ -34,13 +35,30 @@ export function Seasonality() {
 
   /**
    * THE AXIS TOGGLE IS EPHEMERAL, and that is forced: the day buckets are what
-   * the reference draws, the subtitle says so, and the three insight cards are
+   * the reference draws, the subtitle follows the axis, and the three insight cards are
    * written about days, so persisting it would make one press change all of them
    * on every future visit. The mirror of the nav groups, which reached the
    * opposite answer for the opposite reason.
    */
   const [axis, setAxis] = useState<'day' | 'month'>('day');
   const { anchor, anchorAsset, anchorGrowth: growth, bigBond: big, bigBondInfo: bigInfo } = view;
+
+  // A bond with no season to name has no words: the card lists the rest, one sentence for one
+  // and a row each for more (`REMINDER_STRIP_CAP`, as the reminder strip's).
+  const others = view.otherBonds.flatMap(({ asset: o, info, month }) =>
+    info && month
+      ? [
+          {
+            id: o.id,
+            words: [
+              shortLabel(o),
+              t.analytics.seasonality.dayPart[dayPart(info.day)],
+              t.dates.monthIn[month - 1],
+            ] as const,
+          },
+        ]
+      : [],
+  );
 
   const monthData = useMemo(
     () => seasonalityMonthPoints(view.months, assets, f.numWhole),
@@ -57,7 +75,9 @@ export function Seasonality() {
           `ScreenHeader`'s empty-dataset branch survives. */}
       <ScreenHeader
         title={t.screen.seasonality.title}
-        subtitle={t.screen.seasonality.subtitle}
+        subtitle={
+          axis === 'month' ? t.screen.seasonality.subtitleByMonth : t.screen.seasonality.subtitle
+        }
         actions={control}
       />
 
@@ -76,7 +96,11 @@ export function Seasonality() {
           />
         </div>
         <SeasonalityBars data={axis === 'day' ? chartData : monthData} axis={axis} />
-        <div className="mt-2 text-small text-muted">{t.analytics.prose.seasonalityNote}</div>
+        <div className="mt-2 text-small text-muted">
+          {axis === 'month'
+            ? t.analytics.prose.seasonalityNoteByMonth
+            : t.analytics.prose.seasonalityNote}
+        </div>
       </Card>
 
       <div className="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
@@ -115,18 +139,22 @@ export function Seasonality() {
                   )}
                 </strong>
                 {t.analytics.seasonality.couponRest(shortLabel(big), bigInfo.months.length)}
-                {view.otherBonds.map(({ asset: o, info, month }) => {
-                  return info && month ? (
-                    <span key={o.id}>
-                      {t.analytics.seasonality.couponOther(
-                        shortLabel(o),
-                        t.analytics.seasonality.dayPart[dayPart(info.day)],
-                        t.dates.monthIn[month - 1],
-                      )}
-                    </span>
-                  ) : null;
-                })}
+                {others.length === 1 && (
+                  <span>{t.analytics.seasonality.couponOther(...others[0].words)}</span>
+                )}
                 .
+                {others.length > 1 && (
+                  <ul className="mt-1.5 flex flex-col gap-1">
+                    {others.slice(0, REMINDER_STRIP_CAP).map((o) => (
+                      <li key={o.id}>{t.analytics.seasonality.couponOtherRow(...o.words)}</li>
+                    ))}
+                    {others.length > REMINDER_STRIP_CAP && (
+                      <li className="text-muted">
+                        {t.analytics.seasonality.moreBonds(others.length - REMINDER_STRIP_CAP)}
+                      </li>
+                    )}
+                  </ul>
+                )}
               </>
             ) : (
               t.analytics.seasonality.couponEmpty

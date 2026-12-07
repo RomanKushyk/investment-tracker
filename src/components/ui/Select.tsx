@@ -131,8 +131,9 @@ export function Select({
                 // over the shared area. The radius is CONCENTRIC (14 − 5), not
                 // proportional, so the height does not move it. The highlight is the
                 // hover too (Radix focuses the row under the pointer), so it takes the
-                // hover's veil. *Interaction rules*
-                className="flex cursor-default items-center justify-between gap-2 rounded-[9px] px-3 py-2 font-mono text-body transition-control focus-ring-none data-[highlighted]:bg-ink/5 max-md:py-3"
+                // hover's veil, eased over 150 ms (loading-and-compositions.md § Перенесено).
+                // *Interaction rules*
+                className="flex cursor-default items-center justify-between gap-2 rounded-[9px] px-3 py-2 font-mono text-body transition-control duration-150 focus-ring-none data-[highlighted]:bg-ink/5 max-md:py-3"
               >
                 <span>
                   <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>

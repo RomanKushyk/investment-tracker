@@ -39,8 +39,12 @@ vi.stubGlobal(
 afterAll(() => vi.unstubAllGlobals());
 
 const P = await import('./placeholders');
+const { useSettings } = await import('../state/settings');
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useSettings.setState(useSettings.getInitialState(), true);
+});
 
 const SCREENS = {
   overview: P.OverviewPlaceholder,
@@ -224,6 +228,23 @@ describe('what a placeholder keeps of its screen', () => {
       expect(classes).toContain('h-[170px]');
       expect(classes.filter((c) => c.startsWith('rounded'))).toEqual(['rounded-[6px]']);
     }
+  });
+
+  // The words are the table's own, so the header does not swap them when the read arrives.
+  it('Yield heads its basis columns as the period names them', () => {
+    const heads = (period: 'all' | '3m') => {
+      useSettings.setState({ period });
+      const root = mount('yield');
+      const got = [...root.querySelectorAll('thead th')].map((th) => th.textContent);
+      cleanup();
+      return got;
+    };
+    expect(heads('3m')).toEqual(
+      expect.arrayContaining([uk.analytics.periodBase, uk.analytics.deltaPeriod]),
+    );
+    expect(heads('all')).toEqual(
+      expect.arrayContaining([uk.analytics.invested, uk.analytics.deltaTotal]),
+    );
   });
 
   // Wave 23 L2 (`loading-and-compositions.md` § Signed): a chart is a block of its size at r6, not
