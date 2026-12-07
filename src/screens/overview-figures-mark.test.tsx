@@ -126,7 +126,7 @@ describe("the mark of the figures' paint", () => {
     // Before the placeholder: nothing of the screen is there.
     expect(marked()).toHaveLength(0);
     // After it: the boxes are drawn, holding «—» where the figures will be.
-    await waitFor(() => expect(placeholderShown()).toBe(true));
+    await waitFor(() => expect(placeholderShown()).toBe(true), { timeout: 3_000 });
     expect(marked()).toHaveLength(0);
 
     await act(async () => release());

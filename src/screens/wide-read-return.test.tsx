@@ -227,7 +227,7 @@ const SCREENS: {
 ];
 
 describe.each(SCREENS)('$name', ({ element, seed: seedIt, before, held = busy }) => {
-  it('left part way through the delay and come back to, shows its boxes 300 ms after its read began', async () => {
+  it('left part way through the delay and come back to, shows its boxes a second after its read began', async () => {
     before?.();
     hold();
     const client = appClient(seedIt);
@@ -238,6 +238,21 @@ describe.each(SCREENS)('$name', ({ element, seed: seedIt, before, held = busy })
     await tick(50);
     screen.back();
     await tick(PLACEHOLDER_AFTER_MS - 250 - 1);
+    expect(held(screen.container)).toBe(false);
+    await tick(1);
+    expect(held(screen.container)).toBe(true);
+  });
+
+  // The signed delay as a literal (`motion.md` P3), counted by `useHold` from the read's start.
+  it('shows its boxes a second after its read began, through a leave and a return: not at 999 ms', async () => {
+    before?.();
+    hold();
+    const screen = open(appClient(seedIt), element);
+    await tick(200);
+    screen.leave();
+    await tick(50);
+    screen.back();
+    await tick(749);
     expect(held(screen.container)).toBe(false);
     await tick(1);
     expect(held(screen.container)).toBe(true);

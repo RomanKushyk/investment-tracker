@@ -301,7 +301,7 @@ describe('the passkeys', () => {
         expect.arrayContaining(['h-[58px]', 'rounded-[15px]']),
       );
     expect(blocks().every((b) => b.closest('.invisible') !== null)).toBe(true);
-    await wait(400);
+    await wait(1100);
     expect(blocks().every((b) => b.closest('.invisible') === null)).toBe(true);
     const status = main().querySelector('[data-passkeys-note]');
     expect(status?.getAttribute('role')).toBe('status');
@@ -322,7 +322,7 @@ describe('the passkeys', () => {
       </QueryClientProvider>,
     );
     await waitFor(() => expect(api.passkeyLists).toBe(1));
-    await wait(400);
+    await wait(1100);
     const main = view.container.querySelector('main')!;
     expect(main.querySelectorAll('[data-placeholder="passkey"]')).toHaveLength(3);
     expect(main.querySelectorAll('[data-passkey]')).toHaveLength(0);
@@ -344,7 +344,7 @@ describe('the passkeys', () => {
 });
 
 describe('the account read', () => {
-  it('shows nothing new for 300 ms, then holds every value and every control', async () => {
+  it('shows nothing new for a second, then holds every value and every control', async () => {
     const release = hold('/me/account');
     const client = new QueryClient();
     const view = render(
@@ -353,9 +353,9 @@ describe('the account read', () => {
       </QueryClientProvider>,
     );
     const main = () => view.container.querySelector('main')!;
-    await wait(100);
+    await wait(900);
     expect(text(main())).toBe('');
-    await wait(300);
+    await wait(200);
     expect(text(main())).toContain(p.sections.account);
     expect(main().querySelectorAll('[data-dash]').length).toBeGreaterThan(0);
     expect(text(main())).not.toContain(ME_EMAIL);
@@ -373,7 +373,7 @@ describe('the account read', () => {
       </QueryClientProvider>,
     );
     const main = () => view.container.querySelector('main')!;
-    await wait(350);
+    await wait(1100);
     expect(main().querySelectorAll('[data-dash]').length).toBeGreaterThan(0);
     release();
     await wait(100);
@@ -408,7 +408,7 @@ describe('the account read', () => {
     const release = hold('/me/account');
     const { main } = mount('/profile');
     await waitFor(() => expect(api.seen.some((r) => r.path === '/me')).toBe(true));
-    await wait(400);
+    await wait(1100);
     expect(main().querySelectorAll('[data-dash]').length).toBeGreaterThan(0);
     expect(text(main())).not.toContain(ME_EMAIL);
     release();
@@ -426,8 +426,8 @@ describe('the account read', () => {
   it('is not made, and the route goes to /sign-in, when nobody is signed in', async () => {
     await session.signOut();
     const { view, router } = mount('/profile');
-    // Past the hold, after which a page that were made would show its held boxes.
-    await wait(400);
+    // Past the delay, after which a page that were made would show its held boxes.
+    await wait(1100);
     expect(router.state.location.pathname).toBe('/sign-in');
     expect(view.container.querySelector('#app-sidebar')).toBeNull();
     expect(api.seen.filter((r) => r.path.startsWith('/me'))).toHaveLength(0);

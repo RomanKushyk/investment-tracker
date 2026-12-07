@@ -648,4 +648,27 @@ describe('a placeholder that leaves', () => {
     expect(document.querySelector('[data-exit-copy]')).toBeNull();
     expect(main().querySelector('[data-placeholder]')).toBeNull();
   });
+
+  // jsdom applies no stylesheet media query, so the appearing half is read off the class: an
+  // animation the kill switch makes one frame, with no delay, which the kill switch leaves standing.
+  it('draws the placeholder and lets it go without a fade under reduced motion', async () => {
+    media.reduced = true;
+    const view = await openHeldOverview();
+    const fade = main().querySelector<HTMLElement>('[aria-busy="true"] > .animate-in.fade-in');
+    expect(fade, 'no fade-in box in the drawn placeholder').not.toBeNull();
+    expect(fade!.className).not.toMatch(/delay|transition/);
+    expect(fade!.getAttribute('style')).toBeNull();
+    const css = stripCss(
+      readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'index.css'), 'utf8'),
+      'index.css',
+    );
+    const kill = css.match(/@media \(prefers-reduced-motion: reduce\)\s*{([\s\S]*?)}\s*}/)?.[1];
+    expect(kill).toMatch(/animation-duration:\s*0\.01ms !important;/);
+
+    view.release();
+    await waitFor(() => expect(title()).toBe(uk.screen.overview.title), { timeout: 3_000 });
+    await settled();
+    expect(exits()).toEqual([]);
+    expect(main().querySelector('[data-placeholder]')).toBeNull();
+  });
 });

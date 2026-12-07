@@ -270,7 +270,7 @@ describe('moving between screens', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
     const after = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
     hold = (path) =>
-      path === '/me' ? after(250) : path === '/view' ? after(100) : Promise.resolve();
+      path === '/me' ? after(950) : path === '/view' ? after(100) : Promise.resolve();
     const tick = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
     const busy = () => document.querySelector('main [aria-busy="true"]');
     const router = createMemoryRouter(routes, { initialEntries: ['/overview'] });
@@ -281,7 +281,7 @@ describe('moving between screens', () => {
     );
 
     let seen = false;
-    for (let t = 0; t < 600; t += 10) {
+    for (let t = 0; t < 1600; t += 10) {
       await tick(10);
       seen ||= busy() !== null;
     }

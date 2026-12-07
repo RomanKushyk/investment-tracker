@@ -1,12 +1,9 @@
 import { useQueryClient, type Query, type QueryCache, type QueryKey } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
-// THE FIRST-PAINT LOADING STATE. A read that answers soon shows nothing, since a placeholder
-// flashed for that long reads as the app being slower than it is (Primer's loading patterns), and
-// one that does not shows its boxes once it has been out a while. Once shown they stay for a time
-// of their own, so their fade-in always completes, as React holds a Suspense fallback before it
-// reveals content.
-export const PLACEHOLDER_AFTER_MS = 300;
+// THE FIRST-PAINT LOADING STATE: nothing for a read that answers soon, then boxes held long enough
+// for their fade-in to complete (*Not found and failures*).
+export const PLACEHOLDER_AFTER_MS = 1000;
 export const PLACEHOLDER_HOLD_MS = 300;
 
 // When each read began, kept by the read, not a screen, so a screen come back to resumes its delay.

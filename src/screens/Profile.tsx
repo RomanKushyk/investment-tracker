@@ -145,7 +145,7 @@ function Account({
     else
       onDelete(answered.email, ways(answered), arrived, purpose === 'delete:now' ? 'now' : 'later');
   });
-  // Nothing new for 300 ms, then every box held, and held for a while once shown: a page that
+  // Nothing new for a second, then every box held, and held for a while once shown: a page that
   // flashes reads slower than it is.
   const held = useHold(answered === undefined, [meKey, accountKey]);
   if (answered === undefined && !held) return null;

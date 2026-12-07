@@ -108,14 +108,15 @@ describe.each([true, false])('on the desktop shell: %s', (onDesktop) => {
     expect(container.textContent).not.toContain(uk.analytics.empty.chart);
   });
 
-  it('/yield holds the chart’s box once the curve has been out for 300 ms, and not before', async () => {
+  it('/yield holds the chart’s box once the curve has been out for a second, and not before', async () => {
     const release = hold();
     const { container } = mount(<Yield />);
     await waitFor(() => expect(repo.readSeries).toHaveBeenCalledTimes(1));
     expect(container.querySelector('[data-placeholder="chart"]')).toBeNull();
 
-    await waitFor(() =>
-      expect(container.querySelector('[data-placeholder="chart"]')).not.toBeNull(),
+    await waitFor(
+      () => expect(container.querySelector('[data-placeholder="chart"]')).not.toBeNull(),
+      { timeout: 3_000 },
     );
     expect(container.textContent).not.toContain(uk.analytics.empty.chart);
 
@@ -126,15 +127,16 @@ describe.each([true, false])('on the desktop shell: %s', (onDesktop) => {
     });
   });
 
-  it('/balances holds three rows once the page has been out for 300 ms', async () => {
+  it('/balances holds three rows once the page has been out for a second', async () => {
     const release = hold();
     const { container } = mount(<Balances />);
     await waitFor(() => expect(repo.readBalances).toHaveBeenCalledTimes(1));
     // Laid out unseen at first, so the rows' box is there and nothing moves when it is drawn.
     expect(container.querySelector('.invisible [data-placeholder-row]')).not.toBeNull();
 
-    await waitFor(() =>
-      expect(container.querySelector('[aria-busy="true"]:not(.invisible)')).not.toBeNull(),
+    await waitFor(
+      () => expect(container.querySelector('[aria-busy="true"]:not(.invisible)')).not.toBeNull(),
+      { timeout: 3_000 },
     );
     expect(container.querySelectorAll('[data-placeholder-row]').length).toBeGreaterThanOrEqual(3);
     expect(container.textContent).not.toContain(uk.analytics.empty.table);

@@ -996,7 +996,7 @@ of the settings stays as it is. THE VIEW IS NOT ASKED FOR UNTIL `/me` HAS NAMED 
 other role, and a role still unknown, reads no portfolio: a portfolio route is a user's alone and
 answers any other role not found, the super-admin's `/` excepted, which is `/admin/users`. A SCREEN WAITS FOR ITS FIRST READ WITH ITS BOXES HELD, and
 shows neither an empty portfolio nor a spinner: the shell alone until the read has been out for a
-while, then every box whose size is known in place for a while at least, a figure as «—», a list as three rows, a chart
+second, then every box whose size is known in place for a while at least, a figure as «—», a list as three rows, a chart
 as one block, a form with its title and its fields held, and nothing in it that can be reached; one
 line outside the screen, which carries `aria-busy`, tells a screen reader that the portfolio is
 loading (*Cloud target*).
@@ -1008,7 +1008,9 @@ empty-portfolio states would state something false meanwhile: an editor opened o
 is the one failure a user reads as their data gone.
 Primer's loading patterns warn that "Seeing a loading indicator flash on the screen could be
 distracting and make the product feel slower than it is", so a warm read shows none, and React holds
-a Suspense fallback before revealing content for the same reason. Few screen readers honour
+a Suspense fallback before revealing content for the same reason. NN/g draws the line at a second:
+"If a page takes less than 1 second to load, skeleton screens or spinners aren't necessary"
+(*Skeleton Screens 101*). Few screen readers honour
 `aria-busy` (Adrian Roselli, *More Accessible Skeletons*), so each block is hidden from them and the
 status line speaks, outside the busy element since WAI-ARIA 1.2 lets assistive technology hold the
 changes of one until its busy period ends. The shell's role gate is a convenience, not the control:
@@ -1022,8 +1024,9 @@ may not see, and RFC 9110 lets a server "hide" a forbidden target so.
 **Rejected.** `HydrateFallback`, `Suspense` and a route loader: the read is a query whose state the
 screen reads itself, and nothing suspends. · A centred spinner, or «—» with no boxes: the layout
 would jump when the data lands, and an empty box reads as an empty portfolio. · A placeholder from
-the first frame, or after a second or two: a warm read answers inside the delay, and a cold one would
-sit on an empty screen for as long as that. · A "Try again" that re-renders in place: a location change is
+the first frame, or after less than a second: under a second none is needed (NN/g), and one that
+flashes reads as the app being slower than it is (Primer). · After more than a second: a cold read
+would sit on an empty screen for as long as that. · A "Try again" that re-renders in place: a location change is
 the only reset this app's router has, a render that threw usually throws again on the same data, and
 a reload also drops the in-memory caches a re-render keeps. · A real 404 status: the host rewrites
 every app path to the SPA with a 200. · Reporting errors to a service. · The view read beside `/me`
@@ -1547,7 +1550,7 @@ level in `src/hooks/slices.ts`; until the read answers, a consumer in the shell 
 of an empty portfolio, `viewBody` over no rows, and reads `useViewReady` beside it. A SCREEN THAT
 READS THE PORTFOLIO WAITS BEHIND THE VIEW (`Loadable`), and is the not-found for the super-admin,
 who holds none: the shell alone until the read has been out
-for `PLACEHOLDER_AFTER_MS`, then the screen's drawn placeholders (`src/screens/placeholders.tsx`) for at least `PLACEHOLDER_HOLD_MS`, then the screen; a refetch shows
+for `PLACEHOLDER_AFTER_MS`, a second, then the screen's drawn placeholders (`src/screens/placeholders.tsx`) for at least `PLACEHOLDER_HOLD_MS`, then the screen; a refetch shows
 none, a first read that failed throws to the failed-screen state (*Not found and failures*), and a
 caller nobody has signed in asks for nothing and sees neither the portfolio nor a placeholder, the
 transport sending nothing without a token (*Auth model*). The curve of a period, a page of the

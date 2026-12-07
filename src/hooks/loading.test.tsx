@@ -61,7 +61,7 @@ describe('usePlaceholder', () => {
     expect(result.current).toBe(false);
   });
 
-  it('appears once the read has been out for 300 ms, and not before', async () => {
+  it('appears once the read has been out for a second, and not before', async () => {
     const { result } = run(true);
     await tick(PLACEHOLDER_AFTER_MS - 1);
     expect(result.current).toBe(false);
@@ -69,7 +69,7 @@ describe('usePlaceholder', () => {
     expect(result.current).toBe(true);
   });
 
-  it('is never shown for a read that answers inside 300 ms', async () => {
+  it('is never shown for a read that answers inside a second', async () => {
     const { result, rerender } = run(true);
     await tick(PLACEHOLDER_AFTER_MS - 50);
     rerender({ p: false });
@@ -117,14 +117,24 @@ describe('usePlaceholder', () => {
     expect(result.current).toBe(true);
   });
 
-  it('appears at once for a read that has been out longer than 300 ms', async () => {
+  it('appears at once for a read that has been out longer than a second', async () => {
     const began = Date.now() - PLACEHOLDER_AFTER_MS - 100;
     const { result } = renderHook(() => usePlaceholder(true, () => began));
     await tick(0);
     expect(result.current).toBe(true);
   });
 
-  it('counts 300 ms again for the next read', async () => {
+  // The signed numbers as literals (`motion.md` P3): the tests above follow the constants wherever
+  // they go, so these are what holds them at a second and 300 ms.
+  it('waits a second for a wide read: nothing at 999 ms, shown at 1000', async () => {
+    const { result } = run(true);
+    await tick(999);
+    expect(result.current).toBe(false);
+    await tick(1);
+    expect(result.current).toBe(true);
+  });
+
+  it('counts a second again for the next read', async () => {
     const { result, rerender } = run(true);
     await tick(PLACEHOLDER_AFTER_MS + PLACEHOLDER_HOLD_MS);
     rerender({ p: false });
@@ -163,7 +173,7 @@ const later = () => {
 const status = () => screen.getByRole('status');
 
 describe('a screen behind the view', () => {
-  it('shows the shell alone for 300 ms, then the placeholder, and the content once the read answers', async () => {
+  it('shows the shell alone for a second, then the placeholder, and the content once the read answers', async () => {
     const read = later();
     vi.mocked(repo.readView).mockImplementation(() => read.promise);
     render(<Screen client={clientOf()} />);
@@ -183,6 +193,23 @@ describe('a screen behind the view', () => {
     expect(screen.queryByTestId('placeholder')).toBeNull();
     expect(screen.getByTestId('content')).toBeTruthy();
     expect(status().textContent).toBe('');
+  });
+
+  it('shows the placeholder for a view still out at 1000 ms, and holds it 300 ms from then', async () => {
+    const read = later();
+    vi.mocked(repo.readView).mockImplementation(() => read.promise);
+    render(<Screen client={clientOf()} />);
+
+    await tick(999);
+    expect(screen.queryByTestId('placeholder')).toBeNull();
+    await tick(1);
+    expect(screen.getByTestId('placeholder')).toBeTruthy();
+    await act(async () => read.answer(body()));
+    await tick(299);
+    expect(screen.getByTestId('placeholder')).toBeTruthy();
+    await tick(1);
+    expect(screen.queryByTestId('placeholder')).toBeNull();
+    expect(screen.getByTestId('content')).toBeTruthy();
   });
 
   it('gives a read that starts again, as after an account change, nothing of the last one’s hold', async () => {
@@ -212,12 +239,14 @@ describe('a screen behind the view', () => {
     expect(screen.getByTestId('content')).toBeTruthy();
   });
 
-  it('shows no placeholder at all when the view answers within 300 ms', async () => {
+  it('shows no placeholder at all when the view answers inside a second, only the shell', async () => {
     const read = later();
     vi.mocked(repo.readView).mockImplementation(() => read.promise);
     render(<Screen client={clientOf()} />);
 
-    await tick(100);
+    await tick(999);
+    expect(screen.queryByTestId('placeholder')).toBeNull();
+    expect(screen.queryByTestId('content')).toBeNull();
     await act(async () => read.answer(body()));
     await tick(1);
 
