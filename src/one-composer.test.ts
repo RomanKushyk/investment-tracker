@@ -28,7 +28,14 @@ const RULES: Record<string, Rule> = {
   },
   'src/screens/Payouts.tsx': { allow: {} },
   'src/screens/Portfolio.tsx': { allow: {} },
-  'src/screens/Allocation.tsx': { allow: {} },
+  'src/screens/Allocation.tsx': {
+    allow: {
+      'derive#allocationDeltaPp':
+        'the delta against the draft target: the draft is the screen’s, and the server never holds it',
+      'view/allocation#severityOf':
+        'the draft delta’s colour, by the threshold the view’s own rows are coloured by',
+    },
+  },
   'src/screens/Balances.tsx': {
     allow: {
       'view/balances#pageHasNotHeldQuote':

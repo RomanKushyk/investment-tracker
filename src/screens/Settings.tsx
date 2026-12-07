@@ -158,7 +158,7 @@ function LeadDaysField() {
       {error && (
         <div
           id={LEAD_DAYS_ERROR_ID}
-          className="mt-1 animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1"
+          className="mt-1 animate-in text-right text-small text-neg duration-220 fade-in slide-in-from-top-1"
         >
           {t.settings.reminders.leadInvalid}
         </div>

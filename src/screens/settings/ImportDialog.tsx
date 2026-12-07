@@ -364,7 +364,7 @@ function DiffRow({ label, counts, index }: { label: string; counts: TableDiff; i
   return (
     <div
       style={{ animationDelay: `${index * 40}ms` }}
-      className={`animate-in duration-200 fade-in slide-in-from-top-1 @min-[420px]:contents ${
+      className={`animate-in duration-220 fade-in slide-in-from-top-1 @min-[420px]:contents ${
         index === 0 ? '' : 'border-t border-hairline pt-2'
       }`}
     >

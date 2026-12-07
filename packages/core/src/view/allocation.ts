@@ -19,8 +19,8 @@ import type { LedgerInput } from './input';
 // even on a negative delta, and beyond it reads off even on a positive one.
 const NEAR_TARGET_PP = 0.5;
 
-// A row's pill colour, by the threshold above.
-function severityOf(deltaPp: number): 'near' | 'off' {
+// A row's pill colour, by the threshold above; the targets editor reads it against the draft.
+export function severityOf(deltaPp: number): 'near' | 'off' {
   return Math.abs(deltaPp) <= NEAR_TARGET_PP ? 'near' : 'off';
 }
 
@@ -103,7 +103,8 @@ export interface AllocationView {
 }
 
 /** The Allocation screen's figures, against the share base the rest of the app uses.
- *  A DRAFTED target is the editor's, never a figure: it moves only the tick. */
+ *  A DRAFTED target is the editor's, never served: the screen moves the tick and the row's delta
+ *  with it, by `severityOf`, and the plan keeps the saved targets. */
 export function allocationView({ assets, snapshots, transactions }: LedgerInput): AllocationView {
   const values = heldValues(assets, snapshots, transactions);
   const total = headlineTotal(snapshots, transactions);

@@ -72,4 +72,12 @@ describe('«Backup done»', () => {
     for (const t of [en, uk]) expect(t.danger.backupDone).toMatch(/✓$/);
     expect(button).not.toMatch(/<Check\b/);
   });
+
+  // § Settled by the brief: the label crossfades over 220 ms.
+  it('crossfades its label over 220 ms', () => {
+    const label = button.slice(button.indexOf('<span key={String(backedUp)}'));
+    const list = label.match(/className="([^"]*)"/)?.[1].split(/\s+/) ?? [];
+    expect(list).toEqual(expect.arrayContaining(['animate-in', 'fade-in', 'duration-220']));
+    expect(list).not.toContain('duration-200');
+  });
 });

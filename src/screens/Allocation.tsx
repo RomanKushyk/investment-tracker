@@ -17,6 +17,8 @@ import { useSettings } from '../state/settings';
 import { Share } from '../components/ui/Share';
 import { CashShortChip } from '../components/ui/CashShortChip';
 import type { Asset, ColorKey } from '@quirenote/core/types';
+import { allocationDeltaPp } from '@quirenote/core/derive';
+import { severityOf } from '@quirenote/core/view/allocation';
 import { bondAbbrev, shortLabel } from './daily-quotes/quotes';
 import { useFormat } from '../hooks/useFormat';
 import { useT } from '../i18n/useT';
@@ -165,10 +167,19 @@ export function Allocation() {
             <div className="flex flex-col gap-3.5">
               {rows.map((r, i) => {
                 const target = shownTarget(i);
-                // Rendered only while NOT editing, where `target` is the stored one, so the
-                // row's own delta and severity are the ones to show.
-                const { deltaPp } = r;
-                const off = r.severity === 'off';
+                // AGAINST THE TARGET SHOWN, as the tick is: at rest the stored one, while editing
+                // the draft, so the delta re-derives with every keystroke the field can read.
+                const deltaPp = r.share === null ? null : allocationDeltaPp(r.share, target);
+                const delta =
+                  deltaPp !== null ? (
+                    <strong className={severityOf(deltaPp) === 'off' ? 'text-neg' : 'text-pos'}>
+                      {f.pp(deltaPp)}
+                    </strong>
+                  ) : (
+                    // Absent on a usable total, the share is an unvalued position's; a short
+                    // ledger's absent shares carry no delta at all.
+                    usable && <span className="text-muted">—</span>
+                  );
                 const error = editing && targetRows[i].value === null;
                 return (
                   <div key={r.asset.id}>
@@ -177,8 +188,10 @@ export function Allocation() {
                         {r.asset.name}
                       </span>
                       {editing ? (
-                        <>
-                          <span className="font-mono whitespace-nowrap text-muted">
+                        // ONE READING THAT WRAPS WHOLE: below a row's width the name keeps its
+                        // line and the share, the field, `%` and the delta move under it together.
+                        <span className="ml-auto flex items-center gap-x-2.5 whitespace-nowrap">
+                          <span className="font-mono text-muted">
                             <Share pct={r.share} />
                           </span>
                           <span className="text-muted">/</span>
@@ -198,33 +211,18 @@ export function Allocation() {
                             })}
                           />
                           <span className="text-muted">%</span>
-                        </>
+                          {delta && <span className="font-mono">{delta}</span>}
+                        </span>
                       ) : (
                         <span className="ml-auto font-mono">
                           <Share pct={r.share} /> /{' '}
                           {f.pctPlain(target, Number.isInteger(target) ? 0 : 1)}
-                          {deltaPp !== null ? (
-                            <>
-                              {' '}
-                              <strong className={off ? 'text-neg' : 'text-pos'}>
-                                {f.pp(deltaPp)}
-                              </strong>
-                            </>
-                          ) : (
-                            // Absent on a usable total, the share is an unvalued position's; a short
-                            // ledger's absent shares carry no delta at all.
-                            usable && (
-                              <>
-                                {' '}
-                                <span className="text-muted">—</span>
-                              </>
-                            )
-                          )}
+                          {delta && <> {delta}</>}
                         </span>
                       )}
                     </div>
                     {error && (
-                      <div className="mb-1.5 animate-in text-right text-small text-neg duration-200 fade-in slide-in-from-top-1">
+                      <div className="mb-1.5 animate-in text-right text-small text-neg duration-220 fade-in slide-in-from-top-1">
                         {t.targets.invalid}
                       </div>
                     )}

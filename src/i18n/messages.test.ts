@@ -423,3 +423,11 @@ describe('the asset colour copy', () => {
     ]);
   });
 });
+
+// forms-and-dialogs.md § Перенесено: the note's refusal names the bound and nothing more.
+describe('the note’s refusal', () => {
+  it('reads «Нотатка — не більше 100 символів.», and its English twin matches', () => {
+    expect(uk.transaction.noteTooLong).toBe('Нотатка — не більше 100 символів.');
+    expect(en.transaction.noteTooLong).toBe('A note is at most 100 characters.');
+  });
+});

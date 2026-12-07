@@ -3,7 +3,7 @@
 // per quoted asset in the legend's order, as wide as its share, with its share inside only where
 // the label fits, then the legend. Mounted on the seed through the router and a fake of the API.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -233,6 +233,65 @@ describe('the allocation bar’s states', () => {
     expect(bar()).toBeNull();
     for (const row of legend().children)
       expect(row.textContent!.endsWith('—' + uk.analytics.notComputable)).toBe(true);
+  });
+});
+
+// forms-and-dialogs.md § Перенесено: while the targets are edited, each row's signed delta
+// re-derives against the draft, as its target tick does; the targets' error fades and slides in
+// over 220 ms.
+describe('editing the targets', () => {
+  const { rows } = allocationOf(seedRows());
+  const field = (name: string) => screen.getByLabelText(uk.targets.fieldAria(name));
+  // The row's line: the name, the share, the field and, after it, the delta.
+  const deltaOf = (name: string) => field(name).parentElement!.querySelector('strong');
+
+  async function editing() {
+    await open(seedRows());
+    fireEvent.click(screen.getByRole('button', { name: uk.edit.edit }));
+    await waitFor(() => expect(field(rows[0].asset.name)).toBeTruthy());
+  }
+
+  it('shows each row’s delta against its stored target before anything is typed', async () => {
+    await editing();
+    for (const r of rows) expect(deltaOf(r.asset.name)?.textContent).toBe(f.pp(r.deltaPp!));
+  });
+
+  it('re-derives the delta against the draft, off target in `neg`', async () => {
+    await editing();
+    const r = rows[0];
+    const draft = Math.round(r.share!) + 5;
+    fireEvent.change(field(r.asset.name), { target: { value: String(draft) } });
+    const delta = deltaOf(r.asset.name)!;
+    expect(delta.textContent).toBe(f.pp(r.share! - draft));
+    expect(delta.className).toContain('text-neg');
+  });
+
+  it('reads near target in `pos` once the draft comes within half a point', async () => {
+    await editing();
+    const r = rows[0];
+    const draft = Math.round(r.share! * 10) / 10;
+    fireEvent.change(field(r.asset.name), { target: { value: f.input(draft) } });
+    const delta = deltaOf(r.asset.name)!;
+    expect(delta.textContent).toBe(f.pp(r.share! - draft));
+    expect(delta.className).toContain('text-pos');
+  });
+
+  it('keeps the stored delta while the draft cannot be read', async () => {
+    await editing();
+    const r = rows[0];
+    fireEvent.change(field(r.asset.name), { target: { value: 'abc' } });
+    expect(deltaOf(r.asset.name)?.textContent).toBe(f.pp(r.deltaPp!));
+  });
+
+  it('fades and slides the error in over 220 ms', async () => {
+    await editing();
+    fireEvent.change(field(rows[0].asset.name), { target: { value: 'abc' } });
+    const line = screen.getByText(uk.targets.invalid);
+    const list = line.className.split(/\s+/);
+    expect(list).toEqual(
+      expect.arrayContaining(['animate-in', 'fade-in', 'slide-in-from-top-1', 'duration-220']),
+    );
+    expect(list).not.toContain('duration-200');
   });
 });
 

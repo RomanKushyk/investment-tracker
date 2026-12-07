@@ -23,8 +23,10 @@ vi.stubGlobal('localStorage', {
 });
 // A getter, since `useIsDesktop` keeps the first list it gets.
 let wide = true;
+let reduce = false;
 vi.stubGlobal('matchMedia', (query: string) => ({
   get matches() {
+    if (query.includes('prefers-reduced-motion')) return reduce;
     return query.includes('min-width') ? wide : false;
   },
   media: query,
@@ -157,6 +159,101 @@ describe('picking a file', () => {
 
     expect(await screen.findByText(uk.importing.report.title)).toBeTruthy();
     expect(requests('POST', '/imports')).toEqual([]);
+  });
+});
+
+// forms-and-dialogs.md § Перенесено, the import panel's and the diff's motion. A leaving line
+// unmounts on a timer, never `animationend` (*Interaction rules*).
+describe('the motion', () => {
+  const ENTER = ['animate-in', 'fade-in', 'slide-in-from-top-1', 'duration-220'];
+  const LEAVE = ['animate-out', 'fade-out', 'duration-220', 'fill-mode-forwards'];
+  const classes = (el: Element) => el.className.split(/\s+/);
+  const line = () => screen.queryByRole('status');
+  const wrongFile = () => new File(['x'], 'notes.txt', { type: 'text/plain' });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    reduce = false;
+  });
+
+  // The same file refused again is a new refusal: the line enters again and holds its full time.
+  it('enters again and holds its full time when the same file is refused twice', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    const first = line();
+    act(() => vi.advanceTimersByTime(4900));
+    await pick(wrongFile());
+    expect(line()).not.toBe(first);
+    expect(classes(line()!)).toEqual(expect.arrayContaining(ENTER));
+    act(() => vi.advanceTimersByTime(4999));
+    expect(classes(line()!)).toEqual(expect.arrayContaining(ENTER));
+    act(() => vi.advanceTimersByTime(1));
+    expect(classes(line()!)).toEqual(expect.arrayContaining(LEAVE));
+  });
+
+  it('enters again when a refusal arrives while the last one is leaving', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    act(() => vi.advanceTimersByTime(5100));
+    expect(classes(line()!)).toEqual(expect.arrayContaining(LEAVE));
+    await pick(new File([], 'empty.json', { type: 'application/json' }));
+    expect(classes(line()!)).toEqual(expect.arrayContaining(ENTER));
+    act(() => vi.advanceTimersByTime(4999));
+    expect(line()).not.toBeNull();
+  });
+
+  // Under reduced motion there is no fade to wait for, so the line's space goes with it.
+  it('unmounts at once when it times out under reduced motion', async () => {
+    reduce = true;
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    act(() => vi.advanceTimersByTime(5000));
+    act(() => vi.advanceTimersByTime(0));
+    expect(line()).toBeNull();
+  });
+
+  it('fades and slides the rejection line in over 220 ms', async () => {
+    const { pick } = mount();
+    await pick(wrongFile());
+    expect(classes(line()!)).toEqual(expect.arrayContaining(ENTER));
+    expect(classes(line()!)).not.toContain('duration-200');
+  });
+
+  it('fades the rejection line out over 220 ms when it times out, then unmounts it', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    act(() => vi.advanceTimersByTime(5000));
+    expect(classes(line()!)).toEqual(expect.arrayContaining(LEAVE));
+    act(() => vi.advanceTimersByTime(219));
+    expect(line()).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(line()).toBeNull();
+  });
+
+  it('fades the rejection line out over 220 ms when the next file is picked', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    await pick(fileOf());
+    expect(classes(line()!)).toEqual(expect.arrayContaining(LEAVE));
+    act(() => vi.advanceTimersByTime(220));
+    expect(line()).toBeNull();
+  });
+
+  it('fades and slides the diff’s rows in over 220 ms', async () => {
+    const { pick } = mount();
+    await pick(fileOf());
+    await screen.findByText(uk.importing.preview.diffLabel);
+    const rows = [...document.querySelectorAll<HTMLElement>('[style*="animation-delay"]')];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) {
+      expect(classes(row)).toEqual(expect.arrayContaining(ENTER));
+      expect(classes(row)).not.toContain('duration-200');
+    }
   });
 });
 

@@ -58,7 +58,8 @@ export function ColorField({
           className={fieldVariants({
             fill: 'page',
             edge: 'rest',
-            className: `flex w-full items-center justify-between gap-2 px-3 font-mono text-body text-ink active:scale-[.97] max-md:text-base ${TAP_44}`,
+            // The asset form's fields hover over 150 ms, and this field is the asset form's alone.
+            className: `flex w-full items-center justify-between gap-2 px-3 font-mono text-body text-ink duration-150 active:scale-[.97] max-md:text-base ${TAP_44}`,
           })}
         >
           <span className="flex min-w-0 items-center gap-2">

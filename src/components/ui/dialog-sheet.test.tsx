@@ -212,12 +212,29 @@ describe('at md and up no dialog moves', () => {
     'Dialog 420': [() => openDialog(), `${SHIPPED.centre} max-w-[420px]`],
     'Dialog 520': [() => openDialog(520), `${SHIPPED.centre} max-w-[520px]`],
     'AlertDialog 420': [() => openAlert('centre'), `${SHIPPED.centre} max-w-[420px]`],
+    // The import's band alone takes its own cap (forms-and-dialogs.md § Перенесено).
     'AlertDialog 480': [
       () => openAlert('centre', 480),
-      `${SHIPPED.centre} max-w-[480px] @container`,
+      `${SHIPPED.centre.replace(
+        'max-h-[calc((100dvh-var(--keyboard-inset,0px))*0.85)]',
+        'max-h-[calc(100dvh-48px)]',
+      )} max-w-[480px] @container`,
     ],
     'AlertDialog top': [() => openAlert('top'), `${SHIPPED.top} max-w-[420px]`],
   } as const;
+  it('caps the import dialog at the viewport less 48, and every other centred dialog at 85 %', () => {
+    expect(resolved(openAlert('centre', 480).panel, 'wide', 'open')['max-height']).toBe(
+      'calc(100dvh - 48px)',
+    );
+    cleanup();
+    for (const open of [() => openDialog(), () => openDialog(520), () => openAlert('centre')]) {
+      expect(resolved(open().panel, 'wide', 'open')['max-height']).toBe(
+        'calc((100dvh - var(--keyboard-inset,0px)) * 0.85)',
+      );
+      cleanup();
+    }
+  });
+
   for (const [name, [open, shipped]] of Object.entries(cases)) {
     for (const state of ['open', 'closed'] as const) {
       it(`${name}, ${state}: the panel and its scrim resolve as they shipped`, () => {

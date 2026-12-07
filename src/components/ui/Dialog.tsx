@@ -37,7 +37,13 @@ const CENTRED_ACROSS = 'md:left-1/2 md:w-[calc(100vw-32px)] md:-translate-x-1/2'
 // fraction of it runs under the chrome. `dvh` knows nothing about the keyboard, which on iOS does
 // not resize the layout viewport, so both the BOUND and the CENTRE subtract `--keyboard-inset`.
 // `* 0.5` and NOT `/ 2`: Tailwind reads a slash in an arbitrary value as the opacity modifier.
-const PANEL_CLASS = `${SHEET} ${CENTRED_ACROSS} md:top-1/2 md:max-h-[calc((100dvh-var(--keyboard-inset,0px))*0.85)] md:translate-y-[calc(-50%-var(--keyboard-inset,0px)*0.5)] md:data-[state=open]:animate-in md:data-[state=open]:fade-in md:data-[state=open]:zoom-in-95 data-[state=open]:duration-300 md:data-[state=closed]:animate-out md:data-[state=closed]:fade-out md:data-[state=closed]:zoom-out-95 data-[state=closed]:duration-220 grid grid-rows-[auto_minmax(0,1fr)_auto] p-px`;
+// The cap is the caller's to pick, never appended: two `md:max-h` on one panel resolve by
+// stylesheet order, not by which came last.
+const PANEL_CAP = 'md:max-h-[calc((100dvh-var(--keyboard-inset,0px))*0.85)]';
+// The import's band takes its own, signed cap (forms-and-dialogs.md § Перенесено). It holds no
+// field, so no keyboard opens over it and the bound leaves `--keyboard-inset` out.
+const IMPORT_CAP = 'md:max-h-[calc(100dvh-48px)]';
+const PANEL_CLASS = `${SHEET} ${CENTRED_ACROSS} md:top-1/2 md:translate-y-[calc(-50%-var(--keyboard-inset,0px)*0.5)] md:data-[state=open]:animate-in md:data-[state=open]:fade-in md:data-[state=open]:zoom-in-95 data-[state=open]:duration-300 md:data-[state=closed]:animate-out md:data-[state=closed]:fade-out md:data-[state=closed]:zoom-out-95 data-[state=closed]:duration-220 grid grid-rows-[auto_minmax(0,1fr)_auto] p-px`;
 // TOP-ANCHORED at every width, so a flow whose steps grow downward keeps its top edge; below md it
 // takes the sheet's side inset. The keyboard only shortens the cap, which the Scroller holds.
 const TOP_PANEL_CLASS = `${SURFACE} max-md:inset-x-[12px] ${CENTRED_ACROSS} top-4 md:top-16 data-[state=open]:animate-in data-[state=open]:fade-in data-[state=open]:zoom-in-95 data-[state=open]:duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:zoom-out-95 data-[state=closed]:duration-220 p-px`;
@@ -133,7 +139,7 @@ export function Dialog({
           ref={holdSheet}
           aria-describedby={undefined}
           onInteractOutside={keepOpenForToasts}
-          className={`${PANEL_CLASS} ${widthClass}`}
+          className={`${PANEL_CLASS} ${PANEL_CAP} ${widthClass}`}
         >
           {/* The panel only supplies the column; callers lay themselves out. */}
           {children}
@@ -163,7 +169,7 @@ export function AlertDialog({
   onOpenAutoFocus?: (event: Event) => void;
   /** Called before Esc closes; preventDefault() makes it inert. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  /** The wider band carries the import diff. */
+  /** The wider band carries the import diff, and takes the import's cap. */
   width?: 420 | 480;
   /** `top`: the whole panel scrolls, its rail floating in the gutter the caller's bands draw, where
    *  a bot check wider than the content overhangs unclipped. */
@@ -172,6 +178,9 @@ export function AlertDialog({
 }) {
   // A container-query context, because the import diff reflows by the DIALOG's width.
   const widthClass = width === 480 ? 'md:max-w-[480px] @container' : 'md:max-w-[420px]';
+  // The top anchor is capped by its Scroller, not its panel.
+  const panel =
+    anchor === 'top' ? TOP_PANEL_CLASS : `${PANEL_CLASS} ${width === 480 ? IMPORT_CAP : PANEL_CAP}`;
   return (
     <RadixAlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixAlertDialog.Portal>
@@ -181,7 +190,7 @@ export function AlertDialog({
           ref={anchor === 'centre' ? holdSheet : undefined}
           onOpenAutoFocus={onOpenAutoFocus}
           onEscapeKeyDown={onEscapeKeyDown}
-          className={`${anchor === 'top' ? TOP_PANEL_CLASS : PANEL_CLASS} ${widthClass}`}
+          className={`${panel} ${widthClass}`}
         >
           {anchor === 'top' ? (
             <Scroller overlay className={TOP_CAP}>

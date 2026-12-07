@@ -113,7 +113,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   { file: 'screens/Settings.tsx', fragment: 'text-right text-small text-neg', why: 'error' },
   { file: 'screens/Settings.tsx', fragment: 'key={count}', why: 'a count changes' },
   { file: 'screens/settings/DangerZone.tsx', fragment: 'key={String(backedUp)}', why: 'label' },
-  { file: 'screens/settings/ImportRow.tsx', fragment: 'text-small text-warn', why: 'warning' },
+  {
+    file: 'screens/settings/ImportRow.tsx',
+    fragment: "'animate-in fade-in slide-in-from-top-1'",
+    why: 'warning',
+  },
   { file: 'screens/settings/ImportDialog.tsx', fragment: 'bg-warn-tint', why: 'dialog notice' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: "'animate-in duration-200", why: 'step' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: '@min-[420px]:contents', why: 'step' },

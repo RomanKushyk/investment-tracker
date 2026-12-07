@@ -24,6 +24,9 @@ import { useT } from '../../i18n/useT';
 
 /** A file-level rejection is transient — it clears on the next attempt too. */
 const REJECTION_MS = 5000;
+// The line fades out before it unmounts, committed on a timer, never `animationend`: a throttled
+// tab never fires that event (*Interaction rules*).
+const REJECTION_EXIT_MS = 220;
 
 export function ImportRow() {
   const t = useT();
@@ -31,7 +34,10 @@ export function ImportRow() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [reading, setReading] = useState<string | null>(null);
-  const [rejection, setRejection] = useState<FileRejectionCode | null>(null);
+  // Numbered, so the same file refused again is a new refusal: the line enters again and its time
+  // starts over.
+  const [rejection, setRejection] = useState<{ code: FileRejectionCode; n: number } | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const [attempt, setAttempt] = useState<ImportAttempt | null>(null);
   const [open, setOpen] = useState(false);
   // A fresh session key per attempt resets the dialog's state while a closed
@@ -39,16 +45,32 @@ export function ImportRow() {
   const [session, setSession] = useState(0);
 
   useEffect(() => {
-    if (!rejection) return;
-    const timer = setTimeout(() => setRejection(null), REJECTION_MS);
+    if (!rejection || leaving) return;
+    const timer = setTimeout(() => setLeaving(true), REJECTION_MS);
     return () => clearTimeout(timer);
-  }, [rejection]);
+  }, [rejection, leaving]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    // Under reduced motion there is no fade to wait for, so the line's space goes with it.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(
+      () => {
+        setRejection(null);
+        setLeaving(false);
+      },
+      reduce ? 0 : REJECTION_EXIT_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [leaving]);
 
   async function handleFiles(files: File[]) {
-    setRejection(null);
+    if (rejection) setLeaving(true);
     const classified = classifyImportFiles(files.map((f) => ({ name: f.name, size: f.size })));
     if (!classified.ok) {
-      setRejection(classified.code);
+      // A new refusal replaces the line in place, whether or not the old one was leaving.
+      setRejection((r) => ({ code: classified.code, n: (r?.n ?? 0) + 1 }));
+      setLeaving(false);
       return;
     }
     const [file] = files;
@@ -168,10 +190,15 @@ export function ImportRow() {
         // `warn`, never `neg`: picking the wrong file is not an error worth alarming
         // about, and the portfolio is untouched.
         <div
+          key={rejection.n}
           role="status"
-          className="mt-2 animate-in text-small text-warn duration-200 fade-in slide-in-from-top-1"
+          className={`mt-2 text-small text-warn duration-220 ${
+            leaving
+              ? 'animate-out fill-mode-forwards fade-out'
+              : 'animate-in fade-in slide-in-from-top-1'
+          }`}
         >
-          {fileRejection(rejection, t)}
+          {fileRejection(rejection.code, t)}
         </div>
       )}
 

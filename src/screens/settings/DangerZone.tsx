@@ -111,7 +111,7 @@ function ClearDataDialog({ open, onClose }: { open: boolean; onClose: () => void
             void backup.download().then((ok) => ok && setBackedUp(true));
           }}
         >
-          <span key={String(backedUp)} className="animate-in duration-200 fade-in">
+          <span key={String(backedUp)} className="animate-in duration-220 fade-in">
             {backedUp ? t.danger.backupDone : t.danger.backupFirst}
           </span>
         </Button>

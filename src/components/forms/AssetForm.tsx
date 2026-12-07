@@ -56,7 +56,7 @@ function Field({
       {label}
       {children}
       {error && (
-        <span className="animate-in text-small text-neg duration-200 fade-in slide-in-from-top-1">
+        <span className="animate-in text-small text-neg duration-220 fade-in slide-in-from-top-1">
           {error}
         </span>
       )}
@@ -66,7 +66,10 @@ function Field({
 
 // `page` fill (the recipe's default), because BOTH hosts stand on `card` — the dialog body
 // and the dashed quick-create panel alike — so one value inverts against both.
-const INPUT = 'px-3 text-body text-ink';
+// HOVER: this form's fields change their edge over 150 ms (forms-and-dialogs.md § Перенесено),
+// its triggers too, so the recipe's own timing stays with every other field.
+const HOVER = 'duration-150';
+const INPUT = `px-3 text-body text-ink ${HOVER}`;
 
 // The Inzhur link group. Its own `useFormState`/`useWatch` subscriptions, for
 // the reason `AssetFormFields` gives below: the form arrives via props.
@@ -307,6 +310,7 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
                   onOpenChange={(open) => open && ensureFeed()}
                   status={status}
                   scrollList
+                  className={HOVER}
                 />
               );
             }}
@@ -419,6 +423,7 @@ export function AssetFormFields({
             }}
             options={yieldTypeOptions(t)}
             bg="page"
+            className={HOVER}
           />
         )}
       />
@@ -436,6 +441,7 @@ export function AssetFormFields({
             onValueChange={field.onChange}
             options={scheduleOptions(allowNone, t)}
             bg="page"
+            className={HOVER}
           />
         )}
       />
@@ -472,7 +478,7 @@ export function AssetFormFields({
             value={field.value}
             onChange={field.onChange}
             bg="page"
-            className="w-full text-left"
+            className={`w-full text-left ${HOVER}`}
             invalid={!!errors.firstPurchase}
           />
         )}
@@ -562,7 +568,7 @@ export function AssetFormFields({
                   value={field.value ?? ''}
                   onChange={field.onChange}
                   bg="page"
-                  className="w-full text-left"
+                  className={`w-full text-left ${HOVER}`}
                   placeholder={t.asset.placeholder.maturity}
                   invalid={!!errors.maturity}
                 />
@@ -578,7 +584,7 @@ export function AssetFormFields({
                   value={field.value ?? ''}
                   onChange={field.onChange}
                   bg="page"
-                  className="w-full text-left"
+                  className={`w-full text-left ${HOVER}`}
                   placeholder={t.asset.placeholder.nextCoupon}
                   invalid={!!errors.nextCoupon}
                 />
