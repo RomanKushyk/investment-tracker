@@ -36,8 +36,10 @@ The nested container (S1): the quick-create inside «Транзакція», sta
   - The ✕ «keep my value» in a real 44 px box, as today.
 - **The toast's action (A3), under the sentence.**
   - Wave 8's glass error toast: the `neg` circle-alert 18, 13 / 1.45 text, the 28 px r7 close top-right.
+    - *Amended by wave 36: over an open sheet it shows no close until the sheet closes ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
   - The one action is a 28 px r7 B4 knob (12 / 600 `ink`) under the sentence, left-aligned to the text, 10 px below it.
   - An actionable toast stays until it is used or closed (`duration: Infinity`); using it dismisses it.
+    - *Amended by wave 36: over an open sheet it carries no action and no close button until the sheet closes ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
   - The toast's edge is wave 15's glass (`ink` 6 / 8 %), and the `field-border` toast edge retires.
 - **Tokens.** `warn-tint` / `warn-tint-text` leave the coupon pill and the stale lines; `panel-border` leaves the checkbox and the done state; `field-border` leaves the toast. The implementation confirms each is unused before retiring it.
 - **Records superseded.**
@@ -73,9 +75,11 @@ The nested container (S1): the quick-create inside «Транзакція», sta
 - **The delta chip and the stale and failed lines** in C2: glyph + `ink` words, no fill, the delta's figure in `pos` / `neg`.
 - **Below md, the date picker** is the M2 sheet.
 - **Below md, toasts sit at the top** while any M2 sheet is open.
+  - *Amended by wave 36: every open sheet stands at least 12 below the toast ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
 - **Below md, the keyboard-open action bar** is the 360 bar's glass, riding the keyboard.
 - **The glass toast edge** (signed above).
 - **One action per toast,** and an actionable toast stays until it is used or closed, instead of Sonner's 4 s default, because the cache offer must not vanish unread.
+  - *Amended by wave 36: over an open sheet the action waits for the sheet to close ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
 
 ## Not drawn
 

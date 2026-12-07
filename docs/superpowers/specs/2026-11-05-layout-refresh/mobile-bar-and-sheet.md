@@ -123,6 +123,7 @@ Two values the owner ruled on once the build measured them, and two the build fo
 - **The radius.** The rows the sheet reuses are the sidebar's, drawn at r12 (shell.md § Signed, G1), so the sheet is r20: the rows plus its 8 padding.
 - **The pitch, as the user's frame draws it.** Below md the groups stand on a 44 pitch, with no rule between them and no gap between rows, and the foot starts 8 under the last row: the segments' `TAP_44` reach. At 360 × 740 the body then fits whole.
 - **The cap, with insets.** The sheet's top never rises above 68: `max-height: calc(100dvh − 68px − its bottom offset)`, which is the signed `100dvh − 80px` where the bottom safe area is 0, and keeps the head clear of a notch where it is not, as the M2 sheet holds it ([forms-and-dialogs.md](forms-and-dialogs.md#settled-in-implementation-715)).
+  - *Amended by wave 36: while a toast stands over the sheet, its top also stays at least 12 below the toast ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
 
 ## Implementation amendment: the dissolved bar (#722)
 

@@ -63,11 +63,13 @@ At 360: the same three frames, plus a toast while «Ще» is open, which moves 
   - error: circle-alert in `neg`;
   - neutral (N2): bell for the reminder nudge and info for other notices, both in `ink`. A neutral toast has no severity, so it takes no tone.
   - The persistent sign-out error keeps the close button (28 / r7, `field-border`, 44 overlay below md).
+    - *Amended by wave 36: over an open sheet it shows no close button until the sheet closes ([Wave 36](#wave-36-a-toast-over-an-open-sheet)).*
 - **Placement.**
   - 1440: 356 wide, right 24, bottom 24.
   - 360: 12 a side, 12 above the dock's top edge. Where /'s action bar is taller, the higher of the two decides.
   - With «Ще» open (P1): at the top, 12 from the edges, over the bar. Above the sheet and the top of the screen are the same place. The toast covers the bar for its 4 s, and changes side only while the sheet is open.
     - *Overturned by wave 22: toasts sit at the top while any M2 sheet is open ([controls-and-overlays.md](controls-and-overlays.md#settled-by-the-brief)).*
+    - *Amended by wave 36: every open sheet stands at least 12 below the toast, which shows its whole sentence with no control, and only a success times out ([Wave 36](#wave-36-a-toast-over-an-open-sheet)).*
 - **Severity by shape.** The glyph's shape carries the severity everywhere, never the tone alone.
 - **Held.** `info`, never `pos`, carries information. A refusal never takes a toast. Toasts keep r13 and their `field-border` edge.
   - *Overturned by wave 22: toasts lose the `field-border` edge ([controls-and-overlays.md](controls-and-overlays.md#signed)).*
@@ -106,6 +108,93 @@ At 360: the same three frames, plus a toast while «Ще» is open, which moves 
 - The import dialog. Its blocks are held, on the wave-8 dialog.
 - «+N» expanded, and a dismiss mid-collapse. The record's motion is held.
 - A toast over /'s action bar.
+
+## Wave 36: a toast over an open sheet
+
+Brief #833 (on the issue). Below md, a toast stands at the top while a sheet is open (P1, widened by wave 22 to any M2 sheet). A sheet's top is capped at 68, so a toast of more than two lines reaches into the head of a sheet near the cap. At 360 the stale-write failure covered the sheet's title and ✕, and a tap meant for the ✕ landed on the toast. Four steps settled it, drawn on the live app over the shipped fake API and seed, with that toast's copy in both languages. The owner then widened the rule from the toast too tall for the band to every toast over a sheet, after research on toast timing.
+
+It amends, and each amended line points here:
+- P1 and the sign-out failure's close button in this file;
+- wave 22's toast placement, A3 and its one-action rule ([controls-and-overlays.md](controls-and-overlays.md));
+- wave 8's failure close box ([forms-and-dialogs.md](forms-and-dialogs.md));
+- the sheet's cap ([mobile-bar-and-sheet.md](mobile-bar-and-sheet.md)). It holds the toast's anatomy, its copy, its place at md and up, and where it stands with no sheet open.
+
+### Renders
+
+The stale-write toast over «Ще», over the asset dialog, and over the date picker's sheet opened from that dialog, at 360 × 740 and 700 × 740. At 360 the frames are light in Ukrainian and dark in English; at 700, dark in Ukrainian and light in English.
+
+![The toast over «Ще», 360 and 700](renders/w36f1.jpeg)
+
+![The toast over the asset dialog, 360 and 700](renders/w36f2.jpeg)
+
+![The toast over the date picker's sheet on the asset dialog, 360 and 700](renders/w36f3.jpeg)
+
+The rounds: [step 1, where a toast too tall for the band stands](renders/w36s1.jpeg); step 1b, what shows of its text, in [round 1](renders/w36s2a.jpeg) and [round 2, E5](renders/w36s2b.jpeg); [step 2, the timer](renders/w36s3.jpeg); [step 3, the arrival, 100 ms apart](renders/w36s4.jpeg).
+
+### Signed
+
+- **Where (step 1, B).** P1's place is held: at the top, 12 from the edges, `max(12px, env(safe-area-inset-top))` from the top. Every open sheet's top stands at the larger of its own top and the toast's foot + 12, where the foot is the toaster's lowest visible edge. A sheet whose top already stands 12 or more below the foot does not move; one above that gives way, its body scrolling in what remains. The rule is the formula alone, with no threshold by the toast's length.
+- **What shows (step 1b, round 2, E5).** While a sheet is open the toast shows its whole sentence, with no clamp, and carries no control: no ✕ and no action. A sheet's focus trap keeps the keyboard out of anything outside it, so a control there could not be reached by keyboard.
+- **How long (step 2, T4, and the owner's scope ruling).**
+  - A success confirmation without an action keeps its timer, sonner's 4 s.
+  - Every other toast (error, info, neutral, and any toast with an action) has no timer while a sheet is open.
+  - When the last sheet closes, it stands above the dock as the 360 placement puts it, with the ✕ (wave 8's 28 / r7, the 44 overlay below md) and its one action, if any, until it is closed or used.
+- **Motion (step 3, M3).** The toast keeps sonner's entrance: 400 ms on `ease`, from one toast-height above, fading in. The sheet's top follows the toast's foot at every frame, never closer than 12, so it holds still until the toast's foot comes within 12 of it. When the toast leaves while the sheet is open, the sheet's top returns on the sheet's out timing, 220 ms `ease-soft`. When the sheet closes, it leaves as signed, and the toast enters above the dock as sonner draws a toast. Reduced motion: each change in one frame.
+- **Scope.** Every toast raised or standing while a sheet is open, below md. That includes a success raised just before its own dialog closes. With no sheet open, and at md and up, toasts are as signed before.
+- **No new copy.**
+
+### Rejected
+
+- **Step 1.**
+  - A alone, two lines with a tap for the rest: kept with B in round 1, then narrowed out by E5, because its tap target could not be reached by keyboard over a sheet.
+  - C, the message as a row inside the sheet: each sheet would host a slot, and the toaster would hand its message to whichever sheet is open.
+  - D, two lines tall with the rest scrolling inside the toast: a scroll inside a toast that times out, against a swipe that dismisses it.
+- **Step 1b, round 1.** All four depend on a tap on the toast, which a sheet's focus trap keeps from the keyboard (WCAG 2.1.1).
+  - E1, the toast opening in place, the sheet giving way again.
+  - E2, opening over the head, which covers the top of the ✕ while open.
+  - E3, a modal sheet carrying the full text, a sheet over a sheet for a status message.
+  - E4, the text moving into the sheet.
+- **Step 2.**
+  - T1, sonner's 4 s for every toast: shorter than the stale-write sentence takes to read, and that message is shown nowhere else.
+  - T2, a duration scaled to the text: still a time limit with no way to extend it.
+  - T3, held while the sheet is open, then 4 s above the dock: a time limit once the sheet closes.
+- **Step 3.**
+  - M1, the sheet folding on the fold's 300 ms open timing (`ease-soft`) while the toast enters: two curves, and the sheet arrives first.
+  - M2, the sheet making room first and the toast entering after: the sheet moves with no visible cause, and the message arrives late.
+- **Scope.**
+  - Every toast over a sheet held until closed, success included: each confirmation of a dialog's save would wait above the dock for a close.
+  - The toast too tall for the band alone: a short error over a sheet would still time out, and toasts over a sheet would behave two ways.
+- **Not drawn.**
+  - The toast at the sheet's foot (P2, rejected above).
+  - Above the foot over the body: it covers operable rows by the same rule.
+  - A shorter copy: the owner kept copy length out of scope.
+  - Holding the toast back until the sheet closes, as Chrome's toast guidance suggests: here the toast is not hidden behind the sheet, nothing is covered, and the stale-write reason is needed while the user is still in the form.
+
+### Settled by research
+
+- **Covering a focused control fails.** WCAG 2.4.11, Understanding: "A notification implemented as sticky content, such as a cookie banner, will fail this success criterion if it entirely obscures a component receiving focus." 2.4.12 fails on any part covered. Material 2: avoid placing a snackbar "in front of frequently used touch targets or navigation".
+- **A modal is operated from inside.** ARIA 1.2, `aria-modal`: "When a modal element is displayed, authors MUST ensure the interface can be controlled using only descendants of the modal element." APG: "Windows under a modal dialog are inert." Radix's focus scope pulls focus back from anything outside the dialog, sonner's hotkey included, while `aria-hidden` spares live regions, so the toast is still announced.
+- **Timing.** WCAG 2.2.1, Understanding: a toast needs no adjustable time "if there is an alternative that does not rely on a timer"; otherwise "each message would need to meet this success criterion". At the adult reading rates Brysbaert's meta-analysis and the IReST norms report, the stale-write sentence takes longer to read than sonner's 4 s.
+- **Errors stay, success may time out.** Salesforce: "All Toasts should persist (be sticky) until the user closes it except for the Success Toast without a link." Atlassian: "Never use auto dismiss flags for any critical warning or error messages". Fluent: timed dismissal "is best when there is no further action to take, like for a successful confirmation toast". Chrome: "Prefer persistent toast notifications that remain present until they are dismissed, except for frequent, low importance events". Carbon and Spectrum persist every toast by default, and an actionable one until it is dismissed.
+- **Toasts stack above modals.** Atlassian: "When a modal is active, flags should always be visible above the modal." No product moves a sheet for a toast; B moves it only by the rule that keeps its head clear.
+- **Sonner's own behaviour.** When the toaster's position changes, its list is a new one, keyed by position (`index.mjs`): the toast enters again and its timer starts over. There is no height or line cap, and its reduced-motion rule removes its transitions.
+
+### Implementation checks
+
+- **#834's browser check, in the chrome-devtools MCP.** At 360 and 700, light and dark, with the stale-write toast raised in Ukrainian over «Ще», the asset dialog, and the date picker's sheet on that dialog:
+  - `elementFromPoint` at the centre of «Ще»'s ✕ and title, the dialog's title, and the date picker's ‹ returns that control or a node inside it;
+  - the toaster's lowest visible edge + 12 is at or above every open sheet's top.
+- **Tests.**
+  - `toaster-press.test.ts`: a one-line toast keeps P1's place; while a sheet is open, a toast carries no ✕ and no action, and only a success carries a timer.
+  - A toast still standing when the last sheet closes gets its ✕ and its action.
+  - Under reduced motion, nothing animates.
+- **The timer of a moved toast is #835's.** A success raised just before its dialog closes moves above the dock as that dialog leaves.
+
+### Not drawn
+
+- The keyboard up under a dialog sheet (#837).
+- Two toasts at once: sonner's stack is held, and the rule measures from its lowest visible edge.
+- An actionable or info toast over a sheet: the rule applies by scope; only the stale-write error was drawn.
 
 ## Перенесено
 

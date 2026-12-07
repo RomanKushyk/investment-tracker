@@ -57,6 +57,7 @@ The 360 sheet at real speed: a flip-book of renders, one per 60 Hz frame. The de
   - Radix's trap, Escape and focus return.
   - "No refusal sentence moves its button".
   - The toast's r13 and its 28 px close box.
+    - *Amended by wave 36: over an open sheet a toast shows no close box until the sheet closes ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
 - **Field (F2), every form.** Fields take the recessed `page` fill, one step darker than the card in light, so every field reads as a well in the surface. It makes the two forms agree.
   - Held: 36 px at r9, a `field-border` edge, hover to `ink`, invalid `neg`, the global 2 px focus ring, labels above at 11 px `muted`, the 44 hit area below md, 16 px type below md.
     - *Overturned by wave 17: the focus ring is two-tone, a `card` halo inside the `accent` ring (F2) ([controls.md](controls.md#signed)).*
@@ -82,6 +83,7 @@ The 360 sheet at real speed: a flip-book of renders, one per 60 Hz frame. The de
   - The wave-4 glass, r13, the `field-border` edge, 14/16 padding, 13 px text.
   - A leading 18 px glyph: Lucide circle-check in `ink` for success (`pos` and `neg` are reserved for deltas), circle-alert in `neg` for a failure. The shape says the status, so colour is never alone.
   - A failure keeps its 28 px r7 close box and stays until closed. `role=status`.
+    - *Amended by wave 36: over an open sheet the close box waits for the sheet to close ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
   - Placement at md and up: bottom-right, 24 px from the edges.
   - Placement at 360: 12 px from the sides, and the offset adds the dock's height + 12, so the toasts sit above the dock.
 
