@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { ratio, resolve, stripCss, themeBlocks } from '../__fixtures__/palette';
 
 // A LEDGER ROW CAN BE DELETED, and the property worth pinning is not that it can — it is
 // that the ✕ ASKS. A DELETE HERE IS NOT UNDOABLE: the row leaves the dataset and every derived
@@ -185,5 +186,27 @@ describe('deleting a ledger row', () => {
     // The hover group it belongs to is the record's own body, named: a bare `group` further up
     // would reveal every ✕ at once.
     expect(CODE).toMatch(/className=\{`\$\{TBODY\} animate-in/);
+  });
+
+  it('rests the ✕ on `muted`: its only cue, at 3 : 1 or more on `card` in both themes', () => {
+    // The glyph is the button's only visible content, so WCAG 1.4.11 holds it to 3 : 1;
+    // `faint` is decorative and stays under it on purpose (`field-border.test.ts`).
+    const glyph = CODE.match(/aria-label=\{t\.transaction\.delete\.aria\}[\s\S]*?\/>/)![0];
+    const classes = glyph.match(/className=\{`([^`]*)`\}/);
+    expect(classes, 'the ✕ lost its template className').not.toBeNull();
+    // Unprefixed only: `hover:text-neg` is the hover, not the rest.
+    const rest = classes![1].split(/\s+/).filter((c) => c.startsWith('text-'));
+    expect(rest, 'the ✕ rests on exactly one colour').toHaveLength(1);
+    const blocks = themeBlocks(
+      stripCss(readFileSync(join(here, '..', 'index.css'), 'utf8'), 'index.css'),
+    );
+    for (const theme of ['light', 'dark'] as const) {
+      const r = ratio(
+        resolve(blocks, theme, rest[0].slice('text-'.length)),
+        resolve(blocks, theme, 'card'),
+      );
+      expect(r, `${theme} ✕ reads ${r.toFixed(2)} : 1 on \`card\``).toBeGreaterThanOrEqual(3);
+    }
+    expect(rest[0], 'the ✕ rests on the rank the row’s date reads').toBe('text-muted');
   });
 });

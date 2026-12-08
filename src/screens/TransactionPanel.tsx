@@ -439,6 +439,8 @@ export function TransactionPanel() {
     // HOVER REVEALS IT ON A POINTER, because always-on glyphs on every row are
     // noise on a desktop and a hover-only control does not exist on a phone.
     // `focus-visible` keeps it reachable.
+    // It rests on `muted`, not `faint`: the glyph is the button's only cue, so WCAG 1.4.11
+    // holds it to 3 : 1.
     //
     // ITS HIT AREA IS THE SHELL'S OWN. Below `md` a real 44 × 44 box. From `md` the drawn box
     // stays 20 px and an overlay fills its cell, which runs down the whole record, 44 wide: a 44
@@ -450,7 +452,7 @@ export function TransactionPanel() {
         aria-label={t.transaction.delete.aria}
         data-delete-row={tx.id}
         onClick={() => setConfirmingId(tx.id)}
-        className={`${TAP_44_BOX} p-1 text-faint opacity-0 transition-control group-hover/row:opacity-100 hover:text-neg focus-visible:opacity-100 active:scale-[.97] max-md:opacity-100 md:block md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:w-11 md:after:content-[""]`}
+        className={`${TAP_44_BOX} p-1 text-muted opacity-0 transition-control group-hover/row:opacity-100 hover:text-neg focus-visible:opacity-100 active:scale-[.97] max-md:opacity-100 md:block md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:w-11 md:after:content-[""]`}
       >
         <X size={12} strokeWidth={2.75} />
       </button>
