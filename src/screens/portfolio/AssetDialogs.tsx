@@ -86,7 +86,12 @@ function DeleteAssetDialog({
             </AlertDialogCancel>
           }
         >
-          <Button variant="danger" disabled={deleteAsset.isPending} onClick={confirm}>
+          <Button
+            variant="danger"
+            disabled={deleteAsset.isPending}
+            disabledTone="busy"
+            onClick={confirm}
+          >
             {t.assets.deleteAction}
           </Button>
         </DialogActions>

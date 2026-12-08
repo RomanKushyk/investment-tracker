@@ -67,6 +67,8 @@ export function EditActions(props: EditActionsProps) {
             size="md"
             weight="semibold"
             disabled={saveDisabled}
+            // Busy while the save runs; gated while there is nothing valid to save.
+            disabledTone={busy ? 'busy' : 'gated'}
             onClick={onSave}
           >
             {t.edit.save}

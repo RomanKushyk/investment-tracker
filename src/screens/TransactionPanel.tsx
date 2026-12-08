@@ -1073,6 +1073,7 @@ export function TransactionPanel() {
             className="w-full"
             // `isSubmitting` covers the async window the latch also guards: the resolver runs before anything is pending.
             disabled={recordTransaction.isPending || form.formState.isSubmitting}
+            disabledTone="busy"
           >
             {t.transaction.submit}
           </Button>

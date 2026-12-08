@@ -124,7 +124,13 @@ function ClearDataDialog({ open, onClose }: { open: boolean; onClose: () => void
             </AlertDialogCancel>
           }
         >
-          <Button variant="danger" disabled={!armed || clearAll.isPending} onClick={confirm}>
+          <Button
+            variant="danger"
+            disabled={!armed || clearAll.isPending}
+            // Busy while the erase runs; gated until `erase` is typed.
+            disabledTone={clearAll.isPending ? 'busy' : 'gated'}
+            onClick={confirm}
+          >
             {t.danger.action}
           </Button>
         </DialogActions>

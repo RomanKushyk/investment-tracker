@@ -360,7 +360,11 @@ export function DailyQuotes() {
             <div className="mt-[18px] flex flex-wrap items-center gap-2.5">
               {!stickyActions && (
                 <>
-                  <Button disabled={saveSnapshot.isPending || dayPending} onClick={handleSave}>
+                  <Button
+                    disabled={saveSnapshot.isPending || dayPending}
+                    disabledTone="busy"
+                    onClick={handleSave}
+                  >
                     {t.dailyQuotes.saveSnapshot}
                   </Button>
                   <Button variant="outline" onClick={handleCopyYesterday}>
@@ -481,6 +485,7 @@ export function DailyQuotes() {
               <Button
                 className="flex-1"
                 disabled={saveSnapshot.isPending || dayPending}
+                disabledTone="busy"
                 onClick={handleSave}
               >
                 {t.dailyQuotes.saveSnapshot}

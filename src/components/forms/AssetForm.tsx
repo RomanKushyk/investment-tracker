@@ -727,7 +727,7 @@ export function AssetForm({
             </Button>
           }
         >
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending} disabledTone="busy">
             {mode === 'create' ? t.assets.add : t.assets.saveChanges}
           </Button>
         </DialogActions>
