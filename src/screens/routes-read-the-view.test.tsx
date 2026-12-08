@@ -352,7 +352,8 @@ describe('a page shown again', () => {
   });
 
   it('revalidates what is on show once it has gone stale, with the tag it holds, and gets 304s', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() });
+    // A fixed midday start, so the stale step below never crosses a day: a new day asks more.
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${TODAY}T12:00:00`) });
     const { client } = await open('/yield');
     expect(api.seen.every((r) => r.headers['if-none-match'] === undefined)).toBe(true);
     const before = asked().total;
