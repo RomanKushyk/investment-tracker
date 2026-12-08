@@ -255,6 +255,140 @@ describe('below md a toast rises to the top while a sheet is open', () => {
   });
 });
 
+// A MOVED TOAST KEEPS ITS TIME. Sonner keys its list by position, so a move remounts every toast and
+// restarts its 4 s from the start; the toaster hands each the time it had left. A success, which
+// keeps its 4 s over a sheet, so these stand whatever a sheet does to the other kinds.
+describe('below md a moved toast keeps the time it had left', () => {
+  const frame = (...children: ReturnType<typeof createElement>[]) =>
+    createElement('div', null, createElement(AppToaster), ...children);
+  const ran = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+  /** Raised, and sonner's own `setTimeout(0)` publishes landed. */
+  function stand(make: () => unknown = () => toast.success('Saved')) {
+    wide = false;
+    const view = render(frame());
+    act(() => void make());
+    ran(0);
+    return {
+      view,
+      open() {
+        view.rerender(frame(sheet('open')));
+        ran(0);
+      },
+      close() {
+        view.rerender(frame());
+        ran(0);
+      },
+    };
+  }
+
+  afterEach(() => vi.restoreAllMocks());
+
+  describe('hidden page', () => {
+    let hidden = false;
+    beforeEach(() => {
+      hidden = false;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    });
+    afterEach(() => {
+      delete (document as { hidden?: boolean }).hidden;
+    });
+    const show = (to: boolean) =>
+      act(() => {
+        hidden = to;
+        document.dispatchEvent(new Event('visibilitychange'));
+      });
+
+    it('pauses while the page is hidden, and the move hands on what is left', () => {
+      const { open } = stand();
+      ran(1000);
+      show(true);
+      ran(10000);
+      expect(shown(), 'it timed out on a hidden page').toBe(1);
+      show(false);
+      ran(1000);
+      open();
+      // 1000 before the pause and 1000 after it: 2000 left at the move.
+      ran(1750);
+      expect(shown(), 'the move restarted its 4 s, or the pause was lost').toBe(1);
+      ran(500);
+      expect(shown(), 'it kept more than the time it had left').toBe(0);
+    });
+  });
+
+  it('leaves 4 s after it was raised when a sheet opens 3 s in', () => {
+    const { open } = stand();
+    ran(3000);
+    open();
+    ran(750);
+    expect(shown()).toBe(1);
+    ran(500);
+    expect(shown(), 'the move restarted its 4 s').toBe(0);
+  });
+
+  it('leaves at its 4 s after moving to the top and back', () => {
+    const { open, close } = stand();
+    ran(1000);
+    open();
+    ran(1000);
+    close();
+    ran(1750);
+    expect(shown()).toBe(1);
+    ran(500);
+    expect(shown(), 'a move restarted its 4 s').toBe(0);
+  });
+
+  it('holds a toast with no timer through both moves', () => {
+    const { open, close } = stand(() => toast('Held', { duration: Infinity }));
+    ran(1000);
+    open();
+    ran(1000);
+    close();
+    ran(20000);
+    expect(shown(), 'a move gave an untimed toast a timer').toBe(1);
+  });
+
+  it('pauses while hovered, and the move hands on what is left', async () => {
+    const { open } = stand();
+    ran(1000);
+    // The pause is read from the list, in a mutation observer's microtask.
+    await act(async () => {
+      fireEvent.mouseMove(list());
+      await Promise.resolve();
+    });
+    ran(5000);
+    expect(shown(), 'it timed out under the pointer').toBe(1);
+    await act(async () => {
+      fireEvent.mouseLeave(list());
+      await Promise.resolve();
+    });
+    ran(1000);
+    open();
+    // 1000 before the pause and 1000 after it: 2000 left at the move.
+    ran(1750);
+    expect(shown(), 'the move restarted its 4 s, or the pause was lost').toBe(1);
+    ran(500);
+    expect(shown(), 'it kept more than the time it had left').toBe(0);
+  });
+
+  // The sheet's patch writes no timer first, and undoes a timer written after it on its next
+  // pass, so the toast alone cannot tell a hand-off that was refused from one that was repaired.
+  it('hands no time to a toast held over a sheet', () => {
+    const { open } = stand(() => toast.error('E'));
+    ran(1000);
+    const update = vi.spyOn(toast, 'message');
+    open();
+    ran(8000);
+    expect(shown(), 'a held toast was given a timer by the move').toBe(1);
+    expect(document.querySelector('[data-close-button]'), 'a held toast shows a close').toBeNull();
+    const timers = update.mock.calls.map(([, data]) => data?.duration);
+    expect(
+      timers.filter((duration) => duration !== Infinity),
+      'a timer was written to a toast the sheet holds',
+    ).toEqual([]);
+    expect(timers.length, 'the sheet no longer patches the toast it holds').toBeGreaterThan(0);
+  });
+});
+
 // WAVE 36: A TOAST OVER AN OPEN SHEET (notices-and-toasts.md § Wave 36). Below md every toast shows
 // its whole sentence with no control, and only a success without an action times out; when the last
 // sheet closes the ones still standing get their close and their action and stay until used.

@@ -6,6 +6,7 @@ import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useT } from '../i18n/useT';
 import { TOAST_ICONS } from './toast-glyphs';
 import { useToastClear, useToastsOverSheet } from './toast-over-sheet';
+import { useToastTimeLeft } from './toast-time-left';
 
 // The B4 knob (controls-and-overlays.md § Signed). Sonner's own `outline: 0` hides the app's ring,
 // so the ring is put back; its halo rides the knob's shadow.
@@ -25,8 +26,14 @@ export function AppToaster() {
   const sheetOpen = useSheetOpen();
   // Below md a sheet takes the screen's foot (notices-and-toasts.md § Wave 36).
   const over = !desktop && sheetOpen;
+  // Over a sheet the toast stands at the top, over the bar, with no control and no timer but a
+  // success's; every sheet's top stays 12 below its foot (`toast-over-sheet.ts`).
+  // Top-right, not centre: centre's `translateX(-50%)` would undo the band's side insets.
+  const position = over ? 'top-right' : 'bottom-right';
   useToastsOverSheet(over);
   useToastClear(over);
+  // After the sheet's patch: the time it hands on is read from the store as the patch left it.
+  const toaster = useToastTimeLeft(position);
   return (
     <>
       {/* Every value below is set here rather than in the stylesheet: sonner injects its CSS
@@ -36,10 +43,8 @@ export function AppToaster() {
         // Sonner takes its phone geometry below 600, the app below md: in the band between, the
         // list spans the width 12 a side here, as sonner's own rule draws it below 600.
         className="focus-ring-none max-md:!right-3 max-md:!left-3 max-md:!w-auto"
-        // Over a sheet the toast stands at the top, over the bar, with no control and no timer but
-        // a success's; every sheet's top stays 12 below its foot (`toast-over-sheet.ts`).
-        // Top-right, not centre: centre's `translateX(-50%)` would undo the band's side insets.
-        position={over ? 'top-right' : 'bottom-right'}
+        ref={toaster}
+        position={position}
         // Sonner swaps to this offset at its own breakpoint, not the app's.
         // THE BOTTOM IS A `max()` of floors, never a sum: the dock, and `/`'s action bar over
         // the keyboard, each already pad past the home indicator, so a sum would double-count

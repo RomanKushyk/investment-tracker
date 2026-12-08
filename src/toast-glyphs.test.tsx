@@ -141,7 +141,9 @@ function sources(dir: string): string[] {
 // THE ONE EXCEPTION is `toast-over-sheet.ts`, which raises nothing: its two `toast.message` calls
 // update a standing toast by id, which keeps that toast's own type and so its glyph, and the options
 // it holds are the action to give back, not one raised (`toaster-press.test.ts` pins both).
+// `toast-time-left.ts` is the other: its one call hands a standing toast the time it had left.
 const UPDATES = 'app/toast-over-sheet.ts';
+const TIME_LEFT = 'app/toast-time-left.ts';
 describe('no toast is raised without a signed glyph', () => {
   it('raises no bare, message, warning, loading, custom or promise toast', () => {
     const bare = sources(here).flatMap((file) => {
@@ -157,6 +159,7 @@ describe('no toast is raised without a signed glyph', () => {
     expect(bare, 'a toast was raised bare, or the updates by id changed').toEqual([
       `${UPDATES}: toast.message(`,
       `${UPDATES}: toast.message(`,
+      `${TIME_LEFT}: toast.message(`,
     ]);
   });
 
