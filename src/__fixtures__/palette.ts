@@ -169,6 +169,36 @@ export function mixOf(blocks: Blocks, theme: Theme, name: string): { ch: number[
   return { ch: channels(resolve(blocks, theme, m![1])), alpha: +m![2] / 100 };
 }
 
+/** A `color-mix(in srgb, var(--color-x) N%, var(--color-y))` token, one opaque token into another,
+ *  as the colour it paints. */
+export function mixInto(blocks: Blocks, theme: Theme, name: string): string {
+  const value = inTheme(blocks, theme, name).replace(/\s+/g, ' ');
+  const m = value.match(
+    /^color-mix\( ?in srgb, var\(--color-([a-z0-9-]+)\) ([0-9.]+)%, var\(--color-([a-z0-9-]+)\) ?\)$/,
+  );
+  expect(m, `--color-${name} is not one token mixed into another (got ${value})`).not.toBeNull();
+  const top = { ch: channels(resolve(blocks, theme, m![1])), alpha: +m![2] / 100 };
+  return composite(top, resolve(blocks, theme, m![3]));
+}
+
+/** APCA-W3 0.0.98G's signed Lc, the text on its background: apca-w3@0.1.9's `APCAcontrast` over
+ *  `sRGBtoY`, whose constants these are; it carries the published floor for disabled text, Lc 30. */
+export function apca(text: string, bg: string): number {
+  const y = (hex: string) => {
+    const [r, g, b] = channels(hex).map((c) => Math.pow(c / 255, 2.4));
+    const raw = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
+    return raw > 0.022 ? raw : raw + Math.pow(0.022 - raw, 1.414);
+  };
+  const [t, b] = [y(text), y(bg)];
+  if (Math.abs(b - t) < 0.0005) return 0;
+  if (b > t) {
+    const s = (Math.pow(b, 0.56) - Math.pow(t, 0.57)) * 1.14;
+    return s < 0.1 ? 0 : (s - 0.027) * 100;
+  }
+  const s = (Math.pow(b, 0.65) - Math.pow(t, 0.62)) * 1.14;
+  return s > -0.1 ? 0 : (s + 0.027) * 100;
+}
+
 /** A tinted knob (the segmented `glass-knob-tint`, the switch's `switch-knob`), `accent` mixed into
  *  `card` and that at an alpha, as the veil it paints; one level deeper than `mixOf` reads. */
 export function knobTintOf(

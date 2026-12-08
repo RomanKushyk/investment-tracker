@@ -46,6 +46,34 @@ describe('the secondary is the glass knob', () => {
   });
 });
 
+// controls.md § Wave 38: only the filled variants change disabled; their readings are
+// `disabled-fill.test.ts`'s.
+describe('the disabled and busy tones', () => {
+  it.each(['ghost', 'outlineDanger'] as const)('%s still fades to 50 %', (variant) => {
+    expect(classes({ variant })).toContain('disabled:opacity-50');
+  });
+
+  it.each(['primary', 'danger', 'outline', 'ghost', 'outlineDanger'] as const)(
+    '%s, busy, fades to 70 % and draws no disabled colour',
+    (variant) => {
+      const busy = classes({ variant, disabledTone: 'busy' });
+      expect(busy).toContain('disabled:opacity-70');
+      expect(busy.filter((c) => /^disabled:(bg|text)-/.test(c))).toEqual([]);
+    },
+  );
+
+  it('leaves the enabled primary its accent fill, label and steps', () => {
+    expect(classes({ variant: 'primary' })).toEqual(
+      expect.arrayContaining([
+        'bg-accent',
+        'text-accent-fg',
+        'hover:bg-accent-hover',
+        'active:bg-accent-pressed',
+      ]),
+    );
+  });
+});
+
 describe('neutral hover is an ink veil, never a fade', () => {
   it('veils the ghost and the knob, and steps the primary along the accent', () => {
     expect(classes({ variant: 'ghost' })).toContain('hover:bg-ink/5');

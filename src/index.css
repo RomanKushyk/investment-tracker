@@ -194,6 +194,8 @@
   --color-pos-tint-text: #2f6b3f;
   --color-pos-border: #3d8c52; /* never weaker than the idle edge */
   --color-neg: #9b382c;
+  /* The disabled danger's fill, as `accent-disabled` is the primary's (controls.md § Wave 38). */
+  --color-neg-disabled: color-mix(in srgb, var(--color-neg) 26%, var(--color-card));
   /* Irreversible-harm family: block-level framing for irreversible-harm blocks alone, the
      import's replace banner (notices-and-toasts.md § Signed, «Blocks that stay tinted») —
      never validation messages (those stay `neg` text on `card`), never numbers, deltas or
@@ -283,6 +285,9 @@
   --color-accent-hover: #74482c;
   --color-accent-pressed: #5c3a26;
   --color-accent-fg: #f8f5ef;
+  /* The disabled primary's fill (controls.md § Wave 38): opaque, so it reads the same on every
+     plane. */
+  --color-accent-disabled: color-mix(in srgb, var(--color-accent) 26%, var(--color-card));
   /* An ALPHA, not a composited hex: the chip lies over more than one plane. */
   --color-accent-tint: rgba(138, 90, 58, 0.12);
   /* An ALIAS, and the alias is the decision. 1.4.11 binds a focus indicator at
@@ -468,6 +473,7 @@
   --color-pos-tint-text: #86b98f;
   --color-pos-border: #5e8264; /* never weaker than the idle edge */
   --color-neg: #e68275;
+  --color-neg-disabled: color-mix(in srgb, var(--color-neg) 26%, var(--color-card));
   --color-neg-tint: #342525;
   --color-neg-tint-text: #d9776a;
   --color-warn: #d9a55f;
@@ -533,6 +539,7 @@
   --color-accent-hover: #e2c4a8;
   --color-accent-pressed: #c49a74;
   --color-accent-fg: #1c1a19;
+  --color-accent-disabled: color-mix(in srgb, var(--color-accent) 26%, var(--color-card));
   --color-accent-tint: rgba(216, 180, 148, 0.14);
   --color-focus: var(--color-accent);
   --color-selection: rgba(216, 180, 148, 0.28);

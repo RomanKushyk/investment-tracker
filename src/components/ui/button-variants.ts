@@ -49,9 +49,10 @@ export const buttonVariants = cva(
         // The dense size, for a control inside a list row: 26 at round(26 × .26) = 7.
         xs: 'rounded-[7px] h-[26px] text-small',
       },
-      // A control that is BUSY must not read like one you may never press.
+      // A control that is BUSY must not read like one you may never press. Gated is per variant,
+      // below: a filled one keeps a readable label, which a whole-button fade cannot give it.
       disabledTone: {
-        gated: 'disabled:opacity-50',
+        gated: '',
         busy: 'disabled:opacity-70',
       },
       // A ghost link flush with a card's text: a small padding, pulled back with the border's
@@ -67,6 +68,23 @@ export const buttonVariants = cva(
       { size: 'header', inset: 'normal', class: 'pl-[18px] pr-[18px]' },
       { size: 'sm', inset: 'normal', class: 'pl-3.5 pr-3.5' },
       { size: 'xs', inset: 'normal', class: 'pl-2.5 pr-2.5' },
+      // Disabled, a filled button is its own hue in `card` under a `muted` label, opaque, so it
+      // reads the same on every plane (controls.md § Wave 38); the rest fade to 50 %.
+      {
+        disabledTone: 'gated',
+        variant: ['outline', 'ghost', 'outlineDanger'],
+        class: 'disabled:opacity-50',
+      },
+      {
+        disabledTone: 'gated',
+        variant: 'primary',
+        class: 'disabled:bg-accent-disabled disabled:text-muted',
+      },
+      {
+        disabledTone: 'gated',
+        variant: 'danger',
+        class: 'disabled:bg-neg-disabled disabled:text-muted',
+      },
     ],
     defaultVariants: {
       variant: 'primary',

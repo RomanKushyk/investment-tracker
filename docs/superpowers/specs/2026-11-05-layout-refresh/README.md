@@ -25,9 +25,10 @@ This folder is the only design reference (*Design pipeline* in `docs/DECISIONS.m
 - Wave 35 adds each round's sheets beside the seven frames of its «Final»: four on the seed, one in English and two of the edge states.
 - Wave 36 composes its «Final» frames, one sheet per sheet surface with both widths, themes and languages, and adds each round's sheet; its timer is drawn as a timeline, and its motion as stills 100 ms apart, which the review page plays.
 - Wave 37 composes its «Final» frames, one sheet per page and width with both themes; its rounds and its motion, played over the live page, stay on the review page.
+- Wave 38 copies its nine «Final» frames; its six rounds' variants, side by side on three planes, stay on the review page.
 
 A third private review page, [part 3](https://claude.ai/artifact/TgGrhxuQGwSY1MBWxdz1os), holds wave 25, with every round's variants.
-Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1), with wave 32 above it. Wave 33 is on a sixth, [part 6](https://claude.ai/artifact/BvhE5tFHdAU8DU8FMbWZm2), with every round's variants, wave 34 above it, and wave 35 above both. Wave 36 is on a seventh, [part 7](https://claude.ai/artifact/WxSs1UdrAMpsSHi6qNmY99), with every round's variants. Wave 37 is on an eighth, [part 8](https://claude.ai/artifact/PjxUVnRKrfpADrPmu3WNs9), with every round's variants.
+Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is on a fourth, [part 4](https://claude.ai/artifact/75rbRfaz7WSfEjFikWTEjN), with every round's variants, wave 29 above it, and wave 30 above both. Wave 31 is on a fifth, [part 5](https://claude.ai/artifact/UXPo1odHAmWGdFeixhFMw1), with wave 32 above it. Wave 33 is on a sixth, [part 6](https://claude.ai/artifact/BvhE5tFHdAU8DU8FMbWZm2), with every round's variants, wave 34 above it, and wave 35 above both. Wave 36 is on a seventh, [part 7](https://claude.ai/artifact/WxSs1UdrAMpsSHi6qNmY99), with every round's variants. Wave 37 is on an eighth, [part 8](https://claude.ai/artifact/PjxUVnRKrfpADrPmu3WNs9), with every round's variants. Wave 38 is on a ninth, [part 9](https://claude.ai/artifact/28ffBBrFYQQ6Bp3JbTrAsF), with every round's variants.
 
 ## Waves
 
@@ -73,5 +74,6 @@ Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is o
 | 35 | /attributes: each item draws its yield chart where the bar was, its line running on to a bond's expected end | [attributes-chart.md](attributes-chart.md) | [/attributes, 1440, dark](renders/w35f-1440-dark.jpeg) |
 | 36 | A toast over an open sheet: the sheet stands below it, the whole sentence with no control, and only a success times out | [notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet) | [«Ще», 360 and 700](renders/w36f1.jpeg) |
 | 37 | Privacy and Terms: the lockup links home, and one «Зміст» arrow at the right, shown by position | [legal.md](legal.md#wave-37-the-way-home-and-the-contents-arrow) | [/privacy, 1440](renders/w37f-privacy-1440.jpeg) |
+| 38 | The disabled primary and danger take their own hue in `card` with a `muted` label, and the glass knob a lit top edge and a soft drop | [controls.md](controls.md#wave-38-the-disabled-filled-button-and-the-glass-knob) | [/allocation, 1440, light](renders/w38f-alloc-1440-light.jpeg) |
 
 Each file shows all of its wave's frames.

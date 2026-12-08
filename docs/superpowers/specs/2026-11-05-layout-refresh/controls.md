@@ -22,6 +22,7 @@ The selected segment's label, three ways, in light at 2×: T1 `accent`, T2 `acce
   - Edge: 1 px `ink` 6 %.
   - Bevel in light: `inset 1px 1px 0 #fff`, `inset -1px -1px 0` `ink` 16 %, and a `0 2px 6px` `ink` 12 % drop.
   - Bevel in dark: `inset 1px 1px 0` `ink` 12 %, `inset -1px -1px 0` `page` 60 %, and a `0 2px 6px` `page` 80 % drop.
+    - *Overturned by wave 38: the edge, the bevels and the drop give way to a lit top edge and a soft drop in both themes ([Wave 38](#wave-38-the-disabled-filled-button-and-the-glass-knob)).*
   - The white is wave 15's `glass-rim` light value.
 - **The segmented control (D2),** one shared component for Settings (theme, language, currency), the sidebar (theme, currency), Seasonality's axis, the Repairs source, PriceMode and the /yield «Окремо / Разом».
   - The well: `ink` 6 % in light or `page` 55 % in dark, a 1 px `ink` 8 % edge, and an inset shadow (`0 1px 2px` `ink` 14 % light; `0 1px 3px` `page` 90 % dark).
@@ -51,6 +52,7 @@ The selected segment's label, three ways, in light at 2×: T1 `accent`, T2 `acce
 - **Focus (F2).** On `:focus-visible`, a 2 px `accent` outline at offset 2, plus `0 0 0 2px` `card` appended to the control's own shadows, so the ring always has `card` inside it, even on an `accent` track or a `neg` fill. It appears at once: `outline-color` leaves the transition, which ends today's fade from `currentColor`. The `[data-filled-track]` `page`-ring override retires with the `ink` tracks. `docs/DECISIONS.md` gains a focus-ring entry, since it has none today.
 - **Hover (H2).** Neutral controls (ghost, B4, unselected segments, list rows) take an `ink` 5 % overlay; the primary steps to `accent-hover`.
 - **Disabled and busy.** Disabled is 50 % and busy 70 %, now also on the Select and the Switch.
+  - *Overturned by wave 38 for the primary and the danger: disabled is the variant's own hue in `card` with a `muted` label ([Wave 38](#wave-38-the-disabled-filled-button-and-the-glass-knob)).*
 - **Records superseded.** `appearance-language` and `settings` (the `panel` track), `parchment-sidebar` (the sidebar's `accent` chip), `switch-border` (the `ink` on-fill).
 - **New copy.** None.
 
@@ -207,6 +209,89 @@ While #527 built the section above, the owner asked for a thumb 6 wide. The valu
   - CSS Values 4 floors a border width over one device pixel "down to the nearest integer number of device pixels", so below DPR 2 the page's own rail draws 4.
 - **The rail's edge in dark (the owner's ruling).** The edge is its own token, `scroll-rail-edge`: the well's `ink` 8 % ring in light, `ink` 16 % in dark, where a hairline on a dark plane reads weaker. Apple's separator colour likewise roughly doubles its alpha in dark, rgba(60, 60, 67, 0.29) to rgba(84, 84, 88, 0.6) ([WebKit's system-colour listing](https://webkit.googlesource.com/WebKit/+/master/LayoutTests/fast/css/apple-system-control-colors-expected.txt)). The segmented well keeps its 8 % in both themes.
 - **Overturned above:** the thumb's width, the rail's width, radius and inset shadow, the reserve, the hit area, the `Corner`, the native borders and radii, and the implementation check's derived radius. Each of those lines points here.
+
+## Wave 38: the disabled filled button and the glass knob
+
+#113. A disabled primary or danger was the whole button at 50 %, which since #95 puts a near-white label on a pale bronze: legible in neither theme, and in dark under APCA's floor for disabled text. The owner's rulings before the rounds: the label reads at least 3.11 : 1 and |Lc| 30 against its own fill, in both themes, on every plane; the rule covers every filled variant; busy holds at 70 %. During round 3 the owner added a fifth step, the secondary knob in light, which read with an odd outline and not as glass; at the first sign-off, a sixth, the same knob in dark, which showed an underline and part of a broken outline.
+
+It overturns line 53's 50 % for the filled variants, and the glass knob's edge and drop in both themes for the whole knob family (§ Signed, the glass knob).
+
+### Renders
+
+At 1440 and 360, light and dark, on the seed: /allocation in edit mode with nothing changed (the disabled Save beside the ghost Cancel and the sidebar's selected segments), Settings' clear-all confirm before anything is typed (the disabled danger), /settings in both themes (the button knobs, the switches, the theme segment), and /allocation in English.
+
+![/allocation, nothing changed, 1440, light](renders/w38f-alloc-1440-light.jpeg)
+
+![/allocation, nothing changed, 1440, dark](renders/w38f-alloc-1440-dark.jpeg)
+
+![/allocation, nothing changed, 360, light and dark](renders/w38f-alloc-360-light.jpeg) ![](renders/w38f-alloc-360-dark.jpeg)
+
+![Settings' clear-all confirm before anything is typed, 1440, light](renders/w38f-clearall-1440-light.jpeg)
+
+![Settings' clear-all confirm before anything is typed, 1440, dark](renders/w38f-clearall-1440-dark.jpeg)
+
+![/settings: the button knobs, the switches and the theme segment, 1440, light](renders/w38f-settings-1440-light.jpeg)
+
+![/settings: the button knobs, the switches and the theme segment, 1440, dark](renders/w38f-settings-1440-dark.jpeg)
+
+![/allocation in English, 1440, light](renders/w38f-alloc-1440-light-en.jpeg)
+
+Every round's variants, side by side on the page, a glass card and a glass dialog, stay on the review page.
+
+### Signed
+
+- **The disabled filled button (C, L1, E1).**
+  - Fill: the variant's own hue mixed 26 % into `card`, opaque: `accent` for the primary, `neg` for the danger.
+  - Label: `muted`, at the variant's weight.
+  - No edge and no shadow; the base ring stays transparent. Opacity 1: nothing composites with the plane behind, so the pair reads the same on the page, a glass card and a glass dialog.
+  - The label stays at or above 3.11 : 1 and |Lc| 30 against its fill in both themes, and under the enabled pair.
+  - Busy holds at 70 % of the enabled button: it keeps its full hue and, in light, a light label, where disabled turns to a dark label on a pale fill, so the two never read alike.
+  - Disabled and enabled change by colour alone, riding `transition-control`.
+  - Outline and ghost keep `gated` at 50 %.
+- **The knob's edge and drop (K1 in light, D1 in dark), for the whole family:** the button knob, the selected segment's knob, the switch's knob and the toast's action knob.
+  - The fill and the sheen are held, in both themes.
+  - The 1 px `ink` 6 % ring, both diagonal bevels and `shadow-glass-knob`'s single drop leave both themes.
+  - Light: `inset 0 1px 0` `glass-rim` (the lit top edge), `0 1px 2px` `ink` 6 % and `0 4px 14px` `ink` 8 %.
+  - Dark: `inset 0 1px 0` `ink` 12 % (`glass-bevel-top`), `0 1px 2px` `page` 60 % and `0 4px 14px` `page` 70 %.
+  - One object in both themes: a lit top edge and a soft drop. A focusable knob appends the focus halo as before.
+
+### Rejected
+
+- **Step 1, the family.**
+  - **A, the segmented well:** in dark its fill all but matches the enabled knob's, so a disabled Save and «Назад» differ only by their labels; primary and danger look the same.
+  - **B, an `ink` 6 % veil:** primary and danger look the same, and with `muted` its light label is as strong as the enabled primary's.
+  - **D, the fill alone at 30 %:** translucent, so its reading moves with the plane behind it and a guard pins one plane at a time.
+- **Step 2, the label.**
+  - **L2, `muted` softened toward its fill:** a thin margin over the floor in dark, and a new token per variant.
+  - **L3, `muted` tinted with its own hue:** no outside precedent, and a coloured label on a tint is the selected segment's grammar.
+  - Ruled out before rendering: `accent-pressed` (the selected segment's label on the same tint), `field-border` (under the floor in dark), `ink` 70 % (as strong as enabled).
+- **Step 3, the edge.** An own-hue hairline, the well's `ink` 8 % hairline, the well's inset shadow: each adds a mark to a control that does nothing yet, where the field draws none. The dashed edge left with A and B.
+- **Step 5, the knob in light.**
+  - **K0, as signed:** the white top-left line is lost on a near-white fill, so the ring, the bottom-right bevel and the drop read as a drawn outline.
+  - **K2, one hairline darker at the foot (WinUI):** still a drawn edge.
+  - **K3, a soft bevel (Radix classic):** heavier than everything around it.
+  - **K4, no edge and an elevated shadow (Material 3):** reads as a material card, not glass.
+- **Step 6, the knob in dark.**
+  - **D0, as signed:** a light line on the top and left and a dark one lost on the bottom and right read as a broken outline with an underline.
+  - **D2, one even hairline (WinUI dark):** the clearest boundary, but a drawn outline, which light gave up in step 5.
+  - **D3, no edge:** the knob nearly disappears into a dark card, its fill being `card` at 92 %.
+
+### Settled by research
+
+- **Disabled is exempt from contrast, and readable anyway.** WCAG 2.2's Understanding 1.4.3: inactive components "are not required to meet contrast requirements". NN/g: "you still want people to be able to read them". APCA sets Lc 30 for "placeholder text and disabled element text".
+- **The field draws a disabled label well under 3 : 1** (M3, Carbon, Fluent, Polaris, GOV.UK's 50 %); this app reads higher by the owner's ruling.
+- **A pale own hue for a disabled primary** follows Primer (`button-primary-bgColor-disabled`) and Polaris; neutral grey is M3's, Carbon's and Fluent's.
+- **No border and no shadow on a disabled button:** Primer, Polaris and Carbon set `box-shadow: none`; Fluent's primary border goes transparent.
+- **Glass in light gets its depth from shadow, its edge from light.** Apple, WWDC25 "Meet Liquid Glass": "Shadows also play an important role in helping elements feel grounded and defined"; a contrasting border appears only under Increase Contrast.
+
+### Implementation checks
+
+- `disabledTone: 'gated'` stops fading the primary and the danger; their disabled fill and label are the tokens above, and `busy` keeps 70 %.
+- A guard through `src/__fixtures__/palette.ts` pins each pair's reading, the floor (3.11 : 1, |Lc| 30) and the ceiling (under the enabled pair), and fails on the 50 % fade.
+- Outline and ghost keep `disabled:opacity-50`; `button-variants.test.ts`'s `aria-disabled` rule holds.
+- The knob family's edge and drop are one declaration per theme, shared by `glass-button`, `glass-knob`, `glass-knob-tint` and `switch-knob`. The bevel tokens stay: the glass material reads them.
+- The scroll thumb follows the knob family, by the owner's ruling at #113's planning. It is rendered before its code.
+- #113 builds the disabled filled button; the knob's edge and drop, with the scroll thumb, are built by an issue of their own.
 
 ## Перенесено
 
