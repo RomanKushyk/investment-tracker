@@ -353,7 +353,7 @@ export function QuoteRow({
                   ? 'saved'
                   : ghost !== undefined
                     ? 'proposed'
-                    : 'quiet',
+                    : 'rest',
               className: 'w-full px-3 text-right text-body max-md:h-11 max-md:rounded-[11px]',
             })}
             value={raw ?? ''}

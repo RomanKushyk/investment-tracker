@@ -4,7 +4,7 @@ import { cva } from 'class-variance-authority';
 // Width, padding, type and the hit area stay with the caller, as `className`.
 
 export const FIELD_FILLS = ['page', 'card'] as const;
-export const FIELD_EDGES = ['rest', 'invalid', 'saved', 'proposed', 'quiet'] as const;
+export const FIELD_EDGES = ['rest', 'invalid', 'saved', 'proposed'] as const;
 export type FieldFill = (typeof FIELD_FILLS)[number];
 export type FieldEdge = (typeof FIELD_EDGES)[number];
 
@@ -23,8 +23,6 @@ const edges: Record<FieldEdge, string> = {
   saved: 'border-pos-border',
   // A dash is how a field says "proposed".
   proposed: 'border-dashed border-field-border hover:border-ink',
-  // QuoteRow's empty field, which has never hovered.
-  quiet: 'border-field-border',
 };
 
 const recipe = cva('h-9 rounded-[9px] border transition-control', {

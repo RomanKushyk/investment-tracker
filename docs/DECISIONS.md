@@ -3204,7 +3204,7 @@ it: a line on the ledger row, and a withheld and a net-of-tax column on the payo
 NOTHING where a payout carries none — no dash, no zero, no empty line, the net cell included, a
 row's net being its amount already. Every type asks for a NOTE, absent rather than empty and refused
 by a sentence rather than capped by the control. Every field is drawn by ONE RECIPE,
-`fieldVariants`: its states are one axis (rest, invalid, saved, proposed, quiet), and no file spells
+`fieldVariants`: its states are one axis (rest, invalid, saved, proposed), and no file spells
 the recipe by hand. A DIALOG'S BUTTONS ARE ONE ROW, `DialogActions` (W1): below `md` a column of
 full-width buttons, the action first and «Скасувати» last, destructive or not, several actions
 keeping their order above it and the discard dialog's «Продовжити редагування» taking the dismissive

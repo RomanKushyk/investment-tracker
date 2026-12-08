@@ -796,13 +796,10 @@ describe('the field recipe lives in one place', () => {
     expect(REAL.report(), 'the guard cannot read these class lists').toEqual([]);
   });
 
-  // The one state with no hover, named rather than counted: giving `QuoteRow`'s empty plain
-  // arm a hover is behaviour and not colour.
-  it('keeps `quiet` to QuoteRow', () => {
-    const users = CALLERS.filter((f) => recipeCalls(f).some((c) => c.edge.includes('quiet')));
-    expect(users, '`quiet` spread past the one field that has no hover').toEqual([
-      'screens/daily-quotes/QuoteRow.tsx',
-    ]);
+  // QuoteRow's empty, unghosted field is a resting field and hovers like one.
+  it('draws QuoteRow on the rest edge when it is empty', () => {
+    const edges = recipeCalls('screens/daily-quotes/QuoteRow.tsx').flatMap((c) => c.edge);
+    expect(edges.sort()).toEqual(['invalid', 'proposed', 'rest', 'saved']);
   });
 });
 
@@ -876,6 +873,12 @@ describe('the one field recipe', () => {
     for (const edge of hovering) expect(fieldVariants({ edge })).toMatch(/hover:border-ink\b/);
   });
 
+  // Only a verdict keeps still under the pointer: a hover would paint over `neg` or `pos-border`.
+  it('leaves only `invalid` and `saved` without a hover', () => {
+    const still = FIELD_EDGES.filter((edge) => !/hover:border-ink\b/.test(fieldVariants({ edge })));
+    expect(still).toEqual(['invalid', 'saved']);
+  });
+
   it('says proposed with a dash, and no other state does', () => {
     const dashed = FIELD_EDGES.filter((edge) => /\bborder-dashed\b/.test(fieldVariants({ edge })));
     expect(dashed).toEqual(['proposed']);
@@ -883,7 +886,6 @@ describe('the one field recipe', () => {
 
   it('rests on `field-border`, fails on `neg` and saves on `pos-border`', () => {
     expect(fieldVariants({ edge: 'rest' })).toMatch(/\bborder-field-border\b/);
-    expect(fieldVariants({ edge: 'quiet' })).toMatch(/\bborder-field-border\b/);
     expect(fieldVariants({ edge: 'invalid' })).toMatch(/\bborder-neg\b/);
     expect(fieldVariants({ edge: 'saved' })).toMatch(/\bborder-pos-border\b/);
   });
