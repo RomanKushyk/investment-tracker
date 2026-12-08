@@ -334,7 +334,7 @@ export const en = {
     staleWrite:
       'This changed in another tab or on another device, so nothing was saved. The screen shows the current data now — check it and try again.',
   },
-  loading: { status: 'Loading your portfolio…' },
+  loading: { status: 'Loading your portfolio…', busy: 'Working…' },
   reminders: {
     title: 'Reminders',
     quoteMissing: 'No quotes saved today yet.',
@@ -2122,7 +2122,7 @@ export const uk: Dict = {
     staleWrite:
       'Це змінилося в іншій вкладці чи на іншому пристрої, тож нічого не збережено. Екран показує актуальні дані — перевірте їх і спробуйте ще раз.',
   },
-  loading: { status: 'Завантаження портфеля…' },
+  loading: { status: 'Завантаження портфеля…', busy: 'Зачекайте…' },
   reminders: {
     title: 'Нагадування',
     quoteMissing: 'Котирувань сьогодні ще не збережено.',

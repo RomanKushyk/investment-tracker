@@ -90,10 +90,13 @@ function open(path: string) {
 
 const find = (name: string) => screen.findByRole('button', { name }, { timeout: 5000 });
 
-/** The labels of the row that holds `action`, in DOM order. */
+/** The labels of the buttons in the row that holds `action`, in DOM order; a busy one's status
+ *  beside it is no button. */
 function row(dialog: HTMLElement, action: string) {
   const button = within(dialog).getByRole('button', { name: action });
-  return [...button.parentElement!.children].map((b) => b.textContent);
+  return [...button.parentElement!.children]
+    .filter((b) => b.tagName === 'BUTTON')
+    .map((b) => b.textContent);
 }
 
 const reit = SEED.assets[0];

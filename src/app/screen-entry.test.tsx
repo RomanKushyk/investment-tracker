@@ -367,8 +367,9 @@ describe('after a load', () => {
     act(() => useDraft.getState().setDate('2026-07-20'));
     await act(() => router.navigate('/'));
     await waitFor(() => expect(title()).toBe(uk.screen.dailyQuotes.title));
+    // A busy Save button is no placeholder box.
     expect(
-      main().querySelector('[aria-busy="true"]'),
+      main().querySelector('[aria-busy="true"]:not(button)'),
       'the rows wait on the day read',
     ).not.toBeNull();
     await pastTheEntry();
@@ -460,9 +461,13 @@ describe('a placeholder that leaves', () => {
     await waitFor(() => expect(title()).toBe(uk.screen.balances.title));
     return page;
   }
+  // A busy button is no placeholder box.
   const drawn = () =>
     waitFor(
-      () => expect(main().querySelector('[aria-busy="true"]:not(.invisible)')).not.toBeNull(),
+      () =>
+        expect(
+          main().querySelector('[aria-busy="true"]:not(.invisible):not(button)'),
+        ).not.toBeNull(),
       { timeout: 3_000 },
     );
 

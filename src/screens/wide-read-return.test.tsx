@@ -196,9 +196,9 @@ function open(client: QueryClient, screenElement: ReactNode) {
   };
 }
 
-// A drawn placeholder: a busy box not laid out unseen.
+// A drawn placeholder: a busy box not laid out unseen. A busy button is no box.
 const busy = (root: HTMLElement) =>
-  root.querySelector('[aria-busy="true"]:not(.invisible)') !== null;
+  root.querySelector('[aria-busy="true"]:not(.invisible):not(button)') !== null;
 const passkeysHeld = (root: HTMLElement) =>
   [...root.querySelectorAll('[data-placeholder="passkey"]')].some((b) => !b.closest('.invisible'));
 

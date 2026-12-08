@@ -322,7 +322,9 @@ describe('the buttons', () => {
     const { pick } = mount();
     await pick(file());
     const action = await screen.findByRole('button', { name: buttons[desktop ? 1 : 0] });
-    expect([...action.parentElement!.children].map((b) => b.textContent)).toEqual(buttons);
+    // The buttons only: a busy one's status sits beside it.
+    const row = [...action.parentElement!.children].filter((b) => b.tagName === 'BUTTON');
+    expect(row.map((b) => b.textContent)).toEqual(buttons);
   });
 });
 
