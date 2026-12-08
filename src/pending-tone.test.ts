@@ -4,8 +4,9 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-// #889: a filled submit is `busy` while its request (or the read it waits on) runs, and `gated` only
-// for a cause the user must resolve (button-variants.ts: "BUSY must not read like one you may never press").
+// #889, #892: a button disabled while its request (or the read it waits on) runs is `busy`, and
+// `gated` only for a cause the user must resolve (button-variants.ts: "BUSY must not read like one
+// you may never press"). A site that passes no tone reads as the default, `gated`.
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** Each site's submits, found by their `disabled` expression: how many, and the tone each passes. */
@@ -27,6 +28,31 @@ const SITES: [file: string, disabled: string, tone: string, count: number][] = [
     1,
   ],
   ['components/ui/EditActions.tsx', 'saveDisabled', "busy ? 'busy' : 'gated'", 1],
+  // The outline and ghost ones. The backup is busy while it downloads, gated once it is done.
+  [
+    'screens/settings/DangerZone.tsx',
+    'backup.pending || backedUp',
+    "backup.pending ? 'busy' : 'gated'",
+    1,
+  ],
+  [
+    'screens/portfolio/AssetDialogs.tsx',
+    'backup.pending || backedUp',
+    "backup.pending ? 'busy' : 'gated'",
+    1,
+  ],
+  ['screens/Settings.tsx', 'backup.pending', "'busy'", 1],
+  // «Відновити приховані» with nothing to restore passes no tone: that is `gated`.
+  ['screens/Settings.tsx', 'count === 0', "'gated'", 1],
+  // The confirm (outline) and the skip (ghost).
+  ['screens/daily-quotes/CouponDueCard.tsx', 'pending', "'busy'", 2],
+  ['screens/settings/ImportRow.tsx', 'busy', "'busy'", 1],
+  // The cancel (ghost) and the danger.
+  ['screens/settings/ImportDialog.tsx', 'pending', "'busy'", 2],
+  ['screens/TransactionPanel.tsx', 'deleteTransaction.isPending', "'busy'", 1],
+  // The batch Cancel (ghost).
+  ['components/ui/EditActions.tsx', 'busy', "'busy'", 1],
+  ['screens/settings/CsvExportRow.tsx', 'building === table.key', "'busy'", 1],
 ];
 
 const flat = (s: string) => s.replace(/\s+/g, ' ').replace(/"/g, "'").trim();
@@ -56,14 +82,18 @@ function buttons(file: string): { disabled?: string; tone?: string }[] {
       (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) &&
       node.tagName.getText(source) === 'Button'
     )
-      found.push({ disabled: attr(node, 'disabled'), tone: attr(node, 'disabledTone') });
+      // No tone is `gated`: `button-variants.ts`'s `defaultVariants.disabledTone`.
+      found.push({
+        disabled: attr(node, 'disabled'),
+        tone: attr(node, 'disabledTone') ?? "'gated'",
+      });
     ts.forEachChild(node, visit);
   };
   visit(source);
   return found;
 }
 
-describe('a submit pending its request reads busy', () => {
+describe('a button pending its request reads busy', () => {
   it.each(SITES)('%s: disabled by %s takes %s', (file, disabled, tone, count) => {
     const hits = buttons(file).filter((b) => b.disabled === flat(disabled));
     expect(hits.length, `<Button disabled={${disabled}}> in ${file}`).toBe(count);

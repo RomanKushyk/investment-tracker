@@ -169,6 +169,7 @@ export function ImportRow() {
           variant="outline"
           className="mt-1.5 max-sm:w-full max-sm:max-w-[200px]"
           disabled={busy}
+          disabledTone="busy"
           onClick={pick}
         >
           {t.importing.row.choose}

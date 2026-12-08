@@ -58,6 +58,7 @@ export function EditActions(props: EditActionsProps) {
             size="md"
             weight="semibold"
             disabled={busy}
+            disabledTone="busy"
             onClick={mode.requestExit}
           >
             {t.edit.cancel}

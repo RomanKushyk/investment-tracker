@@ -281,7 +281,7 @@ function Preview({
         <DialogActions
           cancel={
             <AlertDialogCancel asChild>
-              <Button variant="ghost" disabled={pending}>
+              <Button variant="ghost" disabled={pending} disabledTone="busy">
                 {t.importing.preview.cancel}
               </Button>
             </AlertDialogCancel>

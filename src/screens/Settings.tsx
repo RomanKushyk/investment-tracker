@@ -62,6 +62,7 @@ function BackupButton() {
     <Button
       variant="outline"
       disabled={backup.pending}
+      disabledTone="busy"
       onClick={() => {
         void backup.download();
       }}

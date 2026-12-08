@@ -107,6 +107,8 @@ function ClearDataDialog({ open, onClose }: { open: boolean; onClose: () => void
           variant="outline"
           className="mt-3 w-full"
           disabled={backup.pending || backedUp}
+          // Busy while the copy downloads; gated once it is done.
+          disabledTone={backup.pending ? 'busy' : 'gated'}
           onClick={() => {
             void backup.download().then((ok) => ok && setBackedUp(true));
           }}

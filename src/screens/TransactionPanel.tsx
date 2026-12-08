@@ -477,6 +477,7 @@ export function TransactionPanel() {
           autoFocus
           onClick={() => removeTransaction(tx)}
           disabled={deleteTransaction.isPending}
+          disabledTone="busy"
         >
           {t.transaction.delete.confirm}
         </Button>

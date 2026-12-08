@@ -71,6 +71,7 @@ function DeleteAssetDialog({
           variant="outline"
           className="w-full"
           disabled={backup.pending || backedUp}
+          disabledTone={backup.pending ? 'busy' : 'gated'}
           onClick={() => {
             void backup.download().then((ok) => ok && setBackedUp(true));
           }}

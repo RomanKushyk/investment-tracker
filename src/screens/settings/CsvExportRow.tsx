@@ -78,6 +78,7 @@ export function CsvExportRow() {
               variant="outline"
               size="header"
               disabled={building === table.key}
+              disabledTone="busy"
               onClick={() => void run(table)}
             >
               <Download size={13} strokeWidth={2.75} />

@@ -24,6 +24,13 @@ const save = () => {
   return button.className.split(/\s+/);
 };
 
+// The batch Cancel is disabled only while the save runs, so it is busy, never gated (#892).
+const cancel = () => {
+  const button = screen.getByRole('button', { name: /^(Скасувати|Cancel)$/ });
+  expect(button).toHaveProperty('disabled', true);
+  return button.className.split(/\s+/);
+};
+
 afterEach(cleanup);
 
 describe("the batch Save's disabled tone follows its cause", () => {
@@ -37,5 +44,13 @@ describe("the batch Save's disabled tone follows its cause", () => {
     render(<EditActions mode={mode} variant="batch" onSave={() => {}} saveDisabled busy />);
     expect(save()).toContain('disabled:opacity-70');
     expect(save().filter((c) => c.startsWith('disabled:bg-'))).toEqual([]);
+  });
+});
+
+describe("the batch Cancel's disabled tone is busy while the save runs", () => {
+  it('reads 70 %, not the gated 50 %', () => {
+    render(<EditActions mode={mode} variant="batch" onSave={() => {}} saveDisabled busy />);
+    expect(cancel()).toContain('disabled:opacity-70');
+    expect(cancel()).not.toContain('disabled:opacity-50');
   });
 });

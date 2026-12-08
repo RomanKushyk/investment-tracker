@@ -168,7 +168,10 @@ describe('the motion', () => {
   const ENTER = ['animate-in', 'fade-in', 'slide-in-from-top-1', 'duration-220'];
   const LEAVE = ['animate-out', 'fade-out', 'duration-220', 'fill-mode-forwards'];
   const classes = (el: Element) => el.className.split(/\s+/);
-  const line = () => screen.queryByRole('status');
+  // The refusal line, not the status a Button carries right after itself.
+  const line = () =>
+    screen.queryAllByRole('status').find((s) => s.previousElementSibling?.tagName !== 'BUTTON') ??
+    null;
   const wrongFile = () => new File(['x'], 'notes.txt', { type: 'text/plain' });
 
   afterEach(() => {
