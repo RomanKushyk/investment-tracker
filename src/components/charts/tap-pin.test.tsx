@@ -282,6 +282,122 @@ describe.each(CHARTS)('%s below md', (_name, chart) => {
     tap(container, 130);
     expect(pinned(container)).toMatchObject({ shown: true, label: reached });
   });
+
+  // #770: after a release nothing shows until a tap or an arrow key, and an arrow walks again,
+  // also when the tap's compat mousemove left recharts' pointer on the plot.
+  for (const how of ['Escape', 'outside'] as const)
+    for (const hovered of [false, true])
+      it(`walks again after a release by ${how}${hovered ? ', the pointer still over the plot' : ''}`, async () => {
+        const { container } = render(
+          <>
+            <button type="button">outside</button>
+            {chart()}
+          </>,
+        );
+        const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+        if (hovered) {
+          fireEvent.mouseMove(plot, { clientX: 130, clientY: 100 });
+          // recharts throttles mousemove to a frame.
+          await frame();
+        }
+        tap(container, 130);
+        const tapped = pinned(container).label;
+        expect(pinned(container).shown).toBe(true);
+        if (how === 'Escape') fireEvent.keyDown(document, { key: 'Escape' });
+        else {
+          if (hovered) fireEvent.mouseLeave(plot);
+          fireEvent.click(container.querySelector('button')!);
+        }
+        fireEvent.focus(plot);
+        expect(pinned(container)).toMatchObject({ shown: false, highlight: false });
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+        expect(pinned(container)).toMatchObject({ shown: true, highlight: true });
+        // The walk moves on, not held at the released tap.
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+        expect(pinned(container).label).not.toBe(tapped);
+        // The tap pin is unchanged after a walk: a tap pins, a second releases.
+        tap(container, 300);
+        expect(pinned(container)).toMatchObject({ shown: true, highlight: true });
+        tap(container, 300);
+        expect(pinned(container)).toMatchObject({ shown: false, highlight: false });
+      });
+
+  // recharts sets its hover from a finger dragged over the plot whatever the trigger is, and nothing
+  // clears it on touchend: a walk's `hover` trigger would rank it above the arrow keys for good.
+  for (const lift of ['touchEnd', 'touchCancel'] as const)
+    for (const late of [false, true])
+      it(`keeps walking after a finger dragged over the plot ends in ${lift}${late ? ' as its last move lands' : ''}`, async () => {
+        const { container } = render(chart());
+        const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+        tap(container, 130);
+        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.focus(plot);
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+        const walked = pinned(container).label;
+        fireEvent.touchMove(plot, { touches: [{ clientX: 300, clientY: 100 }] });
+        // recharts applies a touchmove a frame late: the lift comes after it, or before it has.
+        if (!late) {
+          await frame();
+          expect(pinned(container).label).not.toBe(walked);
+        }
+        fireEvent[lift](plot);
+        await frame();
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+        const first = pinned(container);
+        expect(first).toMatchObject({ shown: true, highlight: true });
+        expect(first.label).not.toBe(walked);
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+        expect(pinned(container).label).not.toBe(first.label);
+      });
+
+  // Only a finger that began on the chart has a hover there to end: a scroll that starts outside
+  // is none of its business.
+  it('does not end the chart’s hover on a touchend that began outside it', async () => {
+    const { container } = render(chart());
+    const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+    tap(container, 130);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.focus(plot);
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    const left = vi.fn();
+    plot.addEventListener('mouseout', left);
+    fireEvent.touchEnd(document.body);
+    fireEvent.touchCancel(document.body);
+    await frame();
+    expect(left).not.toHaveBeenCalled();
+  });
+
+  // The leaving is the chart's own: what holds the chart has not been left.
+  it('ends the hover of the chart alone, not its container’s, on a lift and on an arrow', () => {
+    const left = vi.fn();
+    const { container } = render(<div onMouseLeave={left}>{chart()}</div>);
+    const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+    tap(container, 130);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.focus(plot);
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    fireEvent.touchEnd(plot);
+    expect(left).not.toHaveBeenCalled();
+  });
+
+  // The walk is a keyboard-only tooltip again: a tap outside leaves it, as on a chart nobody tapped.
+  it('leaves a walk after a release alone on a tap outside', () => {
+    const { container } = render(
+      <>
+        <button type="button">outside</button>
+        {chart()}
+      </>,
+    );
+    const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+    tap(container, 130);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.focus(plot);
+    fireEvent.keyDown(plot, { key: 'ArrowRight' });
+    const walking = pinned(container);
+    expect(walking).toMatchObject({ shown: true, highlight: true });
+    fireEvent.click(container.querySelector('button')!);
+    expect(pinned(container)).toEqual(walking);
+  });
 });
 
 // #661: past twelve months a month name repeats; the later one is its own point, so it releases.
@@ -334,7 +450,29 @@ describe('the Attribute item, past the line’s last point', () => {
     tap(container, 130);
     expect(pinned(container)).toMatchObject({ shown: true, highlight: true });
   });
+
+  // A walk answers a tap's touchend with a pointer leaving, a frame later too, until the tap's own
+  // click ends the walk: that second leaving must not undo the run-on the click has just read.
+  for (const walking of [true, false])
+    it(`still pins nothing on a tap on the run-on after a touchend${walking ? ' that ends a walk' : ''}`, async () => {
+      const { container } = render(chart());
+      const plot = container.querySelector<HTMLElement>('.recharts-wrapper')!;
+      tap(container, 130);
+      if (walking) {
+        fireEvent.keyDown(document, { key: 'Escape' });
+        fireEvent.focus(plot);
+        fireEvent.keyDown(plot, { key: 'ArrowRight' });
+      }
+      fireEvent.touchEnd(plot);
+      tap(container, 300);
+      await frame();
+      expect(pinned(container)).toMatchObject({ shown: false, highlight: false });
+    });
 });
+
+function frame() {
+  return act(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+}
 
 function key(container: HTMLElement, k: string) {
   const plot = container.querySelector<HTMLElement>('.recharts-wrapper');
