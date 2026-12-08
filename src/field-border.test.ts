@@ -626,6 +626,8 @@ const IMPORTERS = READ.filter((f) =>
 interface RecipeCall {
   className: string[];
   edge: string[];
+  /** What its `fill` can be; empty when it names none and the recipe's default draws. */
+  fill: string[];
   /** A spread, or an argument that is no object literal: what it passes cannot be read. */
   unreadable: boolean;
 }
@@ -689,6 +691,7 @@ function resolver(files: ts.SourceFile[]) {
         out.push({
           className: prop('className'),
           edge: prop('edge'),
+          fill: prop('fill'),
           unreadable:
             (arg !== undefined && !object) ||
             (object?.properties.some(ts.isSpreadAssignment) ?? false),
@@ -829,6 +832,19 @@ describe('the one field recipe', () => {
       expect(stripTs(read(file), file)).toMatch(/\bbg = 'page'/);
     },
   );
+
+  // F2 (forms-and-dialogs.md § Signed), every form: the transaction form's four inputs take the
+  // recessed `page` fill as the asset form's do. `card` there is the rejected F1.
+  it("rests the transaction form's four inputs on `page`", () => {
+    const calls = recipeCalls('screens/TransactionPanel.tsx');
+    expect(calls, 'the walk reads no field on the transaction form').toHaveLength(4);
+    for (const { fill } of calls) {
+      expect(
+        fill.filter((f) => f !== 'page'),
+        'a transaction form field names a fill other than `page`',
+      ).toEqual([]);
+    }
+  });
 
   // cva reads `null` as "no class for this variant", so a field would inherit `currentColor`.
   // The recipe's type refuses it; the directive below fails `pnpm typecheck` if that lapses.

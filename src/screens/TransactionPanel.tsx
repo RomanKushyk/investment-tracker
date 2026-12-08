@@ -805,7 +805,6 @@ export function TransactionPanel() {
                     <NumberField
                       id={QUANTITY_ID}
                       className={fieldVariants({
-                        fill: 'card',
                         edge: fieldState.invalid ? 'invalid' : 'rest',
                         className: INPUT,
                       })}
@@ -915,7 +914,6 @@ export function TransactionPanel() {
                     <NumberField
                       id={AMOUNT_ID}
                       className={fieldVariants({
-                        fill: 'card',
                         edge: fieldState.invalid ? 'invalid' : 'rest',
                         className: INPUT,
                       })}
@@ -985,7 +983,6 @@ export function TransactionPanel() {
                     <NumberField
                       id={WITHHOLDING_ID}
                       className={fieldVariants({
-                        fill: 'card',
                         edge: fieldState.invalid ? 'invalid' : 'rest',
                         className: INPUT,
                       })}
@@ -1043,7 +1040,6 @@ export function TransactionPanel() {
                     id={NOTE_ID}
                     type="text"
                     className={fieldVariants({
-                      fill: 'card',
                       edge: fieldState.invalid ? 'invalid' : 'rest',
                       className: INPUT,
                     })}
