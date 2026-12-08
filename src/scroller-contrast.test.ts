@@ -2,8 +2,8 @@
 // the glass it lies on, in both themes (controls.md § Wave 28, Contrast; WCAG 1.4.11). The thumb
 // is twice the rail's width, so its sides lie on the card and its middle on the rail.
 //
-// RECORDED SHORTFALL, NOT PINNED: in light the thumb's lit edge, the white bevel and the start of
-// its sheen, falls under 3 : 1 against the card. The body clears it.
+// RECORDED SHORTFALL, NOT PINNED: in light the thumb's lit edge, one white line on its long side,
+// and the start of its sheen fall under 3 : 1 against the card. The body clears it.
 //
 // The three tokens are the thumb's classes, which `components/ui/scroller.test.tsx` pins.
 import { readFileSync } from 'node:fs';

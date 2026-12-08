@@ -27,6 +27,7 @@ The selected segment's label, three ways, in light at 2×: T1 `accent`, T2 `acce
 - **The segmented control (D2),** one shared component for Settings (theme, language, currency), the sidebar (theme, currency), Seasonality's axis, the Repairs source, PriceMode and the /yield «Окремо / Разом».
   - The well: `ink` 6 % in light or `page` 55 % in dark, a 1 px `ink` 8 % edge, and an inset shadow (`0 1px 2px` `ink` 14 % light; `0 1px 3px` `page` 90 % dark).
   - The selected segment: the glass knob tinted, `accent` 16 % light / 22 % dark mixed into `card` at 88 % / 92 %, with the sheen and bevel.
+    - *Overturned by wave 38: the bevel gives way to the family's lit top edge and soft drop ([Wave 38](#wave-38-the-disabled-filled-button-and-the-glass-knob)).*
   - Its label is 700: `accent-pressed` in light, `accent` in dark (T2, picked at sign-off). Unselected labels are `muted` 600.
     - *Amended by #885: on the bare page, in the signed-out bar, an unselected label is `ink` 600 ([signed-out.md](signed-out.md#implementation-amendment-the-dissolved-bar-885)).*
   - The state cue is the raised tinted knob and its coloured bold label. The knob has no 3:1 boundary against the well, which falls short of the brief's WCAG 1.4.11 goal; the owner accepted that cost of D2.
@@ -40,6 +41,7 @@ The selected segment's label, three ways, in light at 2×: T1 `accent`, T2 `acce
   - On: an `accent` fill and edge, and a 10 px `accent` check in the knob.
   - Off: the well, a 1 px `field-border` edge and the inset shadow.
   - The knob is the glass knob tinted: `accent` 16 % light / 22 % dark mixed into `card`, at 94 %, with a `0 1px 4px` drop. The off knob takes the tint too.
+    - *Overturned by wave 38: the knob takes the family's lit top edge and soft drop ([Wave 38](#wave-38-the-disabled-filled-button-and-the-glass-knob)).*
 - **Buttons (B4).** The secondary (today's `outline`) becomes the glass knob at button scale with `ink` text. Held: the primary `accent` fill, ghost, `outlineDanger`, `danger`, the sizes (md 40 / r10, 44 / r11 below md) and wave 16's stacking. The hand-rolled buttons are each mapped against this set, or the reason is recorded: TransactionPanel's delete-confirm and cancel, QuoteRow's dashed pill, `GoogleButton`'s 1 px edge.
 - **The popover (P2).** The Select list and the DatePicker take the dialogs' glass.
   - *Answered by wave 26: the popover keeps `card` 70 % / 80 %; the thicker fill is the dialogs' alone ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
@@ -125,12 +127,14 @@ The rounds: [step 1, the thumb's width](renders/w28s1.jpeg); [step 2, its radius
 - **The thumb (step 3, round 3, F3).**
   - Fill `accent`; hovered `accent-hover`; dragged `accent-pressed`. It is the accent the language switch's knob is tinted with, as the toggle switch's on track fills with it, stepping as the primary does.
   - The glass knob's finish: `glass-knob-sheen` to transparent at 40 % across the thumb's short side (from the left on a vertical bar, from the top on a horizontal one), the `ink` 6 % inset ring, the bevel (`glass-bevel-top`, `glass-bevel-bottom`) and `shadow-glass-knob`.
+    - *Overturned by wave 38: the ring, the bevel and the drop give way to one lit edge along the long side ([The thumb follows the knob](#the-thumb-follows-the-knob-888)).*
 - **The rail.** `glass-well`: its fill, its `ink` 8 % inset ring and `shadow-glass-well`.
   - *Overturned by the owner on #527: the rail keeps the fill and the ring, without `shadow-glass-well` ([The thumb at 6](#the-thumb-at-6-the-owners-ruling-on-527)).*
 - **No border.** The rail, the thumb and the Scrollbar take `border-width` 0, and the Scrollbar no background. The glass's 1 px inset edges are drawn by `box-shadow`, so the thumb and the rail carry the knob's and the well's edges.
 - **Contrast.**
   - At rest the thumb's body holds 3 : 1 against its rail and against the card in both themes. Hovered it holds more. Dragged it holds more in light and less in dark, where `accent-pressed` is the darker step, but still above 3 : 1.
   - RECORDED SHORTFALL: in light the thumb's lit edge, the white bevel and the start of the sheen, falls under 3 : 1 against the card for its first 2 px. The body clears it.
+    - *Amended by wave 38: the white bevel is now one lit line on the long side; the shortfall holds ([The thumb follows the knob](#the-thumb-follows-the-knob-888)).*
   - The rail is decorative and falls under 3 : 1 against glass, so on a card it reads as a faint groove.
   - The readings are on the review page, for #527's tests to pin.
 - **Motion.** The colour changes at `transition-control-colors` 200 ms, instantly under reduced motion. Nothing changes width on hover.
@@ -139,6 +143,7 @@ The rounds: [step 1, the thumb's width](renders/w28s1.jpeg); [step 2, its radius
     - *Overturned by the owner on #527: the track takes a 4.5 px border and radius 5.5 ([The thumb at 6](#the-thumb-at-6-the-owners-ruling-on-527)).*
   - The thumb takes a 2 px transparent border and radius 4, which leaves 8 px r2, with the finish's bevel, ring and sheen. The knob's outer drop is left out, as the platform clips the bar to its box.
     - *Overturned by the owner on #527: the thumb takes a 3 px border and radius 5 ([The thumb at 6](#the-thumb-at-6-the-owners-ruling-on-527)).*
+    - *Overturned by wave 38: the bevel and the ring give way to one lit edge along the long side ([The thumb follows the knob](#the-thumb-follows-the-knob-888)).*
   - The track and the thumb both take `background-clip: padding-box`. `:hover` sets only `background-color` to `accent-hover` and `:active` to `accent-pressed`, so the clip holds; the `background` shorthand would reset it.
   - The sheen follows the orientation through `::-webkit-scrollbar-thumb:vertical` and `:horizontal`.
   - The standard pair, `scrollbar-width: thin` and `scrollbar-color: accent transparent`, applies only under `@supports not selector(::-webkit-scrollbar)`.
@@ -292,6 +297,26 @@ Every round's variants, side by side on the page, a glass card and a glass dialo
 - The knob family's edge and drop are one declaration per theme, shared by `glass-button`, `glass-knob`, `glass-knob-tint` and `switch-knob`. The bevel tokens stay: the glass material reads them.
 - The scroll thumb follows the knob family, by the owner's ruling at #113's planning. It is rendered before its code.
 - #113 builds the disabled filled button; the knob's edge and drop, with the scroll thumb, are built by an issue of their own.
+
+### The thumb follows the knob: #888
+
+The owner ruled at #113's planning that the scroll thumb follows the knob family, rendered before its code. One round on /transactions' ledger box, at 1440 in both themes, settled how a lit edge and a drop translate to a 6 px bar.
+
+![The ledger box's thumb, 2×, light](renders/w38t-light.png) ![The ledger box's thumb, 2×, dark](renders/w38t-dark.png)
+
+#### Signed
+
+- **T2.** The ring and both diagonal bevels leave the thumb; a 1 px lit edge, `glass-bevel-top`, runs along its long side, turned with the sheen: `inset 1px 0 0` on a vertical bar, `inset 0 1px 0` on a horizontal one. No drop.
+- The `Scroller`'s thumb and the native `::-webkit-scrollbar-thumb` take the same edge. Fill, sheen, width and radius are wave 28's.
+
+#### Rejected
+
+- **T1, the lit edge with the knob's two-layer drop:** the wide layer blurs past twice the thumb's width, a smudge around the rail.
+- **T3, the lit edge with only the drop's near layer:** a shadow no platform draws on a thumb, for a separation the thumb's fill already gives.
+
+#### Settled by research
+
+- **No platform draws a shadow or a highlight on a scroll thumb:** Chromium's Mac and Fluent thumbs are one rounded fill; WinUI's thumb stroke is transparent and its ScrollBar resources name no shadow; Chromium Aura, Android and Flutter draw none; GNOME's overlay bar sets `box-shadow: none`. Where a thumb has an edge, it is a 1 px contrast ring (Apple's default knob, "a dark knob with a light border"). The lit edge is the family's own cue, kept by the owner's ruling.
 
 ## Перенесено
 

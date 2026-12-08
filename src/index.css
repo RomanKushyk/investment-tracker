@@ -152,9 +152,10 @@
   --shadow-popover: 0 4px 16px rgba(60, 40, 20, 0.12);
   /* The glass drops (glass-light.md, controls.md § Signed), each the shade alias at its alpha. */
   --shadow-glass: 0 8px 24px color-mix(in srgb, var(--color-glass-shade) 7%, transparent);
-  --shadow-glass-knob: 0 2px 6px color-mix(in srgb, var(--color-glass-shade) 12%, transparent);
-  /* The switch's knob drops less at its 16 px; the colour is the glass knob's. */
-  --shadow-switch-knob: 0 1px 4px color-mix(in srgb, var(--color-glass-shade) 12%, transparent);
+  /* The knob family's soft drop (controls.md § Wave 38), the switch's knob included. */
+  --shadow-glass-knob:
+    0 1px 2px color-mix(in srgb, var(--color-glass-shade) 6%, transparent),
+    0 4px 14px color-mix(in srgb, var(--color-glass-shade) 8%, transparent);
   --shadow-glass-well: inset 0 1px 2px color-mix(in srgb, var(--color-glass-shade) 14%, transparent);
 
   --color-page: #efeae2;
@@ -606,8 +607,9 @@
   --shadow-popover: 0 0 #0000;
   /* Glass casts no shadow in dark; the knob and the well keep theirs, being controls. */
   --shadow-glass: 0 0 #0000;
-  --shadow-glass-knob: 0 2px 6px color-mix(in srgb, var(--color-glass-shade) 80%, transparent);
-  --shadow-switch-knob: 0 1px 4px color-mix(in srgb, var(--color-glass-shade) 80%, transparent);
+  --shadow-glass-knob:
+    0 1px 2px color-mix(in srgb, var(--color-glass-shade) 60%, transparent),
+    0 4px 14px color-mix(in srgb, var(--color-glass-shade) 70%, transparent);
   --shadow-glass-well: inset 0 1px 3px color-mix(in srgb, var(--color-glass-shade) 90%, transparent);
 }
 
@@ -734,9 +736,7 @@
   background-color: var(--color-glass-knob-fill);
   background-image: linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    inset 1px 1px 0 var(--color-glass-bevel-top),
-    inset -1px -1px 0 var(--color-glass-bevel-bottom),
+    inset 0 1px 0 var(--color-glass-bevel-top),
     var(--shadow-glass-knob);
 }
 
@@ -745,9 +745,7 @@
   background-color: var(--color-glass-knob-tint);
   background-image: linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    inset 1px 1px 0 var(--color-glass-bevel-top),
-    inset -1px -1px 0 var(--color-glass-bevel-bottom),
+    inset 0 1px 0 var(--color-glass-bevel-top),
     var(--shadow-glass-knob);
 }
 
@@ -757,22 +755,18 @@
   background-color: color-mix(in srgb, var(--color-card) 92%, transparent);
   background-image: linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    inset 1px 1px 0 var(--color-glass-bevel-top),
-    inset -1px -1px 0 var(--color-glass-bevel-bottom),
+    inset 0 1px 0 var(--color-glass-bevel-top),
     var(--shadow-glass-knob),
     var(--focus-halo);
 }
 
-/* The switch's knob: the tinted glass knob, at its own drop. */
+/* The switch's knob: the tinted glass knob, at the family's edge and drop. */
 @utility switch-knob {
   background-color: var(--color-switch-knob);
   background-image: linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    inset 1px 1px 0 var(--color-glass-bevel-top),
-    inset -1px -1px 0 var(--color-glass-bevel-bottom),
-    var(--shadow-switch-knob);
+    inset 0 1px 0 var(--color-glass-bevel-top),
+    var(--shadow-glass-knob);
 }
 
 /* The switch's off track: the well's fill and inset, its edge a `field-border` border instead of
@@ -791,14 +785,13 @@
     var(--focus-halo);
 }
 
-/* The scroll thumb's edges: the glass knob's ring, bevel and drop on an `accent` body. Its fill and
-   its sheen are the Scroller's, which turns the sheen with the bar (controls.md § Wave 28). */
+/* The scroll thumb's edge: the knob's lit line, turned with the sheen to the long side, and no drop,
+   which a 6 px bar would blur. Its fill and its sheen are the Scroller's (controls.md § Wave 38). */
 @utility scroll-thumb {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-    inset 1px 1px 0 var(--color-glass-bevel-top),
-    inset -1px -1px 0 var(--color-glass-bevel-bottom),
-    var(--shadow-glass-knob);
+  box-shadow: inset 0 1px 0 var(--color-glass-bevel-top);
+  [data-orientation='vertical'] > & {
+    box-shadow: inset 1px 0 0 var(--color-glass-bevel-top);
+  }
 }
 
 /* The scroll rail: the well's fill and an edge of its own, without the well's inset shadow, whose
@@ -994,14 +987,12 @@
       background-clip: padding-box;
       border: 3px solid transparent;
       border-radius: 5px;
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
-        inset 1px 1px 0 var(--color-glass-bevel-top),
-        inset -1px -1px 0 var(--color-glass-bevel-bottom);
+      box-shadow: inset 1px 0 0 var(--color-glass-bevel-top);
     }
 
     ::-webkit-scrollbar-thumb:horizontal {
       background-image: linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%);
+      box-shadow: inset 0 1px 0 var(--color-glass-bevel-top);
     }
 
     ::-webkit-scrollbar-thumb:hover {

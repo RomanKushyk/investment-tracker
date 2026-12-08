@@ -88,7 +88,12 @@ describe('the glass tokens', () => {
   // The light theme's shade is `ink`, dark's is `page`, so each drop reads the shade alias.
   const DROPS: [string, string, string][] = [
     ['glass', `0 8px 24px ${mix('glass-shade', 7)}`, '0 0 #0000'],
-    ['glass-knob', `0 2px 6px ${mix('glass-shade', 12)}`, `0 2px 6px ${mix('glass-shade', 80)}`],
+    // controls.md § Wave 38: a soft two-layer drop, K1 in light and D1 in dark.
+    [
+      'glass-knob',
+      `0 1px 2px ${mix('glass-shade', 6)}, 0 4px 14px ${mix('glass-shade', 8)}`,
+      `0 1px 2px ${mix('glass-shade', 60)}, 0 4px 14px ${mix('glass-shade', 70)}`,
+    ],
     [
       'glass-well',
       `inset 0 1px 2px ${mix('glass-shade', 14)}`,
@@ -164,17 +169,16 @@ describe('the glass material', () => {
   );
 });
 
+// controls.md § Wave 38: the knob's edge is one lit line on top, its depth the drop; no ring, no
+// diagonal bevel.
+const LIT_TOP = 'inset 0 1px 0 var(--color-glass-bevel-top)';
+
 describe('the glass knob and its well', () => {
   const knob = (fill: string, ...last: string[]) => ({
     'background-color': fill,
     'background-image':
       'linear-gradient(180deg, var(--color-glass-knob-sheen) 0%, transparent 40%)',
-    'box-shadow': [
-      `inset 0 0 0 1px ${mix('ink', 6)}`,
-      ...BEVEL,
-      'var(--shadow-glass-knob)',
-      ...last,
-    ].join(', '),
+    'box-shadow': [LIT_TOP, 'var(--shadow-glass-knob)', ...last].join(', '),
   });
 
   it.each([
@@ -193,6 +197,35 @@ describe('the glass knob and its well', () => {
     const rule = utility(name);
     expect(ownDeclarations(rule)).toEqual(signed);
     expect(rule.slice(rule.indexOf('{') + 1), `${name} nests a block`).not.toMatch(/[@{]/);
+  });
+
+  it('gives the switch knob the same edge and drop', () => {
+    expect(ownDeclarations(utility('switch-knob'))['box-shadow']).toBe(
+      [LIT_TOP, 'var(--shadow-glass-knob)'].join(', '),
+    );
+  });
+});
+
+// controls.md § Wave 38, The thumb follows the knob: one lit edge along the long side, turned with
+// the sheen, and no drop.
+describe('the scroll thumb follows the knob', () => {
+  const LIT_SIDE = 'inset 1px 0 0 var(--color-glass-bevel-top)';
+
+  it("lights the Scroller thumb's long side in each orientation, with no ring, bevel or drop", () => {
+    const rule = utility('scroll-thumb');
+    expect(ownDeclarations(rule)['box-shadow']).toBe(LIT_TOP);
+    expect(ownDeclarations(ruleBody(rule, "[data-orientation='vertical'] > &"))).toEqual({
+      'box-shadow': LIT_SIDE,
+    });
+  });
+
+  it("lights the native thumb's long side in each orientation", () => {
+    expect(ownDeclarations(ruleBody(CSS, '::-webkit-scrollbar-thumb'))['box-shadow']).toBe(
+      LIT_SIDE,
+    );
+    expect(
+      ownDeclarations(ruleBody(CSS, '::-webkit-scrollbar-thumb:horizontal'))['box-shadow'],
+    ).toBe(LIT_TOP);
   });
 });
 

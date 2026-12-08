@@ -156,6 +156,17 @@ describe('the scroll surface (wave 28)', () => {
     },
   );
 
+  // `scroll-thumb` turns its lit edge with `[data-orientation='vertical'] > &`, so the thumb must
+  // stay the oriented bar's own child (controls.md § Wave 38, The thumb follows the knob).
+  it.each(['vertical', 'horizontal'] as const)(
+    'keeps the %s thumb a direct child of its oriented bar',
+    async (o) => {
+      const thumb = (await mount()).thumb(o);
+      expect(classes(thumb)).toContain('scroll-thumb');
+      expect(thumb.parentElement?.getAttribute('data-orientation')).toBe(o);
+    },
+  );
+
   it.each(['vertical', 'horizontal'] as const)(
     'forces the %s thumb to CanvasText and its rail to GrayText under forced colours',
     async (o) => {

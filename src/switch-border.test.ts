@@ -172,12 +172,13 @@ describe('the knob is the glass knob tinted, at 94 %', () => {
     expect(ratio(accent, peak)).toBeCloseTo(at, 2);
   });
 
-  it('drops `0 1px 4px` under the knob, and lists no focus halo, being no focus target', () => {
+  // controls.md § Wave 38: the switch knob takes the knob family's drop.
+  it("drops the knob family's shadow under the knob, and lists no focus halo, being no focus target", () => {
     const body = ruleBody(CSS, '@utility switch-knob');
-    expect(body).toMatch(/var\(--shadow-switch-knob\)/);
+    expect(body).toMatch(/var\(--shadow-glass-knob\)/);
     expect(body).not.toMatch(/--focus-halo/);
     for (const block of [BLOCKS.light, BLOCKS.dark])
-      expect(block).toMatch(/--shadow-switch-knob:\s*0 1px 4px /);
+      expect(block).not.toMatch(/--shadow-switch-knob:/);
   });
 
   it("puts the root's focus halo last on the off well", () => {

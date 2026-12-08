@@ -765,8 +765,9 @@ A chart's parts at the proportional value: parts of one bar would take different
 ## Scrolling
 **Decision.** Nothing scrolls with the platform's bar — every constrained box goes through
 `Scroller`. The bar is the thumb's width, 6, and the thumb runs its full length at r2: `accent`,
-`accent-hover` hovered and `accent-pressed` dragged, in the glass knob's ring, bevel and drop, its
-sheen across the short side. A 3 px rail at r1, half the thumb, is a layer centred inside the bar
+`accent-hover` hovered and `accent-pressed` dragged, its sheen across the short side and the glass
+knob's lit edge along the long side, with no drop: no platform shadows a thumb, and a 6 px bar
+would blur. A 3 px rail at r1, half the thumb, is a layer centred inside the bar
 on its true axis, half pixels and all, so the hit area stays the bar's 6. It takes the well's fill
 and its own edge, `scroll-rail-edge`: the well's `ink` 8 % ring in light, 16 % in dark, where a
 hairline reads weaker; the well's inset shadow is left out, as its blur fills a rail. Nothing
@@ -793,7 +794,7 @@ element is INSIDE the scroll box: away from the ends of the range, content slide
 A restyled bar is the author's, so WCAG 1.4.11's 3 : 1 applies to its thumb: the body holds it
 against the rail and every glass plane, and the light theme's lit edge falls short (`scroller-contrast.test.ts`). The bar's WCAG 2.5.8 spacing circle reaches into the content, a recorded shortfall of the owner's ruling. A non-`auto` `scrollbar-width` or `-color` silences every
 `::-webkit-scrollbar` rule (MDN). The look is `controls.md` § Wave 28, with the owner's thumb of 6
-and rail r1 from its amendment. An odd rail in an even thumb is centred at the cost of soft edges
+and rail r1 from its amendment, and the thumb's edge from § Wave 38, The thumb follows the knob. An odd rail in an even thumb is centred at the cost of soft edges
 below DPR 2, the owner's ruling over an integer floor off its axis; the native track's border floors to whole device pixels (CSS Values 4), so there the page's rail draws wider.
 A header cannot stick to the page while a horizontal `Scroller` wraps its table, and the tables
 need that sideways scroll at narrow desktop widths. A radius on a `tr` paints nothing, and a
