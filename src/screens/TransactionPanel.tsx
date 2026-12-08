@@ -713,7 +713,7 @@ export function TransactionPanel() {
             </label>
           </div>
 
-          <Reveal show={needsAsset} className="flex min-w-0 flex-col">
+          <Reveal show={needsAsset} fold={false} className="flex min-w-0 flex-col">
             <label className="flex flex-col gap-1 text-small text-muted">
               {t.transaction.asset}
               <Controller
@@ -737,15 +737,13 @@ export function TransactionPanel() {
             </label>
           </Reveal>
 
-          {/* A BARE `&&`, AND `Reveal` IS REFUSED HERE. It animates opacity and translate,
-              never HEIGHT, so the wrapper holds its full height for the whole exit and the
-              collapse becomes a bigger snap, later. The `!pickedNew` effect then lands on
-              live DOM and blanks the fields mid-fade; RHF repaints «Назва» but not «Код»,
-              so re-entering inside the window leaves the visible «Код» disagreeing with
-              form state. And ten controls stay hit-testable and in the tab order while
-              leaving, because `Reveal` marks nothing `inert`. What this panel wants is a
-              HEIGHT animation plus an `inert` subtree, which belongs in `Reveal` itself.
-              Do not re-wrap this without that. */}
+          {/* A BARE `&&`, AND `Reveal` IS REFUSED HERE. The leaving panel stays mounted, so the
+              `!pickedNew` effect lands on live DOM and blanks the fields mid-fade; RHF repaints
+              «Назва» but not «Код», so re-entering inside the window leaves the visible «Код»
+              disagreeing with form state. And ten controls stay hit-testable and in the tab
+              order while leaving, because `Reveal` marks nothing `inert`. What this panel wants
+              is an `inert` subtree, which belongs in `Reveal` itself. Do not re-wrap this
+              without that. */}
           {isNewAsset && (
             <div className="animate-in duration-300 fade-in slide-in-from-top-2">
               <div className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-faint p-3.5">
@@ -791,7 +789,11 @@ export function TransactionPanel() {
               recorded in the default `total` mode with this blank produced a bond with no
               coupon figure anywhere and no explanation. */}
           <div className="group grid grid-cols-2 grid-rows-[auto_auto_auto] gap-2.5">
-            <Reveal show={takesUnits} className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1">
+            <Reveal
+              show={takesUnits}
+              fold={false}
+              className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1"
+            >
               <label className="self-center text-small text-muted" htmlFor={QUANTITY_ID}>
                 {t.transaction.quantity}
               </label>
@@ -863,7 +865,7 @@ export function TransactionPanel() {
                     field it governs was still gliding away. `distance={1}` because this one
                     moves inside a label row, and a shrinkable well would be squeezed before the
                     label beside it wraps. */}
-                <Reveal show={takesUnits} distance={1} className="shrink-0">
+                <Reveal show={takesUnits} fold={false} distance={1} className="shrink-0">
                   <Controller
                     control={form.control}
                     name="priceMode"
@@ -959,15 +961,14 @@ export function TransactionPanel() {
                 their exit, so the units, the amount and this cell briefly share a two-column
                 grid: this one auto-places in the FIRST column, under the units rather than
                 beside them, and moves up AND ACROSS to the amount's side when they unmount.
-                A `:has` gate that HID it instead is worse: `Reveal`
-                unmounts in `onAnimationEnd`, and `display:none` means the exit animation
-                never runs, so the field stays mounted forever and then REAPPEARS at full
-                size on the next type that has no units. Taking it out of flow instead
-                unmounts correctly but leaves the exiting copy positioned over the row it
-                just left. So the transient stays; sequencing the two Reveals is the real
+                A `:has` gate that HID it instead plays no exit: `display:none` runs no
+                animation, and `Reveal` unmounts on its own timer anyway. Taking it out of flow
+                instead unmounts correctly but leaves the exiting copy positioned over the row
+                it just left. So the transient stays; sequencing the two Reveals is the real
                 fix. */}
             <Reveal
               show={takesWithholding}
+              fold={false}
               className="row-span-3 grid min-w-0 grid-rows-subgrid gap-1"
             >
               <label

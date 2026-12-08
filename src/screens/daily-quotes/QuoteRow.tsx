@@ -5,6 +5,7 @@ import { EASE_SOFT } from '../../app/screen-entry';
 import { AssetAvatar } from '../../components/ui/AssetAvatar';
 import { fieldVariants } from '../../components/ui/field-variants';
 import { NumberField } from '../../components/ui/NumberField';
+import { Reveal } from '../../components/ui/Reveal';
 import { TAP_44, TAP_44_BOX } from '../../components/ui/tap-target';
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
 import { yieldSinceStart } from '@quirenote/core/derive';
@@ -81,12 +82,15 @@ function OfferLine({
   label,
   dismissLabel,
   stale = false,
+  enter = true,
   onAccept,
   onDismiss,
 }: {
   label: string;
   dismissLabel: string;
   stale?: boolean;
+  /** False where a `Reveal` already fades the line in, so it does not fade twice. */
+  enter?: boolean;
   onAccept: () => void;
   onDismiss: () => void;
 }) {
@@ -96,7 +100,11 @@ function OfferLine({
     // The right gutter aligns the pill under the input column; below `sm` the row is
     // already stacked, so the pill takes the full width instead of wrapping inside a
     // narrower box.
-    <div className="flex animate-in items-center justify-end gap-2 pr-0 duration-300 fade-in slide-in-from-top-1 sm:pr-[68px]">
+    <div
+      className={`flex items-center justify-end gap-2 pr-0 sm:pr-[68px] ${
+        enter ? 'animate-in duration-300 fade-in slide-in-from-top-1' : ''
+      }`}
+    >
       <button
         type="button"
         onClick={onAccept}
@@ -130,10 +138,12 @@ function OfferLine({
 // the input of a row the user typed, never applied.
 function UseFetchedOffer({
   offer,
+  enter,
   onAccept,
   onDismiss,
 }: {
   offer: QuoteOffer;
+  enter?: boolean;
   onAccept: () => void;
   onDismiss: () => void;
 }) {
@@ -149,6 +159,7 @@ function UseFetchedOffer({
       }
       dismissLabel={t.dailyQuotes.keepMyValue}
       stale={offer.stale}
+      enter={enter}
       onAccept={onAccept}
       onDismiss={onDismiss}
     />
@@ -257,6 +268,9 @@ export function QuoteRow({
   // saves.
   const ghost = raw === undefined || raw.trim() === '' ? suggestion : undefined;
   const ghostId = `quote-${asset.id}-suggested`;
+  // The offer last shown, held while it folds away, so the press that retires it does not cut it.
+  const [shownOffer, setShownOffer] = useState(offer);
+  if (offer !== undefined && offer !== shownOffer) setShownOffer(offer);
   // The ghost last shown, held while it fades out, so the keystroke that retires it does not cut it.
   const [shownGhost, setShownGhost] = useState(ghost);
   if (ghost !== undefined && !Object.is(ghost, shownGhost)) setShownGhost(ghost);
@@ -379,9 +393,24 @@ export function QuoteRow({
         </span>
       )}
       {verdict !== undefined && <ModelNote verdict={verdict} />}
-      {offer !== undefined && (
-        <UseFetchedOffer offer={offer} onAccept={onAcceptOffer} onDismiss={onDismissOffer} />
-      )}
+      <Reveal
+        show={offer !== undefined}
+        inMs={300}
+        outMs={220}
+        distance={1}
+        outerClassName="-mt-2"
+        className="mt-2"
+      >
+        {shownOffer !== undefined && (
+          // A pill that is leaving answers no press: the offer is settled already.
+          <UseFetchedOffer
+            offer={shownOffer}
+            enter={false}
+            onAccept={offer !== undefined ? onAcceptOffer : () => {}}
+            onDismiss={offer !== undefined ? onDismissOffer : () => {}}
+          />
+        )}
+      </Reveal>
       {offer === undefined && ghost !== undefined && (
         <OfferLine
           label={t.dailyQuotes.useSuggested(f.num(ghost))}

@@ -3094,11 +3094,15 @@ history move that keeps the route, a held navigation, a Back the browser animate
 whose screen leaves with it, a placeholder never drawn, a hidden page and reduced motion play none.
 `route-exit.ts` and `ScreenEntry.tsx` (`HeldBox` for a placeholder) hold it, `route-exit.test.tsx`,
 `screen-entry.test.tsx` and `signed-out-exit.test.tsx` pin it.
+A BLOCK THAT APPEARS, LEAVES OR CHANGES SIZE FOLDS ITS HEIGHT through a one-row grid between `0fr`
+and `1fr`: it is clipped only while it moves, enters from `@starting-style`, leaves on a timer, and
+carries its parent's gap inside the fold. `Reveal.tsx` holds it, and `reveal.test.tsx` pins it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight
 that differs by input would show the one state two ways. A dismissal on `animationend` never lands in
-a throttled tab, so it commits on a timer.
+a throttled tab, so it commits on a timer. A zero-height flex item still draws its parent's gap, and a
+clip left on a shown group cuts a focus ring and a `TAP_44` overlay.
 WCAG 1.4.1 does not accept a state said in colour alone, so the indicator is the half that survives
 a colour-blind reading. A green highlight on a reminder or a run of selected text says "up" about
 something that has no direction.
@@ -3157,6 +3161,8 @@ A View Transition for the exit, as wave 19 drew it: a press while the new route 
 the page frozen. Capturing the shell too, under a name of its own: a captured element does not
 "respond to hit-testing", so a press on the sidebar during the fade is lost as well. The old and new
 screen captured as one pair: a screen read further down jumps to its own top as it fades.
+`interpolate-size: allow-keywords` for the fold, which MDN does not mark Baseline, and measuring a
+block with a `ResizeObserver`, which the grid fold makes unnecessary.
 
 ## Focus ring
 **Decision.** The ring is two-tone: on `:focus-visible` a 2px `focus` outline (the accent) at offset

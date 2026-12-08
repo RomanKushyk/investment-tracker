@@ -41,6 +41,7 @@ import { YieldTeaser } from './daily-quotes/YieldTeaser';
 import { QuoteRowsPlaceholder } from './placeholders';
 import { inputValue } from '@quirenote/core/money';
 import { useFormat } from '../hooks/useFormat';
+import { useHeldList } from '../hooks/useHeldList';
 import { useIsDesktop } from '../hooks/useIsDesktop';
 import { useKeyboardOpen } from '../app/keyboard-inset';
 import { useEnterOnArrival } from '../app/screen-entry';
@@ -229,6 +230,10 @@ export function DailyQuotes() {
     [couponSuggest, assets, transactions, today, dismissedReminders],
   );
 
+  // A card that leaves is held for its fold, as long as its fold (`due` is a memo, so its identity
+  // holds between renders that change nothing).
+  const held = useHeldList(due, (d) => couponReminderId(d.assetId, d.date), 300);
+
   // One entry per DUE DATE, not per card: several coupons can fall on one day.
   // THE DAY BEFORE, NOT THE COUPON'S OWN DAY, because the two consumers of a
   // units count want different bounds. Valuing a position wants the END of the
@@ -239,9 +244,9 @@ export function DailyQuotes() {
   // units bought ON the payment date do not earn that payment.
   const unitsOnCouponDate = useMemo(() => {
     const out: Record<string, Record<string, number>> = {};
-    for (const d of due) out[d.date] ??= unitsByAsset(transactions, dayBefore(d.date));
+    for (const { item: d } of held) out[d.date] ??= unitsByAsset(transactions, dayBefore(d.date));
     return out;
-  }, [due, transactions]);
+  }, [held, transactions]);
   const rail = assets.length > 0;
 
   return (
@@ -382,21 +387,43 @@ export function DailyQuotes() {
               With no assets at all there is no rail, and the last-saved line stays in the action row. */}
           {rail && (
             <aside className="flex min-w-0 flex-col gap-3.5">
-              {due.map((d) => {
-                const asset = assets.find((a) => a.id === d.assetId)!;
+              {held.map(({ key, item: d, leaving }) => {
+                const asset = assets.find((a) => a.id === d.assetId);
+                if (asset === undefined) return null;
                 return (
-                  <CouponDueCard
-                    key={couponReminderId(d.assetId, d.date)}
-                    asset={asset}
-                    due={d}
-                    // As of the COUPON's date, not the drafted quote's: the two differ whenever a
-                    // due coupon is confirmed from a day other than its own, and it is the holding
-                    // on the payment date that determines what was paid. MEMOISED per date, because
-                    // this sits in a render-time map on a screen that re-renders on every keystroke.
-                    prefill={couponPrefill(asset, d, fetch.feed, unitsOnCouponDate[d.date])}
-                    schedule={feedSchedule(asset, fetch.feed)}
-                    onSkip={() => dismissReminder(couponReminderId(d.assetId, d.date))}
-                  />
+                  // The fold carries the aside's gap as a negative bottom margin, so the blocks
+                  // below slide up and do not jump when the node goes. `inert` because the hold
+                  // would otherwise leave a skipped card's Confirm live for its length.
+                  <div
+                    key={key}
+                    inert={leaving || undefined}
+                    className={`grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,margin] duration-300 ease-soft ${
+                      leaving ? '-mb-3.5 grid-rows-[0fr]' : 'grid-rows-[1fr]'
+                    }`}
+                  >
+                    <div className={`min-h-0 ${leaving ? 'overflow-hidden' : ''}`}>
+                      <div
+                        className={
+                          leaving
+                            ? 'animate-out duration-300 fill-mode-forwards fade-out'
+                            : undefined
+                        }
+                      >
+                        <CouponDueCard
+                          asset={asset}
+                          due={d}
+                          // As of the COUPON's date, not the drafted quote's: the two differ whenever
+                          // a due coupon is confirmed from a day other than its own, and it is the
+                          // holding on the payment date that determines what was paid. MEMOISED per
+                          // date, because this sits in a render-time map on a screen that re-renders
+                          // on every keystroke.
+                          prefill={couponPrefill(asset, d, fetch.feed, unitsOnCouponDate[d.date])}
+                          schedule={feedSchedule(asset, fetch.feed)}
+                          onSkip={() => dismissReminder(couponReminderId(d.assetId, d.date))}
+                        />
+                      </div>
+                    </div>
+                  </div>
                 );
               })}
               <PendingChange

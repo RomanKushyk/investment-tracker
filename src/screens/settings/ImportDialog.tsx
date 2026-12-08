@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 
 import { Button } from '../../components/ui/Button';
 import { Checkbox } from '../../components/ui/Checkbox';
+import { Reveal } from '../../components/ui/Reveal';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -231,22 +232,20 @@ function Preview({
         <DiffPanel diff={diff} dimmed={pending} />
         <div className="mt-3.5 text-body">{resultLine(diff.after, t)}</div>
 
-        {diff.warnings.length > 0 && (
-          <>
-            <div className="mt-4 mb-2 text-label-caps text-muted uppercase">
-              {t.importing.preview.warningsLabel}
-            </div>
-            {/* One warn-tint block: a list of cautions reads as one object, and every warning is non-blocking. */}
-            <div className="flex animate-in flex-col gap-2 rounded-2xl bg-warn-tint px-3.5 py-3 text-warn-tint-text duration-300 fade-in slide-in-from-top-1">
-              {diff.warnings.map((w) => (
-                <div key={w.code} className="flex items-start gap-2 text-small">
-                  <span className="flex-none font-bold">!</span>
-                  <span>{warningSentence(w, f, t)}</span>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+        <Reveal show={diff.warnings.length > 0} distance={1} className="">
+          <div className="mt-4 mb-2 text-label-caps text-muted uppercase">
+            {t.importing.preview.warningsLabel}
+          </div>
+          {/* One warn-tint block: a list of cautions reads as one object, and every warning is non-blocking. */}
+          <div className="flex flex-col gap-2 rounded-2xl bg-warn-tint px-3.5 py-3 text-warn-tint-text">
+            {diff.warnings.map((w) => (
+              <div key={w.code} className="flex items-start gap-2 text-small">
+                <span className="flex-none font-bold">!</span>
+                <span>{warningSentence(w, f, t)}</span>
+              </div>
+            ))}
+          </div>
+        </Reveal>
 
         {envelope.settings ? (
           <label

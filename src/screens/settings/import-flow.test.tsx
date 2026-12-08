@@ -244,6 +244,51 @@ describe('the motion', () => {
     expect(line()).toBeNull();
   });
 
+  // The fold is the line's parent's parent, and not keyed: a repeat refusal re-keys the line alone,
+  // so its height does not dip.
+  it('folds the rejection line’s height over 220 ms as it comes and goes', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { pick } = mount();
+    await pick(wrongFile());
+    const fold = line()!.parentElement!.parentElement!;
+    expect(classes(fold)).toEqual(
+      expect.arrayContaining([
+        'grid',
+        'transition-[grid-template-rows]',
+        'duration-220',
+        'ease-soft',
+        'grid-rows-[1fr]',
+        'starting:grid-rows-[0fr]',
+      ]),
+    );
+    await pick(wrongFile());
+    expect(line()!.parentElement!.parentElement).toBe(fold);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(classes(fold)).toContain('grid-rows-[0fr]');
+  });
+
+  it('folds the diff’s warnings in over 300 ms', async () => {
+    const { pick } = mount();
+    await pick(fileOf());
+    await screen.findByRole('alertdialog');
+    api.rows.transactions.push(SEED.transactions[2] as Transaction);
+    api.version += 1;
+    fireEvent.click(await confirm());
+
+    let fold: Element | null = (await screen.findByText(uk.importing.warning.dataMoved))
+      .parentElement;
+    while (fold !== null && !fold.classList.contains('transition-[grid-template-rows]')) {
+      fold = fold.parentElement;
+    }
+    expect(fold).not.toBeNull();
+    expect(classes(fold!)).toEqual(
+      expect.arrayContaining(['grid-rows-[1fr]', 'duration-300', 'ease-soft']),
+    );
+    expect(classes(fold!.firstElementChild!.firstElementChild!)).toEqual(
+      expect.arrayContaining(['fade-in', 'duration-300']),
+    );
+  });
+
   it('fades and slides the diff’s rows in over 220 ms', async () => {
     const { pick } = mount();
     await pick(fileOf());

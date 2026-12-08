@@ -187,18 +187,28 @@ export function ImportRow() {
       </div>
 
       {rejection && (
-        // `warn`, never `neg`: picking the wrong file is not an error worth alarming
-        // about, and the portfolio is untouched.
+        // Not keyed, so a repeat refusal re-keys only the line and the height does not dip. The
+        // line holds text alone, so its clip can stay on.
         <div
-          key={rejection.n}
-          role="status"
-          className={`mt-2 text-small text-warn duration-220 ${
-            leaving
-              ? 'animate-out fill-mode-forwards fade-out'
-              : 'animate-in fade-in slide-in-from-top-1'
+          className={`grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows] duration-220 ease-soft ${
+            leaving ? 'grid-rows-[0fr]' : 'grid-rows-[1fr] starting:grid-rows-[0fr]'
           }`}
         >
-          {fileRejection(rejection.code, t)}
+          <div className="min-h-0 overflow-hidden">
+            {/* `warn`, never `neg`: picking the wrong file is not an error worth alarming
+                about, and the portfolio is untouched. */}
+            <div
+              key={rejection.n}
+              role="status"
+              className={`mt-2 text-small text-warn duration-220 ${
+                leaving
+                  ? 'animate-out fill-mode-forwards fade-out'
+                  : 'animate-in fade-in slide-in-from-top-1'
+              }`}
+            >
+              {fileRejection(rejection.code, t)}
+            </div>
+          </div>
         </div>
       )}
 

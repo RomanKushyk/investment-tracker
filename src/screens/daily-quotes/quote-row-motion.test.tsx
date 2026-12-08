@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // tables.md «Перенесено»: the accrual ghost and its tag fade out over 150 ms on the first keystroke,
 // and a fetch fill fades in the input's text and zooms the chip in over 200 ms, 50 ms apart per row.
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { makeFormat } from '@quirenote/core/money';
 import { SEED_ASSETS } from '@quirenote/core/seed';
 import { uk } from '../../i18n/messages';
 import { QuoteRow } from './QuoteRow';
@@ -158,5 +159,69 @@ describe('a fetch fill', () => {
     rerender(<QuoteRow {...props({ raw: '15900', chip: auto, fill: 1 })} />);
     expect(onInput(animate)).toHaveLength(0);
     expect(classes(chipOf())).toContain('motion-reduce:fill-mode-none');
+  });
+});
+
+// tables.md § Signed: the fetch offer grows in with its height over 300 ms and folds away over
+// 220 ms on accept or dismiss.
+describe('the fetch offer', () => {
+  afterEach(() => vi.useRealTimers());
+
+  const offer = { value: 15900, stale: false, at: '2026-08-26T09:00:00.000Z' };
+  const accept = () =>
+    screen.queryByRole('button', { name: uk.dailyQuotes.useFetched(makeFormat('uk').num(15900)) });
+  const foldOf = (el: Element | null) => {
+    for (let n = el; n !== null; n = n.parentElement) {
+      if (n.classList.contains('transition-[grid-template-rows]')) return n;
+    }
+    return null;
+  };
+
+  it('grows in over 300 ms from nothing, with no second fade of its own', () => {
+    const { rerender } = render(<QuoteRow {...props()} />);
+    expect(accept()).toBeNull();
+
+    rerender(<QuoteRow {...props({ offer })} />);
+    const fold = foldOf(accept());
+    expect(classes(fold)).toEqual(
+      expect.arrayContaining([
+        'grid-rows-[1fr]',
+        'starting:grid-rows-[0fr]',
+        'duration-300',
+        'ease-soft',
+        '-mt-2',
+      ]),
+    );
+    expect(classes(fold!.firstElementChild!.firstElementChild)).toEqual(
+      expect.arrayContaining(['fade-in', 'duration-300']),
+    );
+    expect(classes(accept()!.parentElement)).not.toContain('animate-in');
+  });
+
+  it('folds away over 220 ms when the offer goes, and is gone at the end of it', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<QuoteRow {...props({ offer })} />);
+    rerender(<QuoteRow {...props()} />);
+
+    const fold = foldOf(accept());
+    expect(classes(fold)).toEqual(expect.arrayContaining(['grid-rows-[0fr]', 'duration-220']));
+    expect(classes(fold!.firstElementChild!.firstElementChild)).toEqual(
+      expect.arrayContaining(['animate-out', 'fade-out', 'duration-220']),
+    );
+    act(() => vi.advanceTimersByTime(219));
+    expect(accept()).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(accept()).toBeNull();
+  });
+
+  it('answers no press while it leaves', () => {
+    vi.useFakeTimers();
+    const p = props({ offer });
+    const { rerender } = render(<QuoteRow {...p} />);
+    rerender(<QuoteRow {...props({ onAcceptOffer: p.onAcceptOffer })} />);
+    fireEvent.click(accept()!);
+    fireEvent.click(screen.getByRole('button', { name: uk.dailyQuotes.keepMyValue }));
+    expect(p.onAcceptOffer).not.toHaveBeenCalled();
+    expect(p.onDismissOffer).not.toHaveBeenCalled();
   });
 });

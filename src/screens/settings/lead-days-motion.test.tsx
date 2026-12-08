@@ -84,3 +84,37 @@ describe('the lead time’s error', () => {
     expect(list).not.toContain('duration-200');
   });
 });
+
+// forms-and-dialogs.md § Signed: the sub-rows below the reminders switch reveal and hide with
+// their height over 300 ms, so the rows under them follow and do not jump.
+describe('Automation’s sub-rows', () => {
+  const foldOf = (el: Element | null) => {
+    for (let n = el; n !== null; n = n.parentElement) {
+      if (n.classList.contains('transition-[grid-template-rows]')) return n;
+    }
+    return null;
+  };
+
+  it('folds their height over 300 ms with the reminders switch, both ways', async () => {
+    await open();
+    const gate = screen.getByRole('switch', { name: uk.settings.reminders.title });
+
+    fireEvent.click(gate);
+    const shut = foldOf(screen.getByText(uk.settings.reminders.leadTitle));
+    expect(shut).not.toBeNull();
+    expect(shut!.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(['grid-rows-[0fr]', 'duration-300', 'ease-soft']),
+    );
+
+    fireEvent.click(gate);
+    const opened = foldOf(screen.getByText(uk.settings.reminders.leadTitle));
+    expect(opened!.className.split(/\s+/)).toEqual(
+      expect.arrayContaining([
+        'grid-rows-[1fr]',
+        'starting:grid-rows-[0fr]',
+        'duration-300',
+        'ease-soft',
+      ]),
+    );
+  });
+});

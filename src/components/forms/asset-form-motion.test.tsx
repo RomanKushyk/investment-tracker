@@ -3,8 +3,8 @@
 // slides in over 220 ms, and a field's hover edge changes over 150 ms — on every field the form
 // draws, its triggers included, while the one field recipe keeps its own timing elsewhere.
 import { zodResolver } from '@hookform/resolvers/zod';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useForm } from 'react-hook-form';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 import { makeFormat } from '@quirenote/core/money';
@@ -43,27 +43,38 @@ vi.stubGlobal(
 );
 afterAll(() => vi.unstubAllGlobals());
 
+const feed = vi.hoisted(() => ({ failed: false }));
 vi.mock('../../hooks/useInzhurAssets', () => ({
   useInzhurAssets: () => ({
     data: undefined,
     lastGood: undefined,
     isFetching: false,
-    isError: false,
+    isError: feed.failed,
     fetchAssets: () => Promise.resolve(),
   }),
 }));
 
 const { AssetFormFields } = await import('./AssetForm');
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  feed.failed = false;
+});
 
 const f = makeFormat('uk');
 
-function Harness({ defaults }: { defaults: AssetFormInput }) {
+function Harness({
+  defaults,
+  onForm,
+}: {
+  defaults: AssetFormInput;
+  onForm?: (form: UseFormReturn<AssetFormInput, unknown, AssetFormValues>) => void;
+}) {
   const form = useForm<AssetFormInput, unknown, AssetFormValues>({
     resolver: zodResolver(assetFormSchema('create', 'uk')),
     defaultValues: defaults,
   });
+  onForm?.(form);
   return (
     <form onSubmit={form.handleSubmit(() => {})}>
       <AssetFormFields form={form} mode="create" layout="dialog" avatarColorKey="c1" />
@@ -124,5 +135,100 @@ describe('the asset form’s error lines', () => {
       );
       expect(classes(line)).not.toContain('duration-200');
     }
+  });
+});
+
+// forms-and-dialogs.md § Signed: a group that appears or leaves folds its height over 300 ms, the
+// failure note over 220 ms, and the two ref controls swap by a crossfade over 220 ms.
+describe('the asset form’s groups fold their height', () => {
+  const foldOf = (el: Element | null) => {
+    for (let n = el; n !== null; n = n.parentElement) {
+      if (n.classList.contains('transition-[grid-template-rows]')) return n;
+    }
+    return null;
+  };
+  // The yield type's option carries the same words.
+  const caption = () =>
+    screen.queryByText(uk.asset.field.fixedCouponGroup, { selector: 'div.text-label-caps' });
+  const innerOf = (fold: Element | null) => fold?.firstElementChild?.firstElementChild ?? null;
+
+  it('opens the fixed-coupon group from nothing and shuts it, its gap inside the fold', () => {
+    let form: UseFormReturn<AssetFormInput, unknown, AssetFormValues> | undefined;
+    render(
+      <Harness
+        defaults={{ ...assetFormDefaults(f, undefined, 0), yieldType: 'dividends' }}
+        onForm={(x) => (form = x)}
+      />,
+    );
+    expect(caption()).toBeNull();
+
+    act(() => form!.setValue('yieldType', 'fixed_coupon'));
+    const fold = foldOf(caption());
+    expect(classes(fold!)).toEqual(
+      expect.arrayContaining([
+        'grid-rows-[1fr]',
+        'starting:grid-rows-[0fr]',
+        'duration-300',
+        'ease-soft',
+        '-mt-2.5',
+      ]),
+    );
+    expect(classes(innerOf(fold)!)).toContain('mt-2.5');
+
+    act(() => form!.setValue('yieldType', 'dividends'));
+    expect(classes(foldOf(caption())!)).toEqual(
+      expect.arrayContaining(['grid-rows-[0fr]', 'duration-300']),
+    );
+  });
+
+  it('opens the Inzhur group with its switch and shuts it with it', () => {
+    render(<Harness defaults={assetFormDefaults(f, undefined, 0)} />);
+    expect(screen.queryByText(uk.asset.picker.helper)).toBeNull();
+    const gate = screen.getByRole('switch', { name: uk.asset.field.linkToInzhur });
+
+    fireEvent.click(gate);
+    expect(classes(foldOf(screen.getByText(uk.asset.picker.helper))!)).toEqual(
+      expect.arrayContaining(['grid-rows-[1fr]', 'starting:grid-rows-[0fr]', 'duration-300']),
+    );
+
+    fireEvent.click(gate);
+    expect(classes(foldOf(screen.getByText(uk.asset.picker.helper))!)).toEqual(
+      expect.arrayContaining(['grid-rows-[0fr]', 'duration-300']),
+    );
+  });
+
+  describe('the ref control’s swap', () => {
+    const wrapperOf = (control: Element) => control.closest('label')!.parentElement!;
+    const picker = () => wrapperOf(screen.getByText(uk.asset.picker.placeholder));
+    const manual = () => wrapperOf(screen.getByPlaceholderText(uk.asset.placeholder.bondRef));
+
+    it('crossfades over 220 ms, and only once something has been swapped', () => {
+      render(<Harness defaults={LINKED} />);
+      expect(classes(picker())).not.toContain('animate-in');
+
+      fireEvent.click(screen.getByRole('button', { name: uk.asset.picker.toManual }));
+      const toManual = manual();
+      expect(classes(toManual)).toEqual(
+        expect.arrayContaining(['animate-in', 'fade-in', 'duration-220']),
+      );
+
+      fireEvent.click(screen.getByRole('button', { name: uk.asset.picker.toPicker }));
+      const toPicker = picker();
+      expect(toPicker).not.toBe(toManual);
+      expect(classes(toPicker)).toEqual(
+        expect.arrayContaining(['animate-in', 'fade-in', 'duration-220']),
+      );
+    });
+
+    it('folds the failure note in over 220 ms when the feed fails', () => {
+      const { rerender } = render(<Harness defaults={LINKED} />);
+      expect(screen.queryByText(uk.asset.picker.failed)).toBeNull();
+
+      feed.failed = true;
+      rerender(<Harness defaults={LINKED} />);
+      expect(classes(foldOf(screen.getByText(uk.asset.picker.failed))!)).toEqual(
+        expect.arrayContaining(['grid-rows-[1fr]', 'starting:grid-rows-[0fr]', 'duration-220']),
+      );
+    });
   });
 });

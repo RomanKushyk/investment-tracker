@@ -61,7 +61,7 @@ function ReminderBanner({
     <div
       className={`flex items-start gap-2.5 rounded-2xl px-4 py-3 ${SEVERITY_PAINT[reminder.severity]} ${
         exiting
-          ? 'animate-out duration-200 fill-mode-forwards fade-out slide-out-to-top-1'
+          ? 'animate-out duration-220 fill-mode-forwards fade-out slide-out-to-top-1'
           : `animate-in duration-300 fade-in slide-in-from-top-1 ${STAGGER[index % STAGGER.length]}`
       }`}
     >
@@ -138,18 +138,37 @@ export function ReminderStrip({ place }: { place: 'daily-quotes' | 'overview' })
   const hidden = shown.length - visible.length;
 
   return (
-    <div className="mb-[22px] flex flex-col gap-2">
-      {visible.map((r, i) => (
-        <ReminderBanner
-          key={r.id}
-          reminder={r}
-          assetName={r.assetId === undefined ? '' : (names[r.assetId] ?? '')}
-          withAction={place === 'overview'}
-          index={i}
-          exiting={exiting.includes(r.id)}
-          onDismiss={() => dismiss(r.id)}
-        />
-      ))}
+    // The last one out takes the strip's own margin with it, so the screen below closes that gap
+    // over the same 220 ms and does not jump when the strip returns `null`.
+    <div
+      className={`flex flex-col gap-2 transition-[margin] duration-220 ease-soft ${
+        shown.every((r) => exiting.includes(r.id)) ? 'mb-0' : 'mb-[22px]'
+      }`}
+    >
+      {visible.map((r, i) => {
+        const out = exiting.includes(r.id);
+        return (
+          // The fold carries the strip's gap as a negative bottom margin, so the banners below
+          // slide up and do not jump when the node goes; it clips only while it goes.
+          <div
+            key={r.id}
+            className={`grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,margin] duration-220 ease-soft ${
+              out ? '-mb-2 grid-rows-[0fr]' : 'grid-rows-[1fr]'
+            }`}
+          >
+            <div className={`min-h-0 ${out ? 'overflow-hidden' : ''}`}>
+              <ReminderBanner
+                reminder={r}
+                assetName={r.assetId === undefined ? '' : (names[r.assetId] ?? '')}
+                withAction={place === 'overview'}
+                index={i}
+                exiting={out}
+                onDismiss={() => dismiss(r.id)}
+              />
+            </div>
+          </div>
+        );
+      })}
       {hidden > 0 && (
         // A control, not a reminder: muted, untinted.
         <button

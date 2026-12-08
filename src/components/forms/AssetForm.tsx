@@ -232,8 +232,14 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
     feed === undefined ? [] : inzhurRefOptions(feed.feed.entries, kind, inzhur?.ref ?? '', f, t);
   const failed = isError && !isFetching && options.length === 0;
   const showManual = manual || failed;
+  // The swap crossfades, and the first paint is no swap.
+  const [swapped, setSwapped] = useState(false);
+  const [lastManual, setLastManual] = useState(showManual);
+  if (lastManual !== showManual) {
+    setLastManual(showManual);
+    setSwapped(true);
+  }
 
-  const note = failed ? PICK.failed : undefined;
   // Before the first open there is no feed and no error yet — the open list is
   // about to fetch, so it reads "loading" rather than flashing "nothing here".
   const loading = isFetching || (feed === undefined && !isError);
@@ -253,7 +259,10 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
 
   return (
     <>
-      <div>
+      <div
+        key={showManual ? 'manual' : 'picker'}
+        className={swapped ? 'animate-in duration-220 fade-in' : undefined}
+      >
         <Field
           label={
             showManual
@@ -319,9 +328,16 @@ function InzhurGroup({ form }: { form: AssetFormHandle }) {
       </div>
       {/* Under the row, not inside the field: inside, it pushes the ref control
           off the baseline. */}
-      {note !== undefined && (
-        <p className="m-0 animate-in text-small text-muted duration-200 fade-in">{note}</p>
-      )}
+      <Reveal
+        show={failed}
+        inMs={220}
+        outMs={220}
+        distance={1}
+        outerClassName="-mt-2.5"
+        className="mt-2.5"
+      >
+        <p className="m-0 text-small text-muted">{PICK.failed}</p>
+      </Reveal>
       <button
         type="button"
         onClick={() => {
@@ -554,7 +570,12 @@ export function AssetFormFields({
         </>
       )}
 
-      <Reveal show={isBond} className="flex flex-col gap-2.5 border-t border-hairline pt-2.5">
+      {/* Both hosts set this in a `gap-2.5` column, so the gap travels inside the fold. */}
+      <Reveal
+        show={isBond}
+        outerClassName="-mt-2.5"
+        className="mt-2.5 flex flex-col gap-2.5 border-t border-hairline pt-2.5"
+      >
         <div className="text-label-caps text-pos-tint-text uppercase">
           {t.asset.field.fixedCouponGroup}
         </div>

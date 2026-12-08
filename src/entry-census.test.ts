@@ -69,7 +69,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
     fragment: 'text-label font-semibold text-ink',
     why: 'chip',
   },
-  { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'justify-end gap-2 pr-0', why: 'actions' },
+  {
+    file: 'screens/daily-quotes/QuoteRow.tsx',
+    fragment: "enter ? 'animate-in duration-300",
+    why: 'actions',
+  },
   { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'text-small text-muted', why: 'status' },
   { file: 'screens/daily-quotes/QuoteRow.tsx', fragment: 'text-small text-warn', why: 'status' },
   {
@@ -116,7 +120,6 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
     fragment: "'animate-in fade-in slide-in-from-top-1'",
     why: 'warning',
   },
-  { file: 'screens/settings/ImportDialog.tsx', fragment: 'bg-warn-tint', why: 'dialog notice' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: "'animate-in duration-200", why: 'step' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: '@min-[420px]:contents', why: 'step' },
   { file: 'screens/settings/ImportDialog.tsx', fragment: '"animate-in duration-200', why: 'step' },
@@ -200,7 +203,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
     fragment: 'text-right text-small text-neg',
     why: 'error',
   },
-  { file: 'components/forms/AssetForm.tsx', fragment: 'm-0 animate-in text-small', why: 'note' },
+  {
+    file: 'components/forms/AssetForm.tsx',
+    fragment: "swapped ? 'animate-in duration-220",
+    why: 'the ref control swap (#643)',
+  },
   { file: 'components/charts/YieldLines.tsx', fragment: 'LEAD_FADE', why: 'a series lead' },
   {
     file: 'components/loading/Placeholder.tsx',

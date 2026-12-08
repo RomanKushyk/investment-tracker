@@ -29,6 +29,7 @@ const MOUNTS = [
   'src/app/signed-out-exit.test.tsx',
   'src/app/terms-step.test.tsx',
   'src/app/terms-ways-in.test.tsx',
+  'src/components/ui/reminder-strip-collapse.test.tsx',
   'src/hooks/useSignOut.test.tsx',
   'src/rail-morph.test.tsx',
   'src/screens/admin-tables.test.tsx',

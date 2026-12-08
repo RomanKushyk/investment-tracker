@@ -44,8 +44,9 @@ vi.stubGlobal('localStorage', {
 });
 vi.stubGlobal('__APP_VERSION__', '0.0.0');
 // jsdom lays nothing out and answers no media query.
+let reduce = false;
 vi.stubGlobal('matchMedia', (query: string) => ({
-  matches: query.includes('min-width'),
+  matches: query.includes('prefers-reduced-motion') ? reduce : query.includes('min-width'),
   media: query,
   addEventListener() {},
   removeEventListener() {},
@@ -69,6 +70,7 @@ afterAll(() => vi.unstubAllGlobals());
 const { routes } = await import('../../routes');
 const { toast } = await import('sonner');
 const { useDraft } = await import('../../state/draft');
+const { useSettings } = await import('../../state/settings');
 
 beforeEach(() => {
   api = fakeApi(
@@ -84,7 +86,10 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  reduce = false;
   useDraft.setState(useDraft.getInitialState(), true);
+  useSettings.setState(useSettings.getInitialState(), true);
 });
 
 async function open(path: string) {
@@ -248,5 +253,72 @@ describe('the card', () => {
         '[--glass-edge:transparent]',
       ]),
     );
+  });
+});
+
+// notices-and-toasts.md § Signed: a coupon card folds its height away over 300 ms, fading, on a
+// confirm or a skip, and the blocks below slide up. It unmounts on a timer, never `animationend`.
+describe('the card leaving', () => {
+  const AMOUNT = `coupon-amount-${BOND}`;
+  const foldOf = () => {
+    for (let n = document.getElementById(AMOUNT); n !== null; n = n.parentElement) {
+      if (n.classList.contains('transition-[grid-template-rows,margin]')) return n;
+    }
+    return null;
+  };
+  const classes = (el: Element | null | undefined) => el?.className.split(/\s+/) ?? [];
+  const skip = () =>
+    fireEvent.click(card().getByRole('button', { name: uk.dailyQuotes.coupon.skip }));
+
+  it('folds away over 300 ms on a skip, inert while it goes, then unmounts', async () => {
+    await open('/');
+    const fold = foldOf();
+    expect(fold).not.toBeNull();
+    expect(classes(fold)).toContain('grid-rows-[1fr]');
+    expect(fold!.hasAttribute('inert')).toBe(false);
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    skip();
+    expect(classes(fold)).toEqual(
+      expect.arrayContaining([
+        'grid-rows-[0fr]',
+        '-mb-3.5',
+        'duration-300',
+        'ease-soft',
+        'transition-[grid-template-rows,margin]',
+      ]),
+    );
+    expect(fold!.hasAttribute('inert')).toBe(true);
+    expect(classes(fold!.firstElementChild!.firstElementChild)).toEqual(
+      expect.arrayContaining(['animate-out', 'fade-out', 'duration-300']),
+    );
+    act(() => vi.advanceTimersByTime(299));
+    expect(document.getElementById(AMOUNT)).not.toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(document.getElementById(AMOUNT)).toBeNull();
+  });
+
+  it('is gone after 0 ms under reduced motion', async () => {
+    await open('/');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    reduce = true;
+    skip();
+    act(() => vi.advanceTimersByTime(0));
+    expect(document.getElementById(AMOUNT)).toBeNull();
+  });
+
+  it('folds away on a confirm too, then goes', async () => {
+    await open('/');
+    const fold = foldOf();
+    expect(fold).not.toBeNull();
+
+    const c = card();
+    fireEvent.change(c.getByRole('textbox', { name: uk.transaction.amount }), {
+      target: { value: '1183,5' },
+    });
+    fireEvent.click(c.getByRole('button', { name: uk.dailyQuotes.coupon.confirm }));
+
+    await waitFor(() => expect(classes(fold)).toContain('grid-rows-[0fr]'));
+    await waitFor(() => expect(document.getElementById(AMOUNT)).toBeNull());
   });
 });
