@@ -36,6 +36,7 @@ Wave 26 is on the same page, above wave 25, and wave 27 above both. Wave 28 is o
 | 1 | The shell: the floating sidebar, the page anatomy, the figures and the dock | [shell.md](shell.md) | [/overview, 1440, dark](renders/fin-o-1440-dark.jpeg) |
 | 2 | Glass on the content cards, the sidebar and the dock | [glass.md](glass.md) | [/overview, 1440, dark](renders/w2f-o-1440-dark.jpeg) |
 | 3 | Charts: anatomy, series identity, allocation and bars | [charts.md](charts.md) | [/yield, 1440, dark](renders/w3f-yield-1440-dark.jpeg) |
+| 3, amended | /payouts: a cap that would overlap another is not drawn, and the tooltip carries the total, the owner's ruling on #772 | [charts.md](charts.md#the-caps-that-collide-the-owners-ruling-on-772) | none: a ruling on a rule, built and checked in the app |
 | 4 | The glass material, revised | [glass.md](glass.md) | [T2, dark](renders/w4-T2-dark.jpeg) |
 | 5 | The 360 bar, the «Ще» sheet and the docks | [mobile-bar-and-sheet.md](mobile-bar-and-sheet.md) | [the user's dock, dark](renders/w5f-user-dark.jpeg) |
 | 6 | Tables and ledgers | [tables.md](tables.md) | [/balances, 1440, dark](renders/w6f-balances-1440-dark.jpeg) |

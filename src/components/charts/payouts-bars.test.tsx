@@ -6,6 +6,11 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { cloneElement, type ReactElement } from 'react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { makeFormat } from '@quirenote/core/money';
+import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
+import { viewOf, type AllTables } from '../../__fixtures__/stored-view';
+import { MONO_ADVANCE } from './anatomy';
+
 // The language lives in a persisted store, which writes through on every change.
 const kept = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -29,13 +34,14 @@ vi.stubGlobal('matchMedia', (query: string) => ({
 afterAll(() => vi.unstubAllGlobals());
 
 // jsdom lays nothing out, so the container hands its chart a fixed size instead of measuring one.
+const chart = { width: 400 };
 vi.mock('recharts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('recharts')>()),
   ResponsiveContainer: ({
     children,
   }: {
     children: ReactElement<{ width?: number; height?: number }>;
-  }) => cloneElement(children, { width: 400, height: 200 }),
+  }) => cloneElement(children, { width: chart.width, height: 200 }),
 }));
 
 const { PayoutsBars } = await import('./PayoutsBars');
@@ -46,6 +52,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   breakpoint.wide = false;
+  chart.width = 400;
   useSettings.setState({ language: 'uk' });
 });
 
@@ -62,6 +69,17 @@ function settle(data: Point[]) {
   act(() => vi.advanceTimersByTime(2000));
   return r;
 }
+
+// In column order: the dividend part labels a coupon-less month, so DOM order is by kind.
+const caps = (container: HTMLElement) =>
+  [...container.querySelectorAll<SVGTextElement>('text[data-payouts-cap]')].sort(
+    (a, b) => Number(a.getAttribute('x')) - Number(b.getAttribute('x')),
+  );
+const spaced = (s: string | null) => (s ?? '').replace(/\s/g, ' ');
+const tooltip = (container: HTMLElement) => ({
+  label: container.querySelector('[data-tooltip-date]')?.textContent ?? null,
+  values: [...container.querySelectorAll('[data-tooltip-value]')].map((v) => v.textContent),
+});
 
 const box = (el: Element) => ({
   x: Number(el.getAttribute('x')),
@@ -168,13 +186,6 @@ describe('the columns', () => {
 });
 
 describe('the cap', () => {
-  // In column order: the dividend part labels a coupon-less month, so DOM order is by kind.
-  const caps = (container: HTMLElement) =>
-    [...container.querySelectorAll<SVGTextElement>('text[data-payouts-cap]')].sort(
-      (a, b) => Number(a.getAttribute('x')) - Number(b.getAttribute('x')),
-    );
-  const spaced = (s: string | null) => (s ?? '').replace(/\s/g, ' ');
-
   it('prints the month total, whole, at 11/700 in `ink`, once per column', () => {
     const { container } = settle([point('2026-01', 1000, 763.7), point('2026-02', 596, 0)]);
     const labels = caps(container);
@@ -230,10 +241,6 @@ describe('a history longer than twelve months', () => {
     point('2026-12', 103, 0),
     point('2027-01', 104, 0),
   ];
-  const tooltip = (container: HTMLElement) => ({
-    label: container.querySelector('[data-tooltip-date]')?.textContent ?? null,
-    values: [...container.querySelectorAll('[data-tooltip-value]')].map((v) => v.textContent),
-  });
   // With five columns on the 400 px mock, x = 300 lands on the fourth: the later «гру».
   const LATER_DEC = 300;
 
@@ -243,7 +250,7 @@ describe('a history longer than twelve months', () => {
       clientX: LATER_DEC,
       clientY: 100,
     });
-    expect(tooltip(container)).toEqual({ label: 'гру', values: ['103,00', '0,00'] });
+    expect(tooltip(container)).toEqual({ label: 'гру', values: ['103,00', '0,00', '103,00'] });
   });
 
   it('shows the later month its own figures on hover at md', () => {
@@ -254,7 +261,7 @@ describe('a history longer than twelve months', () => {
       clientY: 100,
     });
     act(() => vi.advanceTimersByTime(100));
-    expect(tooltip(container)).toEqual({ label: 'гру', values: ['103,00', '0,00'] });
+    expect(tooltip(container)).toEqual({ label: 'гру', values: ['103,00', '0,00', '103,00'] });
   });
 
   const ticks = (container: HTMLElement) =>
@@ -271,5 +278,128 @@ describe('a history longer than twelve months', () => {
     useSettings.setState({ language: 'en' });
     const { container } = settle(HISTORY);
     expect(ticks(container)).toEqual(['Nov', 'Dec', 'Nov', 'Dec', 'Jan']);
+  });
+});
+
+// The chart's container on /payouts, at 1440 and at 360: the plot is this less the 12 px right
+// margin, so a month is 280 / n wide at 360 and 607 / n at 1440.
+const NARROW = 292;
+const WIDE = 619;
+
+/** `n` months from 2025-02, each a dividend of `totalOf(i)`. */
+const months = (n: number, totalOf: (i: number) => number) =>
+  Array.from({ length: n }, (_, i) => {
+    const at = 2025 * 12 + 1 + i;
+    return point(`${Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}`, totalOf(i), 0);
+  });
+
+const capHalf = (el: Element) => (el.textContent!.length * 11 * MONO_ADVANCE) / 2;
+const capX = (el: Element) => Number(el.getAttribute('x'));
+/** The centre of the nth column's dividend part: where its cap stands. */
+const centreOf = (container: HTMLElement, i: number) => {
+  const b = box(column(container, 'dividend')[i]);
+  return b.x + b.width / 2;
+};
+
+// #772: past about a year at 360 a column is narrower than its cap, and the caps ran into one string.
+describe('caps that would collide (#772)', () => {
+  it.each([17, 24])('%i months on a narrow plot: no two drawn caps overlap', (n) => {
+    chart.width = NARROW;
+    const { container } = settle(months(n, (i) => 220 + 10 * i));
+    const drawn = caps(container);
+    const overlapping = drawn.flatMap((a, i) =>
+      drawn
+        .slice(i + 1)
+        .filter((b) => Math.abs(capX(a) - capX(b)) < capHalf(a) + capHalf(b) - 1e-9)
+        .map((b) => [a.textContent, b.textContent]),
+    );
+    expect(overlapping).toEqual([]);
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.length).toBeLessThan(n);
+  });
+
+  // The 900 sits between a 500 and a 400 and keeps its cap against both. The 300s tie in a left run
+  // of six, where the earlier month's picks (0, 2, 4) differ from the later's (1, 3, 5), and a
+  // right run of eight.
+  it('keeps the larger total, and the earlier month on a tie', () => {
+    chart.width = NARROW;
+    const totals: Record<number, number> = { 6: 500, 7: 900, 8: 400 };
+    const { container } = settle(months(17, (i) => totals[i] ?? 300));
+    const kept = [0, 2, 4, 7, 9, 11, 13, 15];
+    const drawn = caps(container);
+    expect(drawn.map((l) => l.textContent)).toEqual(kept.map((i) => String(totals[i] ?? 300)));
+    // recharts writes its coordinates to four decimals.
+    drawn.forEach((l, k) => expect(capX(l)).toBeCloseTo(centreOf(container, kept[k]), 3));
+  });
+
+  // Two three-digit caps one column apart whose boxes meet edge to edge: the plot is the chart less
+  // its 12 px right margin, so a width of 12 + 2 × a cap's own makes each column exactly a cap wide.
+  it('draws two caps that only touch', () => {
+    chart.width = 12 + 2 * (3 * 11 * MONO_ADVANCE);
+    const { container } = settle(months(2, () => 300));
+    expect(caps(container)).toHaveLength(2);
+  });
+
+  describe('draws every cap where all fit', () => {
+    const SEED = TEST_LEDGERS.find((l) => l.name === 'seed')!.input;
+    const seed = viewOf(SEED as AllTables, SEED.today).view.payouts.months.map((m) => ({
+      month: m.month,
+      dividends: m.dividends,
+      coupons: m.coupons,
+      total: m.total,
+    }));
+
+    it('the seed at 360', () => {
+      chart.width = NARROW;
+      const { container } = settle(seed);
+      const f = makeFormat('uk');
+      expect(seed.length).toBeGreaterThan(0);
+      expect(caps(container).map((l) => spaced(l.textContent))).toEqual(
+        seed.map((m) => spaced(f.numWhole(m.total))),
+      );
+    });
+
+    it('24 months at 1440', () => {
+      chart.width = WIDE;
+      const { container } = settle(months(24, (i) => 220 + 10 * i));
+      expect(caps(container)).toHaveLength(24);
+    });
+  });
+});
+
+describe("the tooltip's total (#772)", () => {
+  const ONE = [point('2026-01', 1000, 763.7)];
+  const total = (container: HTMLElement) => {
+    const row = container.querySelector('[data-tooltip-total]');
+    return {
+      name: row?.querySelector('[data-tooltip-name]')?.textContent ?? null,
+      value: spaced(row?.querySelector('[data-tooltip-value]')?.textContent ?? null),
+      last:
+        row !== null && row === container.querySelector('[data-chart-tooltip]')?.lastElementChild,
+    };
+  };
+
+  it('is its own last row on a tap below md', () => {
+    const { container } = settle(ONE);
+    fireEvent.click(container.querySelector('.recharts-wrapper')!, { clientX: 200, clientY: 100 });
+    expect(total(container)).toEqual({ name: 'Разом', value: '1 763,70', last: true });
+  });
+
+  it('is its own last row on hover at md', () => {
+    breakpoint.wide = true;
+    const { container } = settle(ONE);
+    fireEvent.mouseMove(container.querySelector('.recharts-wrapper')!, {
+      clientX: 200,
+      clientY: 100,
+    });
+    act(() => vi.advanceTimersByTime(100));
+    expect(total(container)).toEqual({ name: 'Разом', value: '1 763,70', last: true });
+  });
+
+  it('reads «Total» in English', () => {
+    useSettings.setState({ language: 'en' });
+    const { container } = settle(ONE);
+    fireEvent.click(container.querySelector('.recharts-wrapper')!, { clientX: 200, clientY: 100 });
+    expect(total(container)).toEqual({ name: 'Total', value: '1,763.70', last: true });
   });
 });

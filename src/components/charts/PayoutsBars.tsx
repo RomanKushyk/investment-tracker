@@ -15,7 +15,7 @@ import { CHART, CHART_CURSOR_FILL, PAYOUT } from '@quirenote/core/colors';
 import { useFormat } from '../../hooks/useFormat';
 import { TapPinPlot, useTooltipTrigger } from '../../hooks/useTooltipTrigger';
 import { useT } from '../../i18n/useT';
-import { CHART_MOTION, TICK } from './anatomy';
+import { CHART_MOTION, MONO_ADVANCE, TICK } from './anatomy';
 import { ChartTooltip } from './ChartTooltip';
 
 export interface PayoutsChartPoint {
@@ -30,6 +30,8 @@ export interface PayoutsChartPoint {
 const COLUMN_MAX = 24;
 const STACK_TOP: [number, number, number, number] = [4, 4, 0, 0];
 const PART_GAP = 2;
+const CAP_SIZE = 11;
+const MARGIN = { top: 28, right: 12, left: 0, bottom: 0 };
 
 // The gap comes out of the lower part, so the column's top stays true to the month's total, and
 // only where that part has room for it, so a small payout is never cut to nothing.
@@ -48,6 +50,31 @@ interface BarLabelEntry {
   y: number;
   width: number;
   value: string;
+  /** The whole chart, margins included: recharts passes its axis view box, not the plot. */
+  parentViewBox?: { x: number; width: number };
+}
+
+// A cap is drawn only where it overlaps no other (`charts.md` § The caps that collide): the larger
+// total first, the earlier month on a tie, and boxes that only touch do not overlap.
+function drawnCaps(
+  data: PayoutsChartPoint[],
+  plotWidth: number,
+  format: (n: number) => string,
+): Set<string> {
+  const slot = plotWidth / data.length;
+  const ranked = data
+    .map((p, i) => ({
+      month: p.month,
+      total: p.total,
+      i,
+      half: (format(p.total).length * CAP_SIZE * MONO_ADVANCE) / 2,
+    }))
+    .sort((a, b) => b.total - a.total || a.i - b.i);
+  const placed: typeof ranked = [];
+  for (const cap of ranked) {
+    if (placed.every((d) => Math.abs(d.i - cap.i) * slot >= d.half + cap.half)) placed.push(cap);
+  }
+  return new Set(placed.map((d) => d.month));
 }
 
 // A grand total above the WHOLE stack, attached to BOTH bars because recharts
@@ -60,13 +87,18 @@ function makeSegmentLabel(
   alwaysTop: boolean,
   format: (n: number) => string,
 ) {
-  return function TotalLabel({ x, y, width, value }: Partial<BarLabelEntry>) {
+  return function TotalLabel({ x, y, width, value, parentViewBox }: Partial<BarLabelEntry>) {
     if (x === undefined || y === undefined || width === undefined || value === undefined) {
       return null;
     }
     const point = data.find((p) => p.month === value);
     if (!point) return null;
     if (!alwaysTop && point.coupons > 0) return null;
+    // The plot is the chart less its margins: no y axis takes a side here.
+    const plotWidth = parentViewBox && parentViewBox.width - MARGIN.left - MARGIN.right;
+    if (plotWidth !== undefined && !drawnCaps(data, plotWidth, format).has(point.month)) {
+      return null;
+    }
     return (
       <text
         data-payouts-cap
@@ -74,7 +106,7 @@ function makeSegmentLabel(
         x={x + width / 2}
         y={y - 6}
         textAnchor="middle"
-        fontSize={11}
+        fontSize={CAP_SIZE}
         fontWeight={700}
         fill={CHART.ink}
       >
@@ -94,12 +126,7 @@ export function PayoutsBars({ data }: { data: PayoutsChartPoint[] }) {
     t.dates.monthShort[Number(String(month).slice(5, 7)) - 1];
   return (
     <ResponsiveContainer width="100%" height={240}>
-      <BarChart
-        data={data}
-        margin={{ top: 28, right: 12, left: 0, bottom: 0 }}
-        maxBarSize={COLUMN_MAX}
-        onClick={pin.onClick}
-      >
+      <BarChart data={data} margin={MARGIN} maxBarSize={COLUMN_MAX} onClick={pin.onClick}>
         <TapPinPlot probe={pin.probe} />
         <CartesianGrid stroke={CHART.hairline} vertical={false} />
         <XAxis
@@ -128,6 +155,10 @@ export function PayoutsBars({ data }: { data: PayoutsChartPoint[] }) {
           formatName={(e) =>
             e.dataKey === 'coupons' ? t.analytics.coupons : t.analytics.dividends
           }
+          total={{
+            name: t.analytics.total,
+            value: (rows) => f.num((rows[0].payload as PayoutsChartPoint).total),
+          }}
         />
         {/* The stack's radius rounds its outline once, so only the top part's top is round,
             whichever kind that is, and the baseline stays square. */}

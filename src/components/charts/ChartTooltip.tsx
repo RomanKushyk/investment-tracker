@@ -21,6 +21,8 @@ interface Format {
     of: (entry: TooltipEntry) => readonly { name: string; value: number }[];
     more: (n: number) => string;
   };
+  /** A last row with no key: the sum the series rows add up to, /payouts' month total (#772). */
+  total?: { name: string; value: (rows: readonly TooltipEntry[]) => string };
 }
 
 // Past five, the fifth row counts the rest: a long list would cover the plot (wave 27).
@@ -40,6 +42,7 @@ export function ChartTooltipContent({
   keyOf,
   focused,
   parts: partsFormat,
+  total,
 }: Format & {
   active?: boolean;
   payload?: readonly TooltipEntry[];
@@ -130,6 +133,21 @@ export function ChartTooltipContent({
             </Fragment>
           );
         })}
+      {active && total && (
+        <div
+          data-tooltip-total
+          className="flex items-center gap-2"
+          style={{ color: CHART_TOOLTIP_ITEM.color }}
+        >
+          <span aria-hidden className="w-3 shrink-0" />
+          <span data-tooltip-name className="flex-1">
+            {total.name}
+          </span>
+          <span data-tooltip-value style={{ fontWeight: 700 }}>
+            {total.value(rows)}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

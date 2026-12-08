@@ -68,6 +68,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
   - *Amended by wave 35: on the «Атрибути» item's chart nothing is read past the line's last point ([attributes-chart.md](attributes-chart.md#signed)).*
 - **Tooltip.** Glass (the signed material, r12), padding 9/12, 12 px. The date in `muted` 11 px, then one row per series: a 12×2 colour key, the name, the value in 700, sorted by value. It sits right of the crosshair, left of it past mid-plot, and inside the plot's left edge on plots under 500 px wide (wrapping), so it never leaves the card.
   - *Answered by wave 27 for /seasonality: each series row lists its assets under it, five at most ([open-values-charts-type.md](open-values-charts-type.md#wave-27-a-day-several-assets-pay-the-expected-bar-and-the-tooltip)).*
+  - *Amended by the owner's ruling on #772: /payouts' tooltip ends on a «Разом» row ([charts.md](#the-caps-that-collide-the-owners-ruling-on-772)).*
 - **Motion.** Entry and update 400 ms on `ease-soft`. Recharts' `isAnimationActive: 'auto'` keeps honouring reduced motion.
 - **Contrast.** Every series mark is ≥ 3 : 1 against the card in both themes. Text is in text tokens only.
   - *Overturned by wave 20: in dark, three asset slots sit under the non-text floor and take the relief rule ([palette.md](palette.md#signed)).*
@@ -89,6 +90,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
   - *Answered by wave 25: the 4 px holds; chart marks are outside the Shape system rule ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
 - **Payouts (B1).** Stacked columns ≤ 24 px: dividends at the bottom, coupons on top with a 2 px gap. Square at the baseline, 4 px round at the data end (the top part only). The month total on the cap at 11/700 `ink`. A legend row of two keys.
   - *Answered by wave 25: the month total is whole, with no ₴, and the 4 px holds ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
+  - *Amended by the owner's ruling on #772: a cap that would overlap another is not drawn, and the tooltip ends on the month's total ([charts.md](#the-caps-that-collide-the-owners-ruling-on-772)).*
 - **Seasonality.** Columns ≤ 18 px (12 when paired with an expected bar). Expected bars stay outlined and dashed at 40 % with a «*» label. Empty days get an 8×4 hairline stub.
   - *Answered by wave 27: an expected-only bar names its asset after the «*» ([open-values-charts-type.md](open-values-charts-type.md#wave-27-a-day-several-assets-pay-the-expected-bar-and-the-tooltip)).*
 - **Capital.** The C2 area, cropped as above, with a single series and no legend.
@@ -134,6 +136,17 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 ## Not drawn
 
 - Light at 360 for /balances, /payouts, /seasonality and /allocation.
+
+## The caps that collide: the owner's ruling on #772
+
+Past about a year at 360 a column is narrower than its cap, and the caps ran into one string. The owner ruled at triage; there are no new renders.
+
+- **A cap is drawn only where it overlaps no other.** Its box is its text at 11/700 in JetBrains Mono, centred on its column. Two boxes that touch do not overlap, as in Highcharts' `allowOverlap: false`.
+- **Of two that would overlap, the larger total stays; on equal totals, the earlier month.** Caps are placed largest first, each only where it clears every cap already placed, as Highcharts ranks data labels by value (`OverlappingDataLabels.ts`).
+- **Where every cap fits, every cap is drawn,** at every width.
+- **The tooltip ends on the month's total,** «Разом» / "Total", in cents as its other rows are. It has no key and comes after the sorted rows, where Highcharts' stacked-column demo and Chart.js's tooltip footer put a total. The cap is the only other place the total is written, so a hidden cap's figure stays one hover or tap away (W3C WAI, complex images).
+- **Unchanged:** the cap's form, type and position (wave 25, item 5), the x-axis ticks, the period behaviour and the other charts.
+- **Amended above:** B1's month total and the Anatomy's Tooltip rows, each pointing here.
 
 ## Перенесено
 
