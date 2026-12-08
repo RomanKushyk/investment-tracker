@@ -196,10 +196,21 @@ describe('below md a toast clears the dock', () => {
   it('is told the dock’s band while the dock is up, and forgets it after', () => {
     const dock = read('app/Dock.tsx');
     expect(dock, 'the dock no longer publishes its band').toMatch(/setProperty\('--dock-h'/);
-    // Its layout height and resolved bottom, never its box, which the rise and the scroll-away
-    // translate.
-    expect(dock, 'the band is not measured to the screen’s edge').toMatch(
-      /el\.offsetHeight \+ \(parseFloat\(getComputedStyle\(el\)\.bottom\) \|\| 0\)/,
+    // Its layout height and the inset as live CSS, never a resolved `bottom`, which an inset change
+    // leaves stale; never its box, which the rise and the scroll-away translate.
+    expect(
+      dock,
+      'the band carries a resolved bottom, which an inset change leaves stale',
+    ).not.toMatch(/getComputedStyle\(el\)\.bottom/);
+    expect(dock, 'the band is not its height plus the live inset').toMatch(
+      /setProperty\('--dock-h', `calc\(\$\{el\.offsetHeight\}px \+ var\(--dock-bottom\)\)`\)/,
+    );
+    expect(dock, 'the dock and the toaster read different insets').toMatch(
+      /\[--sheet-bottom:var\(--dock-bottom\)\]/,
+    );
+    const css = stripCss(readFileSync(join(here, 'index.css'), 'utf8'), 'index.css');
+    expect(css, 'the dock’s offset is not live CSS on the root').toMatch(
+      /:root \{[^}]*--dock-bottom: calc\(12px \+ env\(safe-area-inset-bottom\)\);/,
     );
     expect(dock, 'a dock that left would keep lifting every toast').toMatch(
       /removeProperty\('--dock-h'\)/,

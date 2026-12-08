@@ -891,6 +891,9 @@
        time with its own `duration-300`. */
     --toast-clear: max(68px, var(--toast-foot, 0px));
     transition: --toast-clear var(--toast-return, 0ms) var(--ease-soft);
+    /* The dock's offset from the screen's foot, on the root so the band it publishes to the toaster
+       (`--dock-h`) keeps the inset live. */
+    --dock-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 
   /* A legal document's contents scroll to their section smoothly; on the root, because that
