@@ -186,3 +186,38 @@ describe('Reveal folds its height', () => {
     expect(container.firstChild).toBeNull();
   });
 });
+
+describe('Reveal holds a leaving group inert', () => {
+  it('marks nothing inert while the group is shown or entering', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(probe(true));
+    expect(container.querySelector('[inert]')).toBeNull();
+
+    rerender(probe(false));
+    act(() => vi.advanceTimersByTime(300));
+    rerender(probe(true));
+    expect(container.querySelector('[inert]')).toBeNull();
+  });
+
+  it('marks the leaving group inert, and drops it when the group is shown again mid-exit', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(probe(true));
+    rerender(probe(false));
+    const node = container.firstElementChild;
+    expect(parts(container).inner!.hasAttribute('inert')).toBe(true);
+
+    act(() => vi.advanceTimersByTime(100));
+    rerender(probe(true));
+    expect(container.querySelector('[inert]')).toBeNull();
+    act(() => vi.advanceTimersByTime(300));
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.firstElementChild).toBe(node);
+  });
+
+  it('marks the leaving group inert for fold={false} too', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(probe(true, { fold: false }));
+    rerender(probe(false, { fold: false }));
+    expect(container.firstElementChild!.hasAttribute('inert')).toBe(true);
+  });
+});

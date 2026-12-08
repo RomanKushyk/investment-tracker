@@ -7,7 +7,8 @@ const DURATION = { 220: 'duration-220', 300: 'duration-300' } as const;
 // and 1fr, which needs no measuring, and clips only while it moves so a shown group's focus rings
 // are not cut (`AccountFold`). A hide commits on a timer: `animationend` never reaches a throttled
 // tab (*Interaction rules*). The group enters from `@starting-style`, so a re-show of a node still
-// mounted starts from where it stands.
+// mounted starts from where it stands. A leaving group is `inert`: whoever hid it has already reset
+// its values, and a press, focus or keystroke landing during the exit would undo that unseen.
 export function Reveal({
   show,
   className,
@@ -61,6 +62,7 @@ export function Reveal({
   const duration = DURATION[show ? inMs : outMs];
   const inner = (
     <div
+      inert={!show || undefined}
       className={`${className} ${duration} ${
         show
           ? `animate-in fade-in ${distance === 1 ? 'slide-in-from-top-1' : 'slide-in-from-top-2'}`

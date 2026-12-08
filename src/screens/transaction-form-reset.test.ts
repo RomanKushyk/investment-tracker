@@ -165,8 +165,8 @@ describe('the transaction form survives its own reset', () => {
 
   it('keeps the quick-create panel on a bare gate — `Reveal` was tried and reverted', () => {
     // Wrapping the panel blanked the fields mid-fade, desynced «Код» from form state on
-    // re-entry, and left ten controls hit-testable while leaving. The pop is the lesser fault
-    // until `Reveal` marks its subtree `inert`.
+    // re-entry, and left ten controls hit-testable while leaving. The pop is the lesser fault:
+    // `Reveal`'s `inert` answers the third, not the first two.
     //
     // ANCHORED ON `AssetFormFields`, because the shape alone certifies nothing: pinning only
     // `<Reveal show={isNewAsset}` passed with the whole dashed panel deleted from inside it.

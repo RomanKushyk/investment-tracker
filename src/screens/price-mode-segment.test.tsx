@@ -5,7 +5,7 @@
 // THE DEFECT IT CARRIES: the panel converts the typed amount on every mode change, so a press on
 // the radio already in effect, or an arrow move reported twice, multiplied the amount.
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -78,6 +78,15 @@ async function filled() {
 const group = () => screen.getByRole('radiogroup', { name: /₴/ });
 const radio = (name: string) => within(group()).getByRole('radio', { name });
 
+/** A press as a browser delivers it. jsdom implements no `inert` (its focusing.js leaves it a
+ *  TODO), and the HTML Standard hit-tests an inert node as `pointer-events: none`. */
+function press(el: HTMLElement) {
+  if (el.closest('[inert]') === null) fireEvent.click(el);
+}
+/** The type select's native control: Radix renders a hidden `<select>` inside a form. */
+const typeSelect = () =>
+  [...document.querySelectorAll('select')].find((s) => s.querySelector('option[value="deposit"]'))!;
+
 /** An arrow pressed and released, as Radix reads it: held during the focus move it checks. */
 async function arrow(from: HTMLElement, key: string) {
   fireEvent.keyDown(from, { key });
@@ -129,5 +138,26 @@ describe('the amount converts exactly once per change', () => {
     await arrow(radio(t.priceUnit), 'ArrowLeft');
     expect(radio(t.priceTotal).getAttribute('aria-checked')).toBe('true');
     expect(form.amount()).toBe('1000');
+  });
+});
+
+describe('PriceMode while it leaves', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('takes no press after a switch to Deposit: the amount, its label and the mode stay', async () => {
+    const form = await filled();
+    const one = radio(t.priceUnit);
+    const total = radio(t.priceTotal);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }); // holds Reveal's exit timer
+    fireEvent.change(typeSelect(), { target: { value: 'deposit' } });
+    expect(one.isConnected, 'the exit window closed before the press').toBe(true);
+    press(one);
+    expect(form.amount()).toBe('1000');
+    expect(document.getElementById('tx-amount-label')!.textContent).toBe(t.amount);
+    expect(total.getAttribute('aria-checked')).toBe('true');
+    act(() => vi.advanceTimersByTime(300));
+    expect(one.isConnected).toBe(false);
+    expect(form.amount()).toBe('1000');
+    expect(document.getElementById('tx-amount-label')!.textContent).toBe(t.amount);
   });
 });

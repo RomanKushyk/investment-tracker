@@ -3096,14 +3096,18 @@ whose screen leaves with it, a placeholder never drawn, a hidden page and reduce
 `route-exit.ts` and `ScreenEntry.tsx` (`HeldBox` for a placeholder) hold it, `route-exit.test.tsx`,
 `screen-entry.test.tsx` and `signed-out-exit.test.tsx` pin it.
 A BLOCK THAT APPEARS, LEAVES OR CHANGES SIZE FOLDS ITS HEIGHT through a one-row grid between `0fr`
-and `1fr`: it is clipped only while it moves, enters from `@starting-style`, leaves on a timer, and
-carries its parent's gap inside the fold. `Reveal.tsx` holds it, and `reveal.test.tsx` pins it.
+and `1fr`: it is clipped only while it moves, enters from `@starting-style`, leaves on a timer,
+`inert` while it goes, and carries its parent's gap inside the fold. `Reveal.tsx` holds it, and
+`reveal.test.tsx` pins it.
 **Why.** A fade reads as "less available", the opposite of a hover. A hover that paints a ground
 token is invisible on that ground: the outline's `panel` hover vanished on the import drop target's
 `panel`. In dark the veil sets a row further from the glass than the `page` fill does, and a highlight
 that differs by input would show the one state two ways. A dismissal on `animationend` never lands in
 a throttled tab, so it commits on a timer. A zero-height flex item still draws its parent's gap, and a
-clip left on a shown group cuts a focus ring and a `TAP_44` overlay.
+clip left on a shown group cuts a focus ring and a `TAP_44` overlay. A leaving block holds controls
+the form has already reset, and input landing there during the exit undoes the reset with nothing on
+screen to explain it; an inert node hit-tests as `pointer-events: none` and leaves the tab order
+(HTML Standard, *inert subtrees*), as Svelte's outro sets it.
 WCAG 1.4.1 does not accept a state said in colour alone, so the indicator is the half that survives
 a colour-blind reading. A green highlight on a reminder or a run of selected text says "up" about
 something that has no direction.

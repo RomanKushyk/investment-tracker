@@ -743,10 +743,8 @@ export function TransactionPanel() {
           {/* A BARE `&&`, AND `Reveal` IS REFUSED HERE. The leaving panel stays mounted, so the
               `!pickedNew` effect lands on live DOM and blanks the fields mid-fade; RHF repaints
               «Назва» but not «Код», so re-entering inside the window leaves the visible «Код»
-              disagreeing with form state. And ten controls stay hit-testable and in the tab
-              order while leaving, because `Reveal` marks nothing `inert`. What this panel wants
-              is an `inert` subtree, which belongs in `Reveal` itself. Do not re-wrap this
-              without that. */}
+              disagreeing with form state. `Reveal`'s `inert` stops input during the exit, not
+              that blanking. */}
           {isNewAsset && (
             <div className="animate-in duration-300 fade-in slide-in-from-top-2">
               <div className="flex flex-col gap-2.5 rounded-2xl border border-dashed border-faint p-3.5">
