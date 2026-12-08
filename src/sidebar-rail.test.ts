@@ -337,7 +337,7 @@ describe('the rail, as drawn', () => {
     expect(RAIL, 'a theme control entered the rail').not.toMatch(/setTheme/);
     for (const glyph of ['Sun', 'Moon', 'Monitor']) {
       expect(RAIL, `${glyph} entered the rail, where no theme control belongs`).not.toMatch(
-        new RegExp(`\b${glyph}\b`),
+        new RegExp(`\\b${glyph}\\b`),
       );
     }
   });
