@@ -149,15 +149,15 @@ const FIELD_EDGE = /\bborder-(field-border|neg|pos-border|warn)\b/;
 /** A FIELD SITE: one `className` attribute carrying the recipe. Asked of the TSX tree,
  *  not the text — which element a class name belongs to is a question about the tree, and
  *  no reading of the joined string tells a ternary's arms from the part every state
- *  wears. AN EXPRESSION THE RESOLVER CANNOT MODEL YIELDS NO SITE, and nothing here goes
- *  red for it — a copy held in an imported constant or behind a shadowed name passes the ban.
- *  #125 carries that hole. */
+ *  wears. Names resolve through TypeScript's checker, and what it cannot read is reported by
+ *  the test that reads every class list, never taken for a list that draws no edge. */
 const trees = new Map<string, ts.SourceFile>();
 function parse(file: string): ts.SourceFile {
   const hit = trees.get(file);
   if (hit) return hit;
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const sf = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, kind);
+  // Named `/file`, so that a relative import between two of them resolves to the other.
+  const sf = ts.createSourceFile(`/${file}`, read(file), ts.ScriptTarget.Latest, true, kind);
   trees.set(file, sf);
   return sf;
 }
@@ -169,134 +169,374 @@ const isStateOperator = (n: ts.BinaryExpression) =>
   n.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
   n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken;
 
-/** Nearest declaration before `at`, never the union: two components in one file may each
- *  have a `const edge`, and unioning them makes one answer for the other both ways. */
-function declarationsOf(name: string, sf: ts.SourceFile, at: number): ts.Node[] {
-  const found: { pos: number; node: ts.Node }[] = [];
-  sf.forEachChild(function visit(n) {
-    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === name) {
-      if (n.initializer) found.push({ pos: n.pos, node: n.initializer });
-    } else if (ts.isFunctionDeclaration(n) && n.name?.text === name) {
-      found.push({ pos: n.pos, node: n });
-    }
-    n.forEachChild(visit);
-  });
-  const before = found.filter((f) => f.pos < at);
-  const pick = before.length > 0 ? before[before.length - 1] : found[0];
-  return pick ? [pick.node] : [];
+type Fn = ts.ArrowFunction | ts.FunctionExpression | ts.FunctionDeclaration;
+/** A parameter bound to the arguments a call gave it, with the bindings those are read in: one
+ *  argument, or every argument from its place on for a rest parameter. */
+type Env = Map<ts.ParameterDeclaration, Given[]>;
+/** A node the walk is to read, with the bindings it is read in. */
+type Given = { node: ts.Node; env: Env };
+type Lit = ts.ObjectLiteralExpression | ts.ArrayLiteralExpression;
+type Held = { lit: Lit; env: Env }[];
+
+/** One program over every file the walk reads, bound and never type-checked. Every file is a
+ *  root: `noResolve` adds none, but an import between two roots still resolves. */
+function bind(files: ts.SourceFile[]): ts.TypeChecker {
+  const byName = new Map(files.map((sf) => [sf.fileName, sf]));
+  const host: ts.CompilerHost = {
+    getSourceFile: (name) => byName.get(name),
+    getDefaultLibFileName: () => '/lib.d.ts',
+    writeFile: () => {},
+    getCurrentDirectory: () => '/',
+    getCanonicalFileName: (name) => name,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: (name) => byName.has(name),
+    readFile: () => undefined,
+  };
+  const options: ts.CompilerOptions = {
+    noResolve: true,
+    noLib: true,
+    types: [],
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    allowImportingTsExtensions: true,
+    jsx: ts.JsxEmit.ReactJSX,
+  };
+  return ts.createProgram([...byName.keys()], options, host).getTypeChecker();
 }
 
-/** `conditional: false` skips a state's branches — what separates a class list's SHARED
- *  part from its arms. */
-function classStrings(
-  node: ts.Node | undefined,
-  sf: ts.SourceFile,
-  at: number,
-  conditional = true,
-  seen = new Set<ts.Node>(),
-): string[] {
-  if (!node || seen.has(node)) return [];
-  seen.add(node);
-  const go = (n: ts.Node | undefined) => classStrings(n, sf, at, conditional, seen);
+/** The declaration an identifier names, as the compiler would pick it: an import is followed to
+ *  its export, and a shorthand `{ x }` to the `x` it reads. */
+function declOf(checker: ts.TypeChecker, id: ts.Identifier): ts.Declaration | undefined {
+  let symbol =
+    ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id
+      ? checker.getShorthandAssignmentValueSymbol(id.parent)
+      : checker.getSymbolAtLocation(id);
+  if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+  return symbol?.declarations?.[0];
+}
 
-  if (ts.isStringLiteralLike(node)) return [node.text];
-  if (ts.isTemplateExpression(node)) {
-    // CONCATENATED, NOT LISTED: a span abuts the text beside it, so listing the two halves
-    // let a joined read see `border-` and `hairline` as separate words.
-    let out = node.head.text;
-    const spans: string[] = [];
-    for (const s of node.templateSpans) {
-      const values = go(s.expression);
-      if (values.length === 1) out += values[0] + s.literal.text;
-      else {
-        spans.push(...values);
-        out += ` ${s.literal.text}`;
-      }
+/** A file's path relative to `src/`, for a node of one of the walk's own files. */
+const fileOf = (n: ts.Node) => n.getSourceFile().fileName.slice(1);
+
+const unwrap = (n: ts.Node): ts.Node => {
+  while (
+    ts.isParenthesizedExpression(n) ||
+    ts.isAsExpression(n) ||
+    ts.isSatisfiesExpression(n) ||
+    ts.isNonNullExpression(n)
+  ) {
+    n = n.expression;
+  }
+  return n;
+};
+
+/** What a function hands back, its own `return`s and none of a nested function's. */
+function returnsOf(fn: Fn): ts.Expression[] {
+  if (!fn.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const out: ts.Expression[] = [];
+  fn.body.forEachChild(function visit(n) {
+    if (ts.isReturnStatement(n)) {
+      if (n.expression) out.push(n.expression);
+    } else if (!ts.isFunctionLike(n)) n.forEachChild(visit);
+  });
+  return out;
+}
+
+/** A function's parameters bound to one call's arguments, each read in the caller's bindings. */
+function bindArgs(fn: Fn, at: Env, call: ts.CallExpression, caller: Env): Env {
+  const inner: Env = new Map(at);
+  fn.parameters.forEach((p, i) => {
+    const args = p.dotDotDotToken ? call.arguments.slice(i) : call.arguments.slice(i, i + 1);
+    if (args.length > 0 || p.dotDotDotToken) {
+      inner.set(
+        p,
+        args.map((node) => ({ node, env: caller })),
+      );
     }
-    return [out, ...spans];
+  });
+  return inner;
+}
+
+const rootOf = (d: ts.Node): ts.Node => (ts.isBindingElement(d) ? rootOf(d.parent.parent) : d);
+
+const keyOf = (access: ts.PropertyAccessExpression | ts.ElementAccessExpression) =>
+  ts.isPropertyAccessExpression(access)
+    ? access.name.text
+    : ts.isStringLiteralLike(access.argumentExpression)
+      ? access.argumentExpression.text
+      : undefined;
+
+const nameOf = (p: ts.PropertyAssignment) =>
+  ts.isIdentifier(p.name) || ts.isStringLiteralLike(p.name) || ts.isNumericLiteral(p.name)
+    ? p.name.text
+    : undefined;
+
+/** Reads one class list the way the compiler binds it: every name goes through the checker, so
+ *  a shadowed one is the declaration in scope and an imported one is the export it names. What
+ *  it cannot read it records in `unreadable`, never as a class list that draws no edge. */
+class Walk {
+  readonly unreadable = new Map<ts.Node, string>();
+  /** One entry per state, each holding that state's alternatives. */
+  readonly branches: string[][][] = [];
+  /** The nodes being read now, each with the bindings it is read in, not those read so far: a
+   *  cycle is cut, and a helper called twice is read both times. */
+  private readonly reading = new Map<ts.Node, Env[]>();
+
+  /** `conditional: false` skips a state's branches — what separates a class list's SHARED part
+   *  from its arms. */
+  constructor(
+    private readonly checker: ts.TypeChecker,
+    private readonly conditional = true,
+  ) {}
+
+  private refuse(node: ts.Node, why: string): never[] {
+    if (!this.unreadable.has(node)) this.unreadable.set(node, why);
+    return [];
   }
-  if (ts.isConditionalExpression(node)) {
-    return conditional ? [...go(node.whenTrue), ...go(node.whenFalse)] : [];
-  }
-  if (ts.isBinaryExpression(node)) {
-    // `&&` draws its right side or nothing; `||` and `??` draw one side OR THE OTHER, so both
-    // of those are alternatives and both have to be read — reading only the right one made
-    // the ban blind on that side and invented an empty state.
-    if (isStateOperator(node)) {
-      if (!conditional) return [];
-      const bothSides = node.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken;
-      return bothSides ? [...go(node.left), ...go(node.right)] : go(node.right);
-    }
-    return [...go(node.left), ...go(node.right)];
-  }
-  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node)) return go(node.expression);
-  if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap(go);
-  if (ts.isJsxExpression(node)) return go(node.expression);
-  if (ts.isCallExpression(node)) {
-    const target = ts.isPropertyAccessExpression(node.expression)
-      ? node.expression.expression
-      : node.expression;
-    return [...go(target), ...node.arguments.flatMap(go)];
-  }
-  if (ts.isIdentifier(node)) return declarationsOf(node.text, sf, at).flatMap(go);
-  if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
-    // `CLASSES.field` is the ONE property, never its siblings — a sibling answering for a
-    // field is how a class map hid a field that drew no edge.
-    const key = ts.isPropertyAccessExpression(node) ? node.name.text : undefined;
-    const objects = ts.isIdentifier(node.expression)
-      ? declarationsOf(node.expression.text, sf, at)
-      : [];
-    return objects.flatMap((o) =>
-      ts.isObjectLiteralExpression(o)
-        ? o.properties.flatMap((p) =>
-            ts.isPropertyAssignment(p) && (key === undefined || p.name.getText(sf) === key)
-              ? go(p.initializer)
-              : [],
-          )
-        : [],
-    );
-  }
-  if (ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
-    if (node.body && !ts.isBlock(node.body)) return go(node.body);
-    const out: string[] = [];
-    node.body?.forEachChild(function visit(n) {
-      if (ts.isReturnStatement(n)) out.push(...go(n.expression));
-      else n.forEachChild(visit);
-    });
+
+  read(node: ts.Node | undefined, env: Env = new Map()): string[] {
+    if (!node) return [];
+    const open = this.reading.get(node) ?? [];
+    // The same node in the same bindings is a cycle; in a call's new bindings it is a nested
+    // call, a cycle only once it is open past a depth.
+    if (open.includes(env) || open.length > 8) return this.refuse(node, 'reads itself');
+    open.push(env);
+    this.reading.set(node, open);
+    const out = this.strings(node, env);
+    open.pop();
     return out;
   }
-  return [];
-}
 
-/** A field draws an edge in EVERY state, or it inherits `currentColor` in one of them. */
-function stateBranches(
-  node: ts.Node | undefined,
-  sf: ts.SourceFile,
-  at: number,
-  seen = new Set<string>(),
-): string[][][] {
-  if (!node) return [];
-  const out: string[][][] = [];
-  const visit = (n: ts.Node) => {
-    if (ts.isConditionalExpression(n)) {
-      out.push([classStrings(n.whenTrue, sf, at), classStrings(n.whenFalse, sf, at)]);
-    } else if (ts.isBinaryExpression(n) && isStateOperator(n)) {
-      // `&&` draws nothing when the flag is false, and nothing is what has to be caught.
-      out.push(
-        n.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-          ? // `['']` and not `[]`: a state that draws NOTHING is known, where an empty
-            // result means the resolver could not read the expression at all.
-            [classStrings(n.right, sf, at), ['']]
-          : [classStrings(n.left, sf, at), classStrings(n.right, sf, at)],
-      );
-    } else if (ts.isIdentifier(n) && !seen.has(n.text)) {
-      seen.add(n.text);
-      for (const d of declarationsOf(n.text, sf, at)) out.push(...stateBranches(d, sf, at, seen));
+  private strings(node: ts.Node, env: Env): string[] {
+    const go = (n: ts.Node | undefined, at = env) => this.read(n, at);
+    if (ts.isStringLiteralLike(node)) return [node.text];
+    if (ts.isTemplateExpression(node)) {
+      // CONCATENATED, NOT LISTED: a span abuts the text beside it, so listing the two halves
+      // let a joined read see `border-` and `hairline` as separate words.
+      let out = node.head.text;
+      const spans: string[] = [];
+      for (const s of node.templateSpans) {
+        const values = go(s.expression);
+        if (values.length === 1) out += values[0] + s.literal.text;
+        else {
+          spans.push(...values);
+          out += ` ${s.literal.text}`;
+        }
+      }
+      return [out, ...spans];
     }
-    n.forEachChild(visit);
-  };
-  visit(node);
-  return out;
+    if (ts.isConditionalExpression(node)) {
+      if (!this.conditional) return [];
+      const arms = [go(node.whenTrue), go(node.whenFalse)];
+      this.branches.push(arms);
+      return arms.flat();
+    }
+    if (ts.isBinaryExpression(node)) {
+      const op = node.operatorToken.kind;
+      if (isStateOperator(node)) {
+        if (!this.conditional) return [];
+        // `&&` draws its right side or nothing, and `['']` and not `[]` says so: a state that
+        // draws NOTHING is known, where an empty result means the walk could not read it. `||`
+        // and `??` draw one side OR THE OTHER, so both are alternatives and both are read.
+        if (op === ts.SyntaxKind.AmpersandAmpersandToken) {
+          const right = go(node.right);
+          this.branches.push([right, ['']]);
+          return right;
+        }
+        const arms = [go(node.left), go(node.right)];
+        this.branches.push(arms);
+        return arms.flat();
+      }
+      if (op === ts.SyntaxKind.PlusToken) return [...go(node.left), ...go(node.right)];
+      // A comparison or arithmetic is a boolean or a number and draws no class; reading
+      // `role !== 'user'` as a class would walk into the repository.
+      return [];
+    }
+    if (
+      ts.isParenthesizedExpression(node) ||
+      ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node) ||
+      ts.isNonNullExpression(node) ||
+      ts.isJsxExpression(node)
+    ) {
+      return go(node.expression);
+    }
+    if (ts.isArrayLiteralExpression(node)) return node.elements.flatMap((e) => go(e));
+    if (
+      ts.isNumericLiteral(node) ||
+      ts.isPrefixUnaryExpression(node) ||
+      ts.isTypeOfExpression(node) ||
+      node.kind === ts.SyntaxKind.TrueKeyword ||
+      node.kind === ts.SyntaxKind.FalseKeyword ||
+      node.kind === ts.SyntaxKind.NullKeyword ||
+      (ts.isIdentifier(node) && node.text === 'undefined')
+    ) {
+      return [];
+    }
+    if (
+      ts.isArrowFunction(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isFunctionDeclaration(node)
+    ) {
+      return returnsOf(node).flatMap((r) => go(r));
+    }
+    if (ts.isCallExpression(node)) return this.call(node, env);
+    if (ts.isIdentifier(node)) return this.named(node, env).flatMap((g) => go(g.node, g.env));
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      // `CLASSES.field` is the ONE property, never its siblings — a sibling answering for a
+      // field is how a class map hid a field that drew no edge.
+      return this.objectsOf(node.expression, env).flatMap(({ lit, env: at }) =>
+        this.membersOf(lit, keyOf(node), at).flatMap((m) => go(m.node, m.env)),
+      );
+    }
+    // An options object, as cva's: it draws nothing itself.
+    if (ts.isObjectLiteralExpression(node)) return [];
+    return this.refuse(node, `is a ${ts.SyntaxKind[node.kind]}`);
+  }
+
+  private call(node: ts.CallExpression, env: Env): string[] {
+    const callee = unwrap(node.expression);
+    if (ts.isPropertyAccessExpression(callee)) {
+      return callee.name.text === 'join' || callee.name.text === 'trim'
+        ? this.read(callee.expression, env)
+        : this.refuse(node, `calls \`.${callee.name.text}\``);
+    }
+    if (!ts.isIdentifier(callee)) return this.refuse(node, 'calls what the walk cannot name');
+    const args = () => node.arguments.flatMap((a) => this.read(a, env));
+    const decl = declOf(this.checker, callee);
+    // Made outside the program (`cva`, `clsx`): a join of its arguments.
+    if (!decl) return args();
+    // The recipe's own classes are the sanctioned route: walking into `cva('h-9 rounded-[9px] …')`
+    // would make every caller a copy.
+    if (fileOf(decl) === RECIPE) return [];
+    const fns = this.functionsOf(callee, env);
+    if (fns.length > 0) {
+      return fns.flatMap(({ fn, env: at }) => {
+        const inner = bindArgs(fn, at, node, env);
+        return returnsOf(fn).flatMap((r) => this.read(r, inner));
+      });
+    }
+    const made = ts.isVariableDeclaration(decl) && decl.initializer && unwrap(decl.initializer);
+    if (
+      made &&
+      ts.isCallExpression(made) &&
+      ts.isIdentifier(made.expression) &&
+      !declOf(this.checker, made.expression)
+    ) {
+      return [...this.read(made, env), ...args()];
+    }
+    return this.refuse(node, `calls a ${ts.SyntaxKind[decl.kind]}`);
+  }
+
+  /** What an identifier stands for: the nodes it was given. A parameter that no call bound is
+   *  its default, which is what draws when none is given, and with no default it is a caller's
+   *  value, read at the caller's own attribute and standing for nothing here. */
+  private named(id: ts.Identifier, env: Env): Given[] {
+    const d = declOf(this.checker, id);
+    if (!d) return this.refuse(id, 'names nothing the program declares');
+    const unset: Given[] =
+      (ts.isParameter(d) || ts.isBindingElement(d)) && d.initializer
+        ? [{ node: d.initializer, env }]
+        : [];
+    if (ts.isParameter(d)) return env.get(d) ?? unset;
+    if (ts.isBindingElement(d)) {
+      const root = rootOf(d);
+      let sources: Given[] | undefined;
+      if (ts.isParameter(root) && !root.dotDotDotToken) {
+        // No call bound it, so what draws is the parameter's own default object.
+        sources =
+          env.get(root) ?? (root.initializer ? [{ node: root.initializer, env }] : undefined);
+        if (!sources) return unset;
+      } else if (ts.isVariableDeclaration(root) && root.initializer) {
+        sources = [{ node: root.initializer, env }];
+      }
+      if (!sources || d.parent.parent !== root) {
+        return this.refuse(id, 'is destructured from what the walk cannot read');
+      }
+      const held = sources.flatMap((s) => this.objectsOf(s.node, s.env));
+      const at = d.parent.elements.indexOf(d);
+      const key = (d.propertyName ?? d.name).getText();
+      // Each value that leaves the name out draws the default, as for a parameter no call gave.
+      const given = held.flatMap(({ lit, env: e }) => {
+        const found = ts.isArrayBindingPattern(d.parent)
+          ? ts.isArrayLiteralExpression(lit) && lit.elements[at]
+            ? [{ node: lit.elements[at], env: e }]
+            : []
+          : this.membersOf(lit, key, e);
+        return found.length > 0 ? found : unset;
+      });
+      return given.length > 0 ? given : unset;
+    }
+    if (ts.isVariableDeclaration(d) && d.initializer) return [{ node: d.initializer, env }];
+    if (ts.isFunctionDeclaration(d)) return [{ node: d, env }];
+    return this.refuse(id, `names a ${ts.SyntaxKind[d.kind]}`);
+  }
+
+  /** The object and array literals an expression names. */
+  private objectsOf(node: ts.Node, env: Env): Held {
+    node = unwrap(node);
+    if (ts.isObjectLiteralExpression(node) || ts.isArrayLiteralExpression(node)) {
+      return [{ lit: node, env }];
+    }
+    if (ts.isConditionalExpression(node)) {
+      return [...this.objectsOf(node.whenTrue, env), ...this.objectsOf(node.whenFalse, env)];
+    }
+    if (ts.isIdentifier(node)) {
+      return this.named(node, env).flatMap((g) => this.objectsOf(g.node, g.env));
+    }
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      return this.objectsOf(node.expression, env).flatMap(({ lit, env: at }) =>
+        this.membersOf(lit, keyOf(node), at).flatMap((m) => this.objectsOf(m.node, m.env)),
+      );
+    }
+    return this.refuse(node, 'is no object the walk can read');
+  }
+
+  /** What a literal holds under `key`, or everything it holds when the key is not a literal. */
+  private membersOf(lit: Lit, key: string | undefined, env: Env): Given[] {
+    if (ts.isArrayLiteralExpression(lit)) return lit.elements.map((node) => ({ node, env }));
+    return lit.properties.flatMap((p) => {
+      if (ts.isPropertyAssignment(p)) {
+        return key === undefined || nameOf(p) === key ? [{ node: p.initializer, env }] : [];
+      }
+      if (ts.isShorthandPropertyAssignment(p)) {
+        return key === undefined || p.name.text === key ? [{ node: p.name, env }] : [];
+      }
+      return this.refuse(p, `is a ${ts.SyntaxKind[p.kind]} the walk cannot read`);
+    });
+  }
+
+  /** The functions an expression names — a declaration, a `const` that holds one, or what a call
+   *  returns, as `pillClass(…)` does for `ROW` in `app/Sidebar.tsx` — each with the bindings it
+   *  closes over. */
+  private functionsOf(node: ts.Node, env: Env, depth = 0): { fn: Fn; env: Env }[] {
+    node = unwrap(node);
+    if (depth > 8) return [];
+    if (
+      ts.isArrowFunction(node) ||
+      ts.isFunctionExpression(node) ||
+      ts.isFunctionDeclaration(node)
+    ) {
+      return [{ fn: node, env }];
+    }
+    if (ts.isIdentifier(node)) {
+      const decl = declOf(this.checker, node);
+      if (!decl) return [];
+      if (ts.isFunctionDeclaration(decl)) return [{ fn: decl, env }];
+      return ts.isVariableDeclaration(decl) && decl.initializer
+        ? this.functionsOf(decl.initializer, env, depth + 1)
+        : [];
+    }
+    if (ts.isCallExpression(node)) {
+      return this.functionsOf(node.expression, env, depth + 1).flatMap(({ fn, env: at }) => {
+        const inner = bindArgs(fn, at, node, env);
+        return returnsOf(fn).flatMap((r) => this.functionsOf(r, inner, depth + 1));
+      });
+    }
+    return [];
+  }
 }
 
 interface ClassList {
@@ -309,20 +549,7 @@ interface ClassList {
 }
 
 function classLists(file: string): ClassList[] {
-  const sf = parse(file);
-  const out: ClassList[] = [];
-  sf.forEachChild(function visit(n) {
-    if (ts.isJsxAttribute(n) && n.name.getText(sf) === 'className') {
-      const at = n.pos;
-      out.push({
-        parts: classStrings(n.initializer, sf, at),
-        shared: classStrings(n.initializer, sf, at, false),
-        branches: stateBranches(n.initializer, sf, at),
-      });
-    }
-    n.forEachChild(visit);
-  });
-  return out;
+  return REAL.classLists(parse(file));
 }
 
 /** A field in SOME STATE, never the union of states it never wears at once: a button
@@ -403,41 +630,96 @@ interface RecipeCall {
   unreadable: boolean;
 }
 
-const calls = new Map<string, RecipeCall[]>();
+/** One resolver over every module the walk reads: the checker binds them once, and what a walk
+ *  cannot read is kept once per node, for `report()`. */
+function resolver(files: ts.SourceFile[]) {
+  const checker = bind(files);
+  const refused = new Map<ts.Node, string>();
+  const keep = (walk: Walk) => {
+    for (const [node, why] of walk.unreadable) if (!refused.has(node)) refused.set(node, why);
+  };
+  const lists = new Map<ts.SourceFile, ClassList[]>();
+  const recipes = new Map<ts.SourceFile, RecipeCall[]>();
+
+  /** Each `className` attribute in a file: every string it can draw, its shared part, its states. */
+  function readLists(sf: ts.SourceFile): ClassList[] {
+    const hit = lists.get(sf);
+    if (hit) return hit;
+    const out: ClassList[] = [];
+    sf.forEachChild(function visit(n) {
+      if (ts.isJsxAttribute(n) && n.name.getText(sf) === 'className') {
+        const walk = new Walk(checker);
+        const parts = walk.read(n.initializer);
+        keep(walk);
+        const shared = new Walk(checker, false).read(n.initializer);
+        out.push({ parts, shared, branches: walk.branches });
+      }
+      n.forEachChild(visit);
+    });
+    lists.set(sf, out);
+    return out;
+  }
+
+  /** Each `fieldVariants(…)` call in a file: what its `className` and its `edge` can be. */
+  function readCalls(sf: ts.SourceFile): RecipeCall[] {
+    const hit = recipes.get(sf);
+    if (hit) return hit;
+    const out: RecipeCall[] = [];
+    sf.forEachChild(function visit(n) {
+      if (
+        ts.isCallExpression(n) &&
+        ts.isIdentifier(n.expression) &&
+        n.expression.text === 'fieldVariants'
+      ) {
+        const [arg] = n.arguments;
+        const object = arg && ts.isObjectLiteralExpression(arg) ? arg : undefined;
+        const prop = (name: string) =>
+          (object?.properties ?? []).flatMap((p) => {
+            const value =
+              ts.isPropertyAssignment(p) && nameOf(p) === name
+                ? p.initializer
+                : ts.isShorthandPropertyAssignment(p) && p.name.text === name
+                  ? p.name
+                  : undefined;
+            const walk = new Walk(checker);
+            const strings = walk.read(value);
+            keep(walk);
+            return strings;
+          });
+        out.push({
+          className: prop('className'),
+          edge: prop('edge'),
+          unreadable:
+            (arg !== undefined && !object) ||
+            (object?.properties.some(ts.isSpreadAssignment) ?? false),
+        });
+      }
+      n.forEachChild(visit);
+    });
+    recipes.set(sf, out);
+    return out;
+  }
+
+  /** Every part of every class list and recipe argument the walk could not read, once each. */
+  function report(): string[] {
+    for (const sf of files) {
+      if (sf.fileName.endsWith('.tsx')) readLists(sf);
+      readCalls(sf);
+    }
+    return [...refused].map(([node, why]) => {
+      const at = node.getSourceFile().getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      return `${fileOf(node)}:${at} \`${node.getText().replace(/\s+/g, ' ').slice(0, 80)}\` ${why}`;
+    });
+  }
+
+  return { classLists: readLists, recipeCalls: readCalls, report };
+}
+
+const REAL = resolver([...SOURCES, ...MODULES].map(parse));
+
 /** Each `fieldVariants(…)` call in a file: what its `className` and its `edge` can be. */
 function recipeCalls(file: string): RecipeCall[] {
-  const hit = calls.get(file);
-  if (hit) return hit;
-  const sf = parse(file);
-  const out: RecipeCall[] = [];
-  sf.forEachChild(function visit(n) {
-    if (
-      ts.isCallExpression(n) &&
-      ts.isIdentifier(n.expression) &&
-      n.expression.text === 'fieldVariants'
-    ) {
-      const [arg] = n.arguments;
-      const object = arg && ts.isObjectLiteralExpression(arg) ? arg : undefined;
-      const prop = (name: string) =>
-        (object?.properties ?? []).flatMap((p) =>
-          ts.isPropertyAssignment(p) && p.name.getText(sf) === name
-            ? classStrings(p.initializer, sf, n.pos)
-            : ts.isShorthandPropertyAssignment(p) && p.name.text === name
-              ? classStrings(p.name, sf, n.pos)
-              : [],
-        );
-      out.push({
-        className: prop('className'),
-        edge: prop('edge'),
-        unreadable:
-          (arg !== undefined && !object) ||
-          (object?.properties.some(ts.isSpreadAssignment) ?? false),
-      });
-    }
-    n.forEachChild(visit);
-  });
-  calls.set(file, out);
-  return out;
+  return REAL.recipeCalls(parse(file));
 }
 
 /** The files that call the recipe, asked of the calls themselves. */
@@ -489,10 +771,9 @@ describe('the field recipe lives in one place', () => {
   });
 
   // A SPREAD OR A FORWARDED OPTIONS OBJECT IS RED: the walk cannot read it, and it would clear
-  // every check below with nothing checked. THE TRUST BOUNDARY: a property the walk cannot
-  // resolve — a class passed in through a component's own `className` prop (Select,
-  // DatePicker), an imported constant, a recipe split across concatenated literals — reads as
-  // empty and passes. Closing it needs a resolver that follows values across files (#125).
+  // every check below with nothing checked. THE TRUST BOUNDARY: a class passed in through a
+  // component's own `className` prop (Select, DatePicker), which is the caller's value and is
+  // read at the caller's own attribute.
   it.each(CALLERS)('%s passes the recipe a readable object', (file) => {
     for (const { unreadable } of recipeCalls(file)) {
       expect(unreadable, `${file} spreads or forwards the recipe's options`).toBe(false);
@@ -506,6 +787,10 @@ describe('the field recipe lives in one place', () => {
       const owned = className.flatMap((c) => c.split(/\s+/)).filter(ownedClass);
       expect(owned, `${file} restates the recipe in its className`).toEqual([]);
     }
+  });
+
+  it('reads every class list it checks, or names what it cannot', () => {
+    expect(REAL.report(), 'the guard cannot read these class lists').toEqual([]);
   });
 
   // The one state with no hover, named rather than counted: giving `QuoteRow`'s empty plain
@@ -679,5 +964,488 @@ describe('what the ruling deliberately does not touch', () => {
       // "added beside the token" defect on the one control the field census no longer sees.
       expect(site, 'the OfferLine button names a non-field edge').not.toMatch(OTHER_EDGE);
     }
+  });
+});
+
+// Probe sources the guard reads as if they were files of the tree, to pin what it resolves.
+function probe(files: Record<string, string>): {
+  sites: string[];
+  owned: string[];
+  unreadable: string[];
+} {
+  const probed = Object.entries(files).map(([rel, text]) =>
+    ts.createSourceFile(
+      `/${rel}`,
+      text,
+      ts.ScriptTarget.Latest,
+      true,
+      rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+    ),
+  );
+  const probing = resolver([...probed, parse(RECIPE)]);
+  // Asked first, so that it has to read the class lists and the calls itself.
+  const unreadable = probing.report();
+  return {
+    sites: probed
+      .filter((sf) => sf.fileName.endsWith('.tsx'))
+      .flatMap((sf) =>
+        probing
+          .classLists(sf)
+          .filter(isField)
+          .map(() => fileOf(sf)),
+      ),
+    owned: probed.flatMap((sf) =>
+      probing
+        .recipeCalls(sf)
+        .flatMap((call) => call.className.flatMap((c) => c.split(/\s+/)))
+        .filter(ownedClass),
+    ),
+    unreadable,
+  };
+}
+
+/** A component whose `.map` callback declares its own `r`: the field below it reads the outer one. */
+const shadowed = (outer: string, inner: string) =>
+  [
+    `const r = '${outer}';`,
+    'export function Z({ items }: { items: string[] }) {',
+    '  return (',
+    '    <div>',
+    '      {items.map((i) => {',
+    `        const r = '${inner}';`,
+    '        return <i key={i} className={r} />;',
+    '      })}',
+    '      <input className={`h-9 ${r} border border-field-border`} />',
+    '    </div>',
+    '  );',
+    '}',
+    '',
+  ].join('\n');
+
+const RECIPE_IMPORT = "import { fieldVariants } from '../components/ui/field-variants';\n";
+
+describe('the resolver, on probe sources', () => {
+  it('resolves a name to the declaration in scope, not the nearest one before it', () => {
+    const { sites } = probe({
+      'probe/Shadow.tsx': shadowed('rounded-[9px]', 'rounded-lg'),
+    });
+    expect(sites).toEqual(['probe/Shadow.tsx']);
+  });
+
+  it('does not take the inner declaration for the outer one', () => {
+    const { sites } = probe({
+      'probe/Inverse.tsx': shadowed('rounded-lg', 'rounded-[9px]'),
+    });
+    expect(sites).toEqual([]);
+  });
+
+  it('reads a class list held in an imported constant', () => {
+    const { sites } = probe({
+      'probe/classes.ts': "export const BOX = 'rounded-[9px]';\n",
+      'probe/Imported.tsx':
+        "import { BOX } from './classes';\nexport const Z = () => <input className={`h-9 ${BOX} border border-field-border`} />;\n",
+    });
+    expect(sites).toEqual(['probe/Imported.tsx']);
+  });
+
+  it('reads an owned class held in an imported constant passed to the recipe', () => {
+    const { owned } = probe({
+      'probe/edges.ts': "export const EDGE = 'border-hairline';\n",
+      'probe/Call.tsx': `${RECIPE_IMPORT}import { EDGE } from './edges';\nexport const Z = () => <input className={fieldVariants({ className: \`w-full \${EDGE}\` })} />;\n`,
+    });
+    expect(owned).toEqual(['border-hairline']);
+  });
+
+  it('names a class list it cannot read, and never says it draws no edge', () => {
+    const { unreadable, sites } = probe({
+      'probe/Unread.tsx':
+        "import { SOME } from 'some-package';\nexport const Z = () => <input className={`h-9 ${SOME}`} />;\n",
+    });
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).toMatch(/^probe\/Unread\.tsx:2 `SOME`/);
+    expect(unreadable[0]).not.toMatch(/draws no/);
+    expect(sites).toEqual([]);
+  });
+
+  it('reports a part it cannot read once, however many class lists reach it', () => {
+    const { unreadable } = probe({
+      'probe/Twice.tsx':
+        "import { SOME } from 'some-package';\nconst X = `h-9 ${SOME}`;\nexport const Z = () => (\n  <>\n    <input className={X} />\n    <input className={X} />\n  </>\n);\n",
+    });
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).toMatch(/^probe\/Twice\.tsx:2 `SOME`/);
+  });
+
+  it('names a recipe argument it cannot read', () => {
+    const { unreadable } = probe({
+      'probe/CallUnread.tsx': `${RECIPE_IMPORT}import { SOME } from 'some-package';\nexport const Z = () => <input className={fieldVariants({ className: SOME })} />;\n`,
+    });
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).toMatch(/^probe\/CallUnread\.tsx:3 `SOME`/);
+  });
+});
+
+/** A component drawing one input, with `expression` for its class list. */
+const drawing = (setup: string, expression: string) =>
+  `${setup}\nexport const Z = () => <input className={${expression}} />;\n`;
+
+const LR = "const L = 'rounded-[9px]'; const R = 'rounded-lg';";
+const PILL = 'const pill = (r: string) => `h-9 ${r}`;';
+const CLASS_MAP = "const C = { a: 'rounded-[9px]', b: 'rounded-lg' };";
+
+describe('the resolver reads each shape it has a rule for', () => {
+  // A field is `h-9` and `rounded-[9px]` in ONE state, and nothing else is read as one.
+  const FIELDS: [title: string, setup: string, expression: string, field: boolean][] = [
+    [
+      'the arms of a ternary are alternatives, never joined',
+      '',
+      "on ? 'h-9 rounded-[5px]' : 'h-11 rounded-[9px]'",
+      false,
+    ],
+    [
+      'a field in one arm of a ternary is a field',
+      '',
+      "on ? 'h-9 rounded-[9px]' : 'rounded-lg'",
+      true,
+    ],
+    [
+      'a `&&` state is its own state, not part of the shared text',
+      '',
+      "`${a ? 'rounded-[9px]' : 'x'} ${b && 'h-9'}`",
+      false,
+    ],
+    [
+      'a field only a `&&` state completes is a field',
+      '',
+      "`rounded-[9px] ${a ? 'x' : 'y'} ${b && 'h-9'}`",
+      true,
+    ],
+    ['`||` reads its left side', LR, '`h-9 ${L || R}`', true],
+    ['`??` reads its right side', LR, '`h-9 ${R ?? L}`', true],
+    ['`+` joins both sides', '', "'h-9 ' + 'rounded-[9px]'", true],
+    [
+      'a comparison draws no class and is not walked',
+      "import { A, B } from 'some-package';",
+      '`h-9 rounded-[9px] ${A !== B}`',
+      true,
+    ],
+    [
+      'parentheses, `as`, `satisfies` and `!` are seen through',
+      '',
+      "(('h-9 rounded-[9px]' as string) satisfies string)!",
+      true,
+    ],
+    [
+      'a number, a sign, `typeof`, a boolean, `null` and `undefined` draw no class',
+      '',
+      '`h-9 rounded-[9px] ${0} ${-1} ${typeof x} ${true} ${false} ${null} ${undefined}`',
+      true,
+    ],
+    ['a function value is its returns', '', "() => 'h-9 rounded-[9px]'", true],
+    [
+      'a function value is its own returns, not those of a nested function',
+      '',
+      "() => { const g = () => { return 'h-9 rounded-[9px]'; }; return 'rounded-lg'; }",
+      false,
+    ],
+    ['a helper takes its arguments', PILL, "pill('rounded-[9px]')", true],
+    [
+      'a helper called twice is read both times',
+      PILL,
+      "`${pill('rounded-lg')} ${pill('rounded-[9px]')}`",
+      true,
+    ],
+    [
+      'a helper whose argument is a call to itself is not a cycle',
+      PILL,
+      "pill(pill('rounded-[9px]'))",
+      true,
+    ],
+    [
+      'a helper whose argument is a call to itself is read through both calls',
+      PILL,
+      "pill(pill('rounded-lg'))",
+      false,
+    ],
+    [
+      'a helper reads a destructured parameter from its argument',
+      'const pill = ({ r }: { r: string }) => `h-9 ${r}`;',
+      "pill({ r: 'rounded-[9px]' })",
+      true,
+    ],
+    [
+      'a rest parameter takes every argument from its place on',
+      "const join = (...cs: string[]) => cs.join(' ');",
+      "join('h-9', 'rounded-[9px]')",
+      true,
+    ],
+    [
+      'a rest parameter takes the arguments after the named ones',
+      "const join = (first: string, ...cs: string[]) => `${first} ${cs.join(' ')}`;",
+      "join('x', 'h-9', 'rounded-[9px]')",
+      true,
+    ],
+    [
+      'a default no argument overrides is drawn',
+      "const pill = (r = 'rounded-[9px]') => `h-9 ${r}`;",
+      'pill()',
+      true,
+    ],
+    [
+      'a default an argument overrides is not drawn',
+      "const pill = (r = 'rounded-[9px]') => `h-9 ${r}`;",
+      "pill('rounded-lg')",
+      false,
+    ],
+    [
+      'a destructured default the argument leaves out is drawn',
+      "const pill = ({ r = 'rounded-[9px]' }: { r?: string }) => `h-9 ${r}`;",
+      'pill({})',
+      true,
+    ],
+    [
+      'a destructured default the argument gives is not drawn',
+      "const pill = ({ r = 'rounded-[9px]' }: { r?: string }) => `h-9 ${r}`;",
+      "pill({ r: 'rounded-lg' })",
+      false,
+    ],
+    [
+      'the default object of a destructured parameter no call bound is drawn',
+      "const pill = ({ r }: { r?: string } = { r: 'rounded-[9px]' }) => `h-9 ${r}`;",
+      'pill()',
+      true,
+    ],
+    [
+      'the default object of a destructured parameter an argument overrides is not drawn',
+      "const pill = ({ r }: { r?: string } = { r: 'rounded-[9px]' }) => `h-9 ${r}`;",
+      "pill({ r: 'rounded-lg' })",
+      false,
+    ],
+    [
+      'a default the other arm of a class map leaves its name out for is drawn',
+      "const { r = 'rounded-[9px]' } = on ? { r: 'rounded-lg' } : {};",
+      '`h-9 ${r}`',
+      true,
+    ],
+    [
+      'a default every arm of a class map overrides is not drawn',
+      "const { r = 'rounded-[9px]' } = on ? { r: 'rounded-lg' } : { r: 'rounded-lg' };",
+      '`h-9 ${r}`',
+      false,
+    ],
+    [
+      'an array pattern whose other arm has no element at its place draws its default',
+      "const [a = 'rounded-[9px]'] = on ? ['rounded-lg'] : [];",
+      '`h-9 ${a}`',
+      true,
+    ],
+    [
+      'a default of a constant read through a pattern is drawn',
+      "const { r = 'rounded-[9px]' } = {} as { r?: string };",
+      '`h-9 ${r}`',
+      true,
+    ],
+    [
+      'a call made outside the program joins its arguments',
+      "import { clsx } from 'clsx';",
+      "clsx('h-9', 'rounded-[9px]')",
+      true,
+    ],
+    [
+      'a `cva` const is its base and its arguments',
+      "import { cva } from 'class-variance-authority';\nconst v = cva('h-9', { variants: {} });",
+      "v('rounded-[9px]')",
+      true,
+    ],
+    ['a class map answers with the one property named', CLASS_MAP, '`h-9 ${C.b}`', false],
+    ['a keyed access names its property, not its siblings', CLASS_MAP, "`h-9 ${C['b']}`", false],
+    [
+      'a quoted key is a name',
+      "const Q = { 'sm': 'rounded-[9px]', 'lg': 'rounded-lg' };",
+      '`h-9 ${Q.sm}`',
+      true,
+    ],
+    [
+      'a numeric key is a name',
+      "const N = { 1: 'rounded-[9px]', 2: 'rounded-lg' };",
+      "`h-9 ${N['1']}`",
+      true,
+    ],
+    [
+      'an element access reads the elements of an array',
+      "const ARR = ['rounded-lg', 'rounded-[9px]'];",
+      '`h-9 ${ARR[1]}`',
+      true,
+    ],
+    ['a span abuts the text beside it', '', "`h-${'9'} rounded-[9px]`", true],
+    [
+      'an access chain is followed',
+      "const P = { sm: { plate: 'rounded-[9px]' }, lg: { plate: 'rounded-lg' } };",
+      '`h-9 ${P.sm.plate}`',
+      true,
+    ],
+    [
+      'a class map named by a ternary is read in both arms',
+      "const P = on ? { a: 'rounded-[9px]' } : { a: 'rounded-lg' };",
+      '`h-9 ${P.a}`',
+      true,
+    ],
+    [
+      'a shorthand member is read',
+      "const r = 'rounded-[9px]'; const C = { r };",
+      '`h-9 ${C.r}`',
+      true,
+    ],
+    [
+      'an object pattern takes the property it names',
+      "const { r } = { r: 'rounded-[9px]', s: 'rounded-lg' };",
+      '`h-9 ${r}`',
+      true,
+    ],
+    [
+      'an array pattern takes the index it names, first',
+      "const [a, b] = ['rounded-lg', 'rounded-[9px]'];",
+      '`h-9 ${a}`',
+      false,
+    ],
+    [
+      'an object pattern takes the property it renames',
+      "const { a: r } = { a: 'rounded-[9px]', r: 'rounded-lg' };",
+      '`h-9 ${r}`',
+      true,
+    ],
+    [
+      'a function declaration is its returns',
+      "function g() { return 'h-9 rounded-[9px]'; }",
+      'g',
+      true,
+    ],
+    [
+      'an array pattern takes the index it names, second',
+      "const [a, b] = ['rounded-lg', 'rounded-[9px]'];",
+      '`h-9 ${b}`',
+      true,
+    ],
+  ];
+
+  it.each(FIELDS)('%s', (_title, setup, expression, field) => {
+    const { sites, unreadable } = probe({ 'probe/Row.tsx': drawing(setup, expression) });
+    expect(unreadable).toEqual([]);
+    expect(sites).toEqual(field ? ['probe/Row.tsx'] : []);
+  });
+
+  it('reads a parameter as the value of its caller, at the attribute of the caller', () => {
+    const { sites, unreadable } = probe({
+      'probe/Param.tsx':
+        'export function Z({ r }: { r: string }) {\n  return <input className={`h-9 ${r}`} />;\n}\nexport function Y(p: { r: string }) {\n  return <input className={`h-9 ${p.r}`} />;\n}\n',
+    });
+    expect(unreadable).toEqual([]);
+    expect(sites).toEqual([]);
+  });
+
+  it('reads the default of a prop no caller bound, because it is what draws when none is given', () => {
+    const { sites, unreadable } = probe({
+      'probe/Default.tsx':
+        "export function Z({ r = 'rounded-[9px]' }: { r?: string }) {\n  return <input className={`h-9 ${r}`} />;\n}\nexport function Y(p: { r?: string }) {\n  const { r = 'rounded-lg' } = p;\n  return <input className={`h-9 ${r}`} />;\n}\n",
+    });
+    expect(unreadable).toEqual([]);
+    expect(sites).toEqual(['probe/Default.tsx']);
+  });
+
+  it('reads the literal arm of a class map whose other arm is the value of a caller', () => {
+    const { sites, unreadable } = probe({
+      'probe/Mixed.tsx':
+        "export function Z({ plate }: { plate: Record<string, string> }) {\n  const P = on ? plate : { a: 'rounded-[9px]' };\n  return <input className={`h-9 ${P.a}`} />;\n}\n",
+    });
+    expect(unreadable).toEqual([]);
+    expect(sites).toEqual(['probe/Mixed.tsx']);
+  });
+
+  it('reads a shorthand recipe argument through the constant it names', () => {
+    const { owned } = probe({
+      'probe/edges.ts': "export const EDGE = 'border-hairline';\n",
+      'probe/Short.tsx': `${RECIPE_IMPORT}import { EDGE } from './edges';\nconst className = \`w-full \${EDGE}\`;\nexport const Z = () => <input className={fieldVariants({ className })} />;\n`,
+    });
+    expect(owned).toEqual(['border-hairline']);
+  });
+
+  it('keeps what a `&&` state draws beside the nothing it draws when off', () => {
+    const sf = ts.createSourceFile(
+      '/probe/State.tsx',
+      drawing('', "`rounded-[9px] ${b && 'h-9'}`"),
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TSX,
+    );
+    const [list] = resolver([sf, parse(RECIPE)]).classLists(sf);
+    expect(list.branches).toEqual([[['h-9'], ['']]]);
+  });
+});
+
+describe('the resolver names each shape it cannot read', () => {
+  const REFUSED: [title: string, setup: string, expression: string, why: RegExp][] = [
+    [
+      'a method it has no rule for',
+      "const A = 'x';",
+      '`h-9 ${A.toUpperCase()}`',
+      /^probe\/Row\.tsx:2 `A\.toUpperCase\(\)` calls `\.toUpperCase`$/,
+    ],
+    [
+      'a callee it cannot name',
+      'declare const f: () => () => string;',
+      '`h-9 ${f()()}`',
+      / calls what the walk cannot name$/,
+    ],
+    [
+      'a call to what is no function',
+      'declare const render: () => string;',
+      '`h-9 ${render()}`',
+      / calls a VariableDeclaration$/,
+    ],
+    ['a node it has no rule for', '', '`h-9 ${new Foo()}`', / is a NewExpression$/],
+    ['a name with no value', 'let r;', '`h-9 ${r}`', / names a VariableDeclaration$/],
+    [
+      'a nested pattern',
+      "const { a: { b } } = { a: { b: 'x' } };",
+      '`h-9 ${b}`',
+      / is destructured from what the walk cannot read$/,
+    ],
+    [
+      'a base that is no literal',
+      'declare function getMap(): Record<string, string>;',
+      '`h-9 ${getMap().a}`',
+      / is no object the walk can read$/,
+    ],
+    [
+      'a pattern on a rest parameter',
+      'const f = (...[a]: string[]) => `h-9 ${a}`;',
+      "`${f('rounded-[9px]')}`",
+      / is destructured from what the walk cannot read$/,
+    ],
+    [
+      'a spread in a class map',
+      "const base = { x: 'a' }; const C = { ...base, a: 'rounded-[9px]' };",
+      '`h-9 ${C.a}`',
+      / is a SpreadAssignment the walk cannot read$/,
+    ],
+    ['a name that reads itself', 'const A = B; const B = A;', '`h-9 ${A}`', / reads itself$/],
+    [
+      'a helper that calls itself',
+      'const f = (r: string): string => `h-9 ${f(r)}`;',
+      "f('rounded-[9px]')",
+      / reads itself$/,
+    ],
+    [
+      'a callee that reads itself',
+      'const a = b; const b = a;',
+      '`h-9 ${a()}`',
+      / calls a VariableDeclaration$/,
+    ],
+  ];
+
+  it.each(REFUSED)('%s', (_title, setup, expression, why) => {
+    const { unreadable } = probe({ 'probe/Row.tsx': drawing(setup, expression) });
+    expect(unreadable).toHaveLength(1);
+    expect(unreadable[0]).toMatch(why);
   });
 });
