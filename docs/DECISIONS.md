@@ -3175,9 +3175,12 @@ class in `src` transitions `outline-color`. Each built-in has a twin without it:
 no site's list widens. The halo eases in and out with `box-shadow`. An element that hides the ring
 uses `focus-ring-none`, which drops the halo with the outline; `outline-none` alone would leave a
 lone `card` box. `focus-ring.test.ts` holds each of these over `src`'s class strings through the
-CSS Tailwind generates. Its allow-list names the shadows of what does not take focus. CSS a
-library injects and inline styles are outside what it reads, so sonner's list, which hides its
-outline and takes focus on the toaster's hotkey, carries `focus-ring-none` by hand.
+CSS Tailwind generates. Its allow-list names the shadows of what does not take focus, or whose halo
+is held elsewhere. CSS a library injects and inline styles are outside what it reads, so sonner's
+list, which hides its outline and takes focus on the toaster's hotkey, carries `focus-ring-none` by
+hand, and its toast, which it also draws with `outline: 0`, takes the ring back with important
+`focus-visible:` outline classes and its halo last in its own `--shadow-glass`, held by a test of
+its own.
 **Why.** A single accent ring on an `accent` or `neg` fill has only the backdrop between ring and
 fill. Two colours keep the ring readable on any fill: WCAG technique C40 combines "the outline and
 box-shadow properties", and GOV.UK draws its focus the same way. WCAG 2.4.13 asks for "a solid 2

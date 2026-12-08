@@ -398,7 +398,11 @@ describe('the floating surfaces point at the token', () => {
       .split(/\s+/);
     expect(toastClass, 'the toaster names no toast class').toBeDefined();
     expect(toastClass).toEqual(
-      expect.arrayContaining(['!glass', '[--shadow-glass:var(--shadow-popover)]', '!border-0']),
+      expect.arrayContaining([
+        '!glass',
+        '[--shadow-glass:var(--shadow-popover),var(--focus-halo)]',
+        '!border-0',
+      ]),
     );
     expect(toastClass!.filter((c) => /--glass-edge|field-border/.test(c))).toEqual([]);
     const main = source('app/AppToaster.tsx');

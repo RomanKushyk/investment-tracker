@@ -60,8 +60,9 @@ export function AppToaster() {
           classNames: {
             // The glass on its own edge, with the popover shadow, so the toast loses its shadow in
             // dark with the popovers. A grid: the glyph, the sentence and the close on the first
-            // row, the one action under the sentence on the next, one gap for both.
-            toast: `!glass [--shadow-glass:var(--shadow-popover)] !border-0 !rounded-[13px] !py-[14px] !px-4 !gap-2.5 !grid !grid-cols-[auto_1fr] !items-start max-md:!w-full`,
+            // row, the one action under the sentence on the next, one gap for both. Sonner's
+            // `outline: 0` hides the app's ring, so it is put back as on the knob, the halo last.
+            toast: `!glass [--shadow-glass:var(--shadow-popover),var(--focus-halo)] focus-visible:!outline-2 focus-visible:!outline-offset-2 focus-visible:!outline-focus !border-0 !rounded-[13px] !py-[14px] !px-4 !gap-2.5 !grid !grid-cols-[auto_1fr] !items-start max-md:!w-full`,
             icon: '!size-[18px] !m-0 [&_svg]:!m-0',
             content: '!col-start-2',
             closeButton: `!relative !top-auto !right-auto !left-auto !col-start-3 !row-start-1 !size-7 !shrink-0 !transform-none not-data-[disabled=true]:!cursor-default !rounded-[7px] !border-field-border !bg-card !text-ink !transition-control hover:!bg-card-hover active:scale-[.97] ${TAP_44}`,

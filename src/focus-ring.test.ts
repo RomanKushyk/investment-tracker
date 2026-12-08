@@ -126,7 +126,10 @@ describe('a control with a shadow of its own', () => {
       'Card and KpiCard, divs; the Select, DatePicker and colour palette lists, the same fallback; the chart tooltip, a div; the dialog surfaces, the date sheet and the «Ще» sheet below md, focused only when nothing in them is; the floating sidebar panel, a div; the dock, a nav; the quotes keyboard bar, a div; the contents arrow of the legal pages, a span inside its link',
       12,
     ],
-    '!glass': ["the toast, an li sonner's own CSS draws with no ring, the shadow aside", 1],
+    '!glass': [
+      "the toast, an li: the class itself ends on --shadow-glass, which the toast sets with the halo last, held by the toast's own test below",
+      1,
+    ],
     'glass-well': ['the segmented root, which hands its focus to the checked radio at once', 1],
     'glass-knob-tint': ['the segmented knob, an aria-hidden div', 1],
     'scroll-thumb': ['the Scroller thumb, a div; its viewport takes the focus', 1],
@@ -212,6 +215,35 @@ describe('the ring arrives at full colour', () => {
     expect(classes).toContain('focus-ring-none');
   });
 
+  // Sonner draws the toast `li` with `outline: 0` in unlayered CSS, so the ring is put back by
+  // important classes and the halo rides the glass's own shadow.
+  it('puts the ring back on the toast, its halo last in the glass shadow', () => {
+    const cls = toastClasses();
+    expect(cls, 'AppToaster names no toast class').toContain('!glass');
+    // The outline, under :focus-visible and important, as sonner's `outline: 0` is unlayered.
+    const focused: Record<string, string> = {};
+    for (const t of cls) {
+      const css = DS.candidatesToCss([t])[0];
+      if (!css?.includes(':focus-visible')) continue;
+      for (const m of css.matchAll(/(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]+);/g)) {
+        focused[m[1]] = m[2].trim();
+      }
+    }
+    expect(focused).toMatchObject({
+      'outline-style': 'var(--tw-outline-style) !important',
+      'outline-width': '2px !important',
+      'outline-offset': '2px !important',
+      'outline-color': 'var(--color-focus) !important',
+    });
+    // The halo: `!glass` paints `--shadow-glass` last, and the toast's own value ends with it.
+    expect(DS.candidatesToCss(['!glass'])[0]).toMatch(
+      /box-shadow:[^;]*var\(--shadow-glass\) !important;/,
+    );
+    const own = cls.map((t) => classCss(t)?.['--shadow-glass']).filter((v): v is string => !!v);
+    expect(own).toHaveLength(1);
+    expect(own[0].endsWith(HALO), own[0]).toBe(true);
+  });
+
   it('lets no class in src transition the outline', () => {
     const offenders = WORDS.flatMap(({ rel, words: ws }) =>
       ws.filter((t) => fadesRing(t)).map((t) => `${rel} | ${t}`),
@@ -229,6 +261,31 @@ describe('the ring arrives at full colour', () => {
     (t) => expect(fadesRing(t)).toBe(true),
   );
 });
+
+/** The classes sonner is handed for the toast `li`, read from the AST so a comment is not one. */
+function toastClasses(): string[] {
+  const rel = 'src/app/AppToaster.tsx';
+  const sf = ts.createSourceFile(
+    rel,
+    readFileSync(join(REPO, rel), 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX,
+  );
+  const out: string[] = [];
+  const visit = (n: ts.Node) => {
+    if (
+      ts.isPropertyAssignment(n) &&
+      n.name.getText(sf) === 'toast' &&
+      ts.isStringLiteralLike(n.initializer)
+    ) {
+      out.push(...n.initializer.text.split(/\s+/).filter(Boolean));
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  return out;
+}
 
 function hidesRingKeepsHalo(token: string): boolean {
   const css = classCss(token);
