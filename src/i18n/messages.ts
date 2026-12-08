@@ -336,6 +336,7 @@ export const en = {
   },
   loading: { status: 'Loading your portfolio…' },
   reminders: {
+    title: 'Reminders',
     quoteMissing: 'No quotes saved today yet.',
     coupon: (asset: string, when: string, date: string) =>
       `${asset} pays a coupon ${when} (${date}).`,
@@ -2122,6 +2123,7 @@ export const uk: Dict = {
   },
   loading: { status: 'Завантаження портфеля…' },
   reminders: {
+    title: 'Нагадування',
     quoteMissing: 'Котирувань сьогодні ще не збережено.',
     coupon: (asset: string, when: string, date: string) =>
       `${asset} платить купон ${when} (${date}).`,

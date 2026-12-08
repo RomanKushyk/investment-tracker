@@ -6,8 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 import { TAP_44 } from './tap-target';
 
-// H2 (controls.md § Signed): the strip's «N more» hovers with the ghost's `ink` 5 % veil on a
-// padded box, pulled back so its text stays where it stood, and never fades.
+// H2 (controls.md § Signed): the card's «N more» hovers with the ghost's `ink` 5 % veil on a
+// padded box, pulled back so its text stands on the card's content edge, and never fades.
 const here = dirname(fileURLToPath(import.meta.url));
 /** Comments cut, so a sentence about a prop cannot answer for the prop. The canonical reader,
  *  copied whole as the house idiom has it (`ts-reader-census.test.ts`). */
@@ -63,7 +63,7 @@ function classOf(marker: string): string[] {
   return own.at(-1)![1].replace('${TAP_44}', TAP_44).split(/\s+/);
 }
 
-describe('the strip’s «N more»', () => {
+describe('the card’s «N more»', () => {
   const cls = classOf('moreRemindersLabel(hidden, t)');
 
   it('hovers with the ink veil and never fades', () => {
@@ -71,25 +71,31 @@ describe('the strip’s «N more»', () => {
     expect(cls.filter((c) => /^hover:!?opacity-/.test(c))).toEqual([]);
   });
 
-  // The text stood 4 px in from the strip's edge, so 10 px of padding pulls back 6: a 24 px box at
-  // round(24 × .26), at every width.
-  it('draws a padded box at its shape radius, its text where it stood', () => {
-    expect(cls).toEqual(expect.arrayContaining(['px-2.5', 'py-1', '-ml-1.5', 'rounded-[6px]']));
+  // The text stands under the label's first letter, so 10 px of padding pulls back 10: a 24 px box
+  // at round(24 × .26), at every width.
+  it('draws a padded box at its shape radius, its text on the content edge', () => {
+    expect(cls).toEqual(expect.arrayContaining(['px-2.5', 'py-1', '-ml-2.5', 'rounded-[6px]']));
     expect(cls.filter((c) => c.includes('rounded-'))).toEqual(['rounded-[6px]']);
     expect(cls).not.toContain('px-1');
     expect(cls).not.toContain('py-[2px]');
   });
 
   // 44 × 44 is hit area, never geometry: below md the overlay takes it, and the margin opens the
-  // strip's gap to the (44 − 24) / 2 the overlay owes the banner above.
+  // gap to the (44 − 24) / 2 the overlay owes the row above.
   it('takes its hit area from the overlay, not its box', () => {
-    expect(cls).toEqual(expect.arrayContaining(['max-md:after:size-11', 'max-md:mt-0.5']));
+    expect(cls).toEqual(expect.arrayContaining(['max-md:after:size-11', 'max-md:mt-2.5']));
     expect(cls).not.toContain('max-md:min-h-11');
   });
 
   it('keeps its type, colour and press', () => {
     expect(cls).toEqual(
-      expect.arrayContaining(['text-small', 'text-muted', 'self-start', 'active:scale-[.97]']),
+      expect.arrayContaining([
+        'text-small',
+        'text-muted',
+        'mt-1',
+        'self-start',
+        'active:scale-[.97]',
+      ]),
     );
   });
 });

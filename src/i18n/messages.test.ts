@@ -251,6 +251,15 @@ describe('the deposit type', () => {
   });
 });
 
+// The reminders sit in one card (notices-and-toasts.md § Signed, R3), and its label is the card's
+// name for a screen reader too.
+describe('the reminders card', () => {
+  it('is named «Нагадування» in Ukrainian and "Reminders" in English', () => {
+    expect(uk.reminders.title).toBe('Нагадування');
+    expect(en.reminders.title).toBe('Reminders');
+  });
+});
+
 // The rest of the Ukrainian copy calls the app a «застосунок»; a sign-out and its failure say the
 // same, «із» before «з» as Pravopys 2019 §25.2 asks.
 describe('the sign-out lines', () => {

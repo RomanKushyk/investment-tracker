@@ -3032,8 +3032,8 @@ scale, and `prefers-reduced-motion: reduce` is a global kill-switch. One excepti
 landing in the hidden dock places it at once, so the ring never paints on a moving bar
 (WCAG 2.4.11). A click target never moves
 under a hovering pointer. Reminders derive their ids and write nothing, so a dismissal expires when
-its occurrence stops being produced. A banner's close hides that banner; a coupon is settled by a
-Skip on its card or a recorded payout, and with coupon suggestions on, a closed banner's card still
+its occurrence stops being produced. A reminder's close hides that reminder; a coupon is settled by a
+Skip on its card or a recorded payout, and with coupon suggestions on, a closed reminder's card still
 arrives on its date. The
 theme is ONE list of values redefined per theme, and BOTH
 controls that write it write that one field, so neither has a value of its own to fall out of step.

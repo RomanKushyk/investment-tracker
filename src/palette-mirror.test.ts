@@ -792,15 +792,12 @@ describe('the tokens the layout refresh stopped painting are gone (#745)', () =>
 // leaves the theme in the same branch.
 const CONSUMERS: Record<'warn-tint' | 'warn-tint-text' | 'panel-border', string[]> = {
   'warn-tint': [
-    // The strip leaves its tint in #96.
-    'src/components/ui/ReminderStrip.tsx',
     // The warnings block (notices-and-toasts.md § Signed, «Blocks that stay tinted»).
     'src/screens/settings/ImportDialog.tsx',
   ],
   'warn-tint-text': [
     // The window line once the period is clamped (loading-and-compositions.md § Signed).
     'src/components/ui/PeriodControl.tsx',
-    'src/components/ui/ReminderStrip.tsx',
     // The coverage count (navigation-map.md, /archive).
     'src/screens/archive/Coverage.tsx',
     // K2's empty-day figure (super-admin.md § Signed).

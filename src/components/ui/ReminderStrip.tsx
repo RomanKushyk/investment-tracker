@@ -1,5 +1,5 @@
 import { CircleAlert, Clock, Info, X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
 
 import type { Reminder, ReminderSeverity } from '@quirenote/core/reminders';
@@ -14,16 +14,18 @@ import {
   reminderText,
 } from './reminder-labels';
 import { useT } from '../../i18n/useT';
+import { Card } from './Card';
 
-// The banner strip above the screen content on `/` and `/overview`. SEVERITY IS
-// THE CONTAINER: a tint background with its -tint-text carrying icon, text and ✕,
-// no border and no shadow. `neg-tint` is minted for the overdue severity and used
-// nowhere else, and `info` reads the INFO family rather than the gain one — gain
-// and loss belong to deltas, and a reminder is not a delta (*Interaction rules*).
-const SEVERITY_PAINT: Record<ReminderSeverity, string> = {
-  info: 'bg-info-tint text-info-tint-text',
-  warn: 'bg-warn-tint text-warn-tint-text',
-  overdue: 'bg-neg-tint text-neg-tint-text',
+// The reminders card above the screen content on `/` and `/overview` (notices-and-toasts.md
+// § Signed, R3): one glass card with no severity of its own. Each row's glyph carries it by shape
+// and tone, and the rows sit on the card's zebra.
+
+// `info` reads the INFO family rather than the gain one — gain and loss belong to deltas, and a
+// reminder is not a delta (*Interaction rules*).
+const SEVERITY_TONE: Record<ReminderSeverity, string> = {
+  info: 'text-info',
+  warn: 'text-warn',
+  overdue: 'text-neg',
 };
 
 const SEVERITY_ICON: Record<ReminderSeverity, typeof Info> = {
@@ -37,7 +39,7 @@ const SEVERITY_ICON: Record<ReminderSeverity, typeof Info> = {
 // uneven — the ladder has no rung at every multiple.
 const STAGGER = ['', 'delay-75', 'delay-150', 'delay-200', 'delay-300'];
 
-function ReminderBanner({
+function ReminderRow({
   reminder,
   assetName,
   withAction,
@@ -59,13 +61,17 @@ function ReminderBanner({
   const action = withAction ? reminderAction(t)[reminder.kind] : undefined;
   return (
     <div
-      className={`flex items-start gap-2.5 rounded-2xl px-4 py-3 ${SEVERITY_PAINT[reminder.severity]} ${
+      className={`flex items-start gap-2.5 rounded-[11px] px-2.5 py-[9px] text-ink ${index % 2 === 1 ? 'bg-ink/3' : ''} ${
         exiting
           ? 'animate-out duration-220 fill-mode-forwards fade-out slide-out-to-top-1'
           : `animate-in duration-300 fade-in slide-in-from-top-1 ${STAGGER[index % STAGGER.length]}`
       }`}
     >
-      <Icon size={16} strokeWidth={2.25} className="mt-[2px] flex-none" />
+      <Icon
+        size={16}
+        strokeWidth={2.25}
+        className={`mt-[2px] flex-none ${SEVERITY_TONE[reminder.severity]}`}
+      />
       <div className="min-w-0 flex-1 text-body">
         {reminderText(reminder, assetName, f, t)}{' '}
         {action !== undefined && (
@@ -108,13 +114,14 @@ const DISMISS_EXIT_MS = 220;
 
 export function ReminderStrip({ place }: { place: 'daily-quotes' | 'overview' }) {
   const t = useT();
+  const labelId = useId();
   const { reminders, names } = useReminders();
   const dismissReminder = useSettings((s) => s.dismissReminder);
   const [expanded, setExpanded] = useState(false);
   const [exiting, setExiting] = useState<string[]>([]);
 
   function dismiss(id: string) {
-    if (exiting.includes(id)) return; // one exit per banner
+    if (exiting.includes(id)) return; // one exit per reminder
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       dismissReminder(id);
       return;
@@ -137,50 +144,62 @@ export function ReminderStrip({ place }: { place: 'daily-quotes' | 'overview' })
   const visible = expanded ? shown : shown.slice(0, REMINDER_STRIP_CAP);
   const hidden = shown.length - visible.length;
 
+  const allOut = shown.every((r) => exiting.includes(r.id));
+
   return (
-    // The last one out takes the strip's own margin with it, so the screen below closes that gap
-    // over the same 220 ms and does not jump when the strip returns `null`.
-    <div
-      className={`flex flex-col gap-2 transition-[margin] duration-220 ease-soft ${
-        shown.every((r) => exiting.includes(r.id)) ? 'mb-0' : 'mb-[22px]'
+    // The card folds with its last row, padding and label included, so the screen below closes the
+    // gap over the same 220 ms and does not jump when the strip returns `null`.
+    <section
+      aria-labelledby={labelId}
+      className={`grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,margin] duration-220 ease-soft ${
+        allOut ? 'mb-0 grid-rows-[0fr]' : 'mb-[22px] grid-rows-[1fr]'
       }`}
     >
-      {visible.map((r, i) => {
-        const out = exiting.includes(r.id);
-        return (
-          // The fold carries the strip's gap as a negative bottom margin, so the banners below
-          // slide up and do not jump when the node goes; it clips only while it goes.
-          <div
-            key={r.id}
-            className={`grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows,margin] duration-220 ease-soft ${
-              out ? '-mb-2 grid-rows-[0fr]' : 'grid-rows-[1fr]'
-            }`}
-          >
-            <div className={`min-h-0 ${out ? 'overflow-hidden' : ''}`}>
-              <ReminderBanner
-                reminder={r}
-                assetName={r.assetId === undefined ? '' : (names[r.assetId] ?? '')}
-                withAction={place === 'overview'}
-                index={i}
-                exiting={out}
-                onDismiss={() => dismiss(r.id)}
-              />
-            </div>
+      <div className={`min-h-0 ${allOut ? 'overflow-hidden' : ''}`}>
+        <Card radius={24} className="flex flex-col px-[22px] pt-4 pb-3.5">
+          {/* A div, not a heading: the card sits above the screen's own h1, so an h2 would
+              precede it. */}
+          <div id={labelId} className="mb-2 text-label-caps text-muted uppercase">
+            {t.reminders.title}
           </div>
-        );
-      })}
-      {hidden > 0 && (
-        // A control, not a reminder: muted, untinted.
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          // The ghost's veil on its own box, not the variant, which would turn it `ink`; the
-          // overlay gives the hit area, and the top margin the gap the overlay owes the banner.
-          className={`-ml-1.5 animate-in self-start rounded-[6px] px-2.5 py-1 text-small text-muted transition-control fade-in hover:bg-ink/5 active:scale-[.97] max-md:mt-0.5 ${TAP_44}`}
-        >
-          {moreRemindersLabel(hidden, t)}
-        </button>
-      )}
-    </div>
+          {visible.map((r, i) => {
+            const out = exiting.includes(r.id);
+            return (
+              // Pulled into the card's padding so the zebra reaches past the text edge. The fold
+              // clips only while it goes, so the rows below slide up and do not jump.
+              <div
+                key={r.id}
+                className={`-mx-2.5 grid grid-cols-[minmax(0,1fr)] transition-[grid-template-rows] duration-220 ease-soft ${
+                  out ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+                }`}
+              >
+                <div className={`min-h-0 ${out ? 'overflow-hidden' : ''}`}>
+                  <ReminderRow
+                    reminder={r}
+                    assetName={r.assetId === undefined ? '' : (names[r.assetId] ?? '')}
+                    withAction={place === 'overview'}
+                    index={i}
+                    exiting={out}
+                    onDismiss={() => dismiss(r.id)}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          {hidden > 0 && (
+            // A control, not a reminder: muted, untinted.
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              // The ghost's veil on its own box, not the variant, which would turn it `ink`; the
+              // overlay gives the hit area, and the top margin the gap the overlay owes the row above.
+              className={`mt-1 -ml-2.5 animate-in self-start rounded-[6px] px-2.5 py-1 text-small text-muted transition-control fade-in hover:bg-ink/5 active:scale-[.97] max-md:mt-2.5 ${TAP_44}`}
+            >
+              {moreRemindersLabel(hidden, t)}
+            </button>
+          )}
+        </Card>
+      </div>
+    </section>
   );
 }

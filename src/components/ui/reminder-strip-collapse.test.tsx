@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // notices-and-toasts.md § Signed: a dismissed reminder folds its height away over 220 ms and the
-// banners below slide up, where they jumped; the last one takes the strip's own 22 px with it. The
+// rows below slide up, where they jumped; the last one takes the card and its 22 px with it. The
 // store drops it on a timer, never `animationend`.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter } from 'react-router';
@@ -83,12 +83,12 @@ describe('a dismissed reminder', () => {
     expect(classes(fold)).toEqual(
       expect.arrayContaining([
         'grid-rows-[0fr]',
-        '-mb-2',
         'duration-220',
         'ease-soft',
-        'transition-[grid-template-rows,margin]',
+        'transition-[grid-template-rows]',
       ]),
     );
+    expect(classes(fold)).not.toContain('-mb-2');
     expect(classes(banner)).toEqual(
       expect.arrayContaining(['animate-out', 'fade-out', 'duration-220', 'fill-mode-forwards']),
     );
@@ -107,14 +107,19 @@ describe('a dismissed reminder', () => {
     expect(classes(second)).not.toContain('-mb-2');
   });
 
-  it('takes the strip’s 22 px with the last one, over 220 ms', () => {
+  it('takes the card’s 22 px with the last one, over 220 ms', () => {
     const { container } = mount();
     const root = container.firstElementChild!;
     expect(classes(root)).toContain('mb-[22px]');
 
     for (const button of dismissers()) fireEvent.click(button);
     expect(classes(root)).toEqual(
-      expect.arrayContaining(['mb-0', 'transition-[margin]', 'duration-220']),
+      expect.arrayContaining([
+        'mb-0',
+        'grid-rows-[0fr]',
+        'transition-[grid-template-rows,margin]',
+        'duration-220',
+      ]),
     );
     expect(classes(root)).not.toContain('mb-[22px]');
   });
