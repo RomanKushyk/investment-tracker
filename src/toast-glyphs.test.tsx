@@ -138,6 +138,10 @@ function sources(dir: string): string[] {
 
 // An untyped toast has no slot in sonner's `icons`, so it would draw no glyph at all: a neutral
 // toast is `toast.info`, and the kinds the spec does not sign are not raised.
+// THE ONE EXCEPTION is `toast-over-sheet.ts`, which raises nothing: its two `toast.message` calls
+// update a standing toast by id, which keeps that toast's own type and so its glyph, and the options
+// it holds are the action to give back, not one raised (`toaster-press.test.ts` pins both).
+const UPDATES = 'app/toast-over-sheet.ts';
 describe('no toast is raised without a signed glyph', () => {
   it('raises no bare, message, warning, loading, custom or promise toast', () => {
     const bare = sources(here).flatMap((file) => {
@@ -150,7 +154,10 @@ describe('no toast is raised without a signed glyph', () => {
         ),
       ].map((m) => `${rel}: ${m[0]}`);
     });
-    expect(bare).toEqual([]);
+    expect(bare, 'a toast was raised bare, or the updates by id changed').toEqual([
+      `${UPDATES}: toast.message(`,
+      `${UPDATES}: toast.message(`,
+    ]);
   });
 
   // An actionable toast is not time-based (A3): every options object raised with an action stays.
@@ -159,6 +166,7 @@ describe('no toast is raised without a signed glyph', () => {
     let actionable = 0;
     for (const file of sources(here)) {
       const rel = relative(here, file).split(sep).join('/');
+      if (rel === UPDATES) continue;
       const src = read(rel);
       if (!/from 'sonner'/.test(src)) continue;
       const sf = ts.createSourceFile(rel, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
@@ -181,6 +189,58 @@ describe('no toast is raised without a signed glyph', () => {
     }
     expect(actionable, 'no actionable toast found, so the check reads nothing').toBeGreaterThan(0);
     expect(timed).toEqual([]);
+  });
+
+  // Sonner merges a raise under a known id onto that toast's last fields, so a toast that stood over a
+  // sheet (`toast-over-sheet.ts`) hands its patched timer, close and action to the next raise of its
+  // id: every raise under a fixed id starts from the keys that patch leaves, before it states its own.
+  // `useSignOut` counts its id up with each failure, so no raise of it merges onto another.
+  const CALLS = new Set(['error', 'success', 'info']);
+  const PATCHED = new Set(['duration', 'closeButton', 'action', 'cancel']);
+  const COUNTED_IDS = new Set(['hooks/useSignOut.ts']);
+  it('raises every toast under a fixed id from the keys the over-sheet patch leaves', () => {
+    const unstarted: string[] = [];
+    let fixed = 0;
+    for (const file of sources(here)) {
+      const rel = relative(here, file).split(sep).join('/');
+      if (rel === UPDATES || COUNTED_IDS.has(rel)) continue;
+      const src = read(rel);
+      if (!/from 'sonner'/.test(src)) continue;
+      const sf = ts.createSourceFile(rel, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+      const visit = (n: ts.Node): void => {
+        const options =
+          ts.isCallExpression(n) &&
+          ts.isPropertyAccessExpression(n.expression) &&
+          n.expression.expression.getText(sf) === 'toast' &&
+          CALLS.has(n.expression.name.text)
+            ? n.arguments[1]
+            : undefined;
+        if (
+          options !== undefined &&
+          ts.isObjectLiteralExpression(options) &&
+          options.properties.some((p) => ts.isPropertyAssignment(p) && p.name.getText(sf) === 'id')
+        ) {
+          fixed++;
+          const props = options.properties;
+          const start = props.findIndex(
+            (p) => ts.isSpreadAssignment(p) && p.expression.getText(sf) === 'UNPATCHED_TOAST',
+          );
+          // Before every other spread and every key it clears, or it would clear what they state.
+          const after = props.findIndex(
+            (p, i) =>
+              i !== start &&
+              (ts.isSpreadAssignment(p) ||
+                (p.name !== undefined && PATCHED.has(p.name.getText(sf)))),
+          );
+          if (start === -1 || (after !== -1 && after < start))
+            unstarted.push(`${rel}: ${options.getText(sf).slice(0, 60)}`);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(sf);
+    }
+    expect(fixed, 'no toast under a fixed id found, so the check reads nothing').toBeGreaterThan(0);
+    expect(unstarted).toEqual([]);
   });
 
   it('reads every spelling it forbids', () => {

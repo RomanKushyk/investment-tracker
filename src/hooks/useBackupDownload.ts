@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { buildBackup, parseBackup } from '@quirenote/core/backup/json';
 import { todayIso } from '@quirenote/core/dates';
+import { UNPATCHED_TOAST } from '../app/toast-over-sheet';
 import { useExportState } from './queries';
 import type { ExportedState } from '../lib/backup';
 import { saveTextFile } from '../lib/download';
@@ -59,6 +60,7 @@ export function useBackupDownload() {
         if (!opts.quiet) {
           toast.error(t.settings.backup.unreadableToast(readBack.issues[0] ?? ''), {
             id: 'backup-unrestorable',
+            ...UNPATCHED_TOAST,
             duration: 12000,
           });
         }

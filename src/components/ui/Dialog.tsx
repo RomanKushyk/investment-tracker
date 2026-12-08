@@ -27,10 +27,13 @@ const SURFACE =
 
 /** Below md, the inset sheet (M2): 12 from the sides, above the larger of the bottom safe area
  *  and the keyboard — iOS keeps reporting the safe area under the keyboard, so a sum would float
- *  it above the keyboard by the home indicator's inset — and capped so its top stays 68 down. It
- *  travels its height plus that offset, so it starts wholly off screen, and takes no tap while it
- *  leaves. The DatePicker's sheet is this one. */
-export const SHEET = `${SURFACE} max-md:inset-x-[12px] max-md:[--sheet-bottom:max(calc(12px+env(safe-area-inset-bottom)),calc(var(--keyboard-inset,0px)+12px))] max-md:bottom-(--sheet-bottom) max-md:max-h-[calc(100dvh-68px-var(--sheet-bottom))] max-md:data-[state=open]:animate-sheet-in max-md:data-[state=closed]:animate-sheet-out max-md:data-[state=closed]:pointer-events-none`;
+ *  it above the keyboard by the home indicator's inset — and capped so its top stays 68 down, or
+ *  12 below a toast's foot (`--toast-clear`). It travels its height plus that offset, so it starts
+ *  wholly off screen, and takes no tap while it leaves. The DatePicker's sheet is this one. It
+ *  transitions `--sheet-bottom` alone, whatever `duration-*` the panel wears, so the keyboard's
+ *  lift moves `bottom` and the cap together; the cap has no timing of its own, and `--toast-clear`
+ *  times its return. */
+export const SHEET = `${SURFACE} max-md:inset-x-[12px] max-md:[--sheet-bottom:max(calc(12px+env(safe-area-inset-bottom)),calc(var(--keyboard-inset,0px)+12px))] max-md:bottom-(--sheet-bottom) max-md:max-h-[calc(100dvh-var(--toast-clear)-var(--sheet-bottom))] max-md:[transition-property:--sheet-bottom] max-md:data-[state=open]:animate-sheet-in max-md:data-[state=closed]:animate-sheet-out max-md:data-[state=closed]:pointer-events-none`;
 
 const CENTRED_ACROSS = 'md:left-1/2 md:w-[calc(100vw-32px)] md:-translate-x-1/2';
 // At md and up, centred. `dvh`, not `vh`: `100vh` is the height with the toolbars RETRACTED, so a

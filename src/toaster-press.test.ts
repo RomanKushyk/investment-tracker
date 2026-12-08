@@ -2,14 +2,17 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { createElement } from 'react';
 import { toast } from 'sonner';
 import ts from 'typescript';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { stripCss } from './__fixtures__/palette';
 import { AppToaster } from './app/AppToaster';
+import { UNPATCHED_TOAST } from './app/toast-over-sheet';
 import { holdSheet } from './components/ui/sheet-open';
+import { en, uk } from './i18n/messages';
 
 // A TOAST TAKES ITS OWN PRESSES, EVEN UNDER A MODAL.
 // The toaster turns pointer events back on, so every MODAL dialog that closes on an outside press
@@ -249,5 +252,376 @@ describe('below md a toast rises to the top while a sheet is open', () => {
     expect(read('components/ui/Dialog.tsx'), 'a top-anchored panel is no sheet').toMatch(
       /ref=\{anchor === 'centre' \? holdSheet : undefined\}/,
     );
+  });
+});
+
+// WAVE 36: A TOAST OVER AN OPEN SHEET (notices-and-toasts.md § Wave 36). Below md every toast shows
+// its whole sentence with no control, and only a success without an action times out; when the last
+// sheet closes the ones still standing get their close and their action and stay until used.
+describe('below md a toast over an open sheet (wave 36)', () => {
+  const SENTENCE = en.sync.staleWrite;
+  const noop = () => {};
+  /** Sonner adds a toast, then applies the patch, in separate `setTimeout(0)` tasks, and a timer set
+   *  inside a fake tick lands a millisecond on: a few milliseconds a pass, not none. */
+  function settle() {
+    for (let pass = 0; pass < 3; pass++) act(() => vi.advanceTimersByTime(5));
+  }
+  const withSheet = () => createElement('div', null, createElement(AppToaster), sheet('open'));
+  const withoutSheet = () => createElement('div', null, createElement(AppToaster));
+  /** What `useSignOut` raises (`src/hooks/useSignOut.ts`). */
+  const signOutFailed = () =>
+    toast.error(SENTENCE, { id: 'sign-out-failed', duration: Infinity, closeButton: true });
+  /** What `useQuoteFetch` raises when it holds an answer to offer (`useQuoteFetch.ts`). */
+  const fetchFailed = (onClick: () => void = noop) =>
+    toast.error('fetch failed', {
+      id: 'quote-fetch-failed',
+      ...UNPATCHED_TOAST,
+      duration: Infinity,
+      closeButton: true,
+      action: { label: 'Use values', onClick },
+    });
+  const standing = (title: string) =>
+    [...document.querySelectorAll('[data-sonner-toast]')].filter(
+      (el) =>
+        el.getAttribute('data-removed') !== 'true' &&
+        el.querySelector('[data-title]')?.textContent === title,
+    ).length;
+  const closeButton = () => document.querySelector<HTMLElement>('[data-close-button]');
+  const action = () => document.querySelector<HTMLElement>('[data-action]');
+
+  beforeEach(() => {
+    wide = false;
+  });
+
+  describe('shows no control and the whole sentence', () => {
+    it('on the sign-out failure: no close button, the sentence in full, no clamp', () => {
+      render(withSheet());
+      act(() => void signOutFailed());
+      settle();
+      expect(closeButton(), 'the close is under the sheet’s focus trap').toBeNull();
+      expect(document.querySelector('[data-title]')!.textContent).toBe(SENTENCE);
+      const item = document.querySelector('[data-sonner-toast]')!;
+      // The update by id keeps the toast's own type, so its glyph.
+      expect(item.getAttribute('data-type'), 'the update turned the error into another kind').toBe(
+        'error',
+      );
+      expect(
+        item.querySelector('[data-icon] svg'),
+        'the update took the glyph away',
+      ).not.toBeNull();
+      expect(item.className).not.toMatch(/line-clamp/);
+      expect(document.querySelector('[data-title]')!.className).not.toMatch(/line-clamp/);
+    });
+
+    it('on the quote-fetch failure: no close button and no action', () => {
+      render(withSheet());
+      act(() => void fetchFailed());
+      settle();
+      expect(standing('fetch failed')).toBe(1);
+      expect(closeButton(), 'a close over the sheet').toBeNull();
+      expect(action(), 'an action over the sheet').toBeNull();
+      expect(document.querySelector('[data-button]'), 'a button over the sheet').toBeNull();
+    });
+
+    it('on a toast already standing when the sheet opens', () => {
+      const view = render(withoutSheet());
+      act(() => void fetchFailed());
+      settle();
+      expect(closeButton(), 'the toast had no close before the sheet').not.toBeNull();
+      expect(action(), 'the toast had no action before the sheet').not.toBeNull();
+
+      view.rerender(withSheet());
+      settle();
+      expect(closeButton(), 'a close appeared under the sheet').toBeNull();
+      expect(action(), 'an action appeared under the sheet').toBeNull();
+      expect(standing('fetch failed'), 'the toast was lost on the way up').toBe(1);
+    });
+  });
+
+  // Sonner keeps every toast ever raised in its history, a dismissed one apart; a patch on one
+  // that no list holds would put it back on the screen.
+  it('does not bring back a toast an earlier mount left in sonner’s history', () => {
+    const first = render(withoutSheet());
+    act(() => void toast('Gone'));
+    settle();
+    first.unmount();
+
+    render(withSheet());
+    settle();
+    expect(standing('Gone'), 'a toast from before came back').toBe(0);
+  });
+
+  describe('times out only a success without an action', () => {
+    it('dismisses a success on its 4 s', () => {
+      render(withSheet());
+      act(() => void toast.success('Saved'));
+      settle();
+      expect(standing('Saved')).toBe(1);
+      act(() => vi.advanceTimersByTime(4000 + 500));
+      expect(standing('Saved'), 'a success outlived its 4 s').toBe(0);
+    });
+
+    const stays: [string, () => void][] = [
+      ['an error', () => void toast.error('E')],
+      ['an info', () => void toast.info('I')],
+      ['a neutral toast', () => void toast('N')],
+      [
+        'a success with an action',
+        () => void toast.success('S', { action: { label: 'Undo', onClick: noop } }),
+      ],
+    ];
+    it.each(stays)('keeps %s past its 4 s', (_name, raiseIt) => {
+      render(withSheet());
+      act(raiseIt);
+      settle();
+      act(() => vi.advanceTimersByTime(8000));
+      expect(shown(), 'the toast timed out under the sheet').toBe(1);
+    });
+  });
+
+  describe('hands the toast its close and its action when the last sheet closes', () => {
+    it('stands above the dock with its close, and stays until closed', () => {
+      const view = render(withSheet());
+      act(() => void fetchFailed());
+      settle();
+      expect(closeButton(), 'a close over the sheet').toBeNull();
+
+      view.rerender(withoutSheet());
+      settle();
+      expect(list().dataset.yPosition).toBe('bottom');
+      const close = closeButton();
+      expect(close, 'the close did not come back').not.toBeNull();
+      expect([en.toast.close, uk.toast.close]).toContain(close!.getAttribute('aria-label'));
+      expect(action(), 'the action did not come back').not.toBeNull();
+      act(() => vi.advanceTimersByTime(20000));
+      expect(shown(), 'the toast timed out above the dock').toBe(1);
+
+      fireEvent.click(close!);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(shown()).toBe(0);
+    });
+
+    it('stands until its action is used, and the action is its own', () => {
+      const onClick = vi.fn();
+      const view = render(withSheet());
+      act(() => void fetchFailed(onClick));
+      settle();
+      expect(action(), 'an action over the sheet').toBeNull();
+      view.rerender(withoutSheet());
+      settle();
+      act(() => vi.advanceTimersByTime(20000));
+      expect(shown()).toBe(1);
+
+      fireEvent.click(action()!);
+      expect(onClick).toHaveBeenCalledTimes(1);
+      act(() => vi.advanceTimersByTime(1000));
+      expect(shown()).toBe(0);
+    });
+
+    it('gives an error raised over the sheet a close, and no timer', () => {
+      const view = render(withSheet());
+      act(() => void toast.error('E'));
+      settle();
+      expect(closeButton()).toBeNull();
+
+      view.rerender(withoutSheet());
+      settle();
+      expect(closeButton(), 'the error has no close above the dock').not.toBeNull();
+      act(() => vi.advanceTimersByTime(20000));
+      expect(shown(), 'the error timed out above the dock').toBe(1);
+    });
+  });
+
+  // Sonner keeps a toast's last fields for good and merges a raise under a known id onto them, so
+  // what the patch wrote (no timer, a close, the action it handed back) is the next raise's own.
+  describe('raised again under its id, after it stood over a sheet, is raised anew', () => {
+    /** What `useWrite` raises on a stale tag (`src/hooks/queries.ts`). */
+    const staleWrite = () => toast.error(SENTENCE, { id: 'stale-write', ...UNPATCHED_TOAST });
+    /** What `useQuoteFetch` raises when it holds no answer to offer. */
+    const nothingToOffer = () =>
+      toast.error('fetch failed', { id: 'quote-fetch-failed', ...UNPATCHED_TOAST });
+    /** Out of the list, not only on its way: a toast still marked for removal would take a raise
+     *  under its id with it, and hide what the raise inherited. */
+    const left = () => {
+      for (let pass = 0; pass < 3; pass++) act(() => vi.advanceTimersByTime(500));
+      expect(document.querySelectorAll('[data-sonner-toast]').length, 'the toast stayed').toBe(0);
+    };
+    const closeOver = () => {
+      fireEvent.click(closeButton()!);
+      left();
+    };
+    const times = (why: string) => {
+      expect(closeButton(), `${why}: a close it never had`).toBeNull();
+      expect(action(), `${why}: an action it never had`).toBeNull();
+      act(() => vi.advanceTimersByTime(4000 + 500));
+      expect(shown(), `${why}: no timer`).toBe(0);
+    };
+
+    it('times out and has no close, after the hand-off and a press of its close', () => {
+      const view = render(withSheet());
+      act(() => void staleWrite());
+      settle();
+      view.rerender(withoutSheet());
+      settle();
+      closeOver();
+
+      act(() => void staleWrite());
+      settle();
+      times('after the hand-off');
+    });
+
+    it('times out and has no close, after it was swiped away over the sheet', () => {
+      const view = render(withSheet());
+      act(() => void staleWrite());
+      settle();
+      act(() => void toast.dismiss('stale-write'));
+      left();
+      view.rerender(withoutSheet());
+      settle();
+
+      act(() => void staleWrite());
+      settle();
+      times('after the swipe');
+    });
+
+    it('offers nothing after it offered an answer that was handed back', () => {
+      const view = render(withSheet());
+      act(() => void fetchFailed());
+      settle();
+      view.rerender(withoutSheet());
+      settle();
+      closeOver();
+
+      act(() => void nothingToOffer());
+      settle();
+      times('with no answer held');
+    });
+
+    it('has no cancel after one was handed back', () => {
+      const cancelable = (cancel?: { label: string; onClick: () => void }) =>
+        toast.error('E', { id: 'cancelable', ...UNPATCHED_TOAST, ...(cancel ? { cancel } : {}) });
+      const view = render(withSheet());
+      act(() => void cancelable({ label: 'No', onClick: noop }));
+      settle();
+      view.rerender(withoutSheet());
+      settle();
+      expect(
+        document.querySelector('[data-cancel]'),
+        'the cancel did not come back',
+      ).not.toBeNull();
+      closeOver();
+
+      act(() => void cancelable());
+      settle();
+      expect(document.querySelector('[data-cancel]'), 'a cancel it never had').toBeNull();
+    });
+  });
+
+  describe('tells the sheets where its foot is', () => {
+    const root = () => document.documentElement.style;
+    let foot = 0;
+    beforeEach(() => {
+      foot = 100;
+      const real = HTMLElement.prototype.getBoundingClientRect;
+      // jsdom lays nothing out: a toast's foot is what the test says it is.
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return this.hasAttribute('data-sonner-toast')
+          ? ({ top: foot - 40, bottom: foot, height: 40 } as DOMRect)
+          : real.call(this);
+      });
+    });
+    afterEach(() => {
+      vi.restoreAllMocks();
+      root().removeProperty('--toast-foot');
+      root().removeProperty('--toast-return');
+    });
+    const frames = (count = 2) => act(() => vi.advanceTimersByTime(16 * count));
+
+    it('is the lowest visible foot + 12, up at once and back over 220 ms', () => {
+      render(withSheet());
+      act(() => void toast('A', { id: 'a' }));
+      settle();
+      frames();
+      expect(root().getPropertyValue('--toast-foot')).toBe('112px');
+      expect(root().getPropertyValue('--toast-return'), 'it rises over time').toBe('0ms');
+
+      foot = 150;
+      frames();
+      expect(root().getPropertyValue('--toast-foot'), 'it did not follow the foot').toBe('162px');
+      expect(root().getPropertyValue('--toast-return')).toBe('0ms');
+
+      act(() => void toast.dismiss('a'));
+      act(() => vi.advanceTimersByTime(100));
+      frames();
+      expect(root().getPropertyValue('--toast-foot'), 'it held a toast that left').toBe('0px');
+      expect(root().getPropertyValue('--toast-return'), 'its return is instant').toBe('220ms');
+    });
+
+    it('is 0 where no toast stands, and is not written once the sheet has closed', () => {
+      const view = render(withSheet());
+      frames();
+      expect(root().getPropertyValue('--toast-foot')).toBe('0px');
+
+      act(() => void toast('A'));
+      settle();
+      frames();
+      expect(root().getPropertyValue('--toast-foot')).toBe('112px');
+
+      view.rerender(withoutSheet());
+      settle();
+      foot = 300;
+      frames();
+      expect(root().getPropertyValue('--toast-foot'), 'it follows a toast with no sheet').toBe(
+        '112px',
+      );
+    });
+  });
+
+  describe('lets every sheet’s cap give way to it', () => {
+    it('reads it in «Ще» and in the dialogs, and moves it between the 68 floor and the foot', () => {
+      for (const file of ['app/Sidebar.tsx', 'components/ui/Dialog.tsx'])
+        expect(read(file), `${file} does not cap its top by the toast's clearance`).toMatch(
+          /max-h-\[calc\(100dvh-var\(--toast-clear\)-var\(--sheet-bottom\)\)\]/,
+        );
+      const css = stripCss(readFileSync(join(here, 'index.css'), 'utf8'), 'index.css');
+      // Registered, so it interpolates; and ending on the floor, so the whole return is seen.
+      expect(css, 'an unregistered property changes in one jump').toMatch(
+        /@property --toast-clear \{[^}]*syntax: '<length>';[^}]*inherits: true;[^}]*initial-value: 68px;/,
+      );
+      expect(css, 'the clearance lost its 68 floor').toMatch(
+        /--toast-clear: max\(68px, var\(--toast-foot, 0px\)\);/,
+      );
+      expect(css, 'the root does not transition it').toMatch(
+        /transition: --toast-clear var\(--toast-return, 0ms\) var\(--ease-soft\);/,
+      );
+    });
+  });
+
+  describe('changes nothing where no sheet is up', () => {
+    const actionable = () => toast.error('E', { action: { label: 'A', onClick: noop } });
+
+    it('below md with no sheet: its action, no close, and its 4 s', () => {
+      render(withoutSheet());
+      act(() => void actionable());
+      settle();
+      expect(action()).not.toBeNull();
+      expect(closeButton()).toBeNull();
+      act(() => vi.advanceTimersByTime(4000 + 500));
+      expect(shown()).toBe(0);
+    });
+
+    it('at md and up with a sheet open: its action, no close, its 4 s, at the bottom', () => {
+      wide = true;
+      render(withSheet());
+      act(() => void actionable());
+      settle();
+      expect(list().dataset.yPosition).toBe('bottom');
+      expect(action()).not.toBeNull();
+      expect(closeButton()).toBeNull();
+      act(() => vi.advanceTimersByTime(4000 + 500));
+      expect(shown()).toBe(0);
+    });
   });
 });

@@ -132,8 +132,15 @@ describe('below md a dialog is the inset sheet', () => {
       expect(css['inset-inline'], 'its sides').toBe('12px');
       expect(css['--sheet-bottom'], 'the safe area or the keyboard, the larger').toBe(SHEET_BOTTOM);
       expect(css.bottom).toBe('var(--sheet-bottom)');
-      expect(css['max-height'], 'its top gap holds at 68 whatever the insets').toBe(
-        'calc(100dvh - 68px - var(--sheet-bottom))',
+      expect(css['max-height'], 'its top gap holds at 68, or 12 under a toast').toBe(
+        'calc(100dvh - var(--toast-clear) - var(--sheet-bottom))',
+      );
+      // The panel's `duration-300` would time the cap a second time and lag it behind a toast; the
+      // keyboard's lift is timed in the variable both `bottom` and the cap read, or the top of a
+      // capped sheet would fall by the keyboard's height as it opens and rise above the screen as
+      // it closes.
+      expect(css['transition-property'], 'the cap has no transition of its own').toBe(
+        '--sheet-bottom',
       );
       expect(css['border-radius']).toBe('var(--radius-3xl)');
       // Anchored at the bottom: no centring is left to pull it up or across.
@@ -161,6 +168,11 @@ describe('below md a dialog is the inset sheet', () => {
       expect(resolved(panel, 'narrow', 'open')['pointer-events']).toBeUndefined();
     });
   }
+
+  // An unregistered custom property changes in one jump, so the transition above would time nothing.
+  it('registers the sheet’s bottom offset as a length, or its transition times nothing', () => {
+    expect(CSS).toMatch(/@property --sheet-bottom \{[^}]*syntax: '<length>';/);
+  });
 
   it('the date sheet is the dialog sheet: one surface, one geometry, one motion', () => {
     const dialog = openDialog().panel;

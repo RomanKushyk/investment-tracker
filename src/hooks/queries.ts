@@ -24,6 +24,7 @@ import {
   type SeriesBody,
   type ViewBody,
 } from '@quirenote/core/view/serve';
+import { UNPATCHED_TOAST } from '../app/toast-over-sheet';
 import { session } from '../auth/app';
 import { useT } from '../i18n/useT';
 import { repo, settingsCopy } from '../lib/api';
@@ -685,7 +686,7 @@ function useWrite<V, R>(
     onSuccess: (_, variables) => saved?.(variables),
     onError: (error) => {
       if (error instanceof ApiError && error.stale) {
-        toast.error(t.sync.staleWrite, { id: STALE_TOAST });
+        toast.error(t.sync.staleWrite, { id: STALE_TOAST, ...UNPATCHED_TOAST });
       }
     },
     onSettled: () => refreshWritten(qc),

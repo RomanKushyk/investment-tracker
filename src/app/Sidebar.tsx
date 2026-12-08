@@ -753,9 +753,10 @@ export function Sidebar({
 }
 
 /** The «Ще» sheet's box (mobile-bar-and-sheet.md § Signed, S1, and § Implementation amendment): the
- *  dialogs' fill, for their reason over the scrim, and its top never above 68, clear of a notch. */
+ *  dialogs' fill, for their reason over the scrim, and its top never above 68, clear of a notch,
+ *  or 12 below a toast's foot (`--toast-clear`). */
 export const MORE_SHEET =
-  'glass [--glass-fill:var(--color-glass-dialog-fill)] fixed right-[max(12px,env(safe-area-inset-right))] bottom-(--sheet-bottom) left-[max(12px,env(safe-area-inset-left))] z-40 grid max-h-[calc(100dvh-68px-var(--sheet-bottom))] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[20px] p-2 text-ink [--sheet-bottom:calc(12px+env(safe-area-inset-bottom))] data-[state=closed]:pointer-events-none data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in';
+  'glass [--glass-fill:var(--color-glass-dialog-fill)] fixed right-[max(12px,env(safe-area-inset-right))] bottom-(--sheet-bottom) left-[max(12px,env(safe-area-inset-left))] z-40 grid max-h-[calc(100dvh-var(--toast-clear)-var(--sheet-bottom))] grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-[20px] p-2 text-ink [--sheet-bottom:calc(12px+env(safe-area-inset-bottom))] data-[state=closed]:pointer-events-none data-[state=closed]:animate-sheet-out data-[state=open]:animate-sheet-in';
 
 /**
  * The MOBILE shell's sheet, opened by the dock's «Ще». The box is a Radix `Dialog` by deliberate

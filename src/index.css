@@ -611,6 +611,26 @@
   initial-value: 0 0 #0000;
 }
 
+/* Where a sheet's top may stand below md: 68 down, or 12 below the toaster's lowest edge, which
+   `useToastClear` publishes as `--toast-foot` (notices-and-toasts.md § Wave 36). A registered length,
+   so it can transition: up at once as a toast enters, back over the sheet's out timing when it
+   leaves (`--toast-return`, set beside the foot). It is the 68 floor that it moves between, so the
+   whole of the return is seen. */
+@property --toast-clear {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 68px;
+}
+
+/* A sheet's bottom offset, the keyboard's lift. A registered length, so the sheet can transition it
+   and `bottom` and the cap, which both read it, ride the keyboard together. Only the sheet's own
+   box reads it, so it does not inherit. */
+@property --sheet-bottom {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Tailwind's `transition` without `outline-color`, so the ring is at full colour when focus
    lands (*Focus ring*). `transition` and `transition-colors` are not used in src. */
 @utility transition-control {
@@ -867,6 +887,10 @@
        like `overflow`, and body's value is only consulted while the root's is
        `auto`. */
     overscroll-behavior-y: contain;
+    /* The floor or the foot, transitioned here on the root: a dialog's panel would time it a second
+       time with its own `duration-300`. */
+    --toast-clear: max(68px, var(--toast-foot, 0px));
+    transition: --toast-clear var(--toast-return, 0ms) var(--ease-soft);
   }
 
   /* A legal document's contents scroll to their section smoothly; on the root, because that
@@ -1005,6 +1029,11 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    /* Even 0.01 ms is a transition, which lands a frame late: a toast would stand over a sheet
+       for that frame, so the sheet's clearance changes with it (`--toast-clear`). */
+    :root {
+      transition-property: none !important;
     }
   }
 }

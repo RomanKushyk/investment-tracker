@@ -8,6 +8,7 @@ import { kyivDateIso } from '@quirenote/core/dates';
 import { matchAssets, type InzhurQuote, type ParsedFeed } from '@quirenote/core/inzhur/parse';
 import type { Asset, QuoteSource } from '@quirenote/core/types';
 import type { QuotesBody } from '@quirenote/core/view/serve';
+import { UNPATCHED_TOAST } from '../../app/toast-over-sheet';
 import { useArchiveQuotes } from '../../hooks/queries';
 import { useDraft } from '../../state/draft';
 import {
@@ -189,6 +190,7 @@ export function useQuoteFetch(
       if (source === 'fetch' && stale.length > 0) {
         toast.info(t.dailyQuotes.staleLedgerRows(stale.map(nameOf).join(', ')), {
           id: 'stale-ledger',
+          ...UNPATCHED_TOAST,
         });
       }
       // A HOLDING CANNOT BE NEGATIVE. `error`, not `info`: the one above describes
@@ -198,6 +200,7 @@ export function useQuoteFetch(
       if (negative.length > 0) {
         toast.error(t.dailyQuotes.negativeUnits(negative.map(nameOf).join(', ')), {
           id: 'negative-units',
+          ...UNPATCHED_TOAST,
         });
       }
 
@@ -208,6 +211,7 @@ export function useQuoteFetch(
       if (noCount.length > 0) {
         toast.info(t.dailyQuotes.noUnitsRecorded(noCount.map(nameOf).join(', ')), {
           id: 'no-units-recorded',
+          ...UNPATCHED_TOAST,
         });
       }
     },
@@ -255,6 +259,7 @@ export function useQuoteFetch(
       // lands under the stale chip (RFC 5861 §4).
       toast.error(t.dailyQuotes.fetchFailed, {
         id: FETCH_FAILED_TOAST,
+        ...UNPATCHED_TOAST,
         ...(held === undefined || heldAt === undefined
           ? {}
           : {
