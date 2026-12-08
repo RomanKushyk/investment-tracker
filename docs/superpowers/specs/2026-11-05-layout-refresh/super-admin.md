@@ -1,6 +1,6 @@
 # The super-admin pages (wave 10)
 
-The super-admin has two pages: «Архів цін» (/admin/archive, coded) and «Користувачі» (/admin/users, drawn in the record, not coded). Both are still in the old look. Most of this wave applies what is signed: glass cards, the wave-6 tables, wave-8 dialogs and sheets, the wave-5 role dock. Two choices are new: the status indicator and the archive's per-source figures.
+The super-admin has two pages, both coded: «Архів цін» (/admin/archive) and «Користувачі» (/admin/users). Most of this wave applies what is signed: glass cards, the wave-6 tables, wave-8 dialogs and sheets, the wave-5 role dock. Two choices are new: the status indicator and the archive's per-source figures.
 
 ## Renders
 
