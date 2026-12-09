@@ -267,54 +267,52 @@ export function Overview() {
       {/* Stacked below lg, the two sections part by the section gap, not the cards'. */}
       <div className="grid grid-cols-[1.6fr_1fr] items-start gap-x-3.5 gap-y-7 max-lg:grid-cols-1">
         <Section icon={Table} title={t.analytics.overview.assets}>
-          {/* A container, so the rows' lines show only where the card holds them. */}
+          {/* A container, so the rows fold and show their lines by the card's width, not the
+            viewport's. */}
           <Card radius={24} className="@container p-[22px]">
             {view.rows.length === 0 ? (
               <EmptyState message={t.assets.empty} icon={Table} height={130} />
             ) : (
               <>
-                {/* Only the ROWS scroll: they carry `min-w-fit` with fixed value columns, so
-                  they are the one thing that can outgrow the card, and the divider, the totals
-                  and the ShareBar must stay put. */}
+                {/* The rows fold to two lines wherever the card cannot hold one, so they fit it; the
+                  Scroller stays for a name or figure wider than the card, and the divider, the
+                  totals and the ShareBar stay put. */}
                 <Scroller orientation="horizontal">
                   <div className="flex flex-col gap-3">
                     {view.rows.map(({ asset: a, value, share, yield: yield_ }) => {
                       return (
-                        // THE FIXED VALUE COLUMNS DROP BELOW THE BREAKPOINT, and the row folds to two
-                        // lines instead of losing a field. Those widths exist to align five rows'
-                        // figures into a column, which is worth part of a wide card and not of a phone,
-                        // where they make the row `min-w-fit` and push a horizontal rail under a list
-                        // that would otherwise fit. Nothing is hidden — full parity, not a phone subset.
+                        // THE ROW FOLDS BELOW md AND IN A CARD UNDER 496, and drops its fixed value
+                        // columns rather than a field: they align the figures where a card holds one
+                        // line, and push a rail under the list where it does not.
                         <div
                           key={a.id}
-                          className="flex min-w-fit items-center gap-3.5 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1"
+                          className="flex min-w-fit items-center gap-3.5 max-md:min-w-0 max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-1 @max-[496px]:min-w-0 @max-[496px]:flex-wrap @max-[496px]:gap-x-2 @max-[496px]:gap-y-1"
                         >
                           <ColorDot colorKey={a.colorKey} />
                           {/* `basis-[calc(100%-82px)]` is the dot, the line and the row's two gaps: it
                             fills line 1 exactly, which is what makes the three figures wrap together. */}
-                          <span className="min-w-0 flex-1 truncate text-body font-semibold max-md:basis-[calc(100%-82px)]">
+                          <span className="min-w-0 flex-1 truncate text-body font-semibold max-md:basis-[calc(100%-82px)] @max-[496px]:basis-[calc(100%-82px)]">
                             {a.name}
                           </span>
-                          <span className="font-mono text-small whitespace-nowrap text-muted max-md:order-1">
+                          <span className="font-mono text-small whitespace-nowrap text-muted max-md:order-1 @max-[496px]:order-1">
                             {t.asset.yieldShort[a.yieldType]} · <Share pct={share} />
                           </span>
                           {/* The value line (H3): a picture of the figures beside it, so hidden from
-                            assistive technology. Below md it ends line 1, beside the name, as the
-                            360 render draws it; line 2 has no room for it. From md it shows only
-                            in a card that holds the rows with it, and is dropped first, like a
-                            low-priority column, where the card is narrower. */}
+                            assistive technology. A folded row ends line 1 with it, beside the name; a
+                            one-line row shows it only from the card's 600, dropped first like a
+                            low-priority column. */}
                           <span
                             data-asset-line={a.id}
                             aria-hidden="true"
-                            className="hidden h-[22px] w-24 flex-none max-md:block max-md:h-5 max-md:w-14 @min-[600px]:block"
+                            className="hidden h-[22px] w-24 flex-none max-md:block max-md:h-5 max-md:w-14 @max-[496px]:block @max-[496px]:h-5 @max-[496px]:w-14 @min-[600px]:block"
                           >
                             <AssetLine data={lines[a.id]} dataKey={a.id} colorKey={a.colorKey} />
                           </span>
-                          <strong className="w-[110px] text-right font-mono text-body whitespace-nowrap max-md:order-1 max-md:ml-auto max-md:w-auto">
+                          <strong className="w-[110px] text-right font-mono text-body whitespace-nowrap max-md:order-1 max-md:ml-auto max-md:w-auto @max-[496px]:order-1 @max-[496px]:ml-auto @max-[496px]:w-auto">
                             {value === undefined ? '—' : f.money(value)}
                           </strong>
                           <span
-                            className={`w-[60px] text-right font-mono text-small font-bold whitespace-nowrap max-md:order-1 max-md:w-auto ${yield_ === undefined ? 'text-muted' : yield_ < 0 ? 'text-neg' : 'text-pos'}`}
+                            className={`w-[60px] text-right font-mono text-small font-bold whitespace-nowrap max-md:order-1 max-md:w-auto @max-[496px]:order-1 @max-[496px]:w-auto ${yield_ === undefined ? 'text-muted' : yield_ < 0 ? 'text-neg' : 'text-pos'}`}
                           >
                             {yield_ === undefined ? '—' : f.pct(yield_)}
                           </span>

@@ -184,23 +184,23 @@ export function OverviewPlaceholder() {
         <Section icon={Table} title={o.assets}>
           <Card radius={24} className="@container p-[22px]">
             {/* Each row holds its value line's block (H3) between the label and the figure, shown
-              where the real row shows its line; below md the figure wraps under them, as the
-              real row folds. */}
+              where the real row shows its line; below md, or in a card under 496, the figure
+              wraps under them, as the real row folds. */}
             <div className="flex flex-col gap-3 px-1">
               {[0, 1, 2].map((i) => (
                 <div
                   key={i}
                   data-placeholder-row
-                  className="flex h-[18px] items-center gap-4 max-md:h-[42px] max-md:flex-wrap max-md:content-between max-md:gap-x-2 max-md:gap-y-1 md:@min-[600px]:h-[22px]"
+                  className="flex h-[18px] items-center gap-4 max-md:h-[42px] max-md:flex-wrap max-md:content-between max-md:gap-x-2 max-md:gap-y-1 @max-[496px]:h-[42px] @max-[496px]:flex-wrap @max-[496px]:content-between @max-[496px]:gap-x-2 @max-[496px]:gap-y-1 md:@min-[600px]:h-[22px]"
                 >
-                  <div className="flex-1 max-md:basis-[calc(100%-64px)]">
+                  <div className="flex-1 max-md:basis-[calc(100%-64px)] @max-[496px]:basis-[calc(100%-64px)]">
                     <Bar w="60%" />
                   </div>
                   <Block
                     kind="line"
-                    className="hidden h-[22px] w-24 flex-none rounded-[6px] max-md:block max-md:h-5 max-md:w-14 @min-[600px]:block"
+                    className="hidden h-[22px] w-24 flex-none rounded-[6px] max-md:block max-md:h-5 max-md:w-14 @max-[496px]:block @max-[496px]:h-5 @max-[496px]:w-14 @min-[600px]:block"
                   />
-                  <Bar w="22%" className="max-md:ml-auto" />
+                  <Bar w="22%" className="max-md:ml-auto @max-[496px]:ml-auto" />
                 </div>
               ))}
             </div>
