@@ -83,8 +83,9 @@ export function maturityReminderId(assetId: string, date: string): string {
 const SEVERITY_RANK: Record<ReminderSeverity, number> = { overdue: 0, warn: 1, info: 2 };
 
 /**
- * TRUE while an asset that needs a quote today has none, by Balances' rule for a complete
- * snapshot: a missing key is "pending", never 0, and a position not held is never asked for.
+ * TRUE while an unlinked asset that needs a quote today has none, by Balances' rule for a complete
+ * snapshot: a missing key is "pending", never 0, and a position not held is never asked for. A
+ * linked asset is skipped: the archive prices it, so a typed quote is never what it waits on.
  */
 function quotesMissing(
   assets: Asset[],
@@ -95,7 +96,10 @@ function quotesMissing(
   const units = ledgerUnits(transactions, today).units;
   const snapshot = snapshots.find((s) => s.date === today);
   return assets.some(
-    (a) => needsQuote(a, today, units[a.id]) && snapshot?.quotes[a.id] === undefined,
+    (a) =>
+      a.inzhur === undefined &&
+      needsQuote(a, today, units[a.id]) &&
+      snapshot?.quotes[a.id] === undefined,
   );
 }
 

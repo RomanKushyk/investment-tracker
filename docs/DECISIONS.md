@@ -370,8 +370,9 @@ cannot count on those days keeps its last quote; Balances and `/yield`'s curve r
 its own day, and a Balances cell shows a stored quote the rule leaves out, marked, the mark meaning only
 that, while on the series rebuilt from per-unit prices a position held none of has no quote and its
 cell reads «—», unmarked; a day asks for an asset's quote only while the ledger holds units of it, or, where it cannot
-count them, from its first purchase on, and Balances' complete row, the quote-missing reminder and
-`/`'s progress pill ask by that one rule, which `/`'s pending-change block counts by too; a coupon
+count them, from its first purchase on, and Balances' complete row and `/`'s progress pill ask by
+that one rule, which `/`'s pending-change block counts by too, and the quote-missing reminder asks by
+it of an asset with no Inzhur link alone, as the archive prices a linked one; a coupon
 or a redemption is owed only while the ledger
 holds units at the end of the day before its date, or cannot count them, and the coupon and
 maturity reminders, `/`'s coupon card, `/attributes`' next coupon, the next payouts on Overview and

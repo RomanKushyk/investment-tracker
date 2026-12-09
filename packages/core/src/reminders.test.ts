@@ -578,6 +578,33 @@ describe('quote-missing asks only for an asset that needs a quote that day', () 
   });
 });
 
+// The archive prices a linked asset, so the reminder never asks for a typed quote of one.
+describe('quote-missing never asks for a linked asset', () => {
+  const linkedFund = fund({ inzhur: { kind: 'fund', ref: 'inzhur-reit' } });
+  const linkedBond = bond({
+    inzhur: { kind: 'bond', ref: 'UA4000238976' },
+    nextCoupon: undefined,
+    maturity: undefined,
+  });
+  const quoteMissing = (assets: Asset[], snaps: Snapshot[]) =>
+    computeReminders(assets, snaps, [], TODAY)
+      .filter((r) => r.kind === 'quote-missing')
+      .map((r) => r.id);
+
+  it('is silent with only linked assets held and no typed quote today', () => {
+    const snaps = [snapshot('2026-08-03', { reit: 68702.1 })];
+    expect(quoteMissing([linkedFund, linkedBond], snaps)).toEqual([]);
+  });
+
+  it('asks for an unlinked asset beside a linked one, until it is quoted', () => {
+    const unlinked = fund({ id: 'energy', name: 'Inzhur Energy', code: 'EN' });
+    expect(quoteMissing([linkedFund, unlinked], [])).toEqual([quoteMissingReminderId(TODAY)]);
+    expect(quoteMissing([linkedFund, unlinked], [snapshot(TODAY, { energy: 60086.09 })])).toEqual(
+      [],
+    );
+  });
+});
+
 // The NBU depository pays a coupon or a redemption to the holders it fixes at the end of the day
 // before the payment date, so a bond the ledger holds none of then is owed nothing.
 describe('coupon and maturity reminders ask only for what the record date owes', () => {
