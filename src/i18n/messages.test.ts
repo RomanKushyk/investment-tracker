@@ -252,11 +252,29 @@ describe('the deposit type', () => {
 });
 
 // The reminders sit in one card (notices-and-toasts.md § Signed, R3), and its label is the card's
-// name for a screen reader too.
+// name for a screen reader too. Settings names its rows with the card's word.
 describe('the reminders card', () => {
   it('is named «Нагадування» in Ukrainian and "Reminders" in English', () => {
     expect(uk.reminders.title).toBe('Нагадування');
     expect(en.reminders.title).toBe('Reminders');
+  });
+
+  it('calls the rows reminders in Settings, the rest of each line unchanged', () => {
+    expect([uk.settings.reminders.helper, uk.settings.reminders.dismissedHelper]).toEqual([
+      'Нагадування в застосунку про пропущені котирування, найближчі та прострочені купони й погашення. Нічого не залишає застосунок.',
+      'Відхилені нагадування лишаються прихованими, доки не мине їхня дата.',
+    ]);
+    expect([en.settings.reminders.helper, en.settings.reminders.dismissedHelper]).toEqual([
+      'In-app reminders for missing quotes, upcoming and overdue coupons, and maturities. Nothing leaves the app.',
+      'Dismissed reminders stay hidden until their date passes.',
+    ]);
+  });
+
+  // Values only: `importing.preview.banner` is a key name, and the import's replace warning is
+  // still a banner.
+  it('leaves no string in either language calling them banners', () => {
+    const stale = [...UK, ...EN].filter(([, value]) => /банер|banner/iu.test(text(value)));
+    expect(stale.map(([key]) => key)).toEqual([]);
   });
 });
 

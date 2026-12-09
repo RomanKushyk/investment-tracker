@@ -826,13 +826,13 @@ export const en = {
     reminders: {
       title: 'Reminders',
       helper:
-        'In-app banners for missing quotes, upcoming and overdue coupons, and maturities. Nothing leaves the app.',
+        'In-app reminders for missing quotes, upcoming and overdue coupons, and maturities. Nothing leaves the app.',
       leadTitle: 'Lead time, days',
       leadHelper: 'How many days ahead coupon reminders appear.',
       leadAriaLabel: 'Reminder lead time, days',
       leadInvalid: 'Enter 1–30 days.',
       dismissedTitle: 'Dismissed reminders',
-      dismissedHelper: 'Dismissed banners stay hidden until their date passes.',
+      dismissedHelper: 'Dismissed reminders stay hidden until their date passes.',
       restore: 'Restore dismissed',
       restoreWithCount: (count: number) => `Restore dismissed (${count})`,
       restoredToast: 'Dismissed reminders restored',
@@ -2518,13 +2518,13 @@ export const uk: Dict = {
     reminders: {
       title: 'Нагадування',
       helper:
-        'Банери в застосунку про пропущені котирування, найближчі та прострочені купони й погашення. Нічого не залишає застосунок.',
+        'Нагадування в застосунку про пропущені котирування, найближчі та прострочені купони й погашення. Нічого не залишає застосунок.',
       leadTitle: 'Завчасність, днів',
       leadHelper: 'За скільки днів наперед з’являються нагадування про купони.',
       leadAriaLabel: 'Завчасність нагадувань, днів',
       leadInvalid: 'Введіть від 1 до 30 днів.',
       dismissedTitle: 'Відхилені нагадування',
-      dismissedHelper: 'Відхилені банери лишаються прихованими, доки не мине їхня дата.',
+      dismissedHelper: 'Відхилені нагадування лишаються прихованими, доки не мине їхня дата.',
       restore: 'Повернути відхилені',
       restoreWithCount: (count: number) => `Повернути відхилені (${count})`,
       restoredToast: 'Відхилені нагадування повернуто',
