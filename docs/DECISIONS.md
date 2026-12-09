@@ -724,8 +724,8 @@ Apple's macOS text styles (Subheadline 11/14, Title 2 17/22, Title 1 22/26, Larg
 1.4.12's spacing overrides grow the box rather than clip it. The header capital's 23 is the leading
 Apple pairs with its one 18 pt style (iOS Title 3, Small), the same ratio as h3. The hero's 44 is
 Material 3's display-small (36/44), and Carbon sets its 36 px step at 1.22. `body` takes the
-body role's size, and its line height only once the allow-list is empty: a px line height inherits
-as a length, so a file still on the list with a bare size would get an 18 px line box. The parts
+body role's size alone: a px line height inherits as a length, so a box that set a size without its
+role's line height would get an 18 px line box. The parts
 follow `Intl.NumberFormat.formatToParts`, whose values concatenate to `format()`, so the copied text
 and the screen reader's are unchanged. CSS Text 3 counts the NBSP as a word-separator, which is why
 `word-spacing` can narrow Manrope's space to the signed .18em without dropping the character. The
@@ -750,7 +750,7 @@ The logo's plate takes the rule; the «q» inside it is drawn geometry. The rule
 and surfaces, not data marks: a chart's bar takes a fixed 4 on the corners its wave rounds, and
 its baseline stays square. A placeholder's chart block stands in for the plot, not a surface: it
 takes a fixed 6 wherever it nests. Measure the RENDERED
-height: `text-[11px]` sets a font size, not a height. A control whose label wraps keeps the radius
+height, never the class list. A control whose label wraps keeps the radius
 of its one-line height, as Primer's wrapping button keeps its own.
 **Why.** Proportional describes an object and concentric describes containment, so reaching for the
 wrong one gives an answer that looks derived while being arbitrary. A data mark's radius is read as
@@ -771,10 +771,12 @@ and its own edge, `scroll-rail-edge`: the well's `ink` 8 % ring in light, 16 % i
 hairline reads weaker; the well's inset shadow is left out, as its blur fills a rail. Nothing
 else is stroked or filled. The margin is 8, equal on all four sides, and the reserved gutter is
 `2m + 6 − 4`, the 4 being the ring allowance; `max(8, ceil(R × (1 − 1/√2)))` guards a corner
-rounder than any the app has. The gutter is the ScrollArea ROOT's padding, both inline sides, fixed.
-One column is too narrow to hold it and passes `overlay`, which floats the bar at the edge on a 2px
-margin instead. The page's own bar draws the same rail and thumb through `::-webkit-scrollbar`, the
-standard `thin` pair only where those rules do not exist. Under forced colours the thumb is
+rounder than any the app has. The gutter is the ScrollArea ROOT's padding: a caller that passes
+`radius` reserves it on both inline sides, fixed; one that does not takes it on the side its bar
+runs, while a bar shows. The rail's column, too narrow to hold it, and the top-anchored dialog
+pass `overlay`, which floats the bar at the edge on a 2px margin instead. The page's own bar draws
+the same rail and thumb through `::-webkit-scrollbar`, the standard `thin` pair only where those
+rules do not exist. Under forced colours the thumb is
 `CanvasText` and the rail `GrayText`, and the page keeps the platform's forced bar.
 Every table scrolls in its own box on both axes (`TableBox`), with the header sticky at its top
 (the owner's ruling). The box follows the ledger's rule: it fills the viewport down to 80 px from
@@ -1042,8 +1044,9 @@ fill with nothing baked in, and it is DRAWN IN FOUR PLACES: `Mark` in `src/app/S
 four move. Two tokens per theme: the plate is `logo-outline` and the «q» is `card`, so the logo
 inverts with the app; the favicon and the script hold those values as literals, having no token to
 read. `Mark` takes the lockup's two plate sizes, one for the sidebar and the rail and one for the
-signed-out header. The tab is its own drawing on the small pixel grid, a two-colour plate and «q»
-whose light pair is the default branch, because Safari ignores the colour-scheme query. The
+360 bar and the signed-out header. The tab is its own drawing on the small pixel grid, a two-colour
+plate and «q» whose light pair is the default branch, because Safari ignores the colour-scheme
+query. The
 home-screen icon is an opaque square in the light pair, unmasked; mail's `public/email/mark-light.png`
 and `mark-dark.png` are the sidebar's plate at 2× per theme, with transparent corners.
 `src/app/mark.test.ts` pins all of them against the spec's geometry and the stylesheet's tokens, and
@@ -1325,11 +1328,14 @@ CORS exposes beside `etag`. `/view`'S BODY IS CODED IN THE HANDLER by the reques
 Accept-Encoding`, the weak tag the same whatever the coding (RFC 9110 §8.8.1), and its 304 carries
 the tag, the policy and that `Vary` and nothing else (§15.4.5); the mobile figures' paint measured
 past the budget the rule set (#368 holds them). The other four reads go plain and name no `Vary`.
-THE TWO WIDE FIGURES ARE READS OF THEIR OWN: one value per asset per date is too wide to send for six
-periods or for every row, so `GET /view/series?period` answers the yield curve of one period and
+THE TWO WIDE FIGURES ARE READS OF THEIR OWN: the yield curve differs in each of six periods, and a
+Balances row carries each cell's state, the day's cash and its total, so `GET /view/series?period`
+answers the yield curve of one period and
 `GET /view/balances?page` one page of the Balances table, each through `/view`'s gate and read, its
 tag the read's seven inputs and its route and parameter, and each cut at the caller's day as
-`buildView` cuts. Once the gate admits the caller and before the ledger is read, a `period` off
+`buildView` cuts; `/view` itself carries each asset's value series once, unwindowed, for
+/overview's row lines (*Derived figures and the seed*). Once the gate admits the caller and before
+the ledger is read, a `period` off
 core's list, or none, is refused by name with a 400 `invalid_query`, never read as another; no
 `page` is the first, and a
 page is digits with no sign or leading zero. Pages count from 0, newest first in a TOTAL order — the
@@ -1542,7 +1548,8 @@ the commit goes under its tag; a commit refused 412 closes its import and shows 
 again. An export moves no tag of the repository's: a write goes under what the view on screen was
 read at, never under a newer one.
 THE APP READS `/view` THROUGH ONE QUERY. `src/hooks/queries.ts` names the reads (`viewQuery`, and
-`seriesQuery`, `balancesQuery` and `dayQuery` under the same `['view']` key), none asked for until
+`seriesQuery`, `balancesQuery`, `dayQuery` and `quotesQuery` under the same `['view']` key), none
+asked for until
 `GET /me` has named a user, and each is the
 repository's, which sends the validator it last had for that read in `If-None-Match` and hands back
 what it holds when the answer is 304, so a read of an unchanged view moves no body and renders
@@ -1556,8 +1563,9 @@ none, a first read that failed throws to the failed-screen state (*Not found and
 caller nobody has signed in asks for nothing and sees neither the portfolio nor a placeholder, the
 transport sending nothing without a token (*Auth model*). The curve of a period, a page of the
 table and a day other than the caller's are reads of their own, nothing until their first answer
-lands, so Yield's chart, Balances' table and the quotes screen's rows hold their own boxes by the
-same rule while theirs is out, and keep the one they had until the next lands (the curve), add the
+lands, so the curve's charts on /yield and on each /attributes item, Balances' table and the quotes
+screen's rows hold their own boxes by the same rule while theirs is out, and keep the one they had
+until the next lands (the curve), add the
 next page under the rows shown as the reader nears the box's end, one page out at a time (the table, a
 TanStack infinite query whose refetch reads every page again from the first), or are an empty day
 (the day), Save waiting for the day it would write over. A first read of one of them that fails throws to
@@ -1616,9 +1624,11 @@ the SQL window, wider than any gap between two of the archive's observations of 
 cutoff on carrying a price is rejected (*Derived figures and the seed*). API Gateway's HTTP APIs do
 not compress and nothing sits in front of this one, so the handler codes the body itself: brotli
 at a middle quality, as an origin codes a dynamic answer (Cloudflare's 4), and gzip at zlib's
-default level. Only `/view` is coded, the body every first paint waits for; the other reads are
-one screen's each, asked for once the figures are up. A cache keys a stored response by at least its method and target URI (RFC 9111 §2),
-but a client keeping one tag per route would be answered 304 for a period or a page it never
+default level. Only `/view` is coded, the body every first paint waits for; the other reads each
+serve one screen's figure or form, and only the full-history curve is read by two, /yield and
+/attributes, asked for once the figures are up. A cache keys a stored response by at least its
+method and target URI (RFC 9111 §2), but a client keeping one tag per route would be answered 304
+for a period or a page it never
 stored, so the route and its parameter join the tag. The editors' rows ride the boot read because a
 form waiting for a read of its own would cost a request per screen: Microsoft's Chatty I/O
 antipattern says "Reduce the number of I/O requests by packaging the data into larger, fewer
@@ -2963,9 +2973,10 @@ wait action: dependency code in the job, for a call `gh` already makes.
 ## Design pipeline
 **Decision.** The reference is the signed layout refresh,
 `docs/superpowers/specs/2026-11-05-layout-refresh/`: one file per area holding the signed values,
-and `renders/` holding the signed frames. Most of it is still to be built (#670); until a section
-is, what ships is what the code, `navigation-map.md` and these decisions
-record. Email is the one surface drawn outside it, in `docs/superpowers/specs/2026-11-07-email/`.
+and `renders/` holding the signed frames. The areas #670 took on are built; a wave signed after
+it is built by the epic its file names, and until that epic closes, what ships is what the code,
+`navigation-map.md` and these decisions record. Email is the one surface drawn outside it, in
+`docs/superpowers/specs/2026-11-07-email/`.
 The pipeline is brief → a design session that signs a new or amended section of that spec, with
 its renders committed and its row in the folder's README → the UI task, which may not start before
 that section merges. A SIGNED LINE IS NOT REWRITTEN: a later section overturns it by saying so, and
@@ -3031,8 +3042,9 @@ per run as the host's gate: its readings with the slowdown and without it overla
 was not slowed passes.
 
 ## Interaction rules
-**Decision.** Every interaction animates, soft and fluid; every pressable takes a small active
-scale, and `prefers-reduced-motion: reduce` is a global kill-switch. One exception: keyboard focus
+**Decision.** Every interaction animates, soft and fluid; every pressable but the rail's items,
+which answer to hover alone, takes a small active scale, and `prefers-reduced-motion: reduce` is a
+global kill-switch. One exception: keyboard focus
 landing in the hidden dock places it at once, so the ring never paints on a moving bar
 (WCAG 2.4.11). A click target never moves
 under a hovering pointer. Reminders derive their ids and write nothing, so a dismissal expires when
@@ -3228,8 +3240,9 @@ column. The asset form derives more than it asks, and a deposit is a portfolio-l
 no asset. The asset dialog does ask for the colour: a «Колір» field opens the eight swatches on
 create and edit, while the default is still derived, the cycled slot, and the quick-create asks
 nothing. A transaction names no source of funds and nothing replaced it — the type and the asset
-carry that fact in every row. The ОВДП code takes four letters or digits, suggested from the ref or
-the name until the user types. Naming a bond from the provider list fills its maturity, next coupon,
+carry that fact in every row. The avatar's code takes one or two letters, suggested on create from
+the name's first two characters until the user types it. Naming a bond from the provider list fills
+its maturity, next coupon,
 cadence and rate: facts about the instrument, so overwriting them is right where overwriting a typed
 code is not. A payout also asks what was WITHHELD from it, READ BACK on the two surfaces that owe
 it: a line on the ledger row, and a withheld and a net-of-tax column on the payout log. Both draw

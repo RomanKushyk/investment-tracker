@@ -916,8 +916,8 @@
     background: var(--color-page);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    /* The size alone: a px line height inherits as a length, so until every site carries a role
-       (#741) a bare `text-[26px]` would get an 18 px line box. */
+    /* The size alone: a px line height inherits as a length, so a box that set a size without its
+       role's line height would get an 18 px line box. */
     font-size: var(--text-body);
     /* The one call site, and what keeps a KPI column aligned. Here rather than per
        component, because the alternative is remembering it at every site that ever

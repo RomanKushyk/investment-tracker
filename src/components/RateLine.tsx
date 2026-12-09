@@ -30,8 +30,8 @@ export function RateLine({ inline = false }: { inline?: boolean }) {
       <a
         href={OPEN_DATA[language]}
         aria-label={p.nbuLabel}
-        // `ink`, not the in-text opacity: `muted` at .85 on the capital card's `sb-bg` falls under
-        // 4.5 : 1 in light, and a 12 px line needs it.
+        // `ink`, not the in-text opacity: `muted` at .85 falls under 4.5 : 1 in light on the hero's
+        // glass and on the page behind the header, and a small-type line needs it.
         className="underline underline-offset-2 transition-control-colors duration-200 hover:text-ink"
       >
         {p.nbu}
