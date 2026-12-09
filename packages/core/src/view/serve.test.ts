@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { addDays } from '../dates';
+import fixture from '../inzhur/__fixtures__/assets-sample.json';
+import { parseAssetsFeed } from '../inzhur/parse';
 import { PERIOD_OPTIONS } from '../period';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '../seed';
 import type { Asset, Transaction } from '../types';
 import { rebuildSnapshots, snapshotsOfPrices, type PriceRow, type PriceRows } from '../valuation';
+import { derivedYtmPct } from './attributes';
 import { buildBalanceRow, paginateSnapshots } from './balances';
 import { buildView, ledgerAsOf } from './build';
 import {
@@ -23,7 +26,13 @@ import {
   type ArchiveRow,
   type ServedRows,
 } from './serve';
-import { asPriceRows, LONG_ROWS, PUBLISHED_DATES, PUBLISHED_INPUT } from './test-ledgers';
+import {
+  asPriceRows,
+  LONG_ROWS,
+  PUBLISHED_DATES,
+  PUBLISHED_INPUT,
+  TEST_LEDGERS,
+} from './test-ledgers';
 import { windowView } from './window';
 import { cumulativeYieldSeriesIn } from './yield';
 
@@ -374,6 +383,7 @@ describe('viewBody — what GET /view answers, from rows', () => {
     const unlinked = SEED_ASSETS.find((a) => a.id === 'ovdp8976')!;
     expect(unlinked.inzhur).toBeUndefined();
     const dates = ['2026-09-23', '2027-03-24'];
+    const schedule = dates.map((date) => ({ date, amount: 78.4 }));
     vi.mocked(buildView).mockClear();
     viewBody({
       assets: [
@@ -385,9 +395,17 @@ describe('viewBody — what GET /view answers, from rows', () => {
       transactions: [],
       userPrices: [],
       paymentDates: [
-        { ref: 'UA4000238976', dates },
-        { ref: 'inzhur-reit', dates: ['2026-10-01'] },
-        { ref: 'UA4000999999', dates: ['2026-10-01'] },
+        { ref: 'UA4000238976', dates, schedule },
+        {
+          ref: 'inzhur-reit',
+          dates: ['2026-10-01'],
+          schedule: [{ date: '2026-10-01', amount: 1 }],
+        },
+        {
+          ref: 'UA4000999999',
+          dates: ['2026-10-01'],
+          schedule: [{ date: '2026-10-01', amount: 1 }],
+        },
       ],
       archiveRows: [],
       today: TODAY,
@@ -399,6 +417,12 @@ describe('viewBody — what GET /view answers, from rows', () => {
         ['b', dates],
       ]),
     );
+    expect(vi.mocked(buildView).mock.calls[0][0].schedules).toEqual(
+      new Map([
+        ['a', schedule],
+        ['b', schedule],
+      ]),
+    );
   });
 
   it('dates the next payout of a linked bond on the date its terms publish', () => {
@@ -406,12 +430,42 @@ describe('viewBody — what GET /view answers, from rows', () => {
       assets: PUBLISHED_INPUT.assets,
       transactions: PUBLISHED_INPUT.transactions,
       userPrices: [],
-      paymentDates: [{ ref: 'ua0000000340', dates: PUBLISHED_DATES }],
+      paymentDates: [
+        {
+          ref: 'ua0000000340',
+          dates: PUBLISHED_DATES,
+          schedule: PUBLISHED_DATES.map((date) => ({ date, amount: 500 })),
+        },
+      ],
       archiveRows: [],
       today: TODAY,
       fx: FX,
     });
     expect(view.payouts.nextPayouts.map((r) => r.date)).toEqual(['2026-09-30']);
+  });
+
+  it('serves a linked bond’s YTM at purchase, solved against the schedule its terms carry', () => {
+    const linked = TEST_LEDGERS.find((l) => l.name === 'linked')!.input;
+    const bond = linked.assets[0];
+    const schedule = parseAssetsFeed(fixture).entries.find(
+      (e) => e.ref === 'UA4000238976',
+    )!.paymentSchedule;
+    const { view } = viewBody({
+      assets: linked.assets,
+      transactions: linked.transactions,
+      userPrices: [],
+      paymentDates: [
+        { ref: 'UA4000238976', dates: [...new Set(schedule.map((p) => p.date))], schedule },
+      ],
+      archiveRows: [],
+      today: '2026-08-20',
+      fx: FX,
+    });
+    const [card] = view.attributes.cards;
+    expect(card.kind === 'bond' && card.ytm).toBe(
+      derivedYtmPct(bond, linked.transactions, schedule),
+    );
+    expect(card.kind === 'bond' && card.ytm).toBeDefined();
   });
 });
 

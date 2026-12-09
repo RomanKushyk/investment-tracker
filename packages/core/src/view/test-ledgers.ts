@@ -43,7 +43,7 @@ const SOLD_OUT: Transaction[] = [
   { id: 's3', date: '2026-07-26', type: 'sell', assetId: 'energy', amount: 60500, quantity: 6000 },
 ];
 
-// attributes.test.ts's linked bond: its feed entry solves a YTM at the paid price.
+// attributes.test.ts's linked bond: its archived schedule solves a YTM at the paid price.
 const LINKED_BOND: Asset = {
   id: 'ovdp8976',
   name: 'OVDP UA4000238976',
@@ -112,7 +112,12 @@ export const TEST_LEDGERS: TestLedger[] = [
         },
       ],
       today: TODAY,
-      feed: parseAssetsFeed(fixture),
+      schedules: new Map([
+        [
+          'ovdp8976',
+          parseAssetsFeed(fixture).entries.find((e) => e.ref === 'UA4000238976')!.paymentSchedule,
+        ],
+      ]),
     },
   },
 ];

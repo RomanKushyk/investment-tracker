@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { daysBetween } from '../dates';
 import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '../seed';
 import type { Asset, Transaction } from '../types';
-import { parseAssetsFeed } from '../inzhur/parse';
+import { parseAssetsFeed, type InzhurPayment } from '../inzhur/parse';
 import fixture from '../inzhur/__fixtures__/assets-sample.json';
 import {
   attributesView,
@@ -65,7 +65,9 @@ describe('payoutScheduleFact', () => {
 });
 
 describe('derivedYtmPct — YTM at purchase, solved rather than typed (D120)', () => {
-  const feed = parseAssetsFeed(fixture);
+  const schedule = parseAssetsFeed(fixture).entries.find(
+    (e) => e.ref === 'UA4000238976',
+  )!.paymentSchedule;
   const bond = (over: Partial<Asset> = {}): Asset => ({
     id: 'ovdp8976',
     name: 'OVDP UA4000238976',
@@ -94,7 +96,7 @@ describe('derivedYtmPct — YTM at purchase, solved rather than typed (D120)', (
   it('solves the yield the paid price implies, against the published schedule', () => {
     // Feeding the fixture's own price straight back must return a yield that reprices
     // it — the inverse of `derivePrice`.
-    const ytm = derivedYtmPct(bond(), [buy()], feed);
+    const ytm = derivedYtmPct(bond(), [buy()], schedule);
     expect(ytm).toBeDefined();
     expect(ytm!).toBeGreaterThan(0);
     expect(ytm!).toBeLessThan(100);
@@ -103,8 +105,8 @@ describe('derivedYtmPct — YTM at purchase, solved rather than typed (D120)', (
   it('a HIGHER price paid implies a LOWER yield — the relationship that makes it real', () => {
     // The whole reason this cannot be folded into the coupon rate: the coupon is one
     // number for life, this one depends on what the holder paid.
-    const cheap = derivedYtmPct(bond(), [buy({ unitPrice: 1000 })], feed);
-    const dear = derivedYtmPct(bond(), [buy({ unitPrice: 1100 })], feed);
+    const cheap = derivedYtmPct(bond(), [buy({ unitPrice: 1000 })], schedule);
+    const dear = derivedYtmPct(bond(), [buy({ unitPrice: 1100 })], schedule);
     expect(cheap).toBeDefined();
     expect(dear).toBeDefined();
     expect(dear!).toBeLessThan(cheap!);
@@ -113,7 +115,7 @@ describe('derivedYtmPct — YTM at purchase, solved rather than typed (D120)', (
   // The provider quotes a bond with one payment date left in simple interest; YTM
   // stays compound, the NBU's basis too, so the figure differs from the one it prints.
   it('stays compound for a purchase made with one payment date left', () => {
-    const ytm = derivedYtmPct(bond(), [buy({ date: '2026-09-23', unitPrice: 1003.82 })], feed);
+    const ytm = derivedYtmPct(bond(), [buy({ date: '2026-09-23', unitPrice: 1003.82 })], schedule);
     const compound = (Math.pow(1078.4 / 1003.82, 365 / 182) - 1) * 100;
     expect(ytm).toBeCloseTo(compound, 6);
     expect(ytm).not.toBeCloseTo(14.9, 1);
@@ -121,21 +123,52 @@ describe('derivedYtmPct — YTM at purchase, solved rather than typed (D120)', (
 
   it('takes the EARLIEST purchase, not the latest or an average', () => {
     const ladder = [buy({ id: 'b2', date: '2026-08-20', unitPrice: 1100 }), buy()];
-    expect(derivedYtmPct(bond(), ladder, feed)).toBe(derivedYtmPct(bond(), [buy()], feed));
+    expect(derivedYtmPct(bond(), ladder, schedule)).toBe(derivedYtmPct(bond(), [buy()], schedule));
   });
 
   it('is undefined without a price — every purchase made before #31', () => {
     const legacy: Transaction = { ...buy(), quantity: undefined, unitPrice: undefined };
-    expect(derivedYtmPct(bond(), [legacy], feed)).toBeUndefined();
+    expect(derivedYtmPct(bond(), [legacy], schedule)).toBeUndefined();
   });
 
-  it('is undefined without a schedule — unlinked, or absent from the feed', () => {
-    expect(derivedYtmPct(bond({ inzhur: undefined }), [buy()], feed)).toBeUndefined();
+  it('is undefined with no archived schedule, or one already spent', () => {
     expect(derivedYtmPct(bond(), [buy()], undefined)).toBeUndefined();
+    expect(derivedYtmPct(bond(), [buy()], [])).toBeUndefined();
   });
 
   it('is undefined for anything that is not a fixed-coupon asset', () => {
-    expect(derivedYtmPct(bond({ yieldType: 'div_cap' }), [buy()], feed)).toBeUndefined();
+    expect(derivedYtmPct(bond({ yieldType: 'div_cap' }), [buy()], schedule)).toBeUndefined();
+  });
+});
+
+describe('attributesView — the YTM at purchase, against the archive’s schedule', () => {
+  const linked = TEST_LEDGERS.find((l) => l.name === 'linked')!.input;
+  const bond = linked.assets[0];
+  const schedule = parseAssetsFeed(fixture).entries.find(
+    (e) => e.ref === 'UA4000238976',
+  )!.paymentSchedule;
+  // The buy is dated 12.08.2026: on the 20th it is held.
+  const ytmWith = (schedules?: ReadonlyMap<string, readonly InzhurPayment[]>) => {
+    const [card] = attributesView({
+      assets: linked.assets,
+      snapshots: linked.snapshots,
+      transactions: linked.transactions,
+      today: '2026-08-20',
+      schedules,
+    }).cards;
+    if (card?.kind !== 'bond') throw new Error('not a bond');
+    return card.ytm;
+  };
+
+  it('solves a bond’s YTM against the schedule the build carries for it', () => {
+    const ytm = ytmWith(new Map([[bond.id, schedule]]));
+    expect(ytm).toBeDefined();
+    expect(ytm).toBe(derivedYtmPct(bond, linked.transactions, schedule));
+  });
+
+  it('solves none for a bond with no archived terms, which shows its stored rate', () => {
+    expect(ytmWith(new Map())).toBeUndefined();
+    expect(ytmWith(undefined)).toBeUndefined();
   });
 });
 

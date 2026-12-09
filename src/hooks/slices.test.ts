@@ -5,7 +5,7 @@ import { unitsByAsset } from '@quirenote/core/derive';
 import { computeReminders } from '@quirenote/core/reminders';
 import type { Snapshot, Transaction } from '@quirenote/core/types';
 import { allocationView } from '@quirenote/core/view/allocation';
-import { attributesView, derivedYtmPct } from '@quirenote/core/view/attributes';
+import { attributesView } from '@quirenote/core/view/attributes';
 import { balancesView, buildBalanceRow, paginateSnapshots } from '@quirenote/core/view/balances';
 import { ledgerAsOf } from '@quirenote/core/view/build';
 import { capitalView } from '@quirenote/core/view/capital';
@@ -232,9 +232,9 @@ describe.each(LEDGERS.map((l) => [l.name, l.input] as const))('%s', (_, input) =
     }
   });
 
-  it('Attributes, but for the YTM the feed solves, over the ledger cut to today', () => {
+  it('Attributes, over the ledger cut to today', () => {
     const got = slices.selectAttributes(body);
-    same(got.cards, attributesView({ ...cut, feed: undefined }).cards);
+    same(got.cards, attributesView(cut).cards);
     expect(got.transactions).toEqual(cut.transactions);
   });
 
@@ -357,27 +357,5 @@ describe('the seed, as navigation-map.md reads it', () => {
       const without = viewOf(tables, seed.today).deleteCounts.ovdp8976.quoteDays;
       expect(viewOf(withQuote, seed.today).deleteCounts.ovdp8976.quoteDays).toBe(without + 1);
     });
-  });
-});
-
-describe('the YTM the feed solves', () => {
-  const linked = TEST_LEDGERS.find((l) => l.name === 'linked')!.input;
-  // The buy is dated 12.08.2026: on the 20th it is held.
-  const today = '2026-08-20';
-  const tables = stored(linked);
-  const cut = ledgerAsOf({ ...tables, today });
-  const body = viewOf(tables, today);
-
-  it("is derived from the slice's transactions as the composer derived it", () => {
-    const legacy = attributesView({ ...cut, feed: linked.feed }).cards;
-    const { cards, transactions } = slices.selectAttributes(body);
-    const bonds = cards.flatMap((c) => (c.kind === 'bond' ? [c] : []));
-    expect(bonds.length).toBeGreaterThan(0);
-    for (const card of bonds) {
-      const was = legacy.find((c) => c.asset.id === card.asset.id);
-      const ytm = was?.kind === 'bond' ? was.ytm : undefined;
-      expect(ytm).toBeDefined();
-      expect(derivedYtmPct(card.asset, transactions, linked.feed)).toBe(ytm);
-    }
   });
 });

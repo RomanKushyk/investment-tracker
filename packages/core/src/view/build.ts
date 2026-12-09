@@ -31,7 +31,7 @@ export interface View {
 }
 
 /** The ledger a composed figure reads, nothing dated after the caller's day (*Derived figures and
- *  the seed*). Generic, so a `ViewInput` keeps its feed and payment dates. */
+ *  the seed*). Generic, so a `ViewInput` keeps its schedules and payment dates. */
 export function ledgerAsOf<T extends LedgerInput & ClockInput>(input: T): T {
   const { today } = input;
   return {

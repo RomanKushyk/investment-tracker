@@ -86,7 +86,7 @@ export const selectAllocation = (body: ViewBody) => ({
   assets: body.assets,
 });
 
-/** The cards, and the transactions a feed's YTM is solved over: the ledger as the figures read it,
+/** The cards, and the transactions the item's chart reads: the ledger as the figures read it,
  *  nothing dated after the caller's day (*Metric families and windows*). */
 export const selectAttributes = (body: ViewBody) => ({
   cards: body.view.attributes.cards,

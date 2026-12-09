@@ -17,11 +17,13 @@ export interface SellObservation {
   price: number;
 }
 
-/** A bond's payment dates, from its latest `bond_terms` row in the span. */
+/** A bond's payment dates and schedule, from its latest `bond_terms` row in the span. */
 export interface PaymentDates {
   /** As the archive stores it; a caller matches it to an asset through `normalizeRef`. */
   ref: string;
   dates: string[];
+  /** The latest row's schedule as stored, each entry kept: what a YTM at purchase solves against. */
+  schedule: InzhurPayment[];
 }
 
 type Row = { instrument_ref: string; as_of: string; price: string };
@@ -69,8 +71,8 @@ export async function readSellObservations(
   };
 }
 
-/** Each ref's payment dates from its latest `bond_terms` row over `from`..`to`, each date once, and
- *  a digest of exactly what is served. A ref with no row in the span is absent. */
+/** Each ref's schedule with its amounts from its latest `bond_terms` row over `from`..`to`, and its
+ *  dates each once, and a digest of the schedules served. A ref with no row in the span is absent. */
 export async function readPaymentDates(
   client: SqlClient,
   refs: readonly string[],
@@ -113,12 +115,13 @@ export async function readPaymentDates(
     }
   }
   // The capture serialises the parser's schedule, sorted by date; the maturity carries both the
-  // last coupon and the principal, so its date comes twice.
-  const rows = [...latest.values()].map((r) => ({
-    ref: r.ref,
-    dates: [...new Set((JSON.parse(r.payment_schedule) as { date: string }[]).map((p) => p.date))],
-  }));
-  const lines = rows.map((r) => `${normalizeRef(r.ref)}:${r.dates.join(',')}`).sort();
+  // last coupon and the principal, so its date comes twice in the schedule and once in `dates`.
+  const rows = [...latest.values()].map((r) => {
+    const schedule = JSON.parse(r.payment_schedule) as InzhurPayment[];
+    return { ref: r.ref, dates: [...new Set(schedule.map((p) => p.date))], schedule };
+  });
+  // The schedule determines the dates, so its digest covers both.
+  const lines = rows.map((r) => `${normalizeRef(r.ref)}:${JSON.stringify(r.schedule)}`).sort();
   return {
     rows,
     digest: createHash('sha256').update(lines.join('\n'), 'utf8').digest('hex'),

@@ -21,10 +21,7 @@ import { uk } from '../i18n/messages';
 import { ASSET_SLOTS } from '../__fixtures__/palette';
 import { seriesOf, viewOf, type AllTables } from '../__fixtures__/stored-view';
 
-// No feed is held, so no bond solves a YTM: each shows its stored rate.
-vi.mock('../hooks/useInzhurAssets', () => ({
-  useInzhurAssets: () => ({ data: undefined, lastGood: undefined }),
-}));
+// No schedule is served, so no bond solves a YTM: each shows its stored rate.
 vi.mock('../lib/api', () => ({ repo: {} }));
 // jsdom lays nothing out, so the container hands its chart a fixed size instead of measuring one.
 vi.mock('recharts', async (importOriginal) => ({

@@ -20,12 +20,7 @@ const RULES: Record<string, Rule> = {
   },
   'src/screens/Yield.tsx': { allow: {} },
   'src/screens/Seasonality.tsx': { allow: {} },
-  'src/screens/Attributes.tsx': {
-    allow: {
-      'view/attributes#derivedYtmPct':
-        'the YTM overlay: the feed is the device’s, and the server never holds it',
-    },
-  },
+  'src/screens/Attributes.tsx': { allow: {} },
   'src/screens/Payouts.tsx': { allow: {} },
   'src/screens/Portfolio.tsx': { allow: {} },
   'src/screens/Allocation.tsx': {

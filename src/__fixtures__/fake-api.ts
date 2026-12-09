@@ -29,6 +29,7 @@ import {
   viewBody,
   type ArchiveQuotes,
   type Fx,
+  type PaymentDatesRow,
   type ServedRows,
 } from '@quirenote/core/view/serve';
 
@@ -89,6 +90,8 @@ export interface FakeApi {
   fx: Fx | undefined;
   /** The archive's quotes `/view/quotes` answers from; none answers no entry. */
   quotes: ArchiveQuotes;
+  /** Each linked bond's latest archived terms, as `/view`'s archive read returns them; none by default. */
+  paymentDates: PaymentDatesRow[];
   /** Writes so far: the strong tag is `"<version>"`. */
   version: number;
   /** Every request to a data route, in order. */
@@ -183,6 +186,7 @@ export function fakeApi(
     rows: structuredClone({ assets: [], transactions: [], prices: [], ...initial }),
     fx: undefined,
     quotes: { today: [], terms: [], earlier: [] },
+    paymentDates: [],
     version: 0,
     seen: [],
     notModified: 0,
@@ -221,13 +225,13 @@ export function fakeApi(
     transactions: api.rows.transactions,
     userPrices: api.rows.prices,
     archiveRows: [],
-    paymentDates: [],
+    paymentDates: api.paymentDates,
     today,
   });
   /** The weak validator of a read: the dataset's version, the day, the rate and its day, and the
-   *  route with its query, the quotes' digest on their route. */
+   *  route with its query, the schedules' digest on every route and the quotes' on theirs. */
   const validator = (route: string) =>
-    `W/"${api.version}:${today}:${api.fx?.rate ?? ''}@${api.fx?.date ?? ''}:${route}${route.split('?')[0] === '/view/quotes' ? `:${sha(JSON.stringify(api.quotes))}` : ''}"`;
+    `W/"${api.version}:${today}:${api.fx?.rate ?? ''}@${api.fx?.date ?? ''}:${route}:${sha(JSON.stringify(api.paymentDates))}${route.split('?')[0] === '/view/quotes' ? `:${sha(JSON.stringify(api.quotes))}` : ''}"`;
   const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
     new Response(JSON.stringify(body), {
       status,

@@ -5,9 +5,9 @@ import { couponPerPayment, nextUnsettledCouponDate } from '../accrual';
 import { daysBetween } from '../dates';
 import { holdsNone, ledgerUnits, purchaseUnitPrice, unitsByAsset } from '../derive';
 import { impliedYield } from '../inzhur/dcf';
-import { matchAssets, NO_UNITS, type ParsedFeed } from '../inzhur/parse';
+import type { InzhurPayment } from '../inzhur/parse';
 import type { Asset, PayoutSchedule, Transaction } from '../types';
-import type { ClockInput, FeedInput, LedgerInput, PaymentDatesInput } from './input';
+import type { ClockInput, LedgerInput, PaymentDatesInput, SchedulesInput } from './input';
 import { yieldView } from './yield';
 
 export function dividendDayOfMonth(
@@ -45,10 +45,11 @@ export function payoutScheduleFact(asset: Asset, transactions: Transaction[]): P
  * person should have to compute: every input is already stored.
  *
  * THREE PIECES, and each can be absent — the PRICE (`unitPrice` on the first
- * purchase, which only newer rows carry), the SCHEDULE (the provider's, so the
- * asset must be linked and in the feed) and the DATE. `undefined` whenever any
- * is missing, and the caller then shows the stored `expectedPct`: not a fallback
- * to a worse number so much as to the only number available.
+ * purchase, which only newer rows carry), the SCHEDULE (the archive's latest
+ * `bond_terms` row for the linked bond, which `/view` reads) and the DATE.
+ * `undefined` whenever any is missing, and the caller then shows the stored
+ * `expectedPct`: not a fallback to a worse number so much as to the only number
+ * available.
  *
  * NOT STORED, the same rule the DCF module states for a derived price: the
  * premises are captured, the conclusion never is. A stored YTM would go stale
@@ -57,20 +58,15 @@ export function payoutScheduleFact(asset: Asset, transactions: Transaction[]): P
 export function derivedYtmPct(
   asset: Asset,
   transactions: Transaction[],
-  feed: ParsedFeed | undefined,
+  schedule: readonly InzhurPayment[] | undefined,
 ): number | undefined {
-  if (asset.yieldType !== 'fixed_coupon' || feed === undefined) return undefined;
+  if (asset.yieldType !== 'fixed_coupon' || schedule === undefined) return undefined;
   const bought = purchaseUnitPrice(transactions, asset.id);
   if (bought === undefined) return undefined;
-  // `NO_UNITS`, not a bare `{}` — the shared constant, for the reason its own doc
-  // gives. The per-asset `matchAssets` rebuild is deliberate and matches the three
-  // call sites in `daily-quotes/suggestions.ts`; `Attributes` memoizes the loop.
-  const [match] = matchAssets([asset], feed, NO_UNITS).linked;
-  if (match === undefined) return undefined;
   // `bought.date`, NOT `asset.firstPurchase` — the price is discounted against
   // the day it was actually paid. The two are independently editable and need
   // not agree; see `purchaseUnitPrice`.
-  const solved = impliedYield(bought.price, match.quote.paymentSchedule, bought.date, 'ytm');
+  const solved = impliedYield(bought.price, schedule, bought.date, 'ytm');
   // `unbracketed` and `not_applicable` are FINDINGS, not failures — a price no
   // yield can produce, or a schedule already spent — but neither is a figure to
   // print, so both read the same way here.
@@ -103,7 +99,7 @@ export function lastHeldDate(
 export interface BondCard {
   kind: 'bond';
   asset: Asset;
-  /** Solved from the paid price against the feed's schedule; absent without either. */
+  /** Solved from the paid price against the archive's latest schedule; absent without either. */
   ytm: number | undefined;
   /** What one payment pays THIS position, from the rate and the ledger's units. */
   coupon: number | undefined;
@@ -132,10 +128,12 @@ export type AttributeCard = BondCard | MarketCard;
 
 /** The Attributes screen's facts, one card per asset. A market asset's return is `/yield`'s
  *  row at `all`, the full history. */
-export function attributesView(input: LedgerInput & ClockInput & FeedInput & PaymentDatesInput): {
+export function attributesView(
+  input: LedgerInput & ClockInput & SchedulesInput & PaymentDatesInput,
+): {
   cards: AttributeCard[];
 } {
-  const { transactions, feed, paymentDates, today } = input;
+  const { transactions, schedules, paymentDates, today } = input;
   const units = unitsByAsset(transactions);
   return {
     cards: yieldView({ ...input, period: 'all' }).rows.map((row): AttributeCard => {
@@ -154,7 +152,7 @@ export function attributesView(input: LedgerInput & ClockInput & FeedInput & Pay
         return {
           kind: 'bond',
           asset,
-          ytm: derivedYtmPct(asset, transactions, feed),
+          ytm: derivedYtmPct(asset, transactions, schedules?.get(asset.id)),
           coupon: matured ? undefined : couponPerPayment(asset, units[asset.id]),
           nextCoupon: matured
             ? undefined

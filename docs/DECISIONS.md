@@ -23,16 +23,14 @@ of a period and the pages of Balances' table, which `useSeries` and `useBalances
 `/view/series` and `/view/balances` by the screen's period and the pages scrolled to; the component formats, tweens
 and converts what it gets, and a source test holds each reader to one call with a selector so
 bound, which lint holds as well. The figures are `view/`'s composers, each a function of the ledger
-and of whichever of the period option, the caller's `today` and the Inzhur feed it reads.
+and of whichever of the period option, the caller's `today` and the archive's schedules it reads.
 `buildView` runs them all, the windowed ones once per period option and the rest once, and its
 type is the `view` member of `/view`'s payload, which `viewBody` completes with the rows the
 editors read. No file of `src/` outside the tests calls one, and a source test pins it so:
 `src/hooks/slices.test.ts` calls them, over a fixture of the ledgers as stored, as the oracle the
 slices are held to, and the tests' fake of the API composes its bodies with `viewBody`.
-Two figures of the package are computed on one of the eight analytics screens: a bond's YTM at
-purchase, laid over its card, since the feed it is solved against is the device's and the server
-never holds it (*External sources*), and Balances' `pageHasNotHeldQuote`, whether the page it shows
-holds a marked cell, which decides its footnote. The clock is an input: nothing in the package reads it for a figure. New code reads and
+One figure of the package is computed on one of the eight analytics screens: Balances'
+`pageHasNotHeldQuote`, whether the page it shows holds a marked cell, which decides its footnote. The clock is an input: nothing in the package reads it for a figure. New code reads and
 writes through `repository.ts`, which holds the tag a write goes under, and never calls the
 transport itself. A dependency is a decision, and it is recorded under the topic it
 serves rather than in a register of its own. The seam test against `infra/schema/user.ts` sits in
@@ -394,14 +392,13 @@ that shows a share. Every display formatter renders a non-finite figure as «—
 it; a field's own value stays the field boundary's. A bond's price ON the payment date of a coupon
 before maturity is EX that coupon: the DCF re-derivation (`futureFlows`) discounts only flows
 strictly after the pricing date, and a quote suggested for that date already deducts the coupon.
-Every figure of the eight analytics screens but a bond's YTM, the capital card and `/`'s yield
+Every figure of the eight analytics screens but the capital card and `/`'s yield
 card is the view's, which `buildView` cuts at the caller's day: the Kyiv day the server reads, the view being
 read again when `useToday()`, one clock every reader shares, finds a new local day (the tag it is
 answered under names the Kyiv day, so a view that has not moved costs a 304), so Balances lists the
 snapshots and the Payouts log the payouts dated on or before today; the reminders, the coupon due
 cards, both forms, the ledger on `/transactions`, the delete counts, the export and the import
-preview read every row, and the YTM the feed solves reads the transactions cut to the view's day by
-the selector that hands them over.
+preview read every row.
 **Why.** The day before is the only boundary at which each transaction counts exactly once, and it
 makes the full history collapse onto its unwindowed twin. A late start reads its opening off a price
 the store holds, as Morningstar starts a fund's return at its first priced month and MSCI includes a
@@ -1134,7 +1131,7 @@ archive lacks.
 ## External sources
 **Decision.** The list is closed: the provider's asset feed, which the browser fetches only when
 the asset form's picker opens — the quotes screen's press reads the archive through `GET
-/view/quotes` (*Cloud target*), so no press reaches the provider — its bond offer page, which the capture reads, its price files and the CMS document
+/view/quotes` (*Cloud target*), so no press reaches the provider, and `/attributes`' YTM at purchase is the view's, solved on the server against the archive's terms, so the picker is the one reader of the feed — its bond offer page, which the capture reads, its price files and the CMS document
 list that names them, its app's fund charts, and the National Bank — daily fair-value files and
 the official rate. The
 offer page carries the dealer quote: the catalogue in the page's serialized state, decoded with
@@ -1310,12 +1307,14 @@ covers them; the
 mapping of rows into those types stays in `infra/`, outside it: `infra/src/ledger.ts` reads the
 rows of the caller's live dataset and `app_user.data_version` in one read-only transaction, and
 `infra/src/sell-observations.ts` reads the archive's sell rows and, for each linked ref, the
-payment dates of its latest `bond_terms` row, each date once, and digests each. Core hands the
-dates to the build under the assets linked to that ref as a bond. The
+schedule of its latest `bond_terms` row with its amounts and its dates each once, and digests each.
+Core hands the dates and the schedule to the build under the assets linked to that ref as a bond,
+and Attributes' composer solves each bond's YTM at purchase against that schedule when the view is
+built, never stored. The
 archive is read for the linked refs from a week before the first transaction on or before the
 caller's day, so the first held day finds the observation before it. TWO VALIDATORS, NEVER ONE:
 the read's tag is WEAK and composed from seven inputs — the caller, the write's strong tag, a digest
-of the sell rows read, a digest of the payment dates served, the rate served with its day, the Kyiv
+of the sell rows read, a digest of the schedules served, the rate served with its day, the Kyiv
 day and the derivation identifier — while a write's precondition is the caller and `data_version`
 alone, as a strong tag. `If-None-Match`
 compares weakly and `*` matches;

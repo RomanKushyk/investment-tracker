@@ -163,13 +163,15 @@ describe('readSellObservations', () => {
   });
 });
 
+const scheduleOf = (dates: readonly string[], amount = 78.4) =>
+  dates.map((date) => ({ date, amount }));
 /** A `bond_terms` row as the capture writes one: the schedule serialised whole, a payment a date. */
-const terms = (asOf: string, ref: string, dates: readonly string[]) =>
+const terms = (asOf: string, ref: string, dates: readonly string[], amount = 78.4) =>
   db.query(
     `INSERT INTO bond_terms (as_of, ref, terms_sha256, maturity, payment_schedule, observed_at,
                              parser_version)
      VALUES ($1, $2, '', NULL, $3, now(), '2')`,
-    [asOf, ref, JSON.stringify(dates.map((date) => ({ date, amount: 78.4 })))],
+    [asOf, ref, JSON.stringify(scheduleOf(dates, amount))],
   );
 
 const EARLIER = ['2026-03-25', '2026-09-23', '2027-03-24'];
@@ -185,10 +187,10 @@ describe('readPaymentDates', () => {
     await terms('2026-09-10', 'UA4000238976', LATER);
 
     expect((await read(['UA4000238976'], '2026-08-01', '2026-09-15')).rows).toEqual([
-      { ref: 'UA4000238976', dates: LATER },
+      { ref: 'UA4000238976', dates: LATER, schedule: scheduleOf(LATER) },
     ]);
     expect((await read(['UA4000238976'], '2026-08-01', '2026-09-05')).rows).toEqual([
-      { ref: 'UA4000238976', dates: EARLIER },
+      { ref: 'UA4000238976', dates: EARLIER, schedule: scheduleOf(EARLIER) },
     ]);
   });
 
@@ -208,7 +210,7 @@ describe('readPaymentDates', () => {
     await schema();
     await terms('2026-09-10', 'UA4000238976', LATER);
     expect((await read(['ua4000238976'], '2026-09-01', '2026-09-30')).rows).toEqual([
-      { ref: 'UA4000238976', dates: LATER },
+      { ref: 'UA4000238976', dates: LATER, schedule: scheduleOf(LATER) },
     ]);
   });
 
@@ -219,11 +221,15 @@ describe('readPaymentDates', () => {
     const answer = async () => (await read(['UA4000238976'], '2026-09-01', '2026-09-30')).rows;
     await terms('2026-09-10', 'UA4000238976', EARLIER);
     await terms('2026-09-10', 'ua4000238976', LATER);
-    expect(await answer()).toEqual([{ ref: 'ua4000238976', dates: LATER }]);
+    expect(await answer()).toEqual([
+      { ref: 'ua4000238976', dates: LATER, schedule: scheduleOf(LATER) },
+    ]);
     await db.query(`DELETE FROM bond_terms`);
     await terms('2026-09-10', 'UA4000238976', LATER);
     await terms('2026-09-10', 'ua4000238976', EARLIER);
-    expect(await answer()).toEqual([{ ref: 'UA4000238976', dates: LATER }]);
+    expect(await answer()).toEqual([
+      { ref: 'UA4000238976', dates: LATER, schedule: scheduleOf(LATER) },
+    ]);
   });
 
   it('keeps one row per ref however many spellings the archive holds it under', async () => {
@@ -231,7 +237,7 @@ describe('readPaymentDates', () => {
     await terms('2026-09-10', 'UA4000238976', LATER);
     await terms('2026-09-01', 'ua4000238976', EARLIER);
     expect((await read(['UA4000238976'], '2026-08-01', '2026-09-30')).rows).toEqual([
-      { ref: 'UA4000238976', dates: LATER },
+      { ref: 'UA4000238976', dates: LATER, schedule: scheduleOf(LATER) },
     ]);
   });
 
@@ -275,6 +281,10 @@ describe('readPaymentDates', () => {
         bonds.map((q) => [q.ref, published(q.paymentSchedule.map((p) => p.date))]),
       ),
     );
+    // The schedule as stored, every entry kept: the maturity's coupon and principal stay two.
+    expect(Object.fromEntries(rows.map((r) => [r.ref, r.schedule]))).toEqual(
+      Object.fromEntries(bonds.map((q) => [q.ref, q.paymentSchedule])),
+    );
   });
 
   it('reads a span longer than the cap in windows that each name both bounds', async () => {
@@ -295,7 +305,7 @@ describe('readPaymentDates', () => {
     };
     const { rows } = await readPaymentDates(recording, ['UA4000238976'], from, to);
 
-    expect(rows).toEqual([{ ref: 'UA4000238976', dates: LATER }]);
+    expect(rows).toEqual([{ ref: 'UA4000238976', dates: LATER, schedule: scheduleOf(LATER) }]);
     expect(calls).toHaveLength(2);
     let next = from;
     for (const { sql, values } of calls) {
@@ -345,6 +355,17 @@ describe('readPaymentDates', () => {
       const before = await digest();
       await terms('2026-09-11', 'UA4000238976', EARLIER);
       expect(await digest()).toBe(before);
+    });
+
+    it('moves with an amount of the schedule, the dates standing', async () => {
+      await schema();
+      await terms('2026-09-10', 'UA4000238976', EARLIER);
+      const before = await read(['UA4000238976'], '2026-09-01', '2026-09-30');
+      await db.query(`DELETE FROM bond_terms`);
+      await terms('2026-09-11', 'UA4000238976', EARLIER, 80);
+      const after = await read(['UA4000238976'], '2026-09-01', '2026-09-30');
+      expect(after.rows[0].dates).toEqual(before.rows[0].dates);
+      expect(after.digest).not.toBe(before.digest);
     });
 
     it('moves with the ref the dates are for', async () => {

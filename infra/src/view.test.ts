@@ -111,12 +111,12 @@ async function linkBond() {
     BOND,
   ]);
 }
-const terms = (asOf: string, ref: string, dates: readonly string[]) =>
+const terms = (asOf: string, ref: string, dates: readonly string[], amount = 39.46) =>
   db.query(
     `INSERT INTO bond_terms (as_of, ref, terms_sha256, maturity, payment_schedule, observed_at,
                              parser_version)
      VALUES ($1, $2, '', NULL, $3, now(), '2')`,
-    [asOf, ref, JSON.stringify(dates.map((date) => ({ date, amount: 39.46 })))],
+    [asOf, ref, JSON.stringify(dates.map((date) => ({ date, amount })))],
   );
 const ARCHIVE: [asOf: string, price: number][] = [
   ['2026-07-26', 10.2],
@@ -356,7 +356,7 @@ describe('a signed-in caller gets every figure in one answer', () => {
 
   // A row under the fund's ref too, which the archive never writes: the fund is refused by its
   // kind, not by the row's absence.
-  it('hands the build each linked bond’s payment dates, and none for a fund', async () => {
+  it('hands the build each linked bond’s payment dates and schedule, and none for a fund', async () => {
     await linkBond();
     await terms('2026-07-27', BOND_REF, PAYMENT_DATES);
     await terms('2026-07-27', ENERGY_REF, ['2026-08-01']);
@@ -366,6 +366,9 @@ describe('a signed-in caller gets every figure in one answer', () => {
     expect(vi.mocked(buildView)).toHaveBeenCalledTimes(1);
     const [input] = vi.mocked(buildView).mock.calls[0];
     expect(input.paymentDates).toEqual(new Map([[BOND, PAYMENT_DATES]]));
+    expect(input.schedules).toEqual(
+      new Map([[BOND, PAYMENT_DATES.map((date) => ({ date, amount: 39.46 }))]]),
+    );
   });
 });
 
@@ -442,6 +445,15 @@ describe('the read’s validator', () => {
     await terms('2026-07-27', BOND_REF, PAYMENT_DATES);
     const before = await tagOf();
     await terms('2026-07-28', BOND_REF, ['2026-02-25', '2026-08-25', '2027-02-24']);
+    expect(await tagOf()).not.toBe(before);
+  });
+
+  it('moves with an amount of the schedule a linked bond is served', async () => {
+    await linkBond();
+    await terms('2026-07-27', BOND_REF, PAYMENT_DATES);
+    const before = await tagOf();
+    await db.query(`DELETE FROM bond_terms`);
+    await terms('2026-07-27', BOND_REF, PAYMENT_DATES, 40);
     expect(await tagOf()).not.toBe(before);
   });
 

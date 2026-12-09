@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { AttributeChart, ITEM_PLOT, ITEM_ROW } from '../components/charts/AttributeChart';
 import { Bar, Block } from '../components/loading/Placeholder';
@@ -10,13 +10,10 @@ import { useHold } from '../hooks/loading';
 import { seriesQuery, useSeries, useView } from '../hooks/queries';
 import { selectAttributes } from '../hooks/slices';
 import {
-  derivedYtmPct,
-  type AttributeCard,
   type BondCard,
   type MarketCard,
   type PayoutScheduleFact,
 } from '@quirenote/core/view/attributes';
-import { useInzhurAssets } from '../hooks/useInzhurAssets';
 import { useFormat } from '../hooks/useFormat';
 import type { Dict } from '../i18n/messages';
 import { useT } from '../i18n/useT';
@@ -29,28 +26,10 @@ function payoutScheduleLabel(fact: PayoutScheduleFact, t: Dict): string {
 export function Attributes() {
   const f = useFormat();
   const t = useT();
-  const { cards: served, transactions } = useView(selectAttributes);
+  const { cards, transactions } = useView(selectAttributes);
   // The curve /yield's «Від початку» reads, one read for every item; its cache is shared with /yield.
   const series = useSeries('all')?.series;
   const held = useHold(series === undefined, [seriesQuery('all').queryKey]);
-  // WHATEVER THE APP ALREADY HAS — `data` when a fetch has run this session,
-  // otherwise the last-good cache. This screen deliberately does NOT trigger a
-  // fetch: a reference table that quietly hits the provider on open is what the
-  // picker's "first open, never on mount" rule exists to prevent.
-  const { data, lastGood } = useInzhurAssets();
-  const feed = (data ?? lastGood)?.feed;
-  // THE FEED IS THIS DEVICE'S, so the view's cards carry no YTM and it is laid over them here
-  // (*External sources*). MEMOIZED because it is the expensive one: per bond it rebuilds the feed's
-  // ref Map and runs `impliedYield`'s bisection over the whole payment schedule.
-  const cards = useMemo(
-    () =>
-      served.map((card): AttributeCard =>
-        card.kind === 'bond'
-          ? { ...card, ytm: derivedYtmPct(card.asset, transactions, feed) }
-          : card,
-      ),
-    [served, transactions, feed],
-  );
 
   const assets = cards.map((card) => card.asset);
 

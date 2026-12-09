@@ -36,10 +36,12 @@ export interface ArchiveRow {
   price: number;
 }
 
-/** A bond's payment dates as the archive serves them; its ref is matched to assets here. */
+/** A bond's payment dates and schedule as the archive serves them; its ref is matched to assets
+ *  here. `dates` is the schedule's dates each once; `schedule` keeps every entry, with its amount. */
 export interface PaymentDatesRow {
   ref: string;
   dates: readonly string[];
+  schedule: readonly InzhurPayment[];
 }
 
 /** The official rate, under the day it is for. */
@@ -200,14 +202,17 @@ export function servedInput(input: ServedRows): ViewInput {
     (a, b) => compare(a.date, b.date) || compare(a.id, b.id),
   );
   const snapshots = rebuildSnapshots(assets, transactions, servedPrices(input), input.today);
-  // A bond's schedule, by the link's kind: a fund pays no coupon, whatever row names its ref.
-  const served = new Map(input.paymentDates.map((r) => [normalizeRef(r.ref), r.dates]));
+  // A bond's terms, by the link's kind: a fund pays no coupon, whatever row names its ref.
+  const served = new Map(input.paymentDates.map((r) => [normalizeRef(r.ref), r]));
   const paymentDates = new Map<string, readonly string[]>();
+  const schedules = new Map<string, readonly InzhurPayment[]>();
   for (const a of assets) {
-    const dates = a.inzhur?.kind === 'bond' ? served.get(normalizeRef(a.inzhur.ref)) : undefined;
-    if (dates !== undefined) paymentDates.set(a.id, dates);
+    const row = a.inzhur?.kind === 'bond' ? served.get(normalizeRef(a.inzhur.ref)) : undefined;
+    if (row === undefined) continue;
+    paymentDates.set(a.id, row.dates);
+    schedules.set(a.id, row.schedule);
   }
-  return { assets, transactions, snapshots, today: input.today, paymentDates };
+  return { assets, transactions, snapshots, today: input.today, paymentDates, schedules };
 }
 
 /** The quotes are the user's rows alone, a carried day or an archive price being no record; the
