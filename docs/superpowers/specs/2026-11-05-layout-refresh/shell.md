@@ -85,6 +85,7 @@ Wave 2 later puts glass on the content cards, the sidebar and the dock ([glass.m
   - *Overturned by wave 31: a value that will not fit steps the four tiles down a role together, and past the last step the grid drops columns ([kpi-figure-fit.md](kpi-figure-fit.md#signed)).*
 - **Asset row line (H3).** 96 × 22 (56 × 20 at 360), axis-less, stroked in the asset's hue at 1.6, no fill, from first purchase. Read from /view/balances. The name stays beside it, so colour is never the only cue. The table stays a table.
   - *Overturned by wave 26: the line reads the series #731 adds to `GET /view`, not /view/balances ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
+  - *Settled by #857: the share bar under the rows, signed nowhere, parts its segments with A3's 2 px gap ([charts.md](charts.md#forms)).*
 
 ### Mobile, below 768
 
