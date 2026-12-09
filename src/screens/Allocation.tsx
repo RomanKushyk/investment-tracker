@@ -232,6 +232,7 @@ export function Allocation() {
                         style={{ width: `${r.share ?? 0}%` }}
                       />
                       {/* The tick follows the DRAFT, the fill never does. */}
+                      {/* Under 3 : 1 on some fills, recorded in index.css over the slots. */}
                       <div
                         className="absolute -top-[3px] h-4 w-0.5 bg-ink transition-[left] duration-500 ease-soft"
                         style={{ left: `${target}%` }}

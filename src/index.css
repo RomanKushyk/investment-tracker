@@ -218,7 +218,8 @@
      least of the planes a mark is painted on (the glass, a bar's `hairline` or ink track, a
      table row's zebra and hover)
      `c1` 2.27, `c4` 2.61, `c6` 1.52, `c7` 2.44 and `c8` 1.49 — so every place an asset
-     colour appears also names the asset. */
+     colour appears also names the asset. Where /allocation's `ink` target tick crosses a fill,
+     `c2` reads 2.09 and `c3` 2.58; the target also prints beside the bar. */
   --color-c1: #cc793a;
   --color-c1-tint: #efdccb;
   --color-c1-tint-text: #9a4e00;
@@ -487,7 +488,8 @@
      `card`, `c2` reads 2.93 and `c6` 2.62; on the least of the planes a mark is painted
      on (the glass, a bar's `hairline` or ink track, a table row's zebra and hover), `c2` 1.96, `c3` 2.50, `c6` 1.75
      and `c8` 2.05. So every place an asset colour appears also names the asset, in EITHER
-     theme. */
+     theme. Where /allocation's `ink` target tick crosses a fill, `c1` reads 2.65, `c4` 2.61
+     and `c7` 2.45; the target also prints beside the bar. */
   --color-c1: #ca7c68;
   --color-c1-tint: #47322e;
   --color-c1-tint-text: #db8c77;

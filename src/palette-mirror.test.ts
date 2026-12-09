@@ -584,6 +584,44 @@ describe('the recorded readings still read as recorded', () => {
       AT_LEAST.filter(([block, slot]) => !prose.includes(least(block, slot).toFixed(2))),
     ).toEqual([]);
   });
+
+  // THE TARGET TICK on /allocation's bars: a 2 px `ink` mark across an asset's fill, which is its
+  // adjacent colour where they cross. Under the relief rule: the target also prints beside the bar.
+  const UNDER_THE_TICK: [keyof typeof BLOCKS, string, number][] = [
+    ['light', 'c2', 2.092],
+    ['light', 'c3', 2.581],
+    ['dark', 'c1', 2.652],
+    ['dark', 'c4', 2.61],
+    ['dark', 'c7', 2.453],
+  ];
+  const tick = (block: keyof typeof BLOCKS, slot: string) =>
+    ratio(resolve(BLOCKS, block, 'ink'), resolve(BLOCKS, block, slot));
+
+  it.each(UNDER_THE_TICK)('in %s, the `ink` tick on `%s` reads %d', (block, slot, expected) => {
+    expect(tick(block, slot)).toBeCloseTo(expected, 2);
+  });
+
+  it('records every slot under 3 : 1 against the tick, and no other', () => {
+    const under = (['light', 'dark'] as const).flatMap((block) =>
+      ASSET_SLOTS.filter((slot) => tick(block, slot) < 3).map((slot) => `${block} ${slot}`),
+    );
+    expect(under).toEqual(UNDER_THE_TICK.map(([block, slot]) => `${block} ${slot}`));
+  });
+
+  // In its own theme's comment over the slots: dark `c4`'s 2.61 is also light `c4`'s least
+  // reading, so a search of the whole sheet would pass with the dark figure gone.
+  it('index.css states each tick reading over its own theme’s asset tokens', () => {
+    const css = FILES['src/index.css'];
+    const dark = css.indexOf("[data-theme='dark'] {");
+    const over = [...css.matchAll(/\/\*((?:[^*]|\*(?!\/))*)\*\/\s*--color-c1:/g)];
+    expect(over.map((m) => m.index! < dark)).toEqual([true, false]);
+    const prose = { light: over[0][1], dark: over[1][1] };
+    expect(
+      UNDER_THE_TICK.filter(
+        ([block, slot]) => !prose[block].includes(tick(block, slot).toFixed(2)),
+      ),
+    ).toEqual([]);
+  });
 });
 
 // AN ASSET IS NOT THE BRAND, THE INFORMATIONAL RANK OR A PAYOUT (`palette.md`, «Decoupled, values
