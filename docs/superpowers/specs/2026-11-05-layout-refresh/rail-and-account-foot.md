@@ -98,6 +98,7 @@ The count at «3» and «99+» on the super-admin's rail with its role strip, in
 - **The hover label's behaviour.** It opens on hover after 300 ms (200 to skip between items) and at once on keyboard focus; it closes on Escape and on pointer-out; it sits 16 px to the item's right, centred on it; its text is the item's accessible name.
 - **The count's cap.** Over 99 it reads «99+», named «понад 99» to screen readers, and the box grows to the left (padding 3 on the rail and dock, 5 in the row).
 - **No legal line in the rail.** The expanded panel, the signed-out pages and /profile carry it.
+  - *Amended by wave 39: the rail still takes none, and while it is collapsed the line stands at the end of each screen ([Wave 39](#wave-39-the-legal-links-and-the-version-while-the-rail-is-collapsed)).*
 - **The super-admin's foot** has the same rows, under wave 10's theme-only control.
 
 ## Not drawn
@@ -236,6 +237,72 @@ The round: step 1's variants in [light](renders/w30s1-light.png) and [dark](rend
   - The three values in `src/index.css` (`--color-pos` in light, `--color-neg` in both), and nothing else in the theme.
   - `glow.test.ts`'s three `muted` pins (each spot's bare peak, the /balances date range on spot 1, and dark's grain at its mean) extended to `pos` and `neg`. The figures live there.
   - The `#a03c30` in `self-xss-warning.test.tsx` is its own stub of `neg-tint-text`, which holds. It is not the old `neg`, and stays.
+
+## Wave 39: the legal links and the version while the rail is collapsed
+
+Brief #903 (on the issue). The owner's ruling on #627: every screen shows «Конфіденційність», «Умови» and the version. The panel and the «Ще» sheet already carry them (wave 21's A2), and /profile carries the links; the collapsed rail, the screens below md with the sheet closed and the signed-out shell's version did not. Three steps settled it, drawn on the live app over the fake API and the seed. The brief's steps 2 and 3, the rail's glyphs and its version, fell away when step 1 put the words on the page, and its step 4, the signed-out version line, became step 2, one recipe for every surface. This section holds the whole wave; [signed-out.md](signed-out.md#wave-39-the-version-under-the-card) and [mobile-bar-and-sheet.md](mobile-bar-and-sheet.md#wave-39-the-legal-line-with-the-sheet-closed) hold its frames and its lines there. #627 builds it.
+
+It amends *Settled by the brief*'s "No legal line in the rail" (it points here). The rail itself is unchanged, and so is wave 21's A2.
+
+### Renders
+
+The collapsed shell at 1280 × 900, at the end of /balances, signed in, signed out, while `/me` is unanswered, and the super-admin on /admin/archive, dark over light. The signed-out frame is composed from the rail's own parts on an empty screen, since the shell stands signed out only while a sign-out's page is restored, and a screen behind the view draws nothing then (`navigation-map.md`, *Signed out*).
+
+![The collapsed shell at 1280: signed in, signed out, /me unanswered and the super-admin, dark over light](renders/w39f1.jpeg)
+
+/balances in English, 1280 × 900, dark.
+
+![/balances in English at 1280, dark](renders/w39f4.jpeg)
+
+The rounds: [step 1, the rail](renders/w39s1.jpeg); [step 2, the line's anatomy](renders/w39s2.jpeg); [step 3, the place at 360](renders/w39s3.jpeg); [after review, the shell signed out](renders/w39s4.jpeg). The signed-out and 360 frames are in the two sections linked above.
+
+### Signed
+
+- **Where (step 1, R5).** The rail takes no legal item and no version. While it is collapsed at md and up, the legal line stands 16 under the end of each screen's content, centred on the content column. With the panel open, wave 21's A2 foot carries both, and the line is not drawn.
+  - **The fit point holds at 725**, the sum `sidebar-rail.test.ts` pins, which the renders' rail heights reproduce. The rail is unchanged: every item shows from a 725 window (§ Wave 29); below it the routes' band scrolls and the pinned foot stays whole.
+  - From md up /balances scrolls its rows in their own box, so its end is reachable and the line keeps its place there.
+- **The line (step 2, A3)**, one recipe at every site of this wave:
+  - one centred line at 12 / 16 (the small role): «Конфіденційність» · «Умови» · `v` + the `package.json` version, printed as written;
+  - the links in `LEGAL_LINKS` order, underlined at offset 2, `ink` on hover; the «·» separators 8 from each side; all in `muted`;
+  - below md each link keeps its 44 hit area (`TAP_44`).
+  - **The colour is `muted`, not the panel's `sb-label`.** The line stands on the bare page and the glow, where `sb-label` falls under WCAG 1.4.3's 4.5 : 1 and `muted` clears it, the token the glow's caps were set for (shell.md § Backdrop).
+- **States.**
+  - Signed in and the super-admin: drawn, at the end of the screen.
+  - While `/me` is unanswered the screen draws nothing, and the line arrives with the screen's content: it never stands alone under the bar, and nothing moves when the answer lands.
+  - Signed out, a screen behind the view draws nothing (`Loadable`), and no content ever arrives: the line stands alone at its top, in the title's place (the owner's ruling after review). /settings and the not-found screen draw signed out, and the line stands at their end, as signed in.
+- **Copy.** None new: `privacy.link`, `terms.link` («Privacy», «Terms»), and the version.
+- **Motion.** None new: the line enters and leaves with its screen (motion.md, E2).
+
+### Rejected
+
+- **Step 1.**
+  - R1, two 44 glyph items stacked in the rail's foot: the fit point moves from 725 to 813, so the routes scroll on a 1536 × 864 screen's window; and a glyph shows no term.
+  - R2, the two glyphs side by side in one 44 row: 769, still scrolling there, with targets narrower than the rail's items and no precedent.
+  - R3, one item opening a popover with both links and the version (GitLab's Help, Grafana's Help node): the links two presses away, WP260's weaker app reading.
+  - R4, the two items after a 28 × 1 rule at the end of the routes' band: below 818 they scroll out of view.
+- **Step 2** (its A1–A3 are this wave's, not wave 21's).
+  - A1, the panel's two lines at 11 / 14 in `muted`: it shrinks today's signed-out links and upper-cases the version through the caps label.
+  - A2, today's signed-out line with the caps version under it: two lines in two sizes.
+  - The panel's `sb-label` for any of it: under 4.5 : 1 on the bare page.
+
+### Settled by research
+
+- **A link on each page, under its word.** WP260 rev.01 ¶11: "A direct link to this privacy statement/ notice should be clearly visible on each page of this website under a commonly used term", and "Positioning or colour schemes that make a text or link less noticeable … are not considered easily accessible." Its app reading, "never more than "two taps away"", is the weaker one. Of the variants, only R5 puts the word itself on every screen.
+- **A footer on every page.** The European Commission's component library: "The site footer component is present on every page", carrying "privacy and accessibility statements". GOV.UK Design System: "Use the footer at the bottom of every page of your service."
+- **No rail gives the legal links glyphs of their own.** GitLab's sidebar puts "Privacy statement", "Terms and privacy" and its version behind one Help item (`super_sidebar/components/help_center.vue`); Grafana's Help node carries the version as its subtitle. Material's rail holds "Three to seven main destinations", and Apple's HIG asks to "Avoid putting critical information or actions at the bottom of a sidebar".
+- **The version with the links, on one line.** Grafana's footer joins its links and its version in one list (`Footer.tsx`).
+- **The version signed out** stands on #627's ruling: OWASP WSTG finds exposed version information "not necessarily in itself a vulnerability", Grafana and Jenkins show it, and the version is in the public bundle. Jira hides it from anonymous users, which #627 weighed.
+
+### Implementation checks
+
+- #627:
+  - One component draws the line for every site of this wave: the signed-out shell, the collapsed shell and the 360 shell. It reads `LEGAL_LINKS` and `__APP_VERSION__`, as `PanelFoot` does.
+  - Re-point `sidebar-rail.test.ts`'s "neither the capital nor the version": the rail still takes no version, and its 709 / 725 sums hold. Re-point `privacy-ways-in.test.tsx` and `terms-ways-in.test.tsx`'s "is not in the collapsed rail": the rail still has no link, and the screen at md+ collapsed does.
+  - A render test: at md and up the line is drawn only while the rail is collapsed, after the screen's content; while `/me` is unanswered it is not drawn; signed out it stands at the top of a screen behind the view and at the end of /settings and the not-found screen.
+  - The brief's other checks fall away with R5: no glyph joins `nav-glyphs.test.ts`'s import set, and no new fit point is pinned.
+  - `muted` on every bare-page plane is already pinned (`glow.test.ts`); a test pins the line to `muted` and to the small role.
+  - In the chrome-devtools MCP, at 1280 collapsed and expanded, both themes: the line at the end of /balances and /admin/archive with the rail collapsed, none with the panel open.
+  - DECISIONS: *Two shells, one breakpoint* and *Legal documents*, whose "the collapsed rail has none" and Rejected "A footer on every route" are answered here; `navigation-map.md`'s rail and links-and-version rows.
 
 ## Перенесено
 

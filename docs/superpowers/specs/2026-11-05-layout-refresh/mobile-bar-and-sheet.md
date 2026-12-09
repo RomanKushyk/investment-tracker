@@ -153,3 +153,40 @@ The owner's "hide md menu on swipe" on #805, and the release rule this wave left
 - **What it moves.** The drag moves the sheet's `translate`, not its `transform`, which the rise and the leave hold, and the scrim's opacity falls with the distance. A close is the X's close, history marker and focus return included, and its leave runs on from where the finger let go. The spring back takes the rise's 260 ms on `ease-soft`. Under reduced motion the sheet still follows the finger, and the close and the spring back land in one frame through the global kill-switch.
 - **Taps.** A drag that moved the sheet fires no click on the control it started on: a mouse sends one where it is released, and Chrome sends one after a touch drag inside its tap slop, which is wider than the drag's. Only the click that comes with the release is swallowed. A press that never moved the sheet keeps its click, and a keyboard click is never swallowed. A link's native drag is not started, so a mouse can drag from a row.
 - **The twin.** The X stays the single-pointer way to close (WCAG 2.2, 2.5.7).
+
+## Wave 39: the legal line with the sheet closed
+
+Brief #903. With «Ще» closed, no screen below md but /profile showed the legal links, and none showed the version: the sheet's foot carried them. Wave 39's line now stands on every screen; its recipe, its research and the steps before this one are in [rail-and-account-foot.md](rail-and-account-foot.md#wave-39-the-legal-links-and-the-version-while-the-rail-is-collapsed). This section holds step 3, the place below md. The sheet's own lines are unchanged.
+
+### Renders
+
+/overview at its end and /balances between its chart and its rows, at 360 × 740, dark and light.
+
+![/overview and /balances at 360, dark and light, the legal line with the sheet closed](renders/w39f3.jpeg)
+
+The round: [step 3, M1, M2 and M3 on /overview and /balances](renders/w39s3.jpeg).
+
+### Signed
+
+- **The place (step 3, M3).** The line stands 16 under the end of each screen's content, so at a page's end it stands above the 96 and the bottom safe area that `main` keeps for the returned dock. The states are those at md and up: signed out, the line stands at the top of a screen behind the view, which draws nothing, and at the end of /settings and the not-found screen.
+- **/balances below md** is the one exception. There it loads more rows as the window nears its end, so the line stands 16 under the chart and 16 above the rows. From md up its rows scroll in their own box, and the line keeps its end.
+- **The line** is wave 39's A3: «Конфіденційність» · «Умови» · `v` + the `package.json` version, 12 / 16 in `muted`, each link with its 44 hit area.
+- **No horizontal scroll** at 360.
+
+### Rejected
+
+- **M1, the end of every screen, /balances included:** on /balances the line moves away each time a page of rows loads, and is reached only once the whole history has loaded.
+- **M2, under the bar at the top of every screen:** every screen starts lower, the two shells place it apart, and the research found no product with legal links at a page's top.
+- **A Load More button on /balances** (NN/g's remedy): it changes the screen's loading, outside this wave.
+
+### Settled by research
+
+- **The footer under an endless list.** NN/g, *Infinite Scrolling*: "Infinite scrolling (without a Load More button) can make it impossible to access the footer of a website." It is the reason DECISIONS' *Legal documents* rejected "a footer on every route"; M3 answers it by moving the line off the one endless list.
+- **The footer itself** is the EC's and GOV.UK's, as at md and up.
+
+### Implementation checks
+
+- #627:
+  - A render test at 360: the line after the content on the shell's screens, and on /balances between the chart and the rows.
+  - In the chrome-devtools MCP, at a true 360, both themes, «Ще» closed: the line on /overview at the page's end, clear of the returned dock, and on /balances above the rows; no horizontal scroll.
+  - `navigation-map.md`'s rows for the 360 shell and /balances.

@@ -62,6 +62,7 @@ At 360, light: the same five states.
 
 - **Held from the record.**
   - A bar with the mark and the language control over one top-anchored card, with the legal links under it.
+    - *Amended by wave 39: the links line carries the version at its end ([Wave 39](#wave-39-the-version-under-the-card)).*
   - The card at 440 / 336, padding 28 / 22, r24, top 64 / 16.
   - Every step's content and copy.
   - "No refusal sentence moves its button".
@@ -73,6 +74,7 @@ At 360, light: the same five states.
   - *Overturned in light by wave 15: the light fill is `card` 70 %, with the lit edge ([glass-light.md](glass-light.md#signed)).*
   - *Overturned by wave 26 for dialogs: they take `card` 90 % / 92 % ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*
   - Held: 440 / 336, padding 28 / 22, r24, top 64 / 16, and the legal links under it.
+    - *Amended by wave 39: the links line carries the version at its end ([Wave 39](#wave-39-the-version-under-the-card)).*
   - Turnstile and Google's button keep their own opaque fills, in their makers' colours.
   - The glass edge is drawn inset. Drawn as an outer border, it moves «Продовжити» at 360, and the record says the button never moves.
   - Over the calm glow the card reads as a tint more than glass (wave 4's finding).
@@ -129,6 +131,29 @@ The owner's ruling on #885: "unify page header. For example sign-out page hase g
   - the unselected segment on its well at 4.5 : 1;
   - the selected segment on its knob at 4.5 : 1.
 - **Retired.** `glass-band`, whose only wearer was this bar ([rail-and-account-foot.md](rail-and-account-foot.md#wave-29-the-floating-rail) foresaw it).
+
+## Wave 39: the version under the card
+
+Brief #903. The links line under the card gains the version, in the one recipe wave 39 signed for every screen. The whole wave, its research and its rejected options are in [rail-and-account-foot.md](rail-and-account-foot.md#wave-39-the-legal-links-and-the-version-while-the-rail-is-collapsed). It amends the record's "the legal links under it" in *Signed* (both lines point here).
+
+### Renders
+
+/sign-in at 1280 and 360, dark and light.
+
+![/sign-in at 1280 and 360, dark and light, the version on the links line](renders/w39f2.jpeg)
+
+### Signed
+
+- **The line (wave 39's step 2, A3).** The links line under the card becomes «Конфіденційність» · «Умови» · `v` + the `package.json` version, one centred line at 12 / 16 in `muted`, the links underlined at offset 2, `ink` on hover, the «·» separators 8 from each side.
+- **What holds.** It stays 16 under the card, on every page of this shell: /sign-in and its steps, /apply, /auth/callback, /privacy, /terms, a refused caller's answer, the terms step and the app failure. Under an answer the links keep their new tab and its spoken note. Below md each link keeps its 44 hit area.
+- **The version is text, not a link.**
+
+### Implementation checks
+
+- #627:
+  - `privacy-ways-in` and `terms-ways-in` keep their links under the card; a test reads the version on every page of the shell against `package.json`.
+  - The line is `muted`, which `glow.test.ts` already pins on every bare-page plane.
+  - In the chrome-devtools MCP, at 1280 and 360, both themes: one line under the card, no horizontal scroll at 360.
 
 ## Перенесено
 

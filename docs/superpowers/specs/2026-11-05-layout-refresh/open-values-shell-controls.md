@@ -133,3 +133,4 @@ The rounds draw assets in today's hues; only the final applies C3. No pick turns
 - Placeholder tabs for a role the shell cannot predict: the super-admin sees the user's five shrink to three, once per load.
 - The keyboard-open state of «Щоденні котирування», which wave 22 already signs.
 - The import drop zone's dash (#644) and the rail's legal line (#627), outside this brief.
+  - *The legal line is answered by wave 39: the rail takes none, and the line stands at the end of each screen ([rail-and-account-foot.md](rail-and-account-foot.md#wave-39-the-legal-links-and-the-version-while-the-rail-is-collapsed)).*
