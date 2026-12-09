@@ -2,8 +2,9 @@ import { useEffect, useRef, type FocusEvent } from 'react';
 
 /**
  * HTML's focus fixup, kept on this page: when focus falls to the body, it goes back to the page's
- * control that last held it, or, that control gone, to its row's place (clamped), else the
- * filter (WAI-ARIA APG, Dialog: "the invoking element no longer exists"). Rows mark their actions
+ * control that last held it, or, that control gone, to its row's place (clamped), else, when a
+ * row's place has no row left, the list's heading, `data-list-heading`, else the filter (WAI-ARIA
+ * APG, Dialog: "the invoking element no longer exists"). Rows mark their actions
  * `data-row-actions`; «Показати ще», `data-more`, holds the place of the first row it brings.
  */
 export function useFocusFixup<T extends HTMLElement>() {
@@ -37,7 +38,10 @@ export function useFocusFixup<T extends HTMLElement>() {
         const rows = root.current?.querySelectorAll('[data-row-actions]') ?? [];
         const at = place.current;
         const row = at === undefined ? undefined : rows[Math.min(at, rows.length - 1)];
-        into = row?.querySelector('button') ?? root.current?.querySelector('[role="combobox"]');
+        const emptied = at !== undefined && rows.length === 0;
+        into =
+          row?.querySelector('button') ??
+          root.current?.querySelector(emptied ? '[data-list-heading]' : '[role="combobox"]');
       }
       (into as HTMLElement | null | undefined)?.focus();
       landed.current = document.activeElement;

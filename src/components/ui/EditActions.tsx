@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import {
   Dialog,
   DialogActions,
@@ -42,11 +44,13 @@ export function EditActions(props: EditActionsProps) {
   const onSave = props.variant === 'batch' ? props.onSave : undefined;
   const saveDisabled = props.variant === 'batch' ? (props.saveDisabled ?? false) : false;
   const t = useT();
+  const editButton = useRef<HTMLButtonElement>(null);
+  const discarded = useRef(false);
 
   return (
     <>
       {!mode.editing && (
-        <Button variant="ghost" size="md" weight="semibold" onClick={mode.start}>
+        <Button ref={editButton} variant="ghost" size="md" weight="semibold" onClick={mode.start}>
           {t.edit.edit}
         </Button>
       )}
@@ -86,7 +90,20 @@ export function EditActions(props: EditActionsProps) {
       {/* `Dialog`, never the typed-name `AlertDialog`: nothing is destroyed
           here, only abandoned, and reserving the typed confirm for destruction
           is what keeps it meaning something. */}
-      <Dialog open={mode.asking} onOpenChange={(open) => !open && mode.keepEditing()}>
+      <Dialog
+        open={mode.asking}
+        onOpenChange={(open) => !open && mode.keepEditing()}
+        // «Відхилити» takes «Скасувати» away with the editing header, so focus goes to
+        // «Редагувати»; a discard that leaves the screen leaves it no button, and the route's
+        // title keeps focus (`route-focus.ts`).
+        onCloseAutoFocus={(event) => {
+          const was = discarded.current;
+          discarded.current = false;
+          if (!was || editButton.current === null) return;
+          event.preventDefault();
+          editButton.current.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle className="text-h3">{t.edit.discardTitle}</DialogTitle>
         </DialogHeader>
@@ -102,7 +119,15 @@ export function EditActions(props: EditActionsProps) {
               </Button>
             }
           >
-            <Button variant="outlineDanger" size="md" weight="semibold" onClick={mode.discard}>
+            <Button
+              variant="outlineDanger"
+              size="md"
+              weight="semibold"
+              onClick={() => {
+                discarded.current = true;
+                mode.discard();
+              }}
+            >
               {t.edit.discard}
             </Button>
           </DialogActions>

@@ -822,6 +822,41 @@ describe('/admin/users, focus after its control leaves', () => {
     });
     await waitFor(() => expect(document.activeElement).toBe(first));
   });
+
+  it('gives the row before a ruled last row its focus', async () => {
+    const page = mount();
+    await waitFor(() => expect(page.main()).toContain('ivan.bondarenko@example.org'));
+    await settle();
+    page.act('approve', 'ivan.bondarenko@example.org');
+    await waitFor(() => expect(page.dialog()).not.toBeNull());
+    page.confirm('approve');
+    await waitFor(() => expect(page.dialog()).toBeNull());
+    await waitFor(() => expect(page.main()).not.toContain('ivan.bondarenko@example.org'));
+    const previous = within(document.querySelector('main')!).getByRole('button', {
+      name: `${ACTION.approve} m.shevchenko@example.net`,
+    });
+    await waitFor(() => expect(document.activeElement).toBe(previous));
+  });
+
+  it('gives the list’s caption its focus when the ruled row was the last one in it', async () => {
+    api.users = SEEDED().filter(
+      (u) => u.status !== 'pending' || u.email === 'olena.koval@example.com',
+    );
+    const page = mount();
+    await waitFor(() => expect(page.main()).toContain('olena.koval@example.com'));
+    await settle();
+    page.act('approve', 'olena.koval@example.com');
+    await waitFor(() => expect(page.dialog()).not.toBeNull());
+    page.confirm('approve');
+    await waitFor(() => expect(page.dialog()).toBeNull());
+    await waitFor(() => expect(page.main()).toContain(EMPTY_PENDING));
+    await waitFor(() => {
+      const held = document.activeElement;
+      expect(held?.closest('main')).not.toBeNull();
+      expect(held?.getAttribute('role')).not.toBe('combobox');
+      expect(held?.textContent).toBe(FILTER.pending);
+    });
+  });
 });
 
 // The third round: the fixup lands on the element that held focus while it is here, takes focus

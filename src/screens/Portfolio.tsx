@@ -68,6 +68,7 @@ export function Portfolio() {
         variant="outline"
         size="sm"
         aria-label={t.assets.editAria(asset.name)}
+        data-asset-edit={asset.id}
         onClick={() => assetDialogs.openEdit(asset)}
       >
         {t.assets.edit}
@@ -284,7 +285,7 @@ export function Portfolio() {
           and it is why the header keeps its control on an empty portfolio. */}
       {editing && (
         <div className="mb-3.5 animate-in duration-300 fade-in slide-in-from-bottom-1">
-          <Button variant="outline" onClick={assetDialogs.openCreate}>
+          <Button variant="outline" data-asset-add onClick={assetDialogs.openCreate}>
             <Plus size={13} strokeWidth={2.75} />
             {t.assets.add}
           </Button>

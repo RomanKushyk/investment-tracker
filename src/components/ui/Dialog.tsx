@@ -1,5 +1,5 @@
 import { AlertDialog as RadixAlertDialog, Dialog as RadixDialog } from 'radix-ui';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
 
 import { useIsDesktop } from '../../hooks/useIsDesktop';
 import { Scroller } from './Scroller';
@@ -7,10 +7,10 @@ import { DIALOG_GUTTER, DIALOG_RADIUS } from './scroller-geometry';
 import { holdSheet } from './sheet-open';
 import { keepOpenForToasts } from './toaster-press';
 
-// The app's dialog idiom; Radix provides the focus trap, Escape and the scroll lock,
-// and every dialog renders a title for its accessible name. A HOST MUST KEEP RENDERING
-// A CLOSED DIALOG rather than unmounting it: Radix holds the node until the
-// closed-state animation ends, so unmounting skips the exit.
+// The app's dialog idiom; Radix provides the focus trap, Escape and the scroll lock, the wrapper
+// gives focus back to the control that opened it, and every dialog renders a title for its
+// accessible name. A HOST MUST KEEP RENDERING A CLOSED DIALOG rather than unmounting it: Radix
+// holds the node until the closed-state animation ends, so unmounting skips the exit.
 export const DialogTitle = RadixDialog.Title;
 
 // `scrim`, THE APP'S ONE VEIL: it must darken in BOTH themes, so it cannot be an alpha
@@ -122,18 +122,54 @@ export function DialogBody({
   );
 }
 
+/**
+ * Radix returns focus only to a `Dialog.Trigger`, and none of the app's dialogs has one: a row's
+ * button, a key handler and a sibling opener open them. So the wrapper keeps the control that held
+ * focus as the dialog opened and gives it back as it closes (WAI-ARIA APG, Dialog). A host that
+ * places focus itself calls `preventDefault()`; one whose act removes the opener names the next
+ * control, as `DeleteAssetDialog` does.
+ */
+function useReturnFocus(
+  onOpenAutoFocus?: (event: Event) => void,
+  onCloseAutoFocus?: (event: Event) => void,
+) {
+  const invoker = useRef<Element | null>(null);
+  return {
+    onOpenAutoFocus: (event: Event) => {
+      invoker.current = document.activeElement;
+      onOpenAutoFocus?.(event);
+    },
+    onCloseAutoFocus: (event: Event) => {
+      onCloseAutoFocus?.(event);
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      const to = invoker.current;
+      invoker.current = null;
+      // A focus placed meanwhile stands: the title a navigating act's route change took
+      // (`route-focus.ts`) is not the opener's to overwrite.
+      const active = document.activeElement;
+      if (active !== null && active !== document.body) return;
+      if (to instanceof HTMLElement) to.focus();
+    },
+  };
+}
+
 export function Dialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   width = 420,
   children,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Called before focus returns to the opener; preventDefault() leaves focus to the caller. */
+  onCloseAutoFocus?: (event: Event) => void;
   width?: 420 | 520;
   children: ReactNode;
 }) {
   const widthClass = width === 520 ? 'md:max-w-[520px]' : 'md:max-w-[420px]';
+  const focus = useReturnFocus(undefined, onCloseAutoFocus);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixDialog.Portal>
@@ -142,6 +178,8 @@ export function Dialog({
           ref={holdSheet}
           aria-describedby={undefined}
           onInteractOutside={keepOpenForToasts}
+          onOpenAutoFocus={focus.onOpenAutoFocus}
+          onCloseAutoFocus={focus.onCloseAutoFocus}
           className={`${PANEL_CLASS} ${PANEL_CAP} ${widthClass}`}
         >
           {/* The panel only supplies the column; callers lay themselves out. */}
@@ -162,6 +200,7 @@ export function AlertDialog({
   open,
   onOpenChange,
   onOpenAutoFocus,
+  onCloseAutoFocus,
   onEscapeKeyDown,
   width = 420,
   anchor = 'centre',
@@ -170,6 +209,8 @@ export function AlertDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onOpenAutoFocus?: (event: Event) => void;
+  /** Called before focus returns to the opener; preventDefault() leaves focus to the caller. */
+  onCloseAutoFocus?: (event: Event) => void;
   /** Called before Esc closes; preventDefault() makes it inert. */
   onEscapeKeyDown?: (event: KeyboardEvent) => void;
   /** The wider band carries the import diff, and takes the import's cap. */
@@ -184,6 +225,7 @@ export function AlertDialog({
   // The top anchor is capped by its Scroller, not its panel.
   const panel =
     anchor === 'top' ? TOP_PANEL_CLASS : `${PANEL_CLASS} ${width === 480 ? IMPORT_CAP : PANEL_CAP}`;
+  const focus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus);
   return (
     <RadixAlertDialog.Root open={open} onOpenChange={onOpenChange}>
       <RadixAlertDialog.Portal>
@@ -191,7 +233,8 @@ export function AlertDialog({
         <RadixAlertDialog.Content
           // The top-anchored panel is no sheet: the foot of the screen is free.
           ref={anchor === 'centre' ? holdSheet : undefined}
-          onOpenAutoFocus={onOpenAutoFocus}
+          onOpenAutoFocus={focus.onOpenAutoFocus}
+          onCloseAutoFocus={focus.onCloseAutoFocus}
           onEscapeKeyDown={onEscapeKeyDown}
           className={`${panel} ${widthClass}`}
         >

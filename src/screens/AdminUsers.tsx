@@ -96,7 +96,13 @@ function Page({ me }: { me: string }) {
   const panel = (
     <>
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
-        <div className="text-label-caps text-muted uppercase">{t.users.filter[filter]}</div>
+        <div
+          tabIndex={-1}
+          data-list-heading
+          className="text-label-caps text-muted uppercase focus-ring-none"
+        >
+          {t.users.filter[filter]}
+        </div>
         <span className="text-label text-muted">{t.users.order}</span>
       </div>
       {list.stale && list.failure !== undefined && (

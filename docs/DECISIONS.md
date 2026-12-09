@@ -3075,6 +3075,15 @@ place back once the screen has drawn, never onto its blank or placeholder; a fre
 boot gives an entry key of its own, opens at the top, as Back after a reload into an entry before it
 does, since the other places live for one document. `RouteChanges.tsx`, `route-focus.ts`,
 `panel-link.tsx` and `scroll-store.ts` hold it, `Layout.test.tsx` and `scroll-store.test.ts` pin it.
+A CLOSED DIALOG GIVES FOCUS BACK TO THE CONTROL THAT OPENED IT while that control is still in the
+document and nothing else has taken focus; where its act removes the control, the host names the
+next logical one. A deleted asset hands it to the next asset's «Змінити», else the previous
+one's, else «Додати актив»; «Відхилити», which takes «Скасувати» away with the editing header,
+to «Редагувати»; a ruling that takes a user's row off, to the next row's first action, else the
+previous row's, else the list's caption. A focus the act's own navigation placed, the new screen's
+title, stands. `Dialog.tsx` holds the return, `AssetDialogs.tsx`, `EditActions.tsx` and
+`focus-fixup.ts` the names; `dialog-focus-return.test.tsx`, `dialog-focus.test.tsx`,
+`edit-actions-focus.test.tsx` and `admin-users.test.tsx` pin it.
 A SCREEN'S BLOCKS ENTER ONCE, the one motion that owns entry: on a route change, and when its
 content replaces the blank or the placeholder after a load, the screen's top-level blocks rise and
 fade in, in reading order, as wave 19 signs E2 (`motion.md`); content held on a read of its own,
@@ -3136,6 +3145,18 @@ sheet's tap on its own route writes an entry that a Back then spends, and that B
 place, so a reset there would only jump to the top and back. The load ends at the person's first
 press or key in this document, so sign-in's replace into the shell is a route change; not the HTML
 standard's sticky activation, which Chrome reports set on a fresh load.
+A dialog returns focus itself because Radix's own return is to a `Dialog.Trigger`, which a row's
+button, a key handler and a sibling opener cannot wrap; the maintainer calls the trigger "an
+integral part of the accessibility of the pattern (focus management, attributes, etc)" and turns a
+prop for restoring elsewhere away as a duplicate of `onCloseAutoFocus`
+([discussion 1234](https://github.com/radix-ui/primitives/discussions/1234)). The APG: "When a
+dialog closes, focus returns to the element that invoked the dialog", and if it "no longer
+exists. Then, focus is set on another element that provides logical work flow"
+([Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)); for a deleted item
+Arizona's guide has focus "move to next item in list", "or move to previous item if last was
+deleted", "or move to container if list is empty"
+([Focus management](https://accessibility.arizona.edu/web-apps/focus-management)), so the list's
+container here is its caption, the screen's title being the screen's, not the list's.
 The entry is played from script once per screen, as Motion staggers children when their parent
 enters a variant ([stagger](https://motion.dev/docs/stagger)), not on each mount, which is where a
 CSS animation starts (CSS Animations 1); its fill is backwards because a transform left on a block

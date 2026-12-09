@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { AssetForm } from '../../components/forms/AssetForm';
@@ -44,9 +44,20 @@ function DeleteAssetDialog({
   // turning the last thing the user sees into a lie about what was deleted.
   const [counts] = useState(() => deleteCounts[asset.id]);
 
+  // Where focus goes once the delete lands: the neighbours' ids, next first. They are read at
+  // confirm, not from whether the opener is gone, because the deleted row can still be on screen
+  // while the view re-reads (APG, Dialog: another element that provides logical work flow).
+  const neighbours = useRef<string[] | null>(null);
+
   function confirm() {
+    const drawn = [...document.querySelectorAll('[data-asset-edit]')].map((el) =>
+      el.getAttribute('data-asset-edit'),
+    );
+    const at = drawn.indexOf(asset.id);
+    const around = at < 0 ? [] : [drawn[at + 1], drawn[at - 1]];
     deleteAsset.mutate(asset.id, {
       onSuccess: () => {
+        neighbours.current = around.filter((id) => id !== undefined && id !== null);
         toast.success(t.assets.deletedToast);
         onClose();
       },
@@ -55,7 +66,19 @@ function DeleteAssetDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(o) => !o && onClose()}
+      onCloseAutoFocus={(event) => {
+        if (neighbours.current === null) return;
+        event.preventDefault();
+        const edits = [...document.querySelectorAll<HTMLElement>('[data-asset-edit]')];
+        const next = neighbours.current
+          .map((id) => edits.find((el) => el.getAttribute('data-asset-edit') === id))
+          .find((el) => el !== undefined);
+        (next ?? document.querySelector<HTMLElement>('[data-asset-add]'))?.focus();
+      }}
+    >
       <DialogHeader>
         <AlertDialogTitle asChild>
           <h3 className="m-0 text-h3">{t.assets.deleteTitle(asset.name)}</h3>

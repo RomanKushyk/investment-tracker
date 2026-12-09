@@ -40,6 +40,7 @@ const MOUNTS = [
   'src/screens/archive-repairs.test.tsx',
   'src/screens/kpi-unit.test.tsx',
   'src/screens/daily-quotes/coupon-confirm.test.tsx',
+  'src/screens/dialog-focus.test.tsx',
   'src/screens/dialog-order.test.tsx',
   'src/screens/empty-account.test.tsx',
   'src/screens/ledger-delete-coupon.test.tsx',
