@@ -3,6 +3,7 @@ import { ListChecks } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { DatePicker } from '../components/ui/DatePicker';
@@ -448,6 +449,7 @@ export function DailyQuotes() {
             </aside>
           )}
         </div>
+        <ScreenLegalLine />
       </div>
 
       {stickyActions && (

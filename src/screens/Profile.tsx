@@ -2,6 +2,7 @@ import { Check, ChevronRight, CircleAlert, Copy, KeyRound } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 
+import { LoneLegalLine, ScreenLegalLine } from '../app/LegalLine';
 import { tabStorage, useGoogle, useSessionStatus } from '../auth/app';
 import {
   arrivedPurpose,
@@ -64,6 +65,8 @@ export function Profile() {
   const [deletion, setDeletion] = useState<Opened & { timing?: 'now' | 'later' }>(CLOSED);
   return (
     <>
+      {/* Signed out the page draws nothing, and the legal line takes its top (§ Wave 39). */}
+      {!signedIn && <LoneLegalLine />}
       {signedIn && (
         <Account
           back={back}
@@ -224,6 +227,8 @@ function Account({
           </SettingRow>
         </Card>
       </div>
+      {/* With the page, never under its placeholder: it arrives with the content. */}
+      {me !== undefined && <ScreenLegalLine />}
     </div>
   );
   return me === undefined ? <PlaceholderScreen>{page}</PlaceholderScreen> : page;

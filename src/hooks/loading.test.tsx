@@ -15,6 +15,18 @@ import { uk } from '../i18n/messages';
 import { ApiError } from '../lib/repository';
 import { PLACEHOLDER_AFTER_MS, PLACEHOLDER_HOLD_MS, usePlaceholder } from './loading';
 
+// The screens end on the legal line, which reads the breakpoint: the desktop shell, panel open.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
+
 vi.mock('../lib/api', () => ({
   repo: {
     readMe: vi.fn(async () => ({ userId: 'u', email: 'u@example.com', role: 'user' })),

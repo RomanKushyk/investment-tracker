@@ -155,7 +155,7 @@ describe.each(ROUTES)('the table on %s', (path) => {
     const box = t.closest('[data-scroller]')!;
     expect(box.getAttribute('data-scroller')).toBe('both');
     expect(box.getAttribute('data-viewport')).toContain(
-      'max-h-[max(200px,calc(100dvh-var(--table-top,197px)-80px))]',
+      'max-h-[max(200px,calc(100dvh-var(--table-top,197px)-80px-var(--legal-line,0px)))]',
     );
     // The gutter is fixed on both sides (*Scrolling*): a radius, never the rail-gated one.
     expect(box.getAttribute('data-radius')).toBe('24');

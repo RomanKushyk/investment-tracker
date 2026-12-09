@@ -22,6 +22,18 @@ import { AlertDialog, AlertDialogTitle, Dialog, DialogTitle, SHEET } from './com
 import { KpiCard } from './components/ui/KpiCard';
 import { RecordCard } from './components/ui/RecordCard';
 
+// The screens end on the legal line, which reads the breakpoint: the desktop shell, panel open.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
+
 // EVERY CONTENT CARD WEARS THE ONE GLASS (glass.md § Signed, X3; open-values-shell-controls.md
 // § Signed, "Tones on glass"): no tone, no tint, and no screen paints a card of its own.
 const here = dirname(fileURLToPath(import.meta.url));

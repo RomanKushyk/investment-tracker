@@ -1,5 +1,5 @@
 import { Dialog as RadixDialog } from 'radix-ui';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import {
   NavigationType,
   Outlet,
@@ -17,6 +17,7 @@ import { pageLeaving, subscribeToLeaving } from '../hooks/useSignOut';
 import { AppHeader } from './AppHeader';
 import { Backdrop } from './Backdrop';
 import { Dock } from './Dock';
+import { LEGAL_LINE_ROOM, useScreenLegalLine } from './legal-line';
 import { NAV_TRIGGER_ID, SIDEBAR_COLLAPSE_ID, SIDEBAR_ID } from './nav-ids';
 import { useRouteFocus } from './route-focus';
 import { ScreenEntry } from './ScreenEntry';
@@ -194,6 +195,7 @@ export function Layout() {
   }
 
   const showHeader = !desktop || collapsed;
+  const legalLine = useScreenLegalLine();
 
   return (
     <RadixDialog.Root open={sheetOpen} onOpenChange={toggleSheet}>
@@ -220,6 +222,8 @@ export function Layout() {
           <main
             ref={main}
             className="min-w-0 flex-1 px-9 pt-8 pb-12 max-md:px-3 max-md:pt-4 max-md:pb-[calc(96px+env(safe-area-inset-bottom))]"
+            // The boxes capped to the window count the legal line's room under the screen (§ Wave 39).
+            style={{ '--legal-line': `${legalLine ? LEGAL_LINE_ROOM : 0}px` } as CSSProperties}
           >
             <ViewClock>
               {/* Keyed by route, so every screen change is a new screen whose blocks enter. */}

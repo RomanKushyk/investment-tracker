@@ -1,5 +1,6 @@
 import { CircleDollarSign } from 'lucide-react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { PayoutsBars } from '../components/charts/PayoutsBars';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -226,6 +227,7 @@ export function Payouts() {
           ))}
         </RecordList>
       )}
+      <ScreenLegalLine />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { AttributeChart, ITEM_PLOT, ITEM_ROW } from '../components/charts/AttributeChart';
 import { Bar, Block } from '../components/loading/Placeholder';
 import { AssetAvatar } from '../components/ui/AssetAvatar';
@@ -118,6 +119,7 @@ export function Attributes() {
           );
         })}
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

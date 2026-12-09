@@ -845,8 +845,9 @@ branch mounts per shell; within the desktop card, the contents a toggle leaves s
 inert, then go, so the keyboard and a screen reader meet one state. A page with no
 account's work behind it — `/sign-in` and `/apply`, a refused caller, the first sign-in, the app that
 failed, and `/privacy` and `/terms` for every reader, signed in or not — mounts NEITHER: a top bar
-with the mark and the language control over one top-anchored card and the privacy notice's and the
-terms' links under it, `md` still its only breakpoint.
+with the mark and the language control over one top-anchored card and the legal line under it, `md`
+still its only breakpoint. The legal line stands at each screen's end below md and beside the
+collapsed rail, which takes none, and the panel's foot carries it otherwise (*Legal documents*).
 THE ACCOUNT IS EVERY FOOT'S LAST ROW, AT ONE GEOMETRY WHICHEVER WAY THE RELAY ANSWERS:
 in the panel and the sheet two rows above the links line, which carries the privacy notice's and
 the terms' links over the version's line (*Legal documents*), the second a pill in Settings' recipe; in
@@ -2515,8 +2516,13 @@ with its purpose, with the link;
 they ask no agreement to the processing and carry no checkbox, and the link opens a new tab, so what was typed stays. The link also stands under every
 signed-out card (under a refused caller's answer it opens a new tab: the answer may hold a sign-out
 still running, which leaving would lose), on the links line over the version in the panel and the
-«Ще» sheet, and as a row in the profile's «Ваші дані»; the collapsed rail has none, the panel being one
-press away. The notice is written under Law 2297-VI and gives every GDPR Art. 13 item; the
+«Ще» sheet, and as a row in the profile's «Ваші дані». THE LEGAL LINE — the notice's and the terms' links
+and the version, at 12/16 in `muted` — STANDS ON EVERY SCREEN the panel's foot is not beside: under every
+signed-out card, and at the end of each screen of the portfolio shell below md and, from md up, while
+the rail is collapsed; the rail itself takes none. Below md /balances holds it between its chart and
+its rows, which load as the window nears their end; signed out, a screen that draws nothing else
+leaves the line alone at its top, and while `/me` is out, or a placeholder holds the page, it waits
+for the content. The notice is written under Law 2297-VI and gives every GDPR Art. 13 item; the
 controller is named, Роман Кушик, a private individual, with no street address or city, and support@
 is the contact. Ukrainian prevails and the English says no more; a test fails if a mapped item is
 missing or empty, or if the English holds a section the Ukrainian lacks. The application's line
@@ -2570,7 +2576,9 @@ purpose and how long it lasts, and `src/storage-entries.test.ts` holds those wri
 entry is named with its purpose and duration, not only the cookies. GDPR Art. 13 and 2297-VI Art.
 12(2) ask for the information "at the time when personal data
 are obtained"; WP260 rev.01 ¶36 wants a first layer shown as the form is filled, ¶17 "one single
-place or one complete document", and ¶11 a link "clearly visible on each page". EDPB 2/2019 ¶20
+place or one complete document", and ¶11 a link "clearly visible on each page of this website under
+a commonly used term", a word on the page and not a glyph; the European Commission's site footer "is
+present on every page" and GOV.UK's is used "at the bottom of every page". EDPB 2/2019 ¶20
 keeps a contract's necessity apart from consent, so the notice asks no agreement. Art. 13(1)(c) and
 (e) ask for "the purposes of the processing" and "the recipients", so the account's mail is named in
 both; AhaSend's and Targetsmtp's notices put account and security mail under Art. 6(1)(b), and
@@ -2607,8 +2615,11 @@ are: a PUT would replace a version already held (RFC 9110 §9.3.4), and "POST mu
 method has side effects" (AIP-136). The sources are in brief #554.
 **Rejected.** An Art. 27 representative: the app targets no EU market (recital 23; EDPB 3/2018,
 Example 10). · The first layer collapsed behind «Детальніше»: collapsed text reads as unseen under
-¶36. · A rail item: it lifted the rail's foot for a link seldom sought there. · A footer on every
-route: under long lists it turns into "whack-a-mole" (NN/g). · The app shell on `/privacy` when
+¶36. · A rail item, glyphs or a popover: glyphs lift the rail's 725 fit point and show no term, and
+a popover leaves the link two presses away (wave 39's R1–R4). · The line at the end of /balances below
+md: "Infinite scrolling (without a Load More button) can make it impossible to access the footer"
+(NN/g). · The line at the top of every screen: every screen starts lower, and no product puts its
+legal links there. · The app shell on `/privacy` when
 signed in: the page would wait on the session and swap shells. · A cookie banner: every cookie and
 storage entry is strictly necessary. · A checkbox for the terms: pressing the named button is the
 act. · The terms and the notice in one sentence under the button (Vercel, Linear, Notion): WP260 ¶8.

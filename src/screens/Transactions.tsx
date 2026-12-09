@@ -1,3 +1,4 @@
+import { ScreenLegalLine } from '../app/LegalLine';
 import { ScreenHeader } from '../components/ui/ScreenHeader';
 import { TransactionPanel } from './TransactionPanel';
 import { useT } from '../i18n/useT';
@@ -23,12 +24,13 @@ export function Transactions() {
           the form becomes the side block. `min-w-0` lives on the two cards, because an
           `fr` track floors at its content and both carry widths of their own. */}
       {/* NO BOTTOM MARGIN, unlike `/payouts`, where it separates the grid from the log
-          below it — here the grid is the LAST element on the page. It cost more than
-          dead space: the ledger's height cap never counted it, so with the cap filled
-          the document outgrew the viewport and the page scrolled. */}
+          below it — here only the legal line follows the grid, and the ledger's height cap
+          counts that line's room alone: with the cap filled, a margin would make the
+          document outgrow the viewport and the page scroll. */}
       <div className="grid grid-cols-[1.6fr_1fr] items-start gap-3.5 max-lg:grid-cols-1">
         <TransactionPanel />
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

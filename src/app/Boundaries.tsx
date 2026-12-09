@@ -10,6 +10,7 @@ import { useDocumentLang } from '../i18n/useDocumentLang';
 import { useT } from '../i18n/useT';
 import { FocusedTitle, Title } from '../screens/sign-in/parts';
 import { ADMIN_HOME } from './admin-home';
+import { ScreenLegalLine } from './LegalLine';
 import { SignedOutShell } from './SignedOutShell';
 import { useTheme } from './theme';
 
@@ -43,13 +44,14 @@ function Body({
  *  land level with `SignedOutShell`'s. */
 function InShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex justify-center md:pt-8">
+    <div className="flex flex-col items-center md:pt-8">
       <Card
         radius={24}
         className="flex w-full max-w-[440px] animate-in flex-col p-[22px] duration-300 fade-in"
       >
         {children}
       </Card>
+      <ScreenLegalLine />
     </div>
   );
 }

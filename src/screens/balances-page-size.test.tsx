@@ -6,6 +6,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeFormat } from '@quirenote/core/money';
@@ -13,6 +14,9 @@ import { buildSeedSnapshots, SEED_ASSETS, SEED_TRANSACTIONS } from '@quirenote/c
 import type { Snapshot } from '@quirenote/core/types';
 import { balancesOf, viewDataOf } from '../__fixtures__/stored-view';
 import { uk } from '../i18n/messages';
+
+// The legal line prints the version the build inlines.
+vi.stubGlobal('__APP_VERSION__', '0.0.0');
 
 const SNAPSHOTS = buildSeedSnapshots();
 let snapshots: Snapshot[] = SNAPSHOTS;
@@ -154,10 +158,13 @@ const showing = (rows: number) =>
 
 function mount() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // A router, for the links of the legal line the screen draws below md.
   const view = render(
-    <QueryClientProvider client={client}>
-      <Balances />
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <Balances />
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
   return { client, ...view };
 }

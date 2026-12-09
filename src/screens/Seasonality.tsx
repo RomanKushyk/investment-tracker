@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { SeasonalityBars } from '../components/charts/SeasonalityBars';
 import {
   seasonalityDayPoints,
@@ -178,6 +179,7 @@ export function Seasonality() {
           </div>
         </Card>
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

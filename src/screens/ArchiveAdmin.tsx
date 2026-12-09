@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
 
 import { SOURCES } from '@quirenote/core/archive';
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
+import { LoneLegalLine, ScreenLegalLine } from '../app/LegalLine';
 import { NotFound } from '../app/Boundaries';
 import { useEnterOnArrival } from '../app/screen-entry';
 import { HeldBox } from '../app/ScreenEntry';
@@ -24,7 +25,8 @@ import { SpotCheck } from './archive/SpotCheck';
 // else gets the app's not-found. A failed `/me` throws, as the profile's does.
 export function ArchiveAdmin() {
   const signedIn = useSessionStatus() === 'signedIn';
-  return signedIn ? <Gate /> : null;
+  // Signed out the page draws nothing, and the legal line takes its top (§ Wave 39).
+  return signedIn ? <Gate /> : <LoneLegalLine />;
 }
 
 function Gate() {
@@ -132,6 +134,7 @@ function Panel({ me }: { me: string }) {
             </div>
           ))}
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

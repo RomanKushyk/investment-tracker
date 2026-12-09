@@ -441,9 +441,11 @@ export function BalancesPlaceholder() {
   return (
     <PlaceholderScreen>
       <ScreenHeader title={t.screen.balances.title} subtitle={t.screen.balances.subtitle} />
-      <Card radius={24} className="mb-3.5 p-[22px]">
+      <Card radius={24} className="mb-3.5 p-[22px] max-md:mb-4">
         <Block kind="chart" className="h-[260px] rounded-[6px]" />
       </Card>
+      {/* The legal line's room, which the screen holds between its chart and rows below md. */}
+      {!desktop && <div aria-hidden className="mb-4 h-4" />}
       <BalancesTablePlaceholder desktop={desktop} headers={[a.snapshot, a.cash, a.totalUah]} />
     </PlaceholderScreen>
   );

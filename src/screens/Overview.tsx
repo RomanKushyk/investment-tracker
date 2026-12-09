@@ -1,6 +1,7 @@
 import { ChartLine, ChartPie, CircleDollarSign, Table } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { buttonVariants } from '../components/ui/button-variants';
 import { Card } from '../components/ui/Card';
 import { ColorDot } from '../components/ui/ColorDot';
@@ -415,6 +416,7 @@ export function Overview() {
           </div>
         </Section>
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

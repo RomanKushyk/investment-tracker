@@ -11,6 +11,9 @@ import {
 } from 'react-router';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
+// The legal line prints the version the build inlines.
+vi.stubGlobal('__APP_VERSION__', '0.0.0');
+
 // `auth/app.ts` reads `location.hostname` as it loads, and `SignedOutShell` reaches it through
 // `Sidebar`, so every module that reaches it comes in after the stub.
 vi.stubGlobal('location', new URL('http://localhost:3300/'));

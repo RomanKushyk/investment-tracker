@@ -2,6 +2,7 @@ import { Inbox, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { kyivDateIso, kyivTimeHm } from '@quirenote/core/dates';
+import { LoneLegalLine, ScreenLegalLine } from '../app/LegalLine';
 import { NotFound } from '../app/Boundaries';
 import { useSessionStatus } from '../auth/app';
 import { Button } from '../components/ui/Button';
@@ -31,7 +32,8 @@ import { useFocusFixup } from './admin-users/focus-fixup';
 // (*Not found and failures*).
 export function AdminUsers() {
   const signedIn = useSessionStatus() === 'signedIn';
-  return signedIn ? <Gate /> : null;
+  // Signed out the page draws nothing, and the legal line takes its top (§ Wave 39).
+  return signedIn ? <Gate /> : <LoneLegalLine />;
 }
 
 function Gate() {
@@ -174,6 +176,7 @@ function Page({ me }: { me: string }) {
           }}
         />
       )}
+      <ScreenLegalLine />
     </div>
   );
 }

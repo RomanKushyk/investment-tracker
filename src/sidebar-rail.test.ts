@@ -320,11 +320,13 @@ describe('the rail, as drawn', () => {
 
   // ONE SURFACE: the wall's band, rule and field rank leave the rail with the wall — the
   // capital and the version are refused by arithmetic rather than taste: neither fits the width.
+  // While the rail is collapsed the version stands on the legal line at each screen's end
+  // (rail-and-account-foot.md § Wave 39, R5).
   it('carries no foot band and no wall token, and neither the capital nor the version', () => {
     expect(RAIL, 'the rail still paints a wall token').not.toMatch(
       /\bsb-(?:bg|field|footer-bg|divider|item-active-bg)\b/,
     );
-    expect(RAIL, 'the version followed the rail, and it does not fit').not.toMatch(
+    expect(RAIL, 'the version followed the rail; the screen’s legal line carries it').not.toMatch(
       /__APP_VERSION__/,
     );
     expect(RAIL, 'the capital followed the rail; the header carries it').not.toMatch(

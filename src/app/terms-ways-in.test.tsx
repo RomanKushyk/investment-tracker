@@ -238,11 +238,15 @@ describe('the links line', () => {
     expect(termsLinks(dialog)).toHaveLength(1);
   });
 
-  it('is not in the collapsed rail', async () => {
+  // The rail takes no link; while it is collapsed the screen's legal line carries it
+  // (rail-and-account-foot.md § Wave 39, R5).
+  it('is not in the collapsed rail, and stands on the screen’s legal line', async () => {
     const { page } = await open('/settings');
+    expect(page.querySelector('main [data-legal-line]')).toBeNull();
     await act(async () => void fireEvent.click(page.querySelector(`#${SIDEBAR_COLLAPSE_ID}`)!));
     // The panel the collapse leaves stays, inert, for its fade (rail-and-account-foot.md § Wave 29).
     await waitFor(() => expect(termsLinks(page.querySelector('#app-sidebar')!)).toHaveLength(0));
+    expect(termsLinks(page.querySelector('main [data-legal-line]')!)).toHaveLength(1);
   });
 });
 

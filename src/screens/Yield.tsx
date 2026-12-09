@@ -1,6 +1,7 @@
 import { ChartLine } from 'lucide-react';
 import { useState } from 'react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { noLineMessage, withLine } from '../components/charts/yield-lines';
 import { TWO_PANEL_ROWS, YieldGridBlocks } from '../components/charts/YieldGrid';
 import { YieldLegend, YieldLines } from '../components/charts/YieldLines';
@@ -286,6 +287,7 @@ export function Yield() {
           {note && <div className="px-1 text-small text-muted">{note}</div>}
         </div>
       )}
+      <ScreenLegalLine />
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { Button } from '../components/ui/Button';
 import { LanguageControl } from '../components/LanguageControl';
 import { Card } from '../components/ui/Card';
@@ -274,6 +275,7 @@ export function Settings() {
           <PortfolioCards />
         )}
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

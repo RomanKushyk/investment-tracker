@@ -5,6 +5,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { makeFormat } from '@quirenote/core/money';
@@ -12,6 +13,9 @@ import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
 import { viewKey } from '../hooks/queries';
 import { uk } from '../i18n/messages';
 import { balancesOf, seriesOf, viewOf } from '../__fixtures__/stored-view';
+
+// The legal line prints the version the build inlines.
+vi.stubGlobal('__APP_VERSION__', '0.0.0');
 
 const seed = TEST_LEDGERS.find((l) => l.name === 'seed')!.input;
 const TABLES = { assets: seed.assets, snapshots: seed.snapshots, transactions: seed.transactions };
@@ -81,7 +85,12 @@ afterEach(() => {
 function mount(screenElement: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   client.setQueryData(viewKey, viewOf(TABLES, seed.today));
-  return render(<QueryClientProvider client={client}>{screenElement}</QueryClientProvider>);
+  // A router, for the links of the legal line the screens end on below md.
+  return render(
+    <MemoryRouter>
+      <QueryClientProvider client={client}>{screenElement}</QueryClientProvider>
+    </MemoryRouter>,
+  );
 }
 
 function hold() {

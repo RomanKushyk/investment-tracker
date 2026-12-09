@@ -22,6 +22,18 @@ import { seriesQuery, viewKey } from '../hooks/queries';
 import { uk } from '../i18n/messages';
 import { REPO } from '../repo-root';
 
+// The screens end on the legal line, which reads the breakpoint: the desktop shell, panel open.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
+
 // The view is held in the cache the test fills, so nothing reads the API.
 vi.mock('../lib/api', () => ({ repo: {} }));
 

@@ -2,6 +2,7 @@ import { ChartPie, Check, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { AllocationBar } from '../components/charts/AllocationBar';
 import { Card } from '../components/ui/Card';
 import { ColorDot } from '../components/ui/ColorDot';
@@ -306,6 +307,7 @@ export function Allocation() {
           </Card>
         </div>
       </div>
+      <ScreenLegalLine />
     </div>
   );
 }

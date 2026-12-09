@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { AssetAvatar } from '../components/ui/AssetAvatar';
 import { Button } from '../components/ui/Button';
 import { EditActions } from '../components/ui/EditActions';
@@ -354,6 +355,7 @@ export function Portfolio() {
         />
       </div>
       <AssetDialogs ctl={assetDialogs} />
+      <ScreenLegalLine />
     </div>
   );
 }

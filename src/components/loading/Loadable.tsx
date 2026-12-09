@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { PLACEHOLDER_AFTER_MS, PLACEHOLDER_HOLD_MS, useAnnounce } from '../../hooks/loading';
+import { LoneLegalLine } from '../../app/LegalLine';
 import { useViewGate, useViewPending } from '../../hooks/queries';
 
 // The view's placeholder clocks live in the shell, above the screen `Layout` remounts on a route
@@ -43,8 +44,9 @@ export function ViewClock({ children }: { children: ReactNode }) {
 
 /** A screen behind the view. Until the read answers the shell shows alone, then, if the answer is
  *  slow, the screen's placeholder (*Not found and failures*); a caller nobody has signed in sees
- *  neither the portfolio nor a placeholder for it. The real screen enters as it does on a route
- *  change: the shell's `ScreenEntry` plays it on the new root. */
+ *  neither the portfolio nor a placeholder for it, only the legal line in the title's place. The
+ *  real screen enters as it does on a route change: the shell's `ScreenEntry` plays it on the new
+ *  root. */
 export function Loadable({
   placeholder,
   children,
@@ -61,7 +63,7 @@ export function Loadable({
   }, [shown, draw]);
   useAnnounce(shown && gate === 'pending');
 
-  if (gate === 'signedOut') return null;
+  if (gate === 'signedOut') return <LoneLegalLine />;
   if (shown) return placeholder;
   if (gate === 'pending') return null;
   return children;

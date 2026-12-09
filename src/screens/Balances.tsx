@@ -1,5 +1,6 @@
 import { Wallet } from 'lucide-react';
 
+import { ScreenLegalLine } from '../app/LegalLine';
 import { BalancesArea } from '../components/charts/BalancesArea';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -73,13 +74,17 @@ export function Balances() {
     <div>
       <ScreenHeader title={t.screen.balances.title} subtitle={t.screen.balances.subtitle} />
 
-      <Card radius={24} className="mb-3.5 p-[22px]">
+      <Card radius={24} className="mb-3.5 p-[22px] max-md:mb-4">
         {chartData.length === 0 ? (
           <EmptyState message={t.analytics.empty.chart} icon={Wallet} height={260} />
         ) : (
           <BalancesArea data={chartData} />
         )}
       </Card>
+
+      {/* Below md the rows load as the window nears their end, so the line stands above them
+          (mobile-bar-and-sheet.md § Wave 39, M3); from md up they scroll in their own box. */}
+      {!desktop && <ScreenLegalLine className="mb-4" />}
 
       {/* ONE MECHANISM FOR ONE DECISION: `max-md:hidden` + `md:hidden` still built the
           min-width table on a phone, mounted a `ScrollArea` for it and ran the row
@@ -231,6 +236,7 @@ export function Balances() {
           <div className="px-1">{count}</div>
         </div>
       )}
+      {desktop && <ScreenLegalLine />}
     </div>
   );
 }

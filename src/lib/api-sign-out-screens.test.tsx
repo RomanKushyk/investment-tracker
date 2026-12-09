@@ -12,6 +12,18 @@ import type { Asset, Transaction } from '@quirenote/core/types';
 
 import { fakeApi } from '../__fixtures__/fake-api';
 
+// The screens end on the legal line, which reads the breakpoint: the desktop shell, panel open.
+vi.stubGlobal('matchMedia', (query: string) => ({
+  matches: query.includes('min-width'),
+  media: query,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+  onchange: null,
+}));
+
 // Set before the stores and the session load: they read `localStorage` and `location` as they do.
 const kept = new Map<string, string>();
 vi.stubGlobal('localStorage', {

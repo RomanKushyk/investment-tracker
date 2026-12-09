@@ -638,7 +638,8 @@ export function TransactionPanel() {
           rather than summed by hand (see `useDocumentTop`); the fallback in the `var()`
           survives only for the first paint, and the subtrahend beside it is this card's own
           `py-4` plus `main`'s `pb-12` — NOT `main`'s top, which the measurement already
-          includes, being taken at this card's own box.
+          includes, being taken at this card's own box — and the legal line's room under the
+          grid while the screen draws it (`--legal-line`).
 
           `max()` FLOORS IT, because a `max-height` calc that resolves negative is
           clamped to zero, not ignored: a wide but very short window collapsed the
@@ -1102,7 +1103,7 @@ export function TransactionPanel() {
         <Scroller
           radius={LEDGER_RADIUS}
           orientation={desktop ? 'both' : 'vertical'}
-          className="max-h-[420px] transition-[max-height] duration-[260ms] ease-soft md:scroll-pt-9 lg:max-h-[max(200px,calc(100dvh-var(--ledger-top,197px)-80px))]"
+          className="max-h-[420px] transition-[max-height] duration-[260ms] ease-soft md:scroll-pt-9 lg:max-h-[max(200px,calc(100dvh-var(--ledger-top,197px)-80px-var(--legal-line,0px)))]"
         >
           {/* ONE LIST, TWO SHELLS, and `useIsDesktop` mounts one of them: a table under the band the
               other four wear from `md`, and below it two-line rows whose label wraps, never ends in an
