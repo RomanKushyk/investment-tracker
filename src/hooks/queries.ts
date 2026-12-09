@@ -59,8 +59,9 @@ export type { TermsOutcome };
 // THE READS. Every screen and form takes its slice of ONE query, `GET /view`'s body, through a
 // selector made at module level (`slices.ts`): `select` runs again only when the data or the
 // function changes, and what it returns is shared structurally, so a consumer of one slice does not
-// render when another moves (*Core is pure*). The three wide figures are reads of their own, by
-// period, by page and by day.
+// render when another moves (*Core is pure*). The two wide figures are reads of their own, the
+// curve by period and the table by page (*Cloud target*), and so are a day other than today and
+// the archive's quotes.
 //
 // Fresh for a bounded while, then revalidated with the validator the API gave: a 304 hands back
 // what is held, so the read costs a request and no body. A write, and the clock finding a new day,
