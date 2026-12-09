@@ -196,6 +196,7 @@ The rounds: [step 1, the thumb's width](renders/w28s1.jpeg); [step 2, its radius
   - Contrast pinned: the thumb body's 3 : 1 against the rail and the card at rest, in both themes, and the light edge's shortfall recorded beside it.
   - The forced-colours block and the `@media not (forced-colors: active)` guard on the webkit rules.
 - The Select's list draws no bar. Radix injects `scrollbar-width: none` and `::-webkit-scrollbar { display: none }` on its viewport, unlayered, so they outrank the app's base-layer rules, and step 4's native bar never reaches it. Measured in the shipped Chrome: the list's viewport scrolls and computes `scrollbar-width: none`.
+  - *Overturned by #901: the list scrolls through `Scroller` ([Implementation amendment](#implementation-amendment-the-selects-list-through-scroller-901)).*
 
 ### The thumb at 6: the owner's ruling on #527
 
@@ -214,6 +215,15 @@ While #527 built the section above, the owner asked for a thumb 6 wide. The valu
   - CSS Values 4 floors a border width over one device pixel "down to the nearest integer number of device pixels", so below DPR 2 the page's own rail draws 4.
 - **The rail's edge in dark (the owner's ruling).** The edge is its own token, `scroll-rail-edge`: the well's `ink` 8 % ring in light, `ink` 16 % in dark, where a hairline on a dark plane reads weaker. Apple's separator colour likewise roughly doubles its alpha in dark, rgba(60, 60, 67, 0.29) to rgba(84, 84, 88, 0.6) ([WebKit's system-colour listing](https://webkit.googlesource.com/WebKit/+/master/LayoutTests/fast/css/apple-system-control-colors-expected.txt)). The segmented well keeps its 8 % in both themes.
 - **Overturned above:** the thumb's width, the rail's width, radius and inset shadow, the reserve, the hit area, the `Corner`, the native borders and radii, and the implementation check's derived radius. Each of those lines points here.
+
+### Implementation amendment: the Select's list through Scroller (#901)
+
+The Select's long list scrolled on Radix's own viewport and drew no bar, which the *Implementation checks* above recorded as the one exception to *Scrolling*. It is no exception now, and draws nothing new: the rail, thumb and margins are `Scroller`'s.
+
+- The scrolling list is a `Scroller` whose viewport is Radix's, composed as Radix's "With custom scrollbar" does: `Select.Viewport asChild` around the Scroll Area's viewport.
+- It takes no `radius`, so the rows' 5 px inset holds and the 18 gutter is reserved on the bar's side while a bar shows, as on the DatePicker's sheet.
+- The viewport takes no tab stop: its rows are the focus targets, and Radix's viewport is `role="presentation"`, which axe refuses a focusable element.
+- A short Select keeps Radix's own viewport.
 
 ## Wave 38: the disabled filled button and the glass knob
 
@@ -325,4 +335,5 @@ Rules of the scroll surface that no code, test or decision records.
 - **The rail's inset from a rounded corner is the exception to concentric nesting:** never `R − r` or `R − 2r`, because concentricity is invisible on a shape this thin and a bar that leaves its edge by that much reads as floating in the gutter.
 - **The Select's list is the one exception to *Scrolling*:** Radix owns its viewport and will not nest a ScrollArea, so it keeps the platform's bar, dressed from the page's tokens.
   - *Corrected by wave 28: the list draws no bar at all, because Radix hides it ([Wave 28](#wave-28-the-scroll-surface), Implementation checks).*
+  - *Overturned by #901: the list scrolls through `Scroller` ([Implementation amendment](#implementation-amendment-the-selects-list-through-scroller-901)).*
 - **Nothing in a `Scroller`'s viewport sizes against its height:** Radix wraps the content in an auto-height `display: table` box, so `min-h-full` resolves against nothing and `mt-auto` gets no free space.

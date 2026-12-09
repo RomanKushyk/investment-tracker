@@ -3,6 +3,7 @@ import { Select as RadixSelect } from 'radix-ui';
 import type { ReactNode } from 'react';
 
 import { fieldVariants, type FieldFill } from './field-variants';
+import { Scroller } from './Scroller';
 import { TAP_44 } from './tap-target';
 
 // A generic string-value select on the app's field shape. `bg` is an explicit
@@ -73,6 +74,34 @@ export function Select({
   /** The element that explains the current selection — e.g. a resolved window. */
   ariaDescribedBy?: string;
 }) {
+  const rows = (
+    <>
+      {options.map((o) => (
+        <RadixSelect.Item
+          key={o.value}
+          value={o.value}
+          // `py-3` below the breakpoint grows the row to the hit area
+          // rather than overlaying it: a list row's drawn box IS its
+          // highlight fill, and an overlay would make adjacent rows fight
+          // over the shared area. The radius is CONCENTRIC (14 − 5), not
+          // proportional, so the height does not move it. The highlight is the
+          // hover too (Radix focuses the row under the pointer), so it takes the
+          // hover's veil, eased over 150 ms (loading-and-compositions.md § Перенесено).
+          // *Interaction rules*
+          className="flex cursor-default items-center justify-between gap-2 rounded-[9px] px-3 py-2 font-mono text-body transition-control duration-150 focus-ring-none data-[highlighted]:bg-ink/5 max-md:py-3"
+        >
+          <span>
+            <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
+            {o.hint !== undefined && <span className="text-muted"> · {o.hint}</span>}
+          </span>
+          <RadixSelect.ItemIndicator>
+            <Check size={14} strokeWidth={2.5} aria-hidden className="text-accent" />
+          </RadixSelect.ItemIndicator>
+        </RadixSelect.Item>
+      ))}
+      {status}
+    </>
+  );
   return (
     <RadixSelect.Root
       value={value}
@@ -120,32 +149,22 @@ export function Select({
           className="z-50 animate-in overflow-hidden rounded-[14px] glass p-px duration-200 zoom-in-95 [--glass-edge:var(--color-field-border)] fade-in"
           style={{ width: 'var(--radix-select-trigger-width)' }}
         >
-          <RadixSelect.Viewport className={scrollList ? 'max-h-60 overflow-y-auto p-1' : 'p-1'}>
-            {options.map((o) => (
-              <RadixSelect.Item
-                key={o.value}
-                value={o.value}
-                // `py-3` below the breakpoint grows the row to the hit area
-                // rather than overlaying it: a list row's drawn box IS its
-                // highlight fill, and an overlay would make adjacent rows fight
-                // over the shared area. The radius is CONCENTRIC (14 − 5), not
-                // proportional, so the height does not move it. The highlight is the
-                // hover too (Radix focuses the row under the pointer), so it takes the
-                // hover's veil, eased over 150 ms (loading-and-compositions.md § Перенесено).
-                // *Interaction rules*
-                className="flex cursor-default items-center justify-between gap-2 rounded-[9px] px-3 py-2 font-mono text-body transition-control duration-150 focus-ring-none data-[highlighted]:bg-ink/5 max-md:py-3"
-              >
-                <span>
-                  <RadixSelect.ItemText>{o.label}</RadixSelect.ItemText>
-                  {o.hint !== undefined && <span className="text-muted"> · {o.hint}</span>}
-                </span>
-                <RadixSelect.ItemIndicator>
-                  <Check size={14} strokeWidth={2.5} aria-hidden className="text-accent" />
-                </RadixSelect.ItemIndicator>
-              </RadixSelect.Item>
-            ))}
-            {status}
-          </RadixSelect.Viewport>
+          {scrollList ? (
+            <Scroller
+              className="max-h-60 py-1"
+              wrapViewport={(viewport) => (
+                // overflowY unset: ScrollArea flips it when the bar mounts, under the Select's `overflow`
+                // shorthand, and React warns on a shorthand/longhand collision.
+                <RadixSelect.Viewport asChild style={{ overflowY: undefined }}>
+                  {viewport}
+                </RadixSelect.Viewport>
+              )}
+            >
+              {rows}
+            </Scroller>
+          ) : (
+            <RadixSelect.Viewport className="p-1">{rows}</RadixSelect.Viewport>
+          )}
         </RadixSelect.Content>
       </RadixSelect.Portal>
     </RadixSelect.Root>

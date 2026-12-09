@@ -762,7 +762,11 @@ A chart's parts at the proportional value: parts of one bar would take different
 
 ## Scrolling
 **Decision.** Nothing scrolls with the platform's bar — every constrained box goes through
-`Scroller`. The bar is the thumb's width, 6, and the thumb runs its full length at r2: `accent`,
+`Scroller`. Radix's Select owns its list's scroll element, so `Select` hands that element to
+`Scroller` through `wrapViewport` (Radix's documented `Select.Viewport asChild` composition), and
+that viewport takes no tab stop, because its rows are the focus targets. `scroll-census.test.ts`
+refuses any class or inline style that scrolls a box outside `Scroller`.
+The bar is the thumb's width, 6, and the thumb runs its full length at r2: `accent`,
 `accent-hover` hovered and `accent-pressed` dragged, its sheen across the short side and the glass
 knob's lit edge along the long side, with no drop: no platform shadows a thumb, and a 6 px bar
 would blur. A 3 px rail at r1, half the thumb, is a layer centred inside the bar

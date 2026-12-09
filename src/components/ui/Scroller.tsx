@@ -4,7 +4,7 @@
 // carries it and nothing here re-derives it. The thumb's body holds the 3 : 1 WCAG
 // 1.4.11 asks against its rail and the glass, pinned by `scroller-contrast.test.ts`.
 import { ScrollArea } from 'radix-ui';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
 import {
   OVERLAY_MARGIN,
@@ -64,6 +64,11 @@ export interface ScrollerProps {
    * reserve there is none of.
    */
   overlay?: boolean;
+  /**
+   * For a primitive that owns the scroll element, as Radix's Select owns its list: it wraps the
+   * viewport (`<Select.Viewport asChild>`), and its rows are the focus targets, so no tab stop.
+   */
+  wrapViewport?: (viewport: ReactElement) => ReactElement;
 }
 
 export function Scroller({
@@ -72,6 +77,7 @@ export function Scroller({
   className = '',
   radius,
   overlay = false,
+  wrapViewport,
 }: ScrollerProps) {
   const inset = overlay ? OVERLAY_MARGIN : railInset(radius);
   // A custom property because the number is per caller while the `:has()` test that
@@ -83,6 +89,16 @@ export function Scroller({
     '--rail-r': `${RAIL_RADIUS}px`,
     '--rail-gutter': `${gutterOf(inset)}px`,
   } as CSSProperties;
+  // `tabIndex` because a scroll region with no focusable children is otherwise unreachable by
+  // keyboard (WCAG 2.1.1); a wrapped viewport's rows take the focus. `px-1` is the ring allowance.
+  const viewport = (
+    <ScrollArea.Viewport
+      tabIndex={wrapViewport ? undefined : 0}
+      className={`h-full w-full px-1 ${className}`}
+    >
+      {children}
+    </ScrollArea.Viewport>
+  );
   return (
     <ScrollArea.Root
       type="auto"
@@ -105,11 +121,7 @@ export function Scroller({
               : 'px-(--rail-gutter)'))
       }
     >
-      {/* `tabIndex` because a scroll region with no focusable children is otherwise
-          unreachable by keyboard (WCAG 2.1.1). `px-1` is the ring allowance. */}
-      <ScrollArea.Viewport tabIndex={0} className={`h-full w-full px-1 ${className}`}>
-        {children}
-      </ScrollArea.Viewport>
+      {wrapViewport ? wrapViewport(viewport) : viewport}
       {orientation !== 'horizontal' && (
         <ScrollArea.Scrollbar orientation="vertical" className={RAIL}>
           <ScrollArea.Thumb className={`${THUMB} ${SHEEN.vertical}`} />

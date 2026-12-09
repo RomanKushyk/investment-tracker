@@ -38,6 +38,15 @@ vi.stubGlobal('matchMedia', (query: string) => ({
   dispatchEvent: () => false,
   onchange: null,
 }));
+// The Inzhur picker's list is a `Scroller`, which Radix mounts even while the Select is closed.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 afterAll(() => vi.unstubAllGlobals());
 
 // No feed: the picker would only say "loading", and the manual path is the one under test.
