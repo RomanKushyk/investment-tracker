@@ -2550,8 +2550,11 @@ every thread under the label a filter on `to:support@quirenote.com` gives the fo
 last message is over 330 days old, so with the Trash's 30 days nothing outlives 12 months while the
 trigger runs. The script and its setup are in `docs/reference/SUPPORT-MAIL-SWEEP.md`, whose fence
 `scripts/support-mail-sweep.test.ts` runs against a fake Gmail; nothing in this repository watches
-the trigger.
-**Why.** GDPR Art. 13 and 2297-VI Art. 12(2) ask for the information "at the time when personal data
+the trigger. The notice's storage list names every key `src/` writes to the browser, each with its
+purpose and how long it lasts, and `src/storage-entries.test.ts` holds those writes to the list.
+**Why.** EDPB Guidelines 2/2023 count local and session storage under ePrivacy Art. 5(3), so each
+entry is named with its purpose and duration, not only the cookies. GDPR Art. 13 and 2297-VI Art.
+12(2) ask for the information "at the time when personal data
 are obtained"; WP260 rev.01 ¶36 wants a first layer shown as the form is filled, ¶17 "one single
 place or one complete document", and ¶11 a link "clearly visible on each page". EDPB 2/2019 ¶20
 keeps a contract's necessity apart from consent, so the notice asks no agreement. Art. 13(1)(c) and

@@ -1,4 +1,6 @@
+import { SCROLL_STORE } from '../../app/scroll-store';
 import { REAUTHENTICATING } from '../../auth/google';
+import { RETURN_TO } from '../../auth/return-to';
 import { RETURNING } from '../../auth/signed-out';
 import { INZHUR_LAST_FETCH_KEY, INZHUR_LAST_PARSE_KEY } from '../../hooks/useInzhurAssets';
 import type { Dict } from '../../i18n/messages';
@@ -7,12 +9,12 @@ import { DRAFT_KEY, SETTINGS_KEY } from '../../lib/storage-keys';
 import { LegalDocument } from '../legal/LegalDocument';
 
 /** The day the notice's text last changed; it reads at the top (*Legal documents*). */
-const UPDATED = '2026-10-29';
+const UPDATED = '2026-12-09';
 
 type Rows = Dict['privacy']['sections']['cookies']['rows'];
 
-/** Each entry by its name, which is the code's and not translated; the copy says what it is for.
- *  The relay's cookies are named in `infra/src/auth-relay.ts`, the hand-offs in `src/auth/`. */
+/** Each entry by the code's untranslated name, the copy saying what it is for: the relay's cookies
+ *  are in `infra/src/auth-relay.ts`, and `src/storage-entries.test.ts` holds `src/`'s keys here. */
 const ENTRIES: [name: string | undefined, row: keyof Rows][] = [
   ['__Host-Http-refresh', 'refresh'],
   ['__Host-Http-origin', 'origin'],
@@ -24,6 +26,8 @@ const ENTRIES: [name: string | undefined, row: keyof Rows][] = [
   [DRAFT_KEY, 'draft'],
   [`${INZHUR_LAST_FETCH_KEY}, ${INZHUR_LAST_PARSE_KEY}`, 'inzhur'],
   [`${RETURNING}, ${REAUTHENTICATING}`, 'handoff'],
+  [RETURN_TO, 'returnTo'],
+  [SCROLL_STORE, 'scroll'],
 ];
 
 /** The privacy notice, whole (WP260 ¶17). */

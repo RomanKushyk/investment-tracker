@@ -75,8 +75,9 @@ export const startGoogle = (sub?: string) => beginGoogle(relay, sub);
 /** Leaves the app for `url`, as a page bound for Google does. */
 export const leaveFor = (url: string) => location.assign(url);
 
-/** This tab's session storage, or none where the browser refuses it. */
-export function tabStorage(): Storage | undefined {
+/** This tab's session storage, or none where the browser refuses it; typed to the three methods
+ *  the hand-offs use, so every write is a `setItem` `/privacy`'s guard reads. */
+export function tabStorage(): Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | undefined {
   try {
     return sessionStorage;
   } catch {

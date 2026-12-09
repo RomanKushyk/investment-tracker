@@ -1448,6 +1448,9 @@ export const en = {
           inzhur: 'Inzhur’s last price list · until you clear them',
           handoff:
             'carrying a sign-out and a re-authentication across a page load · until the tab closes',
+          returnTo: 'the page to return to after signing in with Google · until the tab closes',
+          scroll:
+            'where each page was scrolled, so a reload or a return keeps your place · until the tab closes',
         },
         cognitoName: 'Amazon Cognito’s cookie on auth.quirenote.com',
       },
@@ -3095,6 +3098,9 @@ export const uk: Dict = {
           draft: 'чернетка котирувань за день · до виходу чи кінця сеансу',
           inzhur: 'останній прайс Inzhur · доки ви їх не зітрете',
           handoff: 'перехід через вихід і повторний вхід · до закриття вкладки',
+          returnTo: 'сторінка, на яку повернутися після входу через Google · до закриття вкладки',
+          scroll:
+            'де була прокручена кожна сторінка, щоб після перезавантаження чи повернення ви були на тому ж місці · до закриття вкладки',
         },
         cognitoName: 'cookie Amazon Cognito на auth.quirenote.com',
       },
