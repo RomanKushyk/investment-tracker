@@ -66,7 +66,9 @@ At 360, light: the same five states.
   - The card at 440 / 336, padding 28 / 22, r24, top 64 / 16.
   - Every step's content and copy.
     - *Amended by wave 40: the passkey offer gains a box under «Не зараз» ([Wave 40](#wave-40-a-box-that-stops-the-passkey-offer)).*
+    - *Amended by wave 41: the password step has no widget while it holds the address step's session ([Wave 41](#wave-41-the-password-step-takes-its-widget-only-when-it-holds-no-session)).*
   - "No refusal sentence moves its button".
+    - *Overturned by wave 41 for the password step: once it holds no session, the widget enters above «Увійти», which moves down ([Wave 41](#wave-41-the-password-step-takes-its-widget-only-when-it-holds-no-session)).*
   - Google's button in Google's own colours.
   - No theme control on the bar.
 - **Page (P2).** The signed wave-1 glow behind everything: the asset hues at their caps (dark ≤ 20 %, light × 0.7), scaled to the viewport, and down at 360. The shell's `bg-page` stays underneath. The first screen anyone sees now matches the app behind it.
@@ -85,6 +87,7 @@ At 360, light: the same five states.
   - *Amended by wave 37 on /privacy and /terms: the plate and «quirenote» are one link to `/` ([legal.md](legal.md#wave-37-the-way-home-and-the-contents-arrow)).*
 - **Contents.** Unchanged: every step, sentence and slot as the record has them. Fields already take the page fill (wave 8's F2).
   - *Amended by wave 40: the passkey offer gains a box under «Не зараз» ([Wave 40](#wave-40-a-box-that-stops-the-passkey-offer)).*
+  - *Amended by wave 41: the password step's slot is there only while the step holds no session ([Wave 41](#wave-41-the-password-step-takes-its-widget-only-when-it-holds-no-session)).*
 
 ## Rejected
 
@@ -215,6 +218,80 @@ The rounds: [step 1, the place](renders/w40s1.jpeg); [step 2, the label](renders
   - `navigation-map.md` *Sign-in*, «The passkey offer» and interactions 10 and 11 (the cancelled dialog's sentence now sits under the box).
   - DECISIONS: *Auth model*'s "no «not now» is remembered", *Persistence today*'s account settings, and the API's settings paragraph ("the ten fields"); `settings-copy.ts`'s comment.
 - **Ship order.** #460 ships with the `/profile` button (#908), in v2.0.4 (the owner's ruling), so the box never ships before the way to a passkey.
+
+## Wave 41: the password step takes its widget only when it holds no session
+
+Brief #551 (on the issue). Epic #550 ruled that the password step answers the Cognito session the address step already holds, so a password sign-in solves one Turnstile, not two. This wave draws the step with that session held and without it, in `/sign-in` and in the re-authentication dialog. #552 builds it.
+
+It amends *Signed*'s "Every step's content and copy" and *Contents*, and overturns "No refusal sentence moves its button" for this step alone; each points here. It also overturns, for this step, the reason [`bot-check.dc.html` T9](https://github.com/RomanKushyk/investment-tracker/blob/40aba902/design/extensions/bot-check.dc.html#L295-L298) gave against a widget shown only when needed, "the button drops 65 under a resting pointer". T9's refusal of Turnstile's interaction-only appearance stands: the widget is always visible whenever it is mounted. It overturns `forms-and-dialogs.md`'s "The panel's height follows its content at once" for this entry too. The retired sheet takes no pointer, since `design/` is gone from the tree.
+
+### Renders
+
+Sign-in at 1280: held, refused and the expired press, dark and light, and English.
+
+![Sign-in at 1280: held, refused and the expired press, dark and light, and English](renders/w41f1.jpeg)
+
+Sign-in at 360, the same states.
+
+![Sign-in at 360: held, refused and the expired press, dark and light](renders/w41f2.jpeg)
+
+«Підтвердьте, що це ви» at 1280 and at 360, the same states.
+
+![The re-authentication dialog at 1280: held, refused and the expired press, dark and light](renders/w41f3.jpeg)
+
+![The re-authentication dialog at 360: held, refused and the expired press, dark and light](renders/w41f4.jpeg)
+
+The widget is Cloudflare's always-pass test key; its red «Тільки для тестування…» strip comes with that key and does not ship.
+
+The rounds: step 1, the place, [at 1280](renders/w41s1-1280.jpeg) and [at 360](renders/w41s1-360.jpeg); step 2, [the expired press](renders/w41s2.jpeg); step 3, [the dialog](renders/w41s3.jpeg). Steps 2 and 3 were drawn on C, step 1's first pick, then [redrawn on A](renders/w41s2a.jpeg) when the owner changed step 1. Step 4, [the entry's motion](renders/w41s4.jpeg).
+
+### Signed
+
+- **While the session is held.** The step has no widget and no slot: «Увійти» keeps its 8 under the field's line. A press answers the held session and sends no `/auth/start`.
+- **Once no session is held (step 1, A).** The widget enters the record's slot between the field and «Увійти»: the 65 block at the field's width, 300 at minimum. «Увійти» and anything under it move down by the slot. The step holds no session:
+  - after a refused password, since a session answers once;
+  - after a press finds the held session expired;
+  - on arrival from the passkey step through «Увійти з паролем», when Cognito will not answer `SELECT_CHALLENGE` on a `WEB_AUTHN` session (#552's measurement). It then stands as the refused frame without the sentence, the widget already in its slot, with no entry motion. When Cognito will answer, the step arrives as the held frame.
+- **The refused password.** The record's sentence under «Увійти», the typed password kept, and the widget entering its slot. Each answer resets the widget, as today.
+- **The expired press (step 2, E1).** The press keeps waiting: «Входимо…» holds at 70 %, the widget enters its slot, and its token sends a fresh start. No new copy. A person who typed the right password signs in with that one press (WCAG 2.2.5).
+- **A press before the token** waits, as the step's press does today (*Auth model*). The bot check's own sentences and their places are unchanged.
+- **The re-authentication dialog (step 3).** The same rule in «Підтвердьте, що це ви»: no slot while held, and once none is held the widget enters the body's slot between the field and the button row, which moves down by the slot. The sentence stays under the buttons.
+- **Motion (step 4, M2).** The slot opens from 0 to 65 with the widget's fade, together over 300 ms on `ease-soft`, so «Увійти» slides down rather than jumping. Reduced motion makes it instant (the global kill-switch). Nothing else animates on its own: what sits below the slot rides with it.
+- **Colour.** Nothing new is drawn: the slot, the widget, the buttons and the sentence are the shipped ones.
+- **Unchanged.** The address step's widget, the passkey retry's and `/apply`'s stay as built, so every application solves a check before it is sent. The first sign-in's «Встановіть пароль» answers the challenge the password step won and takes none, so a sign-in still solves exactly one check.
+- **Why A, against T9 and *Interaction rules*.** T9 refused a widget shown only when needed because "the button drops 65 under a resting pointer", and *Interaction rules* says a click target never moves under a hovering pointer. The owner picked A over C (under «Увійти», nothing moving) after seeing both. The widget then stands where every product with a visible check puts it, between the field and the action, and where the step has always drawn it. The drop happens only once no session is held, never on the ordinary sign-in, and M2 makes it a slide.
+
+### Rejected
+
+- **Step 1.**
+  - B, a 65 slot reserved on every password step: an unexplained gap on every ordinary sign-in.
+  - C, the widget under «Увійти» and the sentence, as the passkey retry's: first picked, then replaced by A. The widget sits below the button it gates, two rows below it in the stacked dialog below md.
+  - D, the step re-entering by the E2 swap: the whole card blinks after each wrong password, and the button still ends lower.
+- **Step 2.**
+  - E2, the press stops with «Час на вхід минув. Натисніть «Увійти» ще раз.»: a second press and new copy about a limit the person never saw.
+  - E3, the widget entering when the three minutes run out: content changing on a clock while someone types, and a clock the page would have to keep.
+- **Step 4.** M1, the slot opening at once with a 200 ms fade: «Увійти» jumps in one frame and a blank band shows while the widget fades.
+
+### Settled by research
+
+- **Between the field and the button.** Auth0's guide for custom login pages: "render the CAPTCHA below your password input and above your sign-up and login buttons", its slot hidden until the server asks for a challenge. Cloudflare's own login example and WordPress's `login_form` hook put it there too.
+- **The press waits for the token.** Clerk's sign-in resolves the press on the token; Keycloak's and Wordfence's invisible checks submit from the token's callback.
+- **A fresh token per attempt.** Cloudflare: tokens are single-use, and "call `turnstile.reset(widgetId)` after the request completes before allowing a retry".
+- **The password is kept.** GOV.UK: "Do not clear any form fields". WCAG 2.2.5: "the user can continue the activity without loss of data after re-authenticating". Keycloak and WordPress clear the field; Clerk keeps it.
+- **One check per attempt, not per screen.** NIST SP 800-63B-4 and OWASP (#550).
+- **Motion.** NN/g: "the duration of most animations should be in the range of 100–500 ms", 200–300 ms for substantial changes. The app's conditional groups reveal with their height over 300 ms (`forms-and-dialogs.md` § Перенесено).
+
+### Implementation checks
+
+- #552:
+  - `SignIn.test.tsx`: no widget and no `POST …/auth/start` while the session is held; the widget after a refused password; the expired press keeps «Входимо…» and sends one start with the new token, the password kept.
+  - `profile.test.tsx`: the same three in the re-authentication dialog.
+  - The slot's entry: height and opacity over 300 ms `ease-soft`, instant under reduced motion.
+  - In the chrome-devtools MCP at 1280 and 360, both themes: one widget across address → password with a correct password, and the widget in its slot after a wrong one.
+  - `navigation-map.md` *Sign-in* interaction 2 (the password step's slot and the button's place in both states) and */profile* item 5 (the password step).
+  - DECISIONS, with the code:
+    - *Auth model*'s "starts afresh" sentence and its "every `/auth/start` carries a token from the widget of the step that sends it" wording, for the password step.
+    - *Interaction rules* names the exception to "A click target never moves under a hovering pointer": the password step's widget opening above «Увійти» in sign-in, and above «Підтвердити» in re-authentication, whenever the step holds no session.
 
 ## Перенесено
 

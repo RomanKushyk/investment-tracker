@@ -56,6 +56,7 @@ The 360 sheet at real speed: a flip-book of renders, one per 60 Hz frame. The de
     - *Overturned by wave 17: the secondary button is the glass knob (B4) ([controls.md](controls.md#signed)).*
   - Radix's trap, Escape and focus return.
   - "No refusal sentence moves its button".
+    - *Overturned by wave 41 for re-authentication's password step: once it holds no session, the widget enters above the button row, which moves down ([signed-out.md](signed-out.md#wave-41-the-password-step-takes-its-widget-only-when-it-holds-no-session)).*
   - The toast's r13 and its 28 px close box.
     - *Amended by wave 36: over an open sheet a toast shows no close box until the sheet closes ([notices-and-toasts.md](notices-and-toasts.md#wave-36-a-toast-over-an-open-sheet)).*
 - **Field (F2), every form.** Fields take the recessed `page` fill, one step darker than the card in light, so every field reads as a well in the surface. It makes the two forms agree.
@@ -150,6 +151,7 @@ Rules that no code, test or decision records: of the re-authentication and delet
 
 - **No extend control.** The window is a security limit, which WCAG 2.2.1's essential exception covers, and confirming again is the extension.
 - **The panel's height follows its content at once,** with no height transition: an exception to *Interaction rules*, so the panel's top and each step's row stand still.
+  - *Overturned by wave 41 for the password step's widget: its slot opens with its height over 300 ms ([signed-out.md](signed-out.md#wave-41-the-password-step-takes-its-widget-only-when-it-holds-no-session)).*
 - **The time left is replaced in place,** with no motion of its own: an exception to *Interaction rules*, since it changes on a clock, not on an interaction.
 - **No emailed code** as a way to confirm.
 - **No toast for a refusal.** The sentence stands next to its source.
