@@ -456,7 +456,13 @@ export function SignIn() {
                 )}
               </Field>
               {addressCheck.props && <BotCheck {...addressCheck.props} action="sign-in" />}
-              <Button type="submit" className="mt-2 w-full" disabled={busy} disabledTone="busy">
+              <Button
+                variant="primary"
+                type="submit"
+                className="mt-2 w-full"
+                disabled={busy}
+                disabledTone="busy"
+              >
                 {busy ? t.auth.signIn.checking : t.auth.signIn.continue}
               </Button>
               {stepError && <StepAlert n={stepError.n}>{sentence(t, stepError.reason)}</StepAlert>}
@@ -575,7 +581,13 @@ export function SignIn() {
                 )}
               </Field>
               {passwordCheck.props && <BotCheck {...passwordCheck.props} action="sign-in" />}
-              <Button type="submit" className="mt-2 w-full" disabled={busy} disabledTone="busy">
+              <Button
+                variant="primary"
+                type="submit"
+                className="mt-2 w-full"
+                disabled={busy}
+                disabledTone="busy"
+              >
                 {busy ? t.auth.password.busy : t.auth.password.submit}
               </Button>
               {stepError && <StepAlert n={stepError.n}>{sentence(t, stepError.reason)}</StepAlert>}
@@ -619,7 +631,13 @@ export function SignIn() {
                   />
                 )}
               </RuleField>
-              <Button type="submit" className="mt-2 w-full" disabled={busy} disabledTone="busy">
+              <Button
+                variant="primary"
+                type="submit"
+                className="mt-2 w-full"
+                disabled={busy}
+                disabledTone="busy"
+              >
                 {busy ? t.auth.setPassword.busy : t.auth.setPassword.submit}
               </Button>
               {stepError && <StepAlert n={stepError.n}>{sentence(t, stepError.reason)}</StepAlert>}
@@ -633,6 +651,7 @@ export function SignIn() {
             <p className="mb-[22px] text-body text-muted">{t.auth.addPasskey.lead}</p>
             <div className="flex flex-col gap-[10px]">
               <Button
+                variant="primary"
                 className="w-full"
                 disabled={busy}
                 disabledTone="busy"
@@ -655,7 +674,7 @@ export function SignIn() {
             <CircleCheck aria-hidden className="mb-4 size-6 flex-none text-muted" strokeWidth={2} />
             <FocusedTitle>{t.auth.addPasskey.createdTitle}</FocusedTitle>
             <p className="mb-[22px] text-body text-muted">{t.auth.addPasskey.createdLead}</p>
-            <Button className="w-full" onClick={toTheApp}>
+            <Button variant="primary" className="w-full" onClick={toTheApp}>
               {t.auth.addPasskey.continue}
             </Button>
           </>

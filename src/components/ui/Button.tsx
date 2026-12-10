@@ -1,10 +1,10 @@
 import { useId, type ComponentProps } from 'react';
-import type { VariantProps } from 'class-variance-authority';
 
 import { useT } from '../../i18n/useT';
-import { buttonVariants } from './button-variants';
+import { buttonVariants, type ButtonVariantProps } from './button-variants';
 
-interface ButtonProps extends ComponentProps<'button'>, VariantProps<typeof buttonVariants> {}
+interface ButtonProps
+  extends ComponentProps<'button'>, Omit<ButtonVariantProps, 'class' | 'className'> {}
 
 export function Button({
   className,

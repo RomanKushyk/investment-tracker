@@ -56,7 +56,10 @@ export function FirstLook() {
           ))}
         </ol>
         <div className="lg:col-start-1 lg:row-start-2">
-          <Link to="/portfolio" className={buttonVariants({ className: 'max-md:w-full' })}>
+          <Link
+            to="/portfolio"
+            className={buttonVariants({ variant: 'primary', className: 'max-md:w-full' })}
+          >
             {t.action}
           </Link>
         </div>

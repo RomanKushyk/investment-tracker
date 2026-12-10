@@ -353,7 +353,9 @@ function ConfirmStart({
         >
           {/* Radix keeps the closing panel pressable through its exit, so a second click of a
               double-click lands on a dialog already closed: it sends nothing. */}
-          <Button onClick={() => open && onStart()}>{c.start}</Button>
+          <Button variant="primary" onClick={() => open && onStart()}>
+            {c.start}
+          </Button>
         </DialogActions>
       </DialogFooter>
     </AlertDialog>

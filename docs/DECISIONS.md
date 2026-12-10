@@ -3071,7 +3071,10 @@ controls that write it write that one field, so neither has a value of its own t
 The sidebar's ACTIVE ROUTE is a tint plus a 2px inset left indicator, and the dock's the same tint
 with the indicator on top, never a fill, so a state is never colour alone. COLOUR IS RATIONED 60 / 30 / 10: the canvas and its surfaces are the sixty, text
 and borders and the chart series the thirty, the accent the ten, so a second action beside a filled
-one takes the glass knob or a ghost. A chart with one hue draws in the ten: the capital line and
+one takes the glass knob or a ghost. The fill is opt-in, as React Spectrum's required `variant` makes
+it: a Button and `buttonVariants()` have no default variant, so every fill is named at its site, and
+`accent-wiring.test.ts` counts them, one per view (a dialog or sheet is its own), naming the
+condition that keeps any two apart. A chart with one hue draws in the ten: the capital line and
 /seasonality's bars, whose day bars name who pays in words rather than in colour.
 Every neutral control (the ghost, the knob, a list row, a text control, the toast's close) hovers with an `ink` 5 % veil and never fades; the primary steps to
 `accent-hover`. On a control with a fill of its own, the knob or the toast's `card` close, the veil

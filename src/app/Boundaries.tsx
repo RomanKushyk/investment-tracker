@@ -65,7 +65,7 @@ function Failed() {
       title={<FocusedTitle>{t.boundary.failed.title}</FocusedTitle>}
       lead={t.boundary.failed.lead}
     >
-      <Button className="w-full" onClick={() => window.location.reload()}>
+      <Button variant="primary" className="w-full" onClick={() => window.location.reload()}>
         {t.boundary.failed.reload}
       </Button>
     </Body>
@@ -84,7 +84,10 @@ export function NotFound() {
         title={<Title>{t.boundary.notFound.title}</Title>}
         lead={t.boundary.notFound.lead}
       >
-        <Link to={admin ? ADMIN_HOME : '/'} className={buttonVariants({ className: 'w-full' })}>
+        <Link
+          to={admin ? ADMIN_HOME : '/'}
+          className={buttonVariants({ variant: 'primary', className: 'w-full' })}
+        >
           {admin ? t.boundary.notFound.homeAdmin : t.boundary.notFound.home}
         </Link>
       </Body>

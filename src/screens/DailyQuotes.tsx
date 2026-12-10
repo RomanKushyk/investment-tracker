@@ -362,6 +362,7 @@ export function DailyQuotes() {
               {!stickyActions && (
                 <>
                   <Button
+                    variant="primary"
                     disabled={saveSnapshot.isPending || dayPending}
                     disabledTone="busy"
                     onClick={handleSave}
@@ -485,6 +486,7 @@ export function DailyQuotes() {
                   brief): a full-bleed bar has no designed short side, so the proportional rule
                   has nothing to read. */}
               <Button
+                variant="primary"
                 className="flex-1"
                 disabled={saveSnapshot.isPending || dayPending}
                 disabledTone="busy"

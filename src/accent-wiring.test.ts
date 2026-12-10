@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import { buttonVariants } from './components/ui/button-variants';
 
 // THE ACCENT'S CONSUMERS, WHICH ARE THE HALF A CONTRAST TEST CANNOT SEE.
 // `palette-mirror.test.ts` proves the family holds its values; nothing there notices if the
@@ -107,9 +109,8 @@ describe("the coupon card does not spend the screen's one accent fill", () => {
   // A SOURCE GUARD BECAUSE THE BROWSER CHECK IS NOT A GATE: the card only renders on some
   // dates, so a later reading might not reproduce it.
   //
-  // THIS PINS ONE CONTROL, NOT THE INVARIANT. While `primary` stays the Button's default
-  // variant a bare `<Button>` can spend a screen's fill without naming it — #115 has both
-  // halves.
+  // One case of the census below, which counts `/`'s fills with the card at none; these two keep
+  // the pair's reading, trigger and escape.
   const card = stripTs(
     read('screens/daily-quotes/CouponDueCard.tsx'),
     'screens/daily-quotes/CouponDueCard.tsx',
@@ -228,4 +229,471 @@ describe('the capital area chart is the accent', () => {
   // The `chart-` alias is asserted in `palette-mirror.test.ts`, which reads `index.css`
   // through `stripCss` and this file does not: `index.css` argues from its own token text on
   // nearly every line, so an unstripped `toContain` there is satisfied by a comment.
+});
+
+/* ──────────── one accent fill per view, counted ──────────── */
+
+// *Interaction rules*: the accent is the ten of 60 / 30 / 10, one filled CTA per view. A view is a
+// route's page, or a dialog or sheet on its own (Carbon's exclusion). The variant is required, so
+// every fill is named and this walk finds it; which view a component's fills land in is declared
+// below, since importing a component is not rendering it beside its importer.
+// WHAT IT CANNOT SEE: an element handed to a receiver (children, a slot prop, a call such as
+// `push`) renders as often as the receiver places it, and a listed render prop as often as its
+// owner calls it. Refusing those positions refuses correct slots, so they stay with review.
+
+/** What each view can show: the components holding a fill there, with the fills each puts in
+ *  this view (its own, times the sites it renders at here, one unless said). A holder whose fills
+ *  come to more than one names what keeps them apart; two holders with a fill are never apart. */
+type Holder = { component: string; fills: number; sites?: number; apart?: string };
+const VIEWS: { view: string; holds: Holder[] }[] = [
+  {
+    view: '/',
+    holds: [
+      {
+        component: 'screens/DailyQuotes.tsx#DailyQuotes',
+        fills: 2,
+        apart:
+          "`stickyActions` (below md, the keyboard up) draws the fixed bar's save, else the row's",
+      },
+      // Renders whenever a coupon date has passed, beside the save.
+      { component: 'screens/daily-quotes/CouponDueCard.tsx#CouponDueCard', fills: 0 },
+    ],
+  },
+  {
+    view: '/overview',
+    holds: [{ component: 'screens/overview/FirstLook.tsx#FirstLook', fills: 1 }],
+  },
+  {
+    view: '/allocation',
+    holds: [
+      {
+        component: 'components/ui/EditActions.tsx#EditActions',
+        fills: 2,
+        apart: 'while editing only, save in batch mode and done in entity mode',
+      },
+    ],
+  },
+  {
+    view: '/portfolio',
+    holds: [
+      {
+        component: 'components/ui/EditActions.tsx#EditActions',
+        fills: 2,
+        apart: 'while editing only, save in batch mode and done in entity mode',
+      },
+    ],
+  },
+  {
+    view: "/portfolio's asset dialog",
+    holds: [{ component: 'components/forms/AssetForm.tsx#AssetForm', fills: 1 }],
+  },
+  // The form beside the ledger, on the page.
+  {
+    view: '/transactions',
+    holds: [{ component: 'screens/TransactionPanel.tsx#TransactionPanel', fills: 1 }],
+  },
+  {
+    view: 'a repair confirm',
+    holds: [{ component: 'screens/archive/Repairs.tsx#ConfirmStart', fills: 1 }],
+  },
+  {
+    view: 'a ruling confirm',
+    holds: [{ component: 'screens/admin-users/ConfirmRuling.tsx#ConfirmRuling', fills: 1 }],
+  },
+  {
+    view: "/profile's re-authentication dialog",
+    holds: [
+      {
+        component: 'screens/profile/Reauthentication.tsx#Primary',
+        fills: 4,
+        sites: 4,
+        apart: "one per `step.name`: the caller's confirm, first, password, confirmed",
+      },
+    ],
+  },
+  { view: 'the failure page', holds: [{ component: 'app/Boundaries.tsx#Failed', fills: 1 }] },
+  { view: 'not found', holds: [{ component: 'app/Boundaries.tsx#NotFound', fills: 1 }] },
+  {
+    view: '/sign-in',
+    holds: [
+      { component: 'screens/sign-in/SignIn.tsx#SignIn', fills: 5, apart: 'one per `step.name`' },
+    ],
+  },
+  { view: '/apply', holds: [{ component: 'screens/sign-in/Apply.tsx#Apply', fills: 1 }] },
+  {
+    view: 'an answer in place of a route',
+    holds: [
+      {
+        component: 'screens/sign-in/Answer.tsx#AnswerScreen',
+        fills: 3,
+        apart: '`held.answer`: terms, scheduled (when cancellable), noApplication',
+      },
+    ],
+  },
+];
+
+/** A component holding a fill that renders at more than one site: how many, and why they do not
+ *  stack in one view. A wrapper would otherwise carry its fill anywhere unseen. */
+const REPEATED: [component: string, sites: number, why: string][] = [
+  ['components/ui/EditActions.tsx#EditActions', 2, '/allocation and /portfolio, a page each'],
+  ['screens/profile/Reauthentication.tsx#Primary', 4, "three steps and the caller's confirm step"],
+  [
+    'screens/profile/Reauthentication.tsx#Reauthentication',
+    2,
+    "/profile's delete and sign-out-everywhere dialogs, one open at a time",
+  ],
+  ['screens/archive/Repairs.tsx#ConfirmStart', 2, 'two panels, each its own modal dialog'],
+  ['app/Boundaries.tsx#Failed', 2, 'the screen boundary and the app boundary, one at a time'],
+  ['app/Boundaries.tsx#NotFound', 6, 'each in place of a page the role may not see'],
+];
+
+const BUTTON = 'components/ui/Button.tsx#Button';
+const VARIANTS = 'components/ui/button-variants.ts#buttonVariants';
+
+const sourcesUnder = (dir: string): string[] =>
+  readdirSync(join(here, dir), { withFileTypes: true }).flatMap((e) => {
+    const rel = dir ? `${dir}/${e.name}` : e.name;
+    if (e.isDirectory()) return sourcesUnder(rel);
+    return /\.tsx?$/.test(e.name) && !/\.(test|spec)\.tsx?$|\.d\.ts$/.test(e.name) ? [rel] : [];
+  });
+
+/** A render prop whose function renders a fill once, as `file#Component prop`, and why. */
+const RENDER_PROPS: [site: string, why: string][] = [
+  [
+    'screens/profile/SignOutEverywhere.tsx#SignOutEverywhere confirm',
+    "Reauthentication renders it as its `confirm` step, one `step.name` of the dialog's",
+  ],
+];
+
+const isFn = (n: ts.Node) =>
+  ts.isFunctionDeclaration(n) ||
+  ts.isArrowFunction(n) ||
+  ts.isFunctionExpression(n) ||
+  ts.isMethodDeclaration(n) ||
+  ts.isAccessor(n) ||
+  ts.isConstructorDeclaration(n);
+
+/** A function's component name, the declaration's or the `const` it initialises through one
+ *  wrapping call such as `forwardRef(...)`. A name TypeScript reads as a host element, one that
+ *  starts with a lower-case letter (`isIntrinsicJsxName`), names no component. */
+function component(fn: ts.Node): string | undefined {
+  let name: ts.Node | undefined;
+  if (ts.isFunctionDeclaration(fn)) name = fn.name;
+  else if (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn)) {
+    // Through a wrapping call only as its first argument, the one `forwardRef` and `memo` render.
+    const wrapped = ts.isCallExpression(fn.parent);
+    const bound = !wrapped
+      ? fn.parent
+      : fn.parent.arguments[0] === fn
+        ? fn.parent.parent
+        : undefined;
+    if (bound && ts.isVariableDeclaration(bound)) name = bound.name;
+  }
+  return name && ts.isIdentifier(name) && !/^[a-z]/.test(name.text) ? name.text : undefined;
+}
+
+/** The components a function sits in, outermost first, its own last; none when any is not one. */
+function pathOf(fn: ts.Node): string | undefined {
+  const names: string[] = [];
+  for (let p: ts.Node | undefined = fn; p; p = p.parent) {
+    if (!isFn(p)) continue;
+    const name = component(p);
+    if (!name) return undefined;
+    names.unshift(name);
+  }
+  return names.join('.');
+}
+
+function enclosingFn(node: ts.Node): ts.Node | undefined {
+  for (let p = node.parent; p; p = p.parent) if (isFn(p)) return p;
+  return undefined;
+}
+
+/** Why a node may render more than once per render of its component: a count reads each written
+ *  site once, so a fill or a fill holder's tag sits in its component's own body. */
+function notOnce(node: ts.Node): { why: string; prop?: [fn: ts.Node, name: string] } | undefined {
+  for (let p = node.parent; p; p = p.parent) {
+    if (isFn(p)) {
+      if (component(p)) return undefined;
+      const attr = ts.isJsxExpression(p.parent) ? p.parent.parent : undefined;
+      if (attr && ts.isJsxAttribute(attr)) {
+        const name = attr.name.getText();
+        return { why: `sits in the \`${name}\` render prop`, prop: [p, name] };
+      }
+      return { why: 'sits in a nested function' };
+    }
+    if (ts.isIterationStatement(p, false)) return { why: 'sits in a loop' };
+    // React Router renders a route's element once, for the route that matches.
+    if (
+      ts.isPropertyAssignment(p) &&
+      ['element', 'errorElement'].includes(p.name.getText()) &&
+      relative(here, p.getSourceFile().fileName) === 'routes.tsx'
+    ) {
+      return undefined;
+    }
+    if (
+      ts.isVariableDeclaration(p) ||
+      (ts.isBinaryExpression(p) &&
+        p.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
+        p.operatorToken.kind <= ts.SyntaxKind.LastAssignment)
+    ) {
+      return { why: 'is held in a variable' };
+    }
+    if (ts.isPropertyAssignment(p) || ts.isShorthandPropertyAssignment(p)) {
+      return { why: 'is held in an object' };
+    }
+  }
+  return { why: 'sits outside any component' };
+}
+
+/** The variants an expression can evaluate to, read through a conditional's two branches; any
+ *  other shape, a value known only at run time among them, is unread. */
+function variantsOf(expr: ts.Expression): string[] | undefined {
+  if (ts.isStringLiteralLike(expr)) return [expr.text];
+  if (ts.isParenthesizedExpression(expr)) return variantsOf(expr.expression);
+  if (ts.isConditionalExpression(expr)) {
+    const yes = variantsOf(expr.whenTrue);
+    const no = variantsOf(expr.whenFalse);
+    return yes && no ? [...yes, ...no] : undefined;
+  }
+  return undefined;
+}
+
+/** Where an identifier plays no part a render can hide behind: an import or export, its own
+ *  declaration, a type, or a property's name. */
+function inert(node: ts.Identifier): boolean {
+  const p = node.parent;
+  return (
+    ts.isImportSpecifier(p) ||
+    ts.isImportClause(p) ||
+    ts.isNamespaceImport(p) ||
+    ts.isExportSpecifier(p) ||
+    ts.isTypeQueryNode(p) ||
+    ts.isTypeReferenceNode(p) ||
+    ts.isQualifiedName(p) ||
+    ((ts.isFunctionDeclaration(p) || ts.isVariableDeclaration(p)) && p.name === node) ||
+    (ts.isPropertyAssignment(p) && p.name === node) ||
+    (ts.isJsxAttribute(p) && p.name === node)
+  );
+}
+
+/** Tags and callees resolved through TypeScript's binder, never by spelling: an alias, a
+ *  namespace import or a same-named type elsewhere then neither hides a site nor adds one. */
+function census() {
+  const root = join(here, '..');
+  const { config } = ts.readConfigFile(join(root, 'tsconfig.json'), ts.sys.readFile);
+  const { options } = ts.convertCompilerOptionsFromJson(config.compilerOptions, root);
+  const rels = sourcesUnder('');
+  const program = ts.createProgram(
+    rels.map((rel) => join(here, rel)),
+    // Only symbols are read, so no library or `@types` is loaded.
+    { ...options, noEmit: true, noLib: true, types: [] },
+  );
+  const checker = program.getTypeChecker();
+  const relOf = (sf: ts.SourceFile) => relative(here, sf.fileName).replace(/\\/g, '/');
+  const declOf = (id: ts.Node): string | undefined => {
+    // A shorthand's own symbol is the property; the value it names is the binding read.
+    let sym =
+      ts.isShorthandPropertyAssignment(id.parent) && id.parent.name === id
+        ? checker.getShorthandAssignmentValueSymbol(id.parent)
+        : checker.getSymbolAtLocation(id);
+    if (sym && sym.flags & ts.SymbolFlags.Alias) sym = checker.getAliasedSymbol(sym);
+    const decl = sym?.declarations?.[0];
+    if (!decl || !sym) return undefined;
+    // A component is keyed by its path, so two nested ones of one name stay two.
+    const init =
+      ts.isVariableDeclaration(decl) && decl.initializer && ts.isCallExpression(decl.initializer)
+        ? decl.initializer.arguments[0]
+        : ts.isVariableDeclaration(decl)
+          ? decl.initializer
+          : decl;
+    const path = init && isFn(init) ? pathOf(init) : undefined;
+    return `${relOf(decl.getSourceFile())}#${path ?? sym.name}`;
+  };
+
+  const fills = new Map<string, number>();
+  const components = new Set<string>();
+  const sites = new Map<string, number>();
+  const refused: string[] = [];
+  const values: { decl: string; where: string }[] = [];
+  const holderTags: { decl: string; node: ts.Node; where: string; rel: string }[] = [];
+  const propsUsed = new Map<string, number>();
+  /** Refuses a node that may render more than once, unless it sits in a listed render prop. */
+  const once = (node: ts.Node, rel: string, where: string, what: string) => {
+    const found = notOnce(node);
+    if (!found) return true;
+    if (found.prop) {
+      const [fn, name] = found.prop;
+      const outer = enclosingFn(fn);
+      const site = `${rel}#${(outer && pathOf(outer)) ?? '<module>'} ${name}`;
+      if (RENDER_PROPS.some(([s]) => s === site)) {
+        propsUsed.set(site, (propsUsed.get(site) ?? 0) + 1);
+        return true;
+      }
+    }
+    refused.push(`${where} ${what} ${found.why}`);
+    return false;
+  };
+
+  for (const rel of rels) {
+    const sf = program.getSourceFile(join(here, rel));
+    if (!sf) throw new Error(`${rel} is not in the program`);
+    const where = (n: ts.Node) =>
+      `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`;
+    const key = (n: ts.Node) => {
+      const fn = enclosingFn(n);
+      return `${rel}#${(fn && pathOf(fn)) ?? '<module>'}`;
+    };
+    const fill = (n: ts.Node, expr: ts.Expression | undefined, what: string) => {
+      if (!expr) return void refused.push(`${where(n)} ${what} names no variant`);
+      const named = variantsOf(expr);
+      if (!named) return void refused.push(`${where(n)} ${what}'s variant is unread`);
+      if (!named.includes('primary') || !once(n, rel, where(n), `a filled ${what}`)) return;
+      fills.set(key(n), (fills.get(key(n)) ?? 0) + 1);
+    };
+    const tags = new Set<ts.Node>();
+
+    const visit = (node: ts.Node): void => {
+      if (isFn(node) && component(node)) {
+        const path = pathOf(node);
+        if (path) components.add(`${rel}#${path}`);
+      }
+      if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+        const tag = node.tagName;
+        const id = ts.isPropertyAccessExpression(tag) ? tag.name : tag;
+        tags.add(id);
+        const decl = declOf(id);
+        if (decl) {
+          sites.set(decl, (sites.get(decl) ?? 0) + 1);
+          holderTags.push({ decl, node, where: where(node), rel });
+        }
+        if (decl === BUTTON) {
+          if (node.attributes.properties.some(ts.isJsxSpreadAttribute)) {
+            refused.push(`${where(node)} <Button> takes spread props`);
+          }
+          const attr = node.attributes.properties.find(
+            (p): p is ts.JsxAttribute => ts.isJsxAttribute(p) && p.name.getText(sf) === 'variant',
+          );
+          const init = attr?.initializer;
+          fill(node, init && ts.isJsxExpression(init) ? init.expression : init, '<Button>');
+        }
+      }
+      if (ts.isJsxClosingElement(node)) {
+        const tag = node.tagName;
+        tags.add(ts.isPropertyAccessExpression(tag) ? tag.name : tag);
+      }
+      if (ts.isCallExpression(node) && declOf(node.expression) === VARIANTS) {
+        tags.add(
+          ts.isPropertyAccessExpression(node.expression) ? node.expression.name : node.expression,
+        );
+        // Button's own call forwards the variant its caller names, and the caller is read.
+        if (key(node) !== BUTTON) {
+          const [arg] = node.arguments;
+          if (!arg || !ts.isObjectLiteralExpression(arg)) {
+            refused.push(`${where(node)} buttonVariants() takes no object literal`);
+          } else if (arg.properties.some((p) => !ts.isPropertyAssignment(p))) {
+            refused.push(`${where(node)} buttonVariants() takes a spread or shorthand`);
+          } else {
+            const prop = arg.properties.find(
+              (p): p is ts.PropertyAssignment => p.name?.getText(sf) === 'variant',
+            );
+            fill(node, prop?.initializer, 'buttonVariants()');
+          }
+        }
+      }
+      if (ts.isIdentifier(node) && !tags.has(node) && !inert(node)) {
+        const decl = declOf(node);
+        if (decl) values.push({ decl, where: where(node) });
+      }
+      node.forEachChild(visit);
+    };
+    visit(sf);
+  }
+  // A component rendering a fill holder carries its fills too, so the holders close over every
+  // component that renders one, and each of their tags sits in a component's own body.
+  const holders = new Set(fills.keys());
+  const ownerOf = (t: (typeof holderTags)[number]) => {
+    const fn = enclosingFn(t.node);
+    return `${t.rel}#${(fn && pathOf(fn)) ?? '<module>'}`;
+  };
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const t of holderTags) {
+      if (holders.has(t.decl) && !holders.has(ownerOf(t))) {
+        holders.add(ownerOf(t));
+        grew = true;
+      }
+    }
+  }
+  for (const t of holderTags) {
+    if (holders.has(t.decl)) once(t.node, t.rel, t.where, `<${t.decl.split('#')[1]}>`);
+  }
+  return { fills, holders, components, sites, refused, values, propsUsed };
+}
+
+describe('one accent fill per view', () => {
+  // Built once before the tests, never while vitest collects: a throw there takes every guard
+  // here down.
+  let built: ReturnType<typeof census>;
+  beforeAll(() => void (built = census()), 60_000);
+
+  it('reads every variant, and refuses a fill written where it may render more than once', () => {
+    expect(built.refused).toEqual([]);
+  });
+
+  it('uses each listed render prop exactly once', () => {
+    expect(Object.fromEntries(built.propsUsed)).toEqual(
+      Object.fromEntries(RENDER_PROPS.map(([site]) => [site, 1])),
+    );
+  });
+
+  it('sees no Button, buttonVariants or fill holder passed around as a value', () => {
+    // `as={Button}` or a holder in a table would render a fill past the walk.
+    const watched = new Set([BUTTON, VARIANTS, ...built.holders]);
+    expect(
+      built.values.filter((v) => watched.has(v.decl)).map((v) => `${v.where} ${v.decl}`),
+    ).toEqual([]);
+  });
+
+  it('places every component that holds a fill in a view', () => {
+    const listed = new Set(VIEWS.flatMap((v) => v.holds.map((h) => h.component)));
+    expect([...built.fills.keys()].filter((h) => !listed.has(h))).toEqual([]);
+  });
+
+  it.each(VIEWS.flatMap((v) => v.holds.map((h) => [v.view, h.component, h] as const)))(
+    '%s: %s puts the fills it declares, and names what keeps them apart when more than one',
+    (_view, component, { fills, sites = 1, apart }) => {
+      expect(built.components.has(component), `${component} is not declared`).toBe(true);
+      expect(sites, 'more sites than it renders at').toBeLessThanOrEqual(
+        Math.max(built.sites.get(component) ?? 0, 1),
+      );
+      expect((built.fills.get(component) ?? 0) * sites, 'the fills it puts in this view').toBe(
+        fills,
+      );
+      if (fills > 1) expect(apart, `${fills} fills with no condition between them`).toBeTruthy();
+      else expect(apart, `an exception on ${fills} fill`).toBeUndefined();
+    },
+  );
+
+  it.each(VIEWS.map((v) => [v.view, v.holds] as const))(
+    '%s takes its fills from one component at most',
+    (_view, holds) => {
+      const filled = holds.filter((h) => built.fills.has(h.component)).map((h) => h.component);
+      expect(filled.length, `fills from ${filled.join(' and ')}`).toBeLessThanOrEqual(1);
+    },
+  );
+
+  it('declares each fill holder, or component rendering one, at more than one site', () => {
+    const repeated = [...built.holders]
+      .map((h) => [h, built.sites.get(h) ?? 0] as const)
+      .filter(([, n]) => n > 1);
+    expect(Object.fromEntries(repeated)).toEqual(
+      Object.fromEntries(REPEATED.map(([c, n]) => [c, n])),
+    );
+  });
+
+  it('refuses, at the type level, a call that names no variant', () => {
+    // @ts-expect-error The variant is required: a bare call would spend the view's fill unnamed.
+    expect(typeof buttonVariants({ size: 'md' })).toBe('string');
+  });
 });

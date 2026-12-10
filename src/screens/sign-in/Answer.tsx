@@ -182,6 +182,7 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
         <div className="flex flex-col gap-[10px]">
           {terms && (
             <Button
+              variant="primary"
               className="w-full"
               disabled={accepting}
               disabledTone="busy"
@@ -192,6 +193,7 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
           )}
           {held.answer === 'scheduled' && held.cancellable && (
             <Button
+              variant="primary"
               className="w-full"
               disabled={cancelling}
               disabledTone="busy"
@@ -202,6 +204,7 @@ export function AnswerScreen({ held }: { held: HeldAnswer }) {
           )}
           {held.answer === 'noApplication' && (
             <Button
+              variant="primary"
               className="w-full"
               disabled={leaving === '/apply'}
               disabledTone="busy"

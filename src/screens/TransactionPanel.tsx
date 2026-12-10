@@ -1068,6 +1068,7 @@ export function TransactionPanel() {
           </div>
 
           <Button
+            variant="primary"
             type="submit"
             weight="bold"
             className="w-full"

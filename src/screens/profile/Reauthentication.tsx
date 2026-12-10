@@ -714,6 +714,7 @@ export function Primary({
 }) {
   return (
     <Button
+      variant="primary"
       type={onPress ? 'button' : 'submit'}
       className={`${WIDE} ${BUSY}`}
       aria-disabled={busy || undefined}

@@ -62,6 +62,23 @@ describe('the disabled and busy tones', () => {
     },
   );
 
+  // The whole class list a named primary draws, at rest and busy: the sites that name it draw
+  // exactly this.
+  it.each([
+    [
+      'at rest',
+      {},
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap border-[1.5px] font-display transition-control active:scale-[.97] disabled:pointer-events-none relative max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:size-11 max-md:after:min-h-full max-md:after:min-w-full max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[""] border-transparent bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-pressed font-semibold rounded-[10px] max-md:rounded-[11px] h-10 max-md:h-11 text-body pl-5 pr-5 disabled:bg-accent-disabled disabled:text-muted',
+    ],
+    [
+      'busy',
+      { disabledTone: 'busy' as const },
+      'inline-flex items-center justify-center gap-2 whitespace-nowrap border-[1.5px] font-display transition-control active:scale-[.97] disabled:pointer-events-none relative max-md:after:absolute max-md:after:top-1/2 max-md:after:left-1/2 max-md:after:size-11 max-md:after:min-h-full max-md:after:min-w-full max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[""] border-transparent bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-pressed font-semibold rounded-[10px] max-md:rounded-[11px] h-10 max-md:h-11 text-body disabled:opacity-70 pl-5 pr-5',
+    ],
+  ])('draws its whole class list %s', (_state, opts, expected) => {
+    expect(buttonVariants({ variant: 'primary', ...opts })).toBe(expected);
+  });
+
   it('leaves the enabled primary its accent fill, label and steps', () => {
     expect(classes({ variant: 'primary' })).toEqual(
       expect.arrayContaining([
@@ -158,7 +175,7 @@ describe('the knob steps on any ground (#101)', () => {
 
 describe('the sizes and the inset', () => {
   it('has a dense `xs` at 26 / r7, round(26 × .26), for a control inside a list row', () => {
-    const xs = classes({ size: 'xs' });
+    const xs = classes({ variant: 'primary', size: 'xs' });
     expect(xs).toEqual(expect.arrayContaining(['h-[26px]', 'rounded-[7px]']));
     expect(xs.filter((c) => /^p[lr]-/.test(c))).toHaveLength(2);
   });

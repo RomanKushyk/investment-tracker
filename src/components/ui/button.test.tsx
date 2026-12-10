@@ -37,7 +37,7 @@ function statusOf(button: HTMLElement) {
 describe('a busy Button', () => {
   it('is aria-busy and described by a polite status that says «Зачекайте…»', () => {
     render(
-      <Button disabled disabledTone="busy">
+      <Button variant="primary" disabled disabledTone="busy">
         Зберегти
       </Button>,
     );
@@ -49,7 +49,7 @@ describe('a busy Button', () => {
   it('says «Working…» in English', () => {
     useSettings.setState({ language: 'en' });
     render(
-      <Button disabled disabledTone="busy">
+      <Button variant="primary" disabled disabledTone="busy">
         Save
       </Button>,
     );
@@ -62,7 +62,7 @@ describe('a busy Button', () => {
     const { rerender } = render(
       <>
         <p id="hint">x</p>
-        <Button disabled disabledTone="busy" aria-describedby="hint">
+        <Button variant="primary" disabled disabledTone="busy" aria-describedby="hint">
           S
         </Button>
       </>,
@@ -75,7 +75,7 @@ describe('a busy Button', () => {
     rerender(
       <>
         <p id="hint">x</p>
-        <Button disabled={false} disabledTone="busy" aria-describedby="hint">
+        <Button variant="primary" disabled={false} disabledTone="busy" aria-describedby="hint">
           S
         </Button>
       </>,
@@ -85,12 +85,16 @@ describe('a busy Button', () => {
   });
 
   it('mounts its status empty, so the words that come are a change in a live region', () => {
-    const { rerender } = render(<Button disabledTone="busy">S</Button>);
+    const { rerender } = render(
+      <Button variant="primary" disabledTone="busy">
+        S
+      </Button>,
+    );
     const status = screen.getByRole('status');
     expect(status.textContent).toBe('');
 
     rerender(
-      <Button disabled disabledTone="busy">
+      <Button variant="primary" disabled disabledTone="busy">
         S
       </Button>,
     );
@@ -99,11 +103,19 @@ describe('a busy Button', () => {
   });
 });
 
+describe('a Button with no variant', () => {
+  it('fails the typecheck, so no bare Button spends the accent fill unnamed', () => {
+    // @ts-expect-error The variant is required (#115).
+    const bare = <Button>Save</Button>;
+    expect(bare.type).toBe(Button);
+  });
+});
+
 describe('a Button that is not busy', () => {
   it.each([
-    ['gated', <Button disabled disabledTone="gated" key="g" />],
-    ['disabled with no tone', <Button disabled key="d" />],
-    ['enabled with the busy tone', <Button disabledTone="busy" key="e" />],
+    ['gated', <Button variant="primary" disabled disabledTone="gated" key="g" />],
+    ['disabled with no tone', <Button variant="primary" disabled key="d" />],
+    ['enabled with the busy tone', <Button variant="primary" disabledTone="busy" key="e" />],
   ])('%s carries neither aria-busy nor aria-describedby', (_name, ui) => {
     render(ui);
     const button = screen.getByRole('button');

@@ -126,7 +126,13 @@ export function Apply() {
             {/* Acceptance by pressing the button it names (Civil Code Art. 205 ч. 2), directly above
                 it, apart from the privacy notice's first layer under it (WP260 ¶8). */}
             <p className="mt-3 text-small text-muted">{rich(t.terms.accept, newTab)}</p>
-            <Button type="submit" className="mt-2 w-full" disabled={busy} disabledTone="busy">
+            <Button
+              variant="primary"
+              type="submit"
+              className="mt-2 w-full"
+              disabled={busy}
+              disabledTone="busy"
+            >
               {busy ? t.auth.apply.busy : t.auth.apply.submit}
             </Button>
             {stepError && <StepAlert n={stepError.n}>{sentence(t, stepError.reason)}</StepAlert>}

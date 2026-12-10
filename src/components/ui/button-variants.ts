@@ -4,7 +4,7 @@ import { TAP_44 } from './tap-target';
 
 // Split out of Button.tsx so a link can reuse the classes on an <a>, while Button.tsx
 // stays a component-only export for react-refresh.
-export const buttonVariants = cva(
+const variants = cva(
   // THE BORDER LIVES IN THE BASE, not in the outline variants: a button's height is
   // automatic, so a border only some variants carry is height only some variants have.
   // Every variant reserves the same ring and the filled ones paint it transparent, so
@@ -13,9 +13,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // FILLED ACCENT EMPHASIS, rationed to one CTA per screen and still the default,
-        // so a bare button spends that fill without naming it. Hover and pressed step
-        // along the accent scale, never the fill mixed with white. *Interaction rules*
+        // FILLED ACCENT EMPHASIS, rationed to one CTA per view and named at every site, so
+        // `accent-wiring.test.ts` can count it. Hover and pressed step along the accent
+        // scale, never the fill mixed with white. *Interaction rules*
         primary:
           'border-transparent bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-pressed',
         // THE SECONDARY IS THE GLASS KNOB (B4). Neutral hover is an `ink` 5 % veil, never a
@@ -87,7 +87,6 @@ export const buttonVariants = cva(
       },
     ],
     defaultVariants: {
-      variant: 'primary',
       weight: 'semibold',
       size: 'md',
       inset: 'normal',
@@ -95,3 +94,11 @@ export const buttonVariants = cva(
     },
   },
 );
+
+type Options = NonNullable<Parameters<typeof variants>[0]>;
+
+// THE VARIANT HAS NO DEFAULT, so a bare call cannot spend the accent fill unnamed. cva has no
+// required variants of its own; its TypeScript guide asks for one through the type.
+export type ButtonVariantProps = Options & { variant: NonNullable<Options['variant']> };
+
+export const buttonVariants = (props: ButtonVariantProps) => variants(props);
