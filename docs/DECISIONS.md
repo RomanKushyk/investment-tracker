@@ -1888,8 +1888,13 @@ browser app on OAuth or OpenID Connect "MUST use a redirect-based flow", ruled b
 it. It is IDENTIFIER-FIRST because the pool is — Cognito issues no passkey challenge without a
 username — so the address goes first with `WEB_AUTHN` preferred, an account with a passkey gets the
 OS sheet at once, and every other answer leads to the password, proved over SRP so it never leaves
-the page. The password step starts afresh rather than answering the address step's session, which
-lives three minutes and, once expired, is refused like a wrong password. THE FIRST SIGN-IN SETS THE
+the page. THE PASSWORD ANSWERS THE ADDRESS STEP'S SESSION rather than starting afresh, so a sign-in
+solves one bot check: it selects `PASSWORD_SRP` on that session, `SELECT_CHALLENGE`'s or a passkey
+challenge's no credential has answered, then answers the verifier. The session answers once and
+lives three minutes. The selection checks no password, so an expired session is refused there and
+never reads as a wrong one: the press then starts afresh with a token, the typed password kept.
+Cognito answers an address with no account along the same chain, and its lockout at the selection
+(`docs/reference/COGNITO-POOL-PARAMS.md`). THE FIRST SIGN-IN SETS THE
 ACCOUNT'S OWN PASSWORD: the invitation's temporary one answers `NEW_PASSWORD_REQUIRED`, and the new
 password answers that same challenge, under the name the proof signed in as — no second start, so no
 second token, and the temporary password is not kept. A refused new password leaves the session
@@ -2035,9 +2040,11 @@ token with siteverify, once the body names the current terms version (*Legal doc
 refused or replayed token, or a pass solved for another form or host, answers one 403; a siteverify
 that cannot answer admits nobody. SIGN-IN CARRIES ONE TOO, because Cognito's lockout is per account
 and credential stuffing tries many accounts once each, which it never sees; NIST SP 800-63B-4
-§3.2.2 lists a bot challenge before authentication among the ways to avoid malicious lockout. Every
-`/auth/start` carries a token from the widget of the step that sends it — the address step, the
-password step and the passkey retry, which takes its widget with its sentence — checked the same way
+§3.2.2 lists a bot challenge before authentication among the ways to avoid malicious lockout, one
+per attempt rather than per screen. Every `/auth/start` carries a token from the widget of the step
+that sends it — the address step, the passkey retry, which takes its widget with its sentence, and
+the password step once it holds no session, after a refused password or an expired session, its
+widget then entering above the button — checked the same way
 under the action `sign-in` once the body, the configuration and the client secret have been read, so
 no failure of ours spends the single-use token. A press before the token waits on the password step;
 on the address step and the retry it is refused with a sentence, because their start opens the
@@ -3062,7 +3069,10 @@ which answer to hover alone, takes a small active scale, and `prefers-reduced-mo
 global kill-switch. One exception: keyboard focus
 landing in the hidden dock places it at once, so the ring never paints on a moving bar
 (WCAG 2.4.11). A click target never moves
-under a hovering pointer. Reminders derive their ids and write nothing, so a dismissal expires when
+under a hovering pointer, but for one exception: once the password step holds no session, its bot
+check's slot opens above «Увійти» on sign-in and above «Підтвердити» in re-authentication, sliding the
+button down over 300 ms (*Auth model*). The widget then stands between the field and the action, where
+it gates. Reminders derive their ids and write nothing, so a dismissal expires when
 its occurrence stops being produced. A reminder's close hides that reminder; a coupon is settled by a
 Skip on its card or a recorded payout, and with coupon suggestions on, a closed reminder's card still
 arrives on its date. The

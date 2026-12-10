@@ -338,6 +338,39 @@ exceeded", so a passkey sign-in does not end the running lockout period. Whether
 failure count, which sets the next period's length, is not measured: AWS names only a successful
 sign-in after a period expires, or fifteen minutes with no attempt.
 
+**The password answers the address step's session, so a sign-in needs one start.** The dev
+client's `AuthSessionValidity` is 3 minutes and `PreventUserExistenceErrors` is `ENABLED`. The
+subject was a throwaway user, made by `AdminCreateUser` with `SUPPRESS` and given a permanent
+password, then a platform passkey through `StartWebAuthnRegistration` and
+`CompleteWebAuthnRegistration`. Each call carried the client's `SECRET_HASH`, and each claim came
+from `src/auth/srp.ts`. The user was deleted afterwards, and `AdminGetUser` then answered
+`UserNotFoundException`. Five calls:
+
+1. **A password-only account.** `InitiateAuth` `USER_AUTH` with `PREFERRED_CHALLENGE=WEB_AUTHN`
+   answered `SELECT_CHALLENGE`, with no parameters and `AvailableChallenges: ["PASSWORD_SRP",
+   "PASSWORD"]`. Then `RespondToAuthChallenge` `SELECT_CHALLENGE` with `USERNAME` (the address),
+   `ANSWER=PASSWORD_SRP` and `SRP_A` answered `PASSWORD_VERIFIER`, with `SALT`, `SECRET_BLOCK`,
+   `SRP_B`, `USERNAME` and `USER_ID_FOR_SRP`. Its answer with the right password returned tokens.
+2. **An expired session.** The same `SELECT_CHALLENGE` answer, sent 190 seconds after the start,
+   answered `NotAuthorizedException`, "Invalid session for the user, session is expired.". The
+   selection checks no password: a wrong one is refused only one call later, at
+   `PASSWORD_VERIFIER`, with "Incorrect username or password.". So the relay's `401
+   not_authorized` on the selection means the session ran out.
+3. **Addresses with no account.** Three invented addresses that answered `SELECT_CHALLENGE` took
+   the same answer to `PASSWORD_VERIFIER`, with the same parameter names. Only the verifier refused
+   them, with "Incorrect username or password.". Three that answered an invented `WEB_AUTHN`
+   challenge did the same on that challenge's session. Answering the held session therefore tells
+   an invented address from a real one no more than a fresh start does.
+4. **A locked-out account.** Five wrong passwords over this chain were refused at the verifier.
+   The sixth attempt's start still answered (a `WEB_AUTHN` challenge, the user holding a passkey by
+   then), and the lockout came at the selection: `NotAuthorizedException`, "Password attempts
+   exceeded". The relay answers that 429 on `/auth/respond` as on `/auth/start` (*Auth model*). The
+   right password, once the account was locked out again, met the same answer at the selection.
+5. **A passkey challenge's session.** With the passkey registered, the `WEB_AUTHN`-preferring
+   start answered a `WEB_AUTHN` challenge. `SELECT_CHALLENGE` with `ANSWER=PASSWORD_SRP` on that
+   session answered `PASSWORD_VERIFIER`, and the right password returned tokens. So the password
+   can answer a passkey step's session too, as long as no credential has answered it.
+
 **The first sign-in answers `NEW_PASSWORD_REQUIRED` after the verifier, and the answer names the
 user nowhere.** A throwaway user made by `AdminCreateUser` with `SUPPRESS` and a `TemporaryPassword`
 (`FORCE_CHANGE_PASSWORD`) signed in through the app on localhost and the dev relay. Its address led

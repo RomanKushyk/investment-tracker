@@ -25,8 +25,8 @@ export function Reveal({
    *  travels inside the fold: a negative margin here, the same margin back in `className`. */
   outerClassName?: string;
   /** Tailwind slide distance — `slide-in-from-top-{n}` and its symmetric exit,
-   *  so 1 is half the travel of 2. */
-  distance?: 1 | 2;
+   *  so 1 is half the travel of 2; 0 fades with no slide. */
+  distance?: 0 | 1 | 2;
   inMs?: 220 | 300;
   outMs?: 220 | 300;
   /** False for a group that is a cell of its parent's grid, where a wrapper would break it: it
@@ -60,13 +60,18 @@ export function Reveal({
 
   if (!show && !present) return null;
   const duration = DURATION[show ? inMs : outMs];
+  const slide = {
+    0: ['', ''],
+    1: ['slide-in-from-top-1', 'slide-out-to-top-1'],
+    2: ['slide-in-from-top-2', 'slide-out-to-top-2'],
+  }[distance];
   const inner = (
     <div
       inert={!show || undefined}
       className={`${className} ${duration} ${
         show
-          ? `animate-in fade-in ${distance === 1 ? 'slide-in-from-top-1' : 'slide-in-from-top-2'}`
-          : `animate-out fill-mode-forwards fade-out ${distance === 1 ? 'slide-out-to-top-1' : 'slide-out-to-top-2'}`
+          ? `animate-in fade-in ${slide[0]}`
+          : `animate-out fill-mode-forwards fade-out ${slide[1]}`
       }`}
     >
       {children}

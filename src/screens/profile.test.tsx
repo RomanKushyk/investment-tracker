@@ -644,6 +644,90 @@ describe('signing out everywhere', () => {
     expect(api.everywhereSent).toEqual([]);
   });
 
+  // Wave 41 in the dialog: the password answers the first state's session, and the widget enters
+  // the body's slot only once none is held (signed-out.md § Wave 41, step 3).
+  describe('on the first state’s session', () => {
+    const SESSION = { session: 'select-session', username: ME_EMAIL };
+    const widget = () => dialog()!.querySelector('[data-bot-check]');
+    const field = () => dialog()!.querySelector<HTMLInputElement>('input[type="password"]')!;
+    async function toTheHeldPassword() {
+      signIn.address.mockResolvedValue({ kind: 'password', email: ME_EMAIL, held: SESSION });
+      await toTheStep();
+      pass();
+      await press(buttonIn(dialog(), E.confirm));
+      await waitFor(() => expect(text(dialog()!)).toContain(E.passwordTitle));
+    }
+    const typeOnly = async (password: string) => {
+      fireEvent.change(field(), { target: { value: password } });
+      await press(buttonIn(dialog(), E.confirm));
+    };
+
+    it('shows no widget, and answers the held session at the press with no token', async () => {
+      await toTheHeldPassword();
+      expect(widget()).toBeNull();
+      signIn.password.mockResolvedValue({ kind: 'refused', reason: 'tooMany' });
+      await typeOnly('kept');
+      expect(signIn.password).toHaveBeenCalledWith(ME_EMAIL, 'kept', SESSION, expect.anything());
+      expect(signIn.address).toHaveBeenCalledTimes(1);
+    });
+
+    // The slot opens only once no session is held: never under a proof that succeeded.
+    it('opens no slot while the action runs on a password the held session proved', async () => {
+      await toTheHeldPassword();
+      signIn.password.mockResolvedValue({ kind: 'signedIn', offerPasskey: false });
+      const release = hold('/auth/sign-out/global');
+      await typeOnly('kept');
+      await waitFor(() => expect(buttonIn(dialog(), E.busy)).toBeDefined());
+      expect(widget()).toBeNull();
+      release();
+      await waitFor(() => expect(dialog()).toBeNull());
+    });
+
+    // Nothing reached Cognito, so the session is still the one to answer.
+    it('keeps the held session through an offline refusal', async () => {
+      await toTheHeldPassword();
+      signIn.password.mockResolvedValueOnce({ kind: 'refused', reason: 'offline' });
+      await typeOnly('kept');
+      await waitFor(() => expect(signIn.password).toHaveBeenCalledTimes(1));
+      expect(widget()).toBeNull();
+      signIn.password.mockResolvedValueOnce({ kind: 'refused', reason: 'wrong' });
+      await press(buttonIn(dialog(), E.confirm));
+      await waitFor(() => expect(signIn.password).toHaveBeenCalledTimes(2));
+      expect(signIn.password.mock.calls[1]?.[2]).toEqual(SESSION);
+    });
+
+    it('takes its widget after a refused password, and the next press starts on its token', async () => {
+      await toTheHeldPassword();
+      signIn.password.mockResolvedValue({ kind: 'refused', reason: 'wrong' });
+      await typeOnly('kept');
+      await waitFor(() => expect(alerts()).toContain(E.wrong));
+      expect(widget()).not.toBeNull();
+      expect(field().value).toBe('kept');
+
+      await press(buttonIn(dialog(), E.confirm));
+      expect(signIn.password).toHaveBeenCalledTimes(1);
+      pass('fresh-token');
+      await waitFor(() => expect(signIn.password).toHaveBeenCalledTimes(2));
+      expect(signIn.password.mock.calls[1]?.slice(0, 3)).toEqual([ME_EMAIL, 'kept', 'fresh-token']);
+    });
+
+    it('keeps «Перевіряємо…» through an expired session, and starts afresh on the widget’s token', async () => {
+      await toTheHeldPassword();
+      signIn.password.mockResolvedValueOnce({ kind: 'stale' });
+      await typeOnly('kept');
+      await waitFor(() => expect(widget()).not.toBeNull());
+      expect(buttonIn(dialog(), E.checking)?.getAttribute('aria-disabled')).toBe('true');
+      expect(alerts()).toEqual([]);
+      expect(field().value).toBe('kept');
+
+      signIn.password.mockResolvedValueOnce({ kind: 'refused', reason: 'wrong' });
+      pass('fresh-token');
+      await waitFor(() => expect(signIn.password).toHaveBeenCalledTimes(2));
+      expect(signIn.password.mock.calls[1]?.slice(0, 3)).toEqual([ME_EMAIL, 'kept', 'fresh-token']);
+      expect(signIn.address).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // RFC 9470 §3: the client repeats the request with the fresh sign-in; no second press.
   it('signs out everywhere at once once the password proves it, and lands signed out', async () => {
     const view = await toThePassword();

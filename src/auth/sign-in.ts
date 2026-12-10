@@ -38,10 +38,20 @@ export interface HeldChallenge {
   userId: string;
 }
 
+/** The address step's session, which the password answers in place of a second start and its
+ *  token. Cognito takes it from a `SELECT_CHALLENGE` and from a passkey challenge no credential has
+ *  answered (`docs/reference/COGNITO-POOL-PARAMS.md`). */
+export interface HeldSession {
+  session: string;
+  username: string;
+}
+
 export type SignInOutcome =
   | { kind: 'signedIn'; offerPasskey: boolean }
-  | { kind: 'password'; email: string }
+  | { kind: 'password'; email: string; held?: HeldSession }
   | { kind: 'newPassword'; email: string; held: HeldChallenge }
+  /** The held session ran out before the press: the password is still to be checked. */
+  | { kind: 'stale' }
   | { kind: 'refused'; reason: SignInRefusal };
 
 const signedIn = (offerPasskey: boolean): SignInOutcome => ({ kind: 'signedIn', offerPasskey });
@@ -77,8 +87,9 @@ export async function signInWithAddress(
   typed: string,
   botCheck: string,
   deps: SignInDeps,
-  /** Shows the passkey step; `false` means the user has left the address, and no sheet opens. */
-  onPasskey: (email: string) => boolean | void,
+  /** Shows the passkey step, with the session the password can answer until a credential has;
+   *  `false` means the user has left the address, and no sheet opens. */
+  onPasskey: (email: string, held: HeldSession) => boolean | void,
 ): Promise<SignInOutcome> {
   const email = canonicalAddress(typed);
   if (!email) return refused(addressRefusal(typed) ?? 'emailInvalid');
@@ -94,6 +105,8 @@ export async function signInWithAddress(
     return refused(answer.reason === 'notAuthorized' ? 'failed' : STEP[answer.reason]);
   }
   if (answer.kind !== 'challenge') return refused('failed');
+  const held = { session: answer.challenge.session, username: email };
+  if (answer.challenge.challenge === 'SELECT_CHALLENGE') return { kind: 'password', email, held };
   if (answer.challenge.challenge !== 'WEB_AUTHN') return { kind: 'password', email };
 
   let options: PublicKeyCredentialRequestOptionsJSON;
@@ -102,7 +115,7 @@ export async function signInWithAddress(
   } catch {
     return refused('failed');
   }
-  if (onPasskey(email) === false) return refused('notFinished');
+  if (onPasskey(email, held) === false) return refused('notFinished');
   return passkey(email, answer.challenge, options, deps);
 }
 
@@ -137,24 +150,36 @@ async function passkey(
   return refused('failed');
 }
 
-/** The password over SRP, so it never leaves the page, from a fresh start: the address step's
- *  session lives three minutes, and an expired one is refused like a wrong password. */
+/** The password over SRP, so it never leaves the page: selected on the held session, or from a
+ *  fresh start with the widget's token. The selection checks no password, so its 401 is the
+ *  session's three minutes run out, never a wrong password. */
 async function verified(
   email: string,
   password: string,
-  botCheck: string,
+  from: string | HeldSession,
   deps: SignInDeps,
-): Promise<{ answer: RelayAnswer; userId: string } | SignInRefusal> {
+): Promise<{ answer: RelayAnswer; userId: string } | SignInRefusal | 'stale'> {
   if (!deps.poolName) return 'failed';
 
   const { a, srpA } = srpStart();
-  const start = await deps.relay('start', {
-    USERNAME: email,
-    PREFERRED_CHALLENGE: 'PASSWORD_SRP',
-    SRP_A: srpA,
-    botCheck,
-  });
-  if (start.kind === 'refused') return STEP[start.reason];
+  const start =
+    typeof from === 'string'
+      ? await deps.relay('start', {
+          USERNAME: email,
+          PREFERRED_CHALLENGE: 'PASSWORD_SRP',
+          SRP_A: srpA,
+          botCheck: from,
+        })
+      : await deps.session.respond({
+          challenge: 'SELECT_CHALLENGE',
+          session: from.session,
+          responses: { USERNAME: from.username, ANSWER: 'PASSWORD_SRP', SRP_A: srpA },
+        });
+  if (start.kind === 'refused') {
+    return typeof from !== 'string' && start.reason === 'notAuthorized'
+      ? 'stale'
+      : STEP[start.reason];
+  }
   if (start.kind !== 'challenge' || start.challenge.challenge !== 'PASSWORD_VERIFIER') {
     return 'failed';
   }
@@ -191,14 +216,16 @@ async function verified(
   return { answer, userId };
 }
 
+/** `from` is the widget's token for a fresh start, or the session the address step holds. */
 export async function signInWithPassword(
   email: string,
   password: string,
-  botCheck: string,
+  from: string | HeldSession,
   deps: SignInDeps,
 ): Promise<SignInOutcome> {
   if (!password) return refused('passwordMissing');
-  const proof = await verified(email, password, botCheck, deps);
+  const proof = await verified(email, password, from, deps);
+  if (proof === 'stale') return { kind: 'stale' };
   if (typeof proof === 'string') return refused(proof);
   const { answer, userId } = proof;
   // The relay asks Cognito with the access token this answer sealed, so only once it has landed;

@@ -144,6 +144,24 @@ describe('Reveal folds its height', () => {
     expect(classes(clip)).not.toContain('overflow-hidden');
   });
 
+  // Wave 41's slot opens with its height and the widget's fade alone (signed-out.md M2).
+  it('fades with no slide for distance={0}, in and out', () => {
+    vi.useFakeTimers();
+    const { container, rerender } = render(probe(false, { distance: 0 }));
+    rerender(probe(true, { distance: 0 }));
+    const slides = (el: Element | null | undefined) =>
+      classes(el).filter((c) => c.startsWith('slide-'));
+    expect(classes(parts(container).inner)).toEqual(
+      expect.arrayContaining(['animate-in', 'fade-in']),
+    );
+    expect(slides(parts(container).inner)).toEqual([]);
+
+    act(() => vi.advanceTimersByTime(300));
+    rerender(probe(false, { distance: 0 }));
+    expect(classes(parts(container).inner)).toContain('fade-out');
+    expect(slides(parts(container).inner)).toEqual([]);
+  });
+
   it('appends outerClassName to the fold, and className stays on the inner box', () => {
     const { container } = render(probe(true, { outerClassName: '-mt-2.5' }));
     expect(classes(parts(container).outer)).toContain('-mt-2.5');

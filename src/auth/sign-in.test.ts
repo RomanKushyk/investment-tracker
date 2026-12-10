@@ -127,9 +127,18 @@ describe('the address step', () => {
     expect(await signInWithAddress(EMAIL, TOKEN, deps, onPasskey)).toEqual({
       kind: 'password',
       email: EMAIL,
+      held: { session: 'session-SELECT_CHALLENGE', username: EMAIL },
     });
     expect(onPasskey).not.toHaveBeenCalled();
     expect(authenticate).not.toHaveBeenCalled();
+  });
+
+  it('holds no session for a challenge the password cannot answer', async () => {
+    const { deps } = world({ start: [challenge('EMAIL_OTP')] });
+    expect(await signInWithAddress(EMAIL, TOKEN, deps, vi.fn())).toEqual({
+      kind: 'password',
+      email: EMAIL,
+    });
   });
 
   // The relay checks no address pattern and asks for no password here, so neither a 400 nor a
@@ -164,8 +173,12 @@ describe('the passkey step', () => {
     });
     const { deps, calls } = world({ start: [PASSKEY], respond: [TOKENS] }, authenticate);
 
-    const outcome = await signInWithAddress(EMAIL, TOKEN, deps, () => {
-      order.push('step');
+    const onPasskey = vi.fn(() => void order.push('step'));
+    const outcome = await signInWithAddress(EMAIL, TOKEN, deps, onPasskey);
+    // Cognito takes the password on a passkey challenge's session too (COGNITO-POOL-PARAMS.md).
+    expect(onPasskey).toHaveBeenCalledWith(EMAIL, {
+      session: 'session-WEB_AUTHN',
+      username: EMAIL,
     });
 
     // It has just used a passkey, so there is nothing to offer and nothing to ask.
@@ -440,6 +453,80 @@ describe('the password step', () => {
       reason: 'failed',
     });
     expect(calls).toEqual([]);
+  });
+});
+
+// THE ADDRESS STEP'S SESSION, answered rather than started afresh: no token is spent. Cognito
+// refuses an expired one at the selection, which checks no password (COGNITO-POOL-PARAMS.md).
+describe('the password step on a held session', () => {
+  const SESSION = { session: 'session-SELECT_CHALLENGE', username: EMAIL };
+
+  it('selects the password over SRP on the held session, then answers the verifier', async () => {
+    const { deps, calls } = world({ respond: [VERIFIER, TOKENS] });
+
+    expect(await signInWithPassword(EMAIL, PASSWORD, SESSION, deps)).toEqual({
+      kind: 'signedIn',
+      offerPasskey: false,
+    });
+
+    expect(calls.map(({ route, locked }) => [route, locked])).toEqual([
+      ['respond', true],
+      ['respond', true],
+    ]);
+    const [select, verify] = calls;
+    expect(select?.body).toEqual({
+      challenge: 'SELECT_CHALLENGE',
+      session: SESSION.session,
+      responses: {
+        USERNAME: EMAIL,
+        ANSWER: 'PASSWORD_SRP',
+        SRP_A: expect.stringMatching(/^[0-9a-f]+$/),
+      },
+    });
+    expect(verify?.body).toMatchObject({
+      challenge: 'PASSWORD_VERIFIER',
+      session: 'session-PASSWORD_VERIFIER',
+      responses: { USERNAME: v.userId, PASSWORD_CLAIM_SECRET_BLOCK: v.secretBlock },
+    });
+  });
+
+  it('reads a refused selection as an expired session, never as a wrong password', async () => {
+    const { deps, calls } = world({ respond: [refused('notAuthorized')] });
+    expect(await signInWithPassword(EMAIL, PASSWORD, SESSION, deps)).toEqual({ kind: 'stale' });
+    expect(calls).toHaveLength(1);
+    expect(deps.hasPasskey).not.toHaveBeenCalled();
+  });
+
+  it('reads a refused verifier after the selection as a wrong password', async () => {
+    const { deps } = world({ respond: [VERIFIER, refused('notAuthorized')] });
+    expect(await signInWithPassword(EMAIL, PASSWORD, SESSION, deps)).toEqual({
+      kind: 'refused',
+      reason: 'wrong',
+    });
+  });
+
+  // A locked-out account meets "Password attempts exceeded" at the selection, which the relay
+  // answers 429.
+  it.each([
+    ['throttled', 'tooMany'],
+    ['offline', 'offline'],
+    ['failed', 'failed'],
+    ['invalid', 'failed'],
+  ] as const)('reads a %s selection as %s', async (reason, expected) => {
+    const { deps } = world({ respond: [refused(reason)] });
+    expect(await signInWithPassword(EMAIL, PASSWORD, SESSION, deps)).toEqual({
+      kind: 'refused',
+      reason: expected,
+    });
+  });
+
+  it('hands the first sign-in’s challenge on, as a fresh start does', async () => {
+    const { deps } = world({ respond: [VERIFIER, NEW_PASSWORD] });
+    expect(await signInWithPassword(EMAIL, PASSWORD, SESSION, deps)).toEqual({
+      kind: 'newPassword',
+      email: EMAIL,
+      held: { session: 'session-NEW_PASSWORD_REQUIRED', userId: v.userId },
+    });
   });
 });
 

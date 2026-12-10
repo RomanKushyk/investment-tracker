@@ -22,7 +22,12 @@ import {
   forgetReauthentication,
   type ReauthPurpose,
 } from '../../auth/google';
-import { signInWithAddress, signInWithPassword, type SignInDeps } from '../../auth/sign-in';
+import {
+  type HeldSession,
+  signInWithAddress,
+  signInWithPassword,
+  type SignInDeps,
+} from '../../auth/sign-in';
 import { Button } from '../../components/ui/Button';
 import {
   AlertDialog,
@@ -32,6 +37,7 @@ import {
   DialogActions,
   DialogHeader,
 } from '../../components/ui/Dialog';
+import { Reveal } from '../../components/ui/Reveal';
 import { DIALOG_GUTTER } from '../../components/ui/scroller-geometry';
 import { useFormat } from '../../hooks/useFormat';
 import type { Dict } from '../../i18n/messages';
@@ -39,7 +45,7 @@ import { useT } from '../../i18n/useT';
 import { BotCheck } from '../sign-in/BotCheck';
 import { GoogleButton } from '../sign-in/GoogleButton';
 import { Field, LINK, PasswordInput, StepAlert } from '../sign-in/parts';
-import type { Reason as SignInReason } from '../sign-in/refusals';
+import { type Reason as SignInReason, heldSpent } from '../sign-in/refusals';
 import { type BotCheckOf, afterPass, useBotCheck } from '../sign-in/useBotCheck';
 
 // THE RE-AUTHENTICATION STEP: the host's confirmation, a fresh sign-in, by a local credential or a
@@ -80,8 +86,10 @@ const WINDOW_S = 300;
 type Step =
   | { name: 'confirm' }
   | { name: 'first' }
-  | { name: 'passkey' }
-  | { name: 'password' }
+  // The first state's session, which the password answers instead of a second check, as on
+  // sign-in; `opened`, the step arrived holding one and spent it, so its widget's slot opened.
+  | { name: 'passkey'; held?: HeldSession }
+  | { name: 'password'; held?: HeldSession; opened?: true }
   | { name: 'confirmed' };
 
 type Reason = SignInReason | 'actionFailed';
@@ -274,13 +282,16 @@ export function Reauthentication({
   }
 
   /** No passkey offer follows, so the list it reads is not asked for; the sheet's answer turns the
-   *  lead into «Перевіряємо…». */
+   *  lead into «Перевіряємо…», and the credential it sends spends the session. */
   const depsFor = (current: () => boolean): SignInDeps => ({
     ...signInDeps,
     hasPasskey: async () => undefined,
     authenticate: async (options) => {
       const answered = await signInDeps.authenticate(options);
-      if (current()) setChecking(true);
+      if (current()) {
+        setChecking(true);
+        setStep((now) => (now.name === 'passkey' ? { name: 'passkey' } : now));
+      }
       return answered;
     },
   });
@@ -336,17 +347,17 @@ export function Reauthentication({
    *  the passkey sheet only after one fetch and no other wait. */
   async function proveByAddress(token: string, check: BotCheckOf, refusedAs: (r: Reason) => void) {
     const current = begin();
-    const outcome = await signInWithAddress(email, token, depsFor(current), () => {
+    const outcome = await signInWithAddress(email, token, depsFor(current), (_, held) => {
       if (!current()) return false;
       setProving(false);
-      setStep({ name: 'passkey' });
+      setStep({ name: 'passkey', held });
     });
     if (!current()) return;
     check.spent();
     if (outcome.kind === 'signedIn') return void act();
     setProving(false);
     setChecking(false);
-    if (outcome.kind === 'password') go({ name: 'password' });
+    if (outcome.kind === 'password') go({ name: 'password', held: outcome.held });
     else refusedAs(outcome.kind === 'refused' ? outcome.reason : 'failed');
   }
 
@@ -375,15 +386,32 @@ export function Reauthentication({
     else if (pressed === 'unavailable') sayRetry('botCheckUnavailable');
   }
 
-  async function proveByPassword(typed: string, token: string) {
+  /** `from` is the widget's token, or the held session. Either answers once, so the step holds no
+   *  session after it, and its widget enters. */
+  async function proveByPassword(typed: string, from: string | HeldSession) {
     const current = begin();
     setProving(true);
-    const outcome = await signInWithPassword(email, typed, token, depsFor(current));
+    const outcome = await signInWithPassword(email, typed, from, depsFor(current));
     if (!current()) return;
-    passwordCheck.spent();
+    if (typeof from === 'string') passwordCheck.spent();
+    else if (heldSpent(outcome)) setStep({ name: 'password', opened: true });
     if (outcome.kind === 'signedIn') return void act();
+    // An expired session keeps the press waiting, and the entering widget's token sends it.
+    if (outcome.kind === 'stale') return startAfresh(typed);
     setProving(false);
     say(outcome.kind === 'refused' ? outcome.reason : 'failed');
+  }
+
+  function startAfresh(typed: string) {
+    const pressed = passwordCheck.press('wait', (token) => void proveByPassword(typed, token));
+    if (pressed === 'unavailable') {
+      begin();
+      setProving(false);
+      return say('botCheckUnavailable');
+    }
+    if (pressed === 'interactive') return setProving(false);
+    setSaid(undefined);
+    setProving(true);
   }
 
   function confirmPassword(event: FormEvent) {
@@ -394,15 +422,8 @@ export function Reauthentication({
       begin();
       return say('passwordMissing');
     }
-    const typed = password;
-    const pressed = passwordCheck.press('wait', (token) => void proveByPassword(typed, token));
-    if (pressed === 'unavailable') {
-      begin();
-      return say('botCheckUnavailable');
-    }
-    if (pressed === 'interactive') return;
-    setSaid(undefined);
-    setProving(true);
+    if (step.name === 'password' && step.held) return void proveByPassword(password, step.held);
+    startAfresh(password);
   }
 
   const words = (reason: Reason) => sentence(t, reason, failure ?? lines.failed);
@@ -491,7 +512,9 @@ export function Reauthentication({
                       variant="outline"
                       className={`${WIDE} ${BUSY}`}
                       aria-disabled={checking || acting || undefined}
-                      onClick={() => !checking && !acting && go({ name: 'password' })}
+                      onClick={() =>
+                        !checking && !acting && go({ name: 'password', held: step.held })
+                      }
                     >
                       {t.reauth.passkey.usePassword}
                     </Button>
@@ -550,7 +573,22 @@ export function Reauthentication({
                     />
                   )}
                 </Field>
-                {passwordCheck.props && <BotCheck {...passwordCheck.props} action="sign-in" />}
+                {/* As on sign-in: no slot while the session is held, the slot opening above the
+                    row once none is, and in place on a step that arrived holding none. */}
+                {passwordCheck.props &&
+                  (step.held || step.opened ? (
+                    <Reveal
+                      show={!step.held}
+                      className=""
+                      distance={0}
+                      // The widget's own overhang past a field under 300, so the clip cuts none of it.
+                      outerClassName="mx-[min(0px,calc((100%_-_300px)/2))]"
+                    >
+                      <BotCheck {...passwordCheck.props} action="sign-in" />
+                    </Reveal>
+                  ) : (
+                    <BotCheck {...passwordCheck.props} action="sign-in" />
+                  ))}
               </div>
               <Footer>
                 <DialogActions cancel={cancel}>

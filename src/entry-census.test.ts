@@ -181,7 +181,11 @@ const KEPT: { file: string; fragment: string; why: string }[] = [
   },
   { file: 'components/forms/ColorField.tsx', fragment: 'rounded-[14px] glass', why: 'popover' },
   { file: 'components/ui/Tooltip.tsx', fragment: 'rounded-[8px]', why: 'tooltip' },
-  { file: 'components/ui/Reveal.tsx', fragment: 'slide-in-from-top', why: 'reveal (#643)' },
+  {
+    file: 'components/ui/Reveal.tsx',
+    fragment: 'animate-in fade-in ${slide[0]}',
+    why: 'reveal (#643)',
+  },
   {
     file: 'components/ui/CashShortChip.tsx',
     fragment: 'inline-flex max-w-full animate-in',

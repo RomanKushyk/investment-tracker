@@ -271,6 +271,175 @@ describe('the password step waits for its own token', () => {
   });
 });
 
+// Wave 41: one check per sign-in. The step answers the session the address step holds, and takes
+// its widget only once it holds none (signed-out.md § Wave 41).
+describe('the password step on the address step’s session', () => {
+  const SESSION = { session: 'select-session', username: EMAIL };
+  const field = () => screen.getByLabelText<HTMLInputElement>(uk.auth.password.label);
+
+  async function toTheHeldPassword() {
+    hold.address.mockResolvedValueOnce({
+      kind: 'password',
+      email: EMAIL,
+      held: SESSION,
+    } satisfies SignInOutcome);
+    mount();
+    type(uk.auth.email, EMAIL);
+    await emit((w) => w.onToken('address-token'));
+    hold.props = undefined;
+    await press(CONTINUE);
+  }
+
+  it('shows no widget, and answers the held session at the press with no token', async () => {
+    await toTheHeldPassword();
+    expect(screen.getByText(uk.auth.password.title)).toBeTruthy();
+    expect(screen.queryByTestId('bot-check')).toBeNull();
+
+    hold.password.mockResolvedValueOnce({ kind: 'signedIn', offerPasskey: false });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+    expect(hold.password).toHaveBeenCalledTimes(1);
+    expect(hold.password.mock.calls[0]?.slice(0, 3)).toEqual([EMAIL, 'Some-Pass-1!', SESSION]);
+    expect(hold.address).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes its widget after a refused password, and the next press starts afresh on its token', async () => {
+    await toTheHeldPassword();
+    hold.password.mockResolvedValue({ kind: 'refused', reason: 'wrong' });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+    expect(alerts()).toEqual([uk.auth.password.wrong]);
+    expect(field().value).toBe('Some-Pass-1!');
+    expect(screen.getByTestId('bot-check')).toBeTruthy();
+
+    await press(SIGN_IN);
+    expect(hold.password).toHaveBeenCalledTimes(1);
+    await emit((w) => w.onToken('fresh-token'));
+    expect(tokensOf(hold.password, 2)).toEqual([SESSION, 'fresh-token']);
+  });
+
+  // Nothing reached Cognito, so the session is still the one to answer.
+  it('keeps the held session through an offline refusal, and shows no widget', async () => {
+    await toTheHeldPassword();
+    hold.password.mockResolvedValue({ kind: 'refused', reason: 'offline' });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+    expect(screen.queryByTestId('bot-check')).toBeNull();
+    await press(SIGN_IN);
+    expect(tokensOf(hold.password, 2)).toEqual([SESSION, SESSION]);
+  });
+
+  // At 360 the widget stands 4 past each side of the field; the fold that clips it while it opens
+  // takes the same overhang, so nothing is cut (BotCheck's slot).
+  it('gives the opening slot the widget’s overhang, so its clip cuts nothing', async () => {
+    await toTheHeldPassword();
+    hold.password.mockResolvedValueOnce({ kind: 'refused', reason: 'wrong' });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+    const fold = screen.getByTestId('bot-check').parentElement!.parentElement!.parentElement!;
+    expect([...fold.classList]).toContain('mx-[min(0px,calc((100%_-_300px)/2))]');
+  });
+
+  // E1: the press keeps waiting while the widget enters, and its token sends a fresh start.
+  it('keeps «Входимо…» through an expired session, and starts afresh on the widget’s token', async () => {
+    await toTheHeldPassword();
+    hold.password.mockResolvedValueOnce({ kind: 'stale' });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+
+    expect(screen.getByTestId('bot-check')).toBeTruthy();
+    expect(button(SIGN_IN).textContent).toBe(uk.auth.password.busy);
+    expect(button(SIGN_IN).disabled).toBe(true);
+    expect(alerts()).toEqual([]);
+    expect(field().value).toBe('Some-Pass-1!');
+    expect(hold.password).toHaveBeenCalledTimes(1);
+
+    hold.password.mockResolvedValueOnce({ kind: 'refused', reason: 'wrong' });
+    await emit((w) => w.onToken('fresh-token'));
+    expect(hold.password).toHaveBeenCalledTimes(2);
+    expect(hold.password.mock.calls[1]?.slice(0, 3)).toEqual([
+      EMAIL,
+      'Some-Pass-1!',
+      'fresh-token',
+    ]);
+    expect(hold.address).toHaveBeenCalledTimes(1);
+  });
+
+  // M2: the slot opens from 0 to 65 with the widget's fade, together, over 300 ms on ease-soft.
+  it('opens the widget’s slot with its height and a fade, and no slide', async () => {
+    await toTheHeldPassword();
+    hold.password.mockResolvedValueOnce({ kind: 'refused', reason: 'wrong' });
+    type(uk.auth.password.label, 'Some-Pass-1!');
+    await press(SIGN_IN);
+    const inner = screen.getByTestId('bot-check').parentElement!;
+    const fold = inner.parentElement!.parentElement!;
+    expect([...fold.classList]).toEqual(
+      expect.arrayContaining([
+        'transition-[grid-template-rows]',
+        'ease-soft',
+        'duration-300',
+        'starting:grid-rows-[0fr]',
+      ]),
+    );
+    expect([...inner.classList]).toEqual(expect.arrayContaining(['animate-in', 'fade-in']));
+    expect([...inner.classList].filter((c) => c.startsWith('slide-'))).toEqual([]);
+  });
+
+  it('arrives with its widget already in place, unmoving, when no session is held', async () => {
+    await toThePassword();
+    expect(screen.getByTestId('bot-check')).toBeTruthy();
+    expect(document.querySelector('.animate-in')).toBeNull();
+    expect(document.querySelector('.transition-\\[grid-template-rows\\]')).toBeNull();
+  });
+
+  // Cognito takes the password on a passkey challenge's session too (COGNITO-POOL-PARAMS.md), as
+  // long as no credential has answered it.
+  describe('from the passkey step', () => {
+    const PASSKEY_SESSION = { session: 'passkey-session', username: EMAIL };
+    const usePassword = () => button(new RegExp(uk.auth.passkey.usePassword));
+
+    it('arrives holding the session a cancelled sheet left unanswered', async () => {
+      hold.address.mockImplementationOnce(
+        async (_: string, __: string, ___: unknown, onPasskey: (...a: unknown[]) => void) => {
+          onPasskey(EMAIL, PASSKEY_SESSION);
+          return { kind: 'refused', reason: 'notFinished' } satisfies SignInOutcome;
+        },
+      );
+      mount();
+      type(uk.auth.email, EMAIL);
+      await emit((w) => w.onToken('address-token'));
+      await press(CONTINUE);
+      await act(async () => usePassword().click());
+
+      expect(screen.getByText(uk.auth.password.title)).toBeTruthy();
+      expect(screen.queryByTestId('bot-check')).toBeNull();
+      hold.password.mockResolvedValueOnce({ kind: 'signedIn', offerPasskey: false });
+      type(uk.auth.password.label, 'Some-Pass-1!');
+      await press(SIGN_IN);
+      expect(hold.password.mock.calls[0]?.[2]).toEqual(PASSKEY_SESSION);
+    });
+
+    it('arrives with its widget once a credential has answered the session', async () => {
+      hold.sheet.mockResolvedValueOnce({});
+      hold.address.mockImplementationOnce(
+        async (_: string, __: string, deps: SignInDeps, onPasskey: (...a: unknown[]) => void) => {
+          onPasskey(EMAIL, PASSKEY_SESSION);
+          await deps.authenticate({ challenge: 'c' });
+          return { kind: 'refused', reason: 'notFinished' } satisfies SignInOutcome;
+        },
+      );
+      mount();
+      type(uk.auth.email, EMAIL);
+      await emit((w) => w.onToken('address-token'));
+      await press(CONTINUE);
+      await act(async () => usePassword().click());
+
+      expect(screen.getByText(uk.auth.password.title)).toBeTruthy();
+      expect(screen.getByTestId('bot-check')).toBeTruthy();
+    });
+  });
+});
+
 describe('the passkey step’s retry takes a widget of its own', () => {
   async function toTheRetry() {
     hold.address.mockImplementationOnce(

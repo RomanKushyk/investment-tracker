@@ -26,6 +26,7 @@ import {
 } from '../../auth/return-to';
 import {
   type HeldChallenge,
+  type HeldSession,
   type SignInDeps,
   setNewPassword,
   signInWithAddress,
@@ -41,6 +42,7 @@ import {
   type SignedOutCause,
 } from '../../auth/signed-out';
 import { Button } from '../../components/ui/Button';
+import { Reveal } from '../../components/ui/Reveal';
 import { useFormat } from '../../hooks/useFormat';
 import type { Dict } from '../../i18n/messages';
 import { useT } from '../../i18n/useT';
@@ -59,14 +61,16 @@ import {
   StepAlert,
   Title,
 } from './parts';
-import { ON_THE_FIELD, ON_THE_RULE, type Reason } from './refusals';
+import { ON_THE_FIELD, ON_THE_RULE, type Reason, heldSpent } from './refusals';
 import { type BotCheckOf, afterPass, useBotCheck } from './useBotCheck';
 import { useSelfXssWarning } from './useSelfXssWarning';
 
 type Step =
   | { name: 'address' }
-  | { name: 'passkey'; email: string }
-  | { name: 'password'; email: string }
+  // The session the password can answer instead of a second check, while one is held.
+  | { name: 'passkey'; email: string; held?: HeldSession }
+  // `opened`: it arrived holding one and has spent it, so its widget's slot has opened.
+  | { name: 'password'; email: string; held?: HeldSession; opened?: true }
   // The challenge the temporary password opened, which the new password answers.
   | { name: 'newPassword'; email: string; held: HeldChallenge }
   | { name: 'offer' }
@@ -260,12 +264,16 @@ export function SignIn() {
     setStep(next);
   }
 
-  /** The sheet's answer turns the step to verifying, until the outcome lands. */
+  /** The sheet's answer turns the step to verifying, until the outcome lands. The credential it
+   *  sends spends the session, so the password can no longer answer it. */
   const depsFor = (current: () => boolean): SignInDeps => ({
     ...signInDeps,
     authenticate: async (options) => {
       const answered = await signInDeps.authenticate(options);
-      if (current()) setVerifying(true);
+      if (current()) {
+        setVerifying(true);
+        setStep((now) => (now.name === 'passkey' ? { name: 'passkey', email: now.email } : now));
+      }
       return answered;
     },
   });
@@ -279,10 +287,10 @@ export function SignIn() {
     refusedAs: (reason: Reason) => void,
   ) {
     const current = begin();
-    const outcome = await signInWithAddress(typed, token, depsFor(current), (email) => {
+    const outcome = await signInWithAddress(typed, token, depsFor(current), (email, held) => {
       if (!current()) return false;
       setBusy(false);
-      setStep({ name: 'passkey', email });
+      setStep({ name: 'passkey', email, held });
     });
     if (!current()) return;
     check.spent();
@@ -290,7 +298,7 @@ export function SignIn() {
     setVerifying(false);
     if (outcome.kind === 'password') {
       setPassword('');
-      setStep({ name: 'password', email: outcome.email });
+      setStep({ name: 'password', email: outcome.email, held: outcome.held });
     } else if (outcome.kind === 'refused') {
       refusedAs(outcome.reason);
     }
@@ -327,12 +335,17 @@ export function SignIn() {
     else if (pressed === 'unavailable') sayRetry('botCheckUnavailable');
   }
 
-  async function signInWith(email: string, typed: string, token: string) {
+  /** `from` is the widget's token, or the held session. Either answers once, so the step holds no
+   *  session after it, and its widget enters. */
+  async function signInWith(email: string, typed: string, from: string | HeldSession) {
     const current = begin();
     setBusy(true);
-    const outcome = await signInWithPassword(email, typed, token, signInDeps);
+    const outcome = await signInWithPassword(email, typed, from, signInDeps);
     if (!current()) return;
-    passwordCheck.spent();
+    if (typeof from === 'string') passwordCheck.spent();
+    else if (heldSpent(outcome)) setStep({ name: 'password', email, opened: true });
+    // E1: an expired session keeps the press waiting, and the entering widget's token sends it.
+    if (outcome.kind === 'stale') return void startAfresh(email, typed);
     setBusy(false);
     if (outcome.kind === 'refused') {
       say(outcome.reason);
@@ -344,7 +357,19 @@ export function SignIn() {
     }
   }
 
-  function submitPassword(event: FormEvent, email: string) {
+  function startAfresh(email: string, typed: string) {
+    const pressed = passwordCheck.press('wait', (token) => void signInWith(email, typed, token));
+    if (pressed === 'unavailable') {
+      begin();
+      setBusy(false);
+      return say('botCheckUnavailable');
+    }
+    if (pressed === 'interactive') return setBusy(false);
+    setSaid(undefined);
+    setBusy(true);
+  }
+
+  function submitPassword(event: FormEvent, email: string, held: HeldSession | undefined) {
     event.preventDefault();
     if (busy) return;
     // THE FIELD FIRST: an empty password waits for no token.
@@ -352,15 +377,8 @@ export function SignIn() {
       begin();
       return say('passwordMissing');
     }
-    const typed = password;
-    const pressed = passwordCheck.press('wait', (token) => void signInWith(email, typed, token));
-    if (pressed === 'unavailable') {
-      begin();
-      return say('botCheckUnavailable');
-    }
-    if (pressed === 'interactive') return;
-    setSaid(undefined);
-    setBusy(true);
+    if (held) return void signInWith(email, password, held);
+    startAfresh(email, password);
   }
 
   async function submitNewPassword(event: FormEvent, email: string, held: HeldChallenge) {
@@ -514,7 +532,9 @@ export function SignIn() {
               variant="outline"
               className={`w-full ${BUSY}`}
               aria-disabled={verifying || undefined}
-              onClick={() => !verifying && go({ name: 'password', email: step.email })}
+              onClick={() =>
+                !verifying && go({ name: 'password', email: step.email, held: step.held })
+              }
             >
               {t.auth.passkey.usePassword}
             </Button>
@@ -550,7 +570,7 @@ export function SignIn() {
             <AddressRow email={step.email} onChange={change} />
             <form
               noValidate
-              onSubmit={(event) => void submitPassword(event, step.email)}
+              onSubmit={(event) => void submitPassword(event, step.email, step.held)}
               className="flex flex-col"
             >
               {/* The address rides along for the password manager: `display:none`, never
@@ -580,7 +600,23 @@ export function SignIn() {
                   />
                 )}
               </Field>
-              {passwordCheck.props && <BotCheck {...passwordCheck.props} action="sign-in" />}
+              {/* No slot while the session is held; once none is, the widget's slot opens above
+                  «Увійти» with its fade. A step that arrives holding none has it in place, with no
+                  entry motion (signed-out.md § Wave 41). */}
+              {passwordCheck.props &&
+                (step.held || step.opened ? (
+                  <Reveal
+                    show={!step.held}
+                    className=""
+                    distance={0}
+                    // The widget's own overhang past a field under 300, so the clip cuts none of it.
+                    outerClassName="mx-[min(0px,calc((100%_-_300px)/2))]"
+                  >
+                    <BotCheck {...passwordCheck.props} action="sign-in" />
+                  </Reveal>
+                ) : (
+                  <BotCheck {...passwordCheck.props} action="sign-in" />
+                ))}
               <Button
                 variant="primary"
                 type="submit"
