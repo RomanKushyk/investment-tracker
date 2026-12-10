@@ -214,7 +214,7 @@ The rounds: [step 1, the place](renders/w40s1.jpeg); [step 2, the label](renders
   - In the chrome-devtools MCP at 1280 and 360, both themes: nothing on the step moves when the box is checked or an outcome sentence shows.
   - `navigation-map.md` *Sign-in*, «The passkey offer» and interactions 10 and 11 (the cancelled dialog's sentence now sits under the box).
   - DECISIONS: *Auth model*'s "no «not now» is remembered", *Persistence today*'s account settings, and the API's settings paragraph ("the ten fields"); `settings-copy.ts`'s comment.
-- **Ship order.** #460 ships in v2.0.3 and the `/profile` button (#908) in v2.0.4, the owner's ruling: until then, an account that ticks the box has no way to a passkey.
+- **Ship order.** #460 ships with the `/profile` button (#908), in v2.0.4 (the owner's ruling), so the box never ships before the way to a passkey.
 
 ## Перенесено
 
