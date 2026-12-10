@@ -60,6 +60,7 @@ At 360:
   - The plan: «Плану ще немає — він з’явиться, коли будуть і активи, і цілі.»
   - Overview's «Активи» reuses `assets.empty`, the app's own «Активів ще немає — додайте перший…».
   - No empty card carries an action; the record's one action stays on /portfolio.
+    - *Narrowed by wave 40: a `/profile` settings block with no item keeps its own action and draws no empty card ([rail-and-account-foot.md](rail-and-account-foot.md#wave-40-creating-a-passkey-on-profile)).*
   - One `EmptyState` component carries all of it, with the glyph as a prop.
 - **First look (F2).** While the account holds no asset, Overview shows a first-run glass card between the header and the KPIs. The E2 cards stay below, so the account sees what will fill. All of its copy is new.
   - *Answered by wave 26: its three steps are signed as drawn, each a link to its screen ([open-values-shell-controls.md](open-values-shell-controls.md#signed)).*

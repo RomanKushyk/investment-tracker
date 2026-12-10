@@ -304,6 +304,89 @@ The rounds: [step 1, the rail](renders/w39s1.jpeg); [step 2, the line's anatomy]
   - In the chrome-devtools MCP, at 1280 collapsed and expanded, both themes: the line at the end of /balances and /admin/archive with the rail collapsed, none with the panel open.
   - DECISIONS: *Two shells, one breakpoint* and *Legal documents*, whose "the collapsed rail has none" and Rejected "A footer on every route" are answered here; `navigation-map.md`'s rail and links-and-version rows.
 
+## Wave 40: creating a passkey on /profile
+
+Brief #459 (its amendment on the issue). The offer's «Більше не питати» box ([signed-out.md](signed-out.md#wave-40-a-box-that-stops-the-passkey-offer)) stops the offer for good, so the account needs a way to a passkey without it. The owner replaced a `/profile` switch with «Створити ключ доступу» on the «Вхід» card. Two steps settled it, drawn on the live card over the fake API. #908 builds it, after #565 (the shared re-authentication step) and #589 (the passkey-added email).
+
+It overturns no signed line. It narrows wave 12's "No empty card carries an action" (empty-loading-error.md), which points here. It adds a header and an action to the «Ключі доступу» block. The passkey cards stay as wave 26 signed them, and so does the Google fact. The deletion card's accepted shift (§ Перенесено) extends to the block's outcome sentence, and that line points here.
+
+### Renders
+
+The «Вхід» card at 1280:
+- dark, with no passkey;
+- with one passkey while the OS sheet is open;
+- a not-created sentence;
+- a Google session;
+- the card held while `/me/account` is out;
+- light, both list states.
+
+![The «Вхід» card at 1280: idle with no passkey, busy with one, the outcome, a Google session, held, and light](renders/w40f3.jpeg)
+
+At 360, dark and light.
+
+![The «Вхід» card at 360: dark and light, no passkey and one passkey busy, the outcome](renders/w40f4.jpeg)
+
+The rounds: [step 4, the overturned switch](renders/w40s4.jpeg); [step 4 again, the button's place](renders/w40s5.jpeg); [step 5, the block with no passkey](renders/w40s6.jpeg).
+
+### Signed
+
+- **The card's rule.** Each sign-in method on «Вхід» is a block: its title, its items or its state, and its own action. #558's authenticator row and recovery codes take the same shape.
+- **The header (step 5, E2).**
+  - The «Ключі доступу» block opens in `SettingRow`'s shape: the title at 13 semibold, then «Вхід відбитком, обличчям або блокуванням екрана замість пароля.» / "Sign in with your fingerprint, face or screen lock instead of a password." at 12 / 16 in `muted`, 3 under it.
+  - The passkey cards follow, 10 below.
+  - There is no "none yet" line: with no passkey, the header and its action are the block. The note line keeps its other sentences, a failure and a Google session.
+- **The button (step 4, H).** «Створити ключ доступу» / "Create a passkey", the offer's own label.
+  - It stands at the header's right: `outline` at `md` (40 at r10, 44 at r11 below md) with FIDO's mark, 8 before the label, as on the offer.
+  - When the row is too narrow, at 360 among others, it wraps under the header's text, as every `SettingRow`'s action does.
+- **States.**
+  - Pressed, the re-authentication step comes first (`Reauthentication.tsx`, not redrawn). The OS sheet cannot open from that first press: Safari before 17.4 keeps a press's gesture across one fetch, which Start spends (*Auth model*; `addPasskey`).
+    - So for this host, a password or passkey proof lands on the step's confirmed state instead of acting at once. This is an exception to `/profile`'s "no second press" (`navigation-map.md`, interaction 5).
+    - The confirmed state carries «Створити ключ доступу» as its action. That press runs Start and opens the sheet. The action goes busy, and a refusal is the step's own sentence under its row, inside the dialog. A created passkey closes the dialog, and the list lands.
+  - #908 rules whether a proof still fresh skips the step. If it does, the card's button opens the sheet itself, and the busy and outcome states below are the card's, as drawn.
+  - While the sheet is open from the card, the button is at its busy 70 % with the label unchanged.
+  - Created: the new card lands in the list, and no sentence follows.
+  - Not created or refused, from the card: the offer's sentence, 12 / 16 in `neg`, `role="alert"`, under the block, faded in over 200 ms.
+  - A Google session draws no button. The list's note stands as today, naming the Google session, the reason the block can neither list nor create.
+  - Held: the button is an `ink` 7 % block of its size, like `/profile`'s other held actions.
+  - The list failed to read: the button stays, since creating needs no list, and the note says the list could not be read. An outcome sentence that follows stands under the note.
+- **Nothing moves.** Measured at 1280 and 360: the button stands at the same height whether the card is held, the list is empty or holds a passkey, so a landing never moves it. Besides a landing list, only the outcome sentence grows the block, and it moves only the deletion card, as a landing list does.
+- **Motion.** None new: the button's `transition-control` and the sentence's fade.
+- **Tokens.** `ink`, `muted`, `neg`, `hairline`, the `glass-button` fill and its hover.
+
+### Rejected
+
+- **The switch, the first step 4** («Пропонувати ключ доступу під час входу» as a `SettingRow` with S2, S2 picked among S1–S3). The owner replaced it: the offer exists to get a passkey made, and the button makes one directly.
+- **Step 4 again.**
+  - U, under the list (Google Account, Bitwarden, Discourse): it moves with every landing, and sinks under a long list.
+  - F, under the heading above the cards (FIDO's figure): a desktop row unlike every other `/profile` action.
+- **Step 5.**
+  - E1, today's «Ключів доступу ще немає.» alone: it says what is missing, not what the button gives.
+  - E3, the helper and the note: two `muted` lines saying overlapping things.
+
+### Settled by research
+
+- **Creating a passkey belongs in the account area.** FIDO's required pattern: "Allow people to create, view, and manage passkeys in Account Settings". Google: "revisit and create a new passkey in the future, such as from the security settings". Kinde clears its permanent decline "by registering a passkey from the account portal".
+- **In the list's header, secondary.** GitHub puts "Add a passkey" in its list's header and Stripe beside its Passkeys heading, both secondary. GOV.UK's summary card: "You can add card actions in the header".
+- **The explanation, not a "none" line.** FIDO's figure, Bitwarden and Discourse show the explanation and the action. Carbon: "Empty states should replace the element that would ordinarily show". Wave 12's empty card (E2, no action) governs the data screens' cards, not a settings block.
+- **«Створити ключ доступу».** 7 of 8 shipped Ukrainian strings use it (Chromium, Firefox, Google's own button, Microsoft's prompt), and Google and FIDO say "Create a passkey".
+- **A bind takes re-authentication and a notice.** NIST SP 800-63B-4 § 4.1.2.1 asks for authentication "at either the maximum AAL currently available in the subscriber account or the maximum AAL at which the new authenticator will be used, whichever is lower", and that "the CSP SHALL notify the subscriber via a mechanism independent of the transaction". #565 and #589 carry them.
+
+### Implementation checks
+
+- #908:
+  - `Passkeys` in `Profile.tsx` takes the header and the button; the note's "none" sentence (`profile.passkeys.none`) goes, and its failure and Google sentences stay.
+  - The button hosts #565's step and then `addPasskey`; the list is read again after a creation.
+  - `profile.test.tsx`:
+    - the button creates and the list lands, for a user and for the super-admin;
+    - a refusal shows the offer's sentence;
+    - a Google session draws no button;
+    - the held block's size matches the button;
+    - with the list failed, the button stays.
+  - `messages.ts` gains the header's helper in both languages; `messages.test.ts` holds the parity. The button reuses `auth.addPasskey.create` and its outcome sentences.
+  - The re-authentication step hosts the creation with its own `ReauthLines` (`lead`, `confirmedLead`, `action`, `busy`, `failed`), which #908 writes in both languages: the `action` is «Створити ключ доступу», and the `failed` lines are the offer's sentences. For this host a proof stops on the confirmed state, and its press is the one that opens the OS sheet. *Auth model* records it, and `navigation-map.md` interaction 5 names the exception.
+  - In the chrome-devtools MCP at 1280 and 360, both themes: the button does not move between held, empty and one passkey.
+  - `navigation-map.md` § `/profile`, the Sign-in row and interactions 1 and 5 (the confirmed state this host stops on).
+
 ## Перенесено
 
 Rules of the sign-in entry, the sign-out and /profile that no code, test or decision records.
@@ -322,6 +405,7 @@ The sign-out:
 /profile:
 
 - **The deletion card's shift is accepted** when the passkey list lands above it: a press in it only opens the confirmation.
+  - *Extended by wave 40: the passkey block's outcome sentence shifts it too ([Wave 40](#wave-40-creating-a-passkey-on-profile)).*
 - **«Скопійовано» replaces «Копіювати» in place,** with no motion of its own: an exception to *Interaction rules*.
 - **No fact names how the current session signed in.** Cognito's ID-token page says its `amr` claim is rolling out gradually and may not be available to a pool, so the page cannot rely on it. The one place the page names the method is the passkey card's note after a Google sign-in (*Auth model*).
 - **No «Пошта підтверджена» fact.** OIDC makes `email_verified` optional, and the address is a label (*Auth model*).

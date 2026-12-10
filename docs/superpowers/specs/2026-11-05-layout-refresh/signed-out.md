@@ -65,6 +65,7 @@ At 360, light: the same five states.
     - *Amended by wave 39: the links line carries the version at its end ([Wave 39](#wave-39-the-version-under-the-card)).*
   - The card at 440 / 336, padding 28 / 22, r24, top 64 / 16.
   - Every step's content and copy.
+    - *Amended by wave 40: the passkey offer gains a box under «Не зараз» ([Wave 40](#wave-40-a-box-that-stops-the-passkey-offer)).*
   - "No refusal sentence moves its button".
   - Google's button in Google's own colours.
   - No theme control on the bar.
@@ -83,6 +84,7 @@ At 360, light: the same five states.
   - *Overturned by the owner on #885: the bar is dissolved into the page, as the signed-in bar is ([Implementation amendment](#implementation-amendment-the-dissolved-bar-885)).*
   - *Amended by wave 37 on /privacy and /terms: the plate and «quirenote» are one link to `/` ([legal.md](legal.md#wave-37-the-way-home-and-the-contents-arrow)).*
 - **Contents.** Unchanged: every step, sentence and slot as the record has them. Fields already take the page fill (wave 8's F2).
+  - *Amended by wave 40: the passkey offer gains a box under «Не зараз» ([Wave 40](#wave-40-a-box-that-stops-the-passkey-offer)).*
 
 ## Rejected
 
@@ -154,6 +156,65 @@ Brief #903. The links line under the card gains the version, in the one recipe w
   - `privacy-ways-in` and `terms-ways-in` keep their links under the card; a test reads the version on every page of the shell against `package.json`.
   - The line is `muted`, which `glow.test.ts` already pins on every bare-page plane.
   - In the chrome-devtools MCP, at 1280 and 360, both themes: one line under the card, no horizontal scroll at 360.
+
+## Wave 40: a box that stops the passkey offer
+
+Brief #459 (on the issue, with its amendment). The passkey offer follows every password sign-in while the account has no passkey, and «Не зараз» was remembered nowhere. The owner asked for a «Більше не питати» box on that step, owned by the account. The way back is «Створити ключ доступу» on `/profile`, which this wave draws in [rail-and-account-foot.md](rail-and-account-foot.md#wave-40-creating-a-passkey-on-profile). Three steps settled the box, drawn on the live offer step. Its step 4, a `/profile` switch, was overturned by the owner after research and replaced by that button. #460 builds the box.
+
+It amends *Signed*'s "Every step's content and copy" and *Contents*, which both point here. Nothing else on the step changes: the title, the lead, both buttons and the outcome sentence stay as built.
+
+### Renders
+
+The offer at 1280, unchecked and checked in both themes, the outcome sentence shown under a checked box, and English.
+
+![The passkey offer at 1280: dark and light, unchecked and checked, the outcome shown, and English](renders/w40f1.jpeg)
+
+At 360, the same states.
+
+![The passkey offer at 360: dark and light, unchecked and checked, the outcome shown](renders/w40f2.jpeg)
+
+The rounds: [step 1, the place](renders/w40s1.jpeg); [step 2, the label](renders/w40s2.jpeg); [step 3, while «Створити ключ доступу» is busy](renders/w40s3.jpeg).
+
+### Signed
+
+- **Where (step 1, P1).** The box stands on its own row 12 under «Не зараз», left-aligned, with the outcome sentence under it. The buttons keep their place and their 10 gap.
+- **The box.** K2 as built: 16 at r4, a 1 px `field-border` edge on `page`, and on, an `accent` fill and edge with a 10 `accent-fg` check (`controls-and-overlays.md`). It is unchecked on every arrival.
+- **The label (step 2, A3).** «Більше не питати» / "Don't ask again", 12 / 16 in `ink`, 8 right of the box. It is the row's `<label>`, so a press anywhere on the row toggles the box.
+- **Hit area.**
+  - Below md the row is 44 tall, the label centred on the box.
+  - From md the row is the label's own line, and WCAG 2.5.8's spacing exception holds: a 24 circle on the row clears «Не зараз».
+- **While «Створити ключ доступу» is busy (step 3, B1).** The box stays live, as «Не зараз» does: it qualifies that button, and a dismissal is never disabled.
+- **What it does.** The box is read only on «Не зараз»; «Створити ключ доступу» ignores it, since a created passkey ends the offer anyway. Its setting belongs to the account (#458).
+- **Nothing moves.** Measured at 1280 and 360: checking the box, and the outcome sentence arriving, move neither button nor the box.
+- **Motion.** None new: K2's `transition-control` and the check's fade; the sentence's 200 ms fade.
+
+### Rejected
+
+- **Step 1.**
+  - P2, between the buttons (Auth0's minimal sample): «Не зараз» moves down a row, and the record's 10 gap between the buttons splits in two.
+  - P3, under the lead above both buttons (Auth0's hosted screen): both buttons move down, and the box reads as a condition of «Створити ключ доступу» too.
+- **Step 2.** A1, 13 body in `ink`: as loud as «Не зараз», which it qualifies. A2, 12 / 16 in `muted`: an operable control named in the secondary-text colour.
+- **Step 3.** B2, aria-disabled at 70 % while busy: «Не зараз» stays pressable, so a person deciding at that moment could not tick the box first.
+- **The `/profile` switch (step 4), overturned by the owner.** Of 19 products whose passkey-prompt dismissal is documented, none uses a settings-only control, and the switch did not let anyone create a passkey. The button replaces it ([rail-and-account-foot.md](rail-and-account-foot.md#wave-40-creating-a-passkey-on-profile)).
+
+### Settled by research
+
+- **A box, in the command area, unchecked.** Microsoft's dialog guideline: "A command area for commit buttons, including a Cancel button, and optional More options and Don't show this <item> again controls"; "Don't select the option by default". Apple's NSAlert suppression box is "unselected" by default. GOV.UK: "Do not pre-select checkbox options".
+- **Under the buttons.** Apple's `showsSuppressionButton` figure and Microsoft's task dialog figure both put the box on its own left-aligned row under the commit buttons.
+- **A negative label.** Microsoft's check boxes allow one exception, "Don't show this <item> again check boxes"; Apple's choice alert says "Do not ask again". In Ukrainian, Firefox ships «Не питати знову», KDE «Більше не питати» and Chromium «Більше не запитувати».
+- **A permanent opt-out at all.** Repeated prompting with no permanent decline is nagging: the DSA's Art. 25(3)(b), "repeatedly requesting that the recipient of the service make a choice where that choice has already been made", and the EDPB's "Continuous prompting". Where products offer one, it sits on the prompt (Auth0, FusionAuth, GitHub).
+- **A visible `<label>` bound to the box** (WCAG 3.3.2, H44): "clicking on either the label or the control will activate the control".
+
+### Implementation checks
+
+- #460:
+  - The box is K2's `Checkbox` inside a `<label>`, after the buttons' column and before `StepAlert`. A component test shows it unchecked on arrival, that «Не зараз» with it ticked writes the setting and without it writes nothing, and that «Створити ключ доступу» never writes it.
+  - The box stays enabled while `busy`.
+  - `messages.ts` gains the label in both languages; `messages.test.ts` holds the parity.
+  - In the chrome-devtools MCP at 1280 and 360, both themes: nothing on the step moves when the box is checked or an outcome sentence shows.
+  - `navigation-map.md` *Sign-in*, «The passkey offer» and interactions 10 and 11 (the cancelled dialog's sentence now sits under the box).
+  - DECISIONS: *Auth model*'s "no «not now» is remembered", *Persistence today*'s account settings, and the API's settings paragraph ("the ten fields"); `settings-copy.ts`'s comment.
+- **Ship order.** #460 ships in v2.0.3 and the `/profile` button (#908) in v2.0.4, the owner's ruling: until then, an account that ticks the box has no way to a passkey.
 
 ## Перенесено
 

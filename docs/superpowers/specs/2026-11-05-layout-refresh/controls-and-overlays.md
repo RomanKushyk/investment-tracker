@@ -30,6 +30,7 @@ The nested container (S1): the quick-create inside «Транзакція», sta
   - Off: a 1 px `field-border` edge on `page`. On: an `accent` fill and edge with a 10 px `accent-fg` check (stroke 3.5).
   - Focus: wave 17's F2 ring; Space toggles; the box and the check each hold 3:1.
   - Used by the coupon card's reinvest and the import opt-in.
+    - *Amended by wave 40: the passkey offer's «Більше не питати» uses it too ([signed-out.md](signed-out.md#wave-40-a-box-that-stops-the-passkey-offer)).*
 - **The quote row's offer (O1, the dashed pill).**
   - 11 px `ink` in a 1 px dashed `field-border` pill, r7, padding 4 / 12, with `TAP_44`; hover: the dash `ink` over `page`.
   - Stale: the dash and the words in `warn` («Взяти 4 377,67 (станом на 25.07)?»).
