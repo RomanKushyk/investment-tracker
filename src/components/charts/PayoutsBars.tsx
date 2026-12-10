@@ -17,6 +17,7 @@ import { TapPinPlot, useTooltipTrigger } from '../../hooks/useTooltipTrigger';
 import { useT } from '../../i18n/useT';
 import { CHART_MOTION, MONO_ADVANCE, TICK } from './anatomy';
 import { ChartTooltip } from './ChartTooltip';
+import { clampLabelX } from './seasonality-labels';
 
 export interface PayoutsChartPoint {
   /** `YYYY-MM`: the category, unique where a month name repeats past twelve months. */
@@ -54,25 +55,34 @@ interface BarLabelEntry {
   parentViewBox?: { x: number; width: number };
 }
 
-// A cap is drawn only where it overlaps no other (`charts.md` § The caps that collide): the larger
-// total first, the earlier month on a tie, and boxes that only touch do not overlap.
+// A cap stays inside the plot, which is the chart less its margins: no axis takes a side here.
+const plotOf = (chart: BarLabelEntry['parentViewBox']) =>
+  chart && { x: chart.x + MARGIN.left, width: chart.width - MARGIN.left - MARGIN.right };
+
+// A cap is drawn only where its box, at the place it is drawn inside the plot, overlaps no other
+// (`charts.md` § The caps that collide, § The caps at the plot's edges): the larger total first, the
+// earlier month on a tie, and boxes that only touch do not overlap.
 function drawnCaps(
   data: PayoutsChartPoint[],
-  plotWidth: number,
+  plot: { x: number; width: number },
   format: (n: number) => string,
 ): Set<string> {
-  const slot = plotWidth / data.length;
+  const slot = plot.width / data.length;
   const ranked = data
-    .map((p, i) => ({
-      month: p.month,
-      total: p.total,
-      i,
-      half: (format(p.total).length * CAP_SIZE * MONO_ADVANCE) / 2,
-    }))
+    .map((p, i) => {
+      const text = format(p.total);
+      return {
+        month: p.month,
+        total: p.total,
+        i,
+        at: clampLabelX(plot.x + (i + 0.5) * slot, text, CAP_SIZE, plot),
+        half: (text.length * CAP_SIZE * MONO_ADVANCE) / 2,
+      };
+    })
     .sort((a, b) => b.total - a.total || a.i - b.i);
   const placed: typeof ranked = [];
   for (const cap of ranked) {
-    if (placed.every((d) => Math.abs(d.i - cap.i) * slot >= d.half + cap.half)) placed.push(cap);
+    if (placed.every((d) => Math.abs(d.at - cap.at) >= d.half + cap.half)) placed.push(cap);
   }
   return new Set(placed.map((d) => d.month));
 }
@@ -94,23 +104,21 @@ function makeSegmentLabel(
     const point = data.find((p) => p.month === value);
     if (!point) return null;
     if (!alwaysTop && point.coupons > 0) return null;
-    // The plot is the chart less its margins: no y axis takes a side here.
-    const plotWidth = parentViewBox && parentViewBox.width - MARGIN.left - MARGIN.right;
-    if (plotWidth !== undefined && !drawnCaps(data, plotWidth, format).has(point.month)) {
-      return null;
-    }
+    const plot = plotOf(parentViewBox);
+    if (plot !== undefined && !drawnCaps(data, plot, format).has(point.month)) return null;
+    const text = format(point.total);
     return (
       <text
         data-payouts-cap
         className="font-mono"
-        x={x + width / 2}
+        x={clampLabelX(x + width / 2, text, CAP_SIZE, plot)}
         y={y - 6}
         textAnchor="middle"
         fontSize={CAP_SIZE}
         fontWeight={700}
         fill={CHART.ink}
       >
-        {format(point.total)}
+        {text}
       </text>
     );
   };

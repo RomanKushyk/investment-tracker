@@ -91,6 +91,7 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 - **Payouts (B1).** Stacked columns ≤ 24 px: dividends at the bottom, coupons on top with a 2 px gap. Square at the baseline, 4 px round at the data end (the top part only). The month total on the cap at 11/700 `ink`. A legend row of two keys.
   - *Answered by wave 25: the month total is whole, with no ₴, and the 4 px holds ([open-values-charts-type.md](open-values-charts-type.md#signed)).*
   - *Amended by the owner's ruling on #772: a cap that would overlap another is not drawn, and the tooltip ends on the month's total ([charts.md](#the-caps-that-collide-the-owners-ruling-on-772)).*
+  - *Amended by #326: a cap at the plot's edge moves inward to stay whole ([charts.md](#the-caps-at-the-plots-edges-326)).*
 - **Seasonality.** Columns ≤ 18 px (12 when paired with an expected bar). Expected bars stay outlined and dashed at 40 % with a «*» label. Empty days get an 8×4 hairline stub.
   - *Answered by wave 27: an expected-only bar names its asset after the «*» ([open-values-charts-type.md](open-values-charts-type.md#wave-27-a-day-several-assets-pay-the-expected-bar-and-the-tooltip)).*
 - **Capital.** The C2 area, cropped as above, with a single series and no legend.
@@ -142,11 +143,22 @@ The tooltip is shown open at a fixed date, so the hover layer can be judged. The
 Past about a year at 360 a column is narrower than its cap, and the caps ran into one string. The owner ruled at triage; there are no new renders.
 
 - **A cap is drawn only where it overlaps no other.** Its box is its text at 11/700 in JetBrains Mono, centred on its column. Two boxes that touch do not overlap, as in Highcharts' `allowOverlap: false`.
+  - *Amended by #326: a cap that would leave the plot moves inward, and its box is read where it is drawn ([charts.md](#the-caps-at-the-plots-edges-326)).*
 - **Of two that would overlap, the larger total stays; on equal totals, the earlier month.** Caps are placed largest first, each only where it clears every cap already placed, as Highcharts ranks data labels by value (`OverlappingDataLabels.ts`).
 - **Where every cap fits, every cap is drawn,** at every width.
 - **The tooltip ends on the month's total,** «Разом» / "Total", in cents as its other rows are. It has no key and comes after the sorted rows, where Highcharts' stacked-column demo and Chart.js's tooltip footer put a total. The cap is the only other place the total is written, so a hidden cap's figure stays one hover or tap away (W3C WAI, complex images).
 - **Unchanged:** the cap's form, type and position (wave 25, item 5), the x-axis ticks, the period behaviour and the other charts.
+  - *Amended by #326: a cap that would leave the plot moves inward, and its box is read where it is drawn ([charts.md](#the-caps-at-the-plots-edges-326)).*
 - **Amended above:** B1's month total and the Anatomy's Tooltip rows, each pointing here.
+
+## The caps at the plot's edges: #326
+
+At 360, past about half a year, the first column's cap began left of the chart and lost its leading digit, and the last one ran past the plot. It was settled at triage; there are no new renders.
+
+- **A cap that would leave the plot moves inward until it fits,** its text unchanged. Highcharts' default `dataLabels.overflow: 'justify'` aligns labels inside the plot area, and /seasonality's value labels are already clamped inside it.
+- **Collisions read the moved box.** A cap is drawn only where its box, at the place it is drawn, overlaps no other. A cap moved inward that would then overlap another follows the ruling above: the larger total stays, and the tooltip's «Разом» row carries the other.
+- **A cap that fits stays centred on its column.**
+- **Amended above:** the #772 section's first and fifth bullets, and B1, each pointing here.
 
 ## Перенесено
 

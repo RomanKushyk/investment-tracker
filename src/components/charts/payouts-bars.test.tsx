@@ -10,6 +10,7 @@ import { makeFormat } from '@quirenote/core/money';
 import { TEST_LEDGERS } from '@quirenote/core/view/test-ledgers';
 import { viewOf, type AllTables } from '../../__fixtures__/stored-view';
 import { MONO_ADVANCE } from './anatomy';
+import { clampLabelX } from './seasonality-labels';
 
 // The language lives in a persisted store, which writes through on every change.
 const kept = new Map<string, string>();
@@ -328,8 +329,14 @@ describe('caps that would collide (#772)', () => {
     const kept = [0, 2, 4, 7, 9, 11, 13, 15];
     const drawn = caps(container);
     expect(drawn.map((l) => l.textContent)).toEqual(kept.map((i) => String(totals[i] ?? 300)));
-    // recharts writes its coordinates to four decimals.
-    drawn.forEach((l, k) => expect(capX(l)).toBeCloseTo(centreOf(container, kept[k]), 3));
+    // recharts writes its coordinates to four decimals; a cap at the plot's edge moves inward (#326).
+    const plot = { x: 0, width: NARROW - 12 };
+    drawn.forEach((l, k) =>
+      expect(capX(l)).toBeCloseTo(
+        clampLabelX(centreOf(container, kept[k]), l.textContent!, 11, plot),
+        3,
+      ),
+    );
   });
 
   // Two three-digit caps one column apart whose boxes meet edge to edge: the plot is the chart less
@@ -364,6 +371,85 @@ describe('caps that would collide (#772)', () => {
       const { container } = settle(months(24, (i) => 220 + 10 * i));
       expect(caps(container)).toHaveLength(24);
     });
+
+    // #326: a cap that fits is not moved, whichever width the seed is drawn at.
+    it.each([NARROW, WIDE])('the seed at %i: every cap stands on its column centre', (width) => {
+      chart.width = width;
+      const { container } = settle(seed);
+      const parts = [...column(container, 'dividend'), ...column(container, 'coupon')];
+      // A coupon-only month has no dividend part, so both kinds are read; one centre per column.
+      const centres = [
+        ...new Map(
+          parts.map((part) => {
+            const b = box(part);
+            const centre = b.x + b.width / 2;
+            return [centre.toFixed(3), centre] as const;
+          }),
+        ).values(),
+      ].sort((a, b) => a - b);
+      const drawn = caps(container);
+      expect(centres).toHaveLength(seed.length);
+      expect(drawn).toHaveLength(seed.length);
+      drawn.forEach((l, i) => expect(capX(l)).toBeCloseTo(centres[i], 3));
+    });
+  });
+});
+
+// #326: past about half a year at 360 the first column's cap began left of the chart and lost its
+// leading digit, and the last column's ran past the plot.
+describe("caps at the plot's edges (#326)", () => {
+  // The plot is the chart less its 12 px right margin.
+  const PLOT = { x: 0, width: NARROW - 12 };
+  const twelve = () => {
+    const data = months(12, (i) => (i === 11 ? 1500 : 300));
+    data[0] = point(data[0].month, 1000, 763.7);
+    return data;
+  };
+
+  it.each([
+    ['uk', '1 764', '1 500'],
+    ['en', '1,764', '1,500'],
+  ] as const)(
+    'twelve months at 360 in %s: every drawn cap lies inside the plot, the first and the last included',
+    (language, first, last) => {
+      useSettings.setState({ language });
+      chart.width = NARROW;
+      const { container } = settle(twelve());
+      const drawn = caps(container);
+      expect([spaced(drawn[0].textContent), spaced(drawn[drawn.length - 1].textContent)]).toEqual([
+        first,
+        last,
+      ]);
+      const outside = drawn
+        .map((l) => ({
+          text: l.textContent,
+          left: capX(l) - capHalf(l),
+          right: capX(l) + capHalf(l),
+        }))
+        .filter((c) => c.left < PLOT.x - 1e-9 || c.right > PLOT.x + PLOT.width + 1e-9);
+      expect(outside).toEqual([]);
+    },
+  );
+
+  // Unmoved, «1 764» at 11.667 and «7» at 35.0 clear each other; moved to 16.5 they would not.
+  it('a cap moved inward hides a smaller neighbour it would now overlap, and keeps its own', () => {
+    chart.width = NARROW;
+    const data = months(12, () => 300);
+    data[0] = point(data[0].month, 1000, 763.7);
+    data[1] = point(data[1].month, 7, 0);
+    const { container } = settle(data);
+    const drawn = caps(container);
+    const texts = drawn.map((l) => spaced(l.textContent));
+    expect(texts.slice(0, 2)).toEqual(['1 764', '300']);
+    expect(texts).not.toContain('7');
+    expect(capX(drawn[0])).toBeCloseTo(PLOT.x + capHalf(drawn[0]), 3);
+    const overlapping = drawn.flatMap((a, i) =>
+      drawn
+        .slice(i + 1)
+        .filter((b) => Math.abs(capX(a) - capX(b)) < capHalf(a) + capHalf(b) - 1e-9)
+        .map((b) => [a.textContent, b.textContent]),
+    );
+    expect(overlapping).toEqual([]);
   });
 });
 
