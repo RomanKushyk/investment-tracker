@@ -108,11 +108,12 @@ describe.each(CHARTS)('%s date axis', (_name, chart) => {
 });
 
 // A narrow plot and an unmeasured one both print three: the threshold is pinned on a measured plot
-// either side of it. /balances' plot is the chart less its 12 px right margin and 44 px y axis.
+// either side of it. /balances' plot is the chart less its right margin and its y axis, which the
+// seed's widest label sizes.
 describe("/balances' date axis at the narrow threshold", () => {
   it.each([
-    [556, 7],
-    [555, 3],
+    [557, 7],
+    [556, 3],
   ])('prints, on a %i px chart, %i dates', (chartWidth, count) => {
     width = chartWidth;
     const { container } = render(createElement(BalancesArea, { data: CAPITAL }));
@@ -131,6 +132,22 @@ describe("/balances' y axis", () => {
       (l) => Number(l.getAttribute('y1')),
     );
     expect(gridYs.sort((a, b) => a - b)).toEqual(labelYs.sort((a, b) => a - b));
+  });
+
+  // Right-anchored at `x`, one mono advance per glyph: the ₴ must not start left of the chart.
+  it.each([
+    ['the seed’s «₴150k»', CAPITAL],
+    ['a ₴6 M ledger’s «₴6000k»', CAPITAL.map((p) => ({ ...p, total: p.total * 40 }))],
+  ])('holds %s whole', (_name, data) => {
+    const { container } = render(createElement(BalancesArea, { data }));
+    const ticks = [...container.querySelectorAll('.recharts-yAxis-tick-labels text')];
+    expect(ticks.length).toBeGreaterThan(0);
+    for (const t of ticks) {
+      const text = t.textContent ?? '';
+      expect(t.getAttribute('text-anchor')).toBe('end');
+      const left = Number(t.getAttribute('x')) - text.length * TICK.fontSize * MONO_ADVANCE;
+      expect(left, text).toBeGreaterThanOrEqual(0);
+    }
   });
 });
 

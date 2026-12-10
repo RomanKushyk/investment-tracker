@@ -11,6 +11,7 @@ import { CHART_MOTION, TICK, ringed } from './anatomy';
 import { capitalAxis } from './axis-ticks';
 import { ChartTooltip } from './ChartTooltip';
 import { DateAxis } from './DateAxis';
+import { yieldAxisWidth } from './yield-axis';
 
 // The line and its fill are the ACCENT, not the gain green: a total has no
 // direction, and gain and loss belong to deltas. *Interaction rules*
@@ -22,6 +23,7 @@ export function BalancesArea({ data }: { data: BalanceChartPoint[] }) {
   const pin = useTooltipTrigger(data);
   const fillId = useId();
   const axis = capitalAxis(data.map((p) => p.total));
+  const label = (v: number) => `₴${Math.round(v / 1000)}k`;
   return (
     <ResponsiveContainer width="100%" height={260}>
       <AreaChart
@@ -43,11 +45,12 @@ export function BalancesArea({ data }: { data: BalanceChartPoint[] }) {
         <YAxis
           domain={axis.domain}
           ticks={axis.ticks}
-          tickFormatter={(v: number) => `₴${Math.round(v / 1000)}k`}
+          tickFormatter={label}
           tick={TICK}
           axisLine={false}
           tickLine={false}
-          width={44}
+          // Sized to the widest label: a ₴1 M portfolio's «₴1000k» is a glyph wider than «₴900k».
+          width={yieldAxisWidth(axis.ticks.map(label))}
         />
         <ChartTooltip
           pin={pin}
